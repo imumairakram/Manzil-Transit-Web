@@ -72,3 +72,4 @@ Visit the app in your browser at `http://localhost:5000`.
 
 ## 📄 License
 ISC
+
