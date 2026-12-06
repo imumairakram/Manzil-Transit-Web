@@ -1,15 +1,55 @@
+import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { PlaceholderPage } from '@/components/layout/PlaceholderPage';
+import { PlannerClient } from '@/components/plan/PlannerClient';
+import { Skeleton } from '@/components/ui/Skeleton';
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+  searchParams
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: 'pages' });
-  return { title: `${t('plan')} — Manzil منزل` };
+  const sp = await searchParams;
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+  const t = await getTranslations({ locale, namespace: 'planner' });
+  const hasQuery = Boolean(sp.from || sp.to);
+
+  return {
+    title: `${t('title')} — Manzil منزل`,
+    description: t('subtitle'),
+    ...(hasQuery ? { robots: { index: false, follow: true } } : {}),
+    alternates: {
+      canonical: locale === 'ur' ? `${siteUrl}/ur/plan` : `${siteUrl}/plan`,
+      languages: {
+        en: `${siteUrl}/plan`,
+        ur: `${siteUrl}/ur/plan`
+      }
+    }
+  };
 }
 
-export default async function PlanPage({ params }: { params: Promise<{ locale: string }> }) {
+export default async function PlanPage({
+  params
+}: {
+  params: Promise<{ locale: string }>;
+}) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <PlaceholderPage pageKey="plan" />;
+  const t = await getTranslations('planner');
+
+  return (
+    <div className="mx-auto max-w-5xl space-y-6 px-4 py-8">
+      <div>
+        <h1 className="text-2xl font-bold text-[var(--color-text)] md:text-3xl">{t('title')}</h1>
+        <p className="text-sm text-[var(--color-muted)]">{t('subtitle')}</p>
+      </div>
+
+      <Suspense fallback={<Skeleton className="h-48 w-full" />}>
+        <PlannerClient />
+      </Suspense>
+    </div>
+  );
 }

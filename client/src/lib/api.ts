@@ -1,4 +1,4 @@
-import type { CategoriesResponse, RoutesResponse, StopsResponse } from '@/types/transit';
+import type { CategoriesResponse, RouteItem, RoutesResponse, StopsResponse } from '@/types/transit';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000/api/v1';
 
@@ -20,6 +20,42 @@ export async function getCategories(lang: 'en' | 'ur' = 'en'): Promise<Categorie
 
 export async function getRoutesSummary(): Promise<RoutesResponse | null> {
   return apiFetch<RoutesResponse>('/routes?limit=1', 3600);
+}
+
+export interface RouteQueryParams {
+  category?: string;
+  minFare?: number;
+  maxFare?: number;
+  womenOnly?: boolean;
+  sort?: 'code' | 'fare' | 'stops';
+  page?: number;
+  limit?: number;
+}
+
+export async function getRoutes(params: RouteQueryParams = {}): Promise<RoutesResponse | null> {
+  const qs = new URLSearchParams();
+  if (params.category) qs.set('category', params.category);
+  if (params.minFare !== undefined) qs.set('minFare', String(params.minFare));
+  if (params.maxFare !== undefined) qs.set('maxFare', String(params.maxFare));
+  if (params.womenOnly) qs.set('womenOnly', 'true');
+  if (params.sort) qs.set('sort', params.sort);
+  if (params.page) qs.set('page', String(params.page));
+  qs.set('limit', String(params.limit ?? 24));
+  return apiFetch<RoutesResponse>(`/routes?${qs.toString()}`, 3600);
+}
+
+export async function getRouteBySlug(slug: string): Promise<RouteItem | null> {
+  return apiFetch<RouteItem>(`/routes/${encodeURIComponent(slug)}`, 3600);
+}
+
+export async function getAllRouteSlugs(): Promise<string[]> {
+  const res = await apiFetch<RoutesResponse>('/routes?limit=100', 3600);
+  return (res?.routes ?? []).map((r) => r.slug);
+}
+
+export async function getAllCategoryKeys(): Promise<string[]> {
+  const res = await getCategories('en');
+  return (res?.categories ?? []).map((c) => c.key);
 }
 
 export async function getStopsSummary(lang: 'en' | 'ur' = 'en'): Promise<StopsResponse | null> {

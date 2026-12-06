@@ -34,12 +34,37 @@ export interface CategoriesResponse {
   categories: Category[];
 }
 
+export interface RouteStop {
+  stopId: string;
+  name: string;
+  order: number;
+}
+
+export interface RouteItem {
+  _id: string;
+  routeId: number;
+  code: string;
+  slug: string;
+  category: string;
+  categoryName: string;
+  categoryShort: string | null;
+  fare: FareRange;
+  origin: { stopId: string; name: string };
+  destination: { stopId: string; name: string };
+  stops: RouteStop[];
+  stopCount: number;
+  isBidirectional: boolean;
+  womenOnly: boolean;
+  isActive: boolean;
+  dataNote?: string | null;
+}
+
 export interface RoutesResponse {
   total: number;
   page: number;
   limit: number;
   totalPages: number;
-  routes: unknown[];
+  routes: RouteItem[];
 }
 
 export interface StopsResponse {
@@ -52,4 +77,58 @@ export interface StopsResponse {
     displayName?: string;
     routeCount: number;
   }[];
+}
+
+export interface AutocompleteStop {
+  _id: string;
+  slug: string;
+  name: string;
+  nameUr: string | null;
+  displayName?: string;
+  aliases: string[];
+  routeCount: number;
+}
+
+export interface PlanResultEntry {
+  route: {
+    _id: string;
+    code: string;
+    slug: string;
+    category: string;
+    categoryName: string;
+    categoryShort: string | null;
+    womenOnly: boolean;
+    isBidirectional: boolean;
+    stopCount: number;
+  };
+  boardAt: string;
+  alightAt: string;
+  stopsBetween: number;
+  direction: 'forward' | 'reverse';
+  fare: FareRange;
+  viaLabel?: string;
+}
+
+export interface PlanResponse {
+  from: { _id: string; slug: string; name: string };
+  to: { _id: string; slug: string; name: string };
+  count: number;
+  results: PlanResultEntry[];
+  viaRelatedStops: PlanResultEntry[];
+  suggestions?: { _id: string; slug: string; name: string }[];
+}
+
+export interface SearchResponse {
+  query: string;
+  stops: { _id: string; slug: string; name: string; displayName?: string; routeCount: number }[];
+  routes: {
+    _id: string;
+    code: string;
+    slug: string;
+    category: string;
+    categoryName: string;
+    origin: { name: string };
+    destination: { name: string };
+  }[];
+  categories: { _id: string; key: string; name: string; displayName?: string; routeCount: number }[];
 }

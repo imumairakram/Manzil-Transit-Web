@@ -1,0 +1,235 @@
+'use client';
+
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { MapPin, X } from 'lucide-react';
+import type { AutocompleteStop } from '@/types/transit';
+
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000/api/v1';
+
+interface StopComboboxProps {
+  id: string;
+  label: string;
+  placeholder: string;
+  value: string;
+  onChange: (val: string) => void;
+  onSelect: (stop: AutocompleteStop) => void;
+}
+
+function HighlightMatch({ text, query }: { text: string; query: string }) {
+  const q = query.trim();
+  if (!q) return <>{text}</>;
+  const idx = text.toLowerCase().indexOf(q.toLowerCase());
+  if (idx === -1) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, idx)}
+      <mark className="rounded bg-teal-100 px-0.5 text-[var(--color-primary)]">
+        {text.slice(idx, idx + q.length)}
+      </mark>
+      {text.slice(idx + q.length)}
+    </>
+  );
+}
+
+export function StopCombobox({
+  id,
+  label,
+  placeholder,
+  value,
+  onChange,
+  onSelect
+}: StopComboboxProps) {
+  const t = useTranslations('planner');
+  const locale = useLocale();
+  const listboxId = useId();
+
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [items, setItems] = useState<AutocompleteStop[]>([]);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const abortRef = useRef<AbortController | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    const q = value.trim();
+    if (q.length < 2) return;
+
+    const timer = setTimeout(async () => {
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
+      setLoading(true);
+      try {
+        const res = await fetch(
+          `${API_BASE}/stops/autocomplete?q=${encodeURIComponent(q)}&limit=8&lang=${locale}`,
+          { signal: controller.signal }
+        );
+        if (!res.ok) throw new Error('Autocomplete failed');
+        const data = await res.json();
+        setItems(data.stops || []);
+        setActiveIndex(-1);
+      } catch (err) {
+        if ((err as Error).name !== 'AbortError') {
+          setItems([]);
+        }
+      } finally {
+        setLoading(false);
+      }
+    }, 200);
+
+    return () => clearTimeout(timer);
+  }, [value, locale]);
+
+  function handleSelect(stop: AutocompleteStop) {
+    onChange(stop.displayName || stop.name);
+    onSelect(stop);
+    setOpen(false);
+    setActiveIndex(-1);
+  }
+
+  function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (!open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      if (value.trim().length >= 2) setOpen(true);
+      return;
+    }
+    if (!open) return;
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActiveIndex((prev) => (items.length ? (prev + 1) % items.length : -1));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActiveIndex((prev) => (items.length ? (prev <= 0 ? items.length - 1 : prev - 1) : -1));
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      if (items.length) setActiveIndex(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      if (items.length) setActiveIndex(items.length - 1);
+    } else if (e.key === 'Enter' && activeIndex >= 0 && items[activeIndex]) {
+      e.preventDefault();
+      handleSelect(items[activeIndex]);
+    } else if (e.key === 'Escape') {
+      setOpen(false);
+      setActiveIndex(-1);
+    }
+  }
+
+  const showDropdown = open && value.trim().length >= 2;
+  const activeId = activeIndex >= 0 && items[activeIndex] ? `${listboxId}-opt-${activeIndex}` : undefined;
+
+  return (
+    <div ref={containerRef} className="relative flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-sm font-medium text-[var(--color-text)] text-start">
+        {label}
+      </label>
+      <div className="relative">
+        <input
+          id={id}
+          type="text"
+          role="combobox"
+          aria-expanded={showDropdown}
+          aria-controls={listboxId}
+          aria-activedescendant={activeId}
+          aria-autocomplete="list"
+          autoComplete="off"
+          value={value}
+          placeholder={placeholder}
+          onChange={(e) => {
+            const nextVal = e.target.value;
+            onChange(nextVal);
+            if (nextVal.trim().length < 2) {
+              setItems([]);
+              setLoading(false);
+            }
+            setOpen(true);
+          }}
+          onFocus={() => {
+            if (value.trim().length >= 2) setOpen(true);
+          }}
+          onKeyDown={handleKeyDown}
+          className="min-h-[44px] w-full rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] pe-10 ps-3.5 py-2.5 text-[var(--color-text)] placeholder:text-[var(--color-muted)] text-start"
+        />
+        {value && (
+          <button
+            type="button"
+            aria-label={t('clear')}
+            onClick={() => {
+              onChange('');
+              setItems([]);
+              setOpen(false);
+            }}
+            className="absolute end-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-[8px] text-[var(--color-muted)] hover:bg-slate-100"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
+      </div>
+
+      {showDropdown && (
+        <ul
+          id={listboxId}
+          role="listbox"
+          className="absolute top-full z-30 mt-1 max-h-72 w-full overflow-auto rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] py-1 shadow-lg"
+        >
+          {loading ? (
+            <li className="px-4 py-3 text-sm text-[var(--color-muted)]">{t('loading')}</li>
+          ) : items.length === 0 ? (
+            <li className="px-4 py-3 text-sm text-[var(--color-muted)]">{t('noStopFound')}</li>
+          ) : (
+            items.map((stop, idx) => {
+              const display = stop.displayName || stop.name;
+              const isActive = idx === activeIndex;
+              const matchedAlias =
+                !display.toLowerCase().includes(value.trim().toLowerCase()) && stop.aliases?.length
+                  ? stop.aliases.find((a) => a.toLowerCase().includes(value.trim().toLowerCase()))
+                  : null;
+
+              return (
+                <li
+                  key={stop._id}
+                  id={`${listboxId}-opt-${idx}`}
+                  role="option"
+                  aria-selected={isActive}
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    handleSelect(stop);
+                  }}
+                  className={`flex min-h-[48px] cursor-pointer items-center justify-between gap-2 px-3.5 py-2 text-sm ${
+                    isActive ? 'bg-teal-50 text-[var(--color-primary)]' : 'hover:bg-slate-50'
+                  }`}
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <MapPin className="h-4 w-4 shrink-0 text-[var(--color-muted)]" aria-hidden="true" />
+                    <span className="truncate font-medium">
+                      <HighlightMatch text={display} query={value} />
+                      {matchedAlias && (
+                        <span className="ms-1.5 text-xs text-[var(--color-muted)]">
+                          ({matchedAlias})
+                        </span>
+                      )}
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-xs text-[var(--color-muted)]">
+                    {stop.routeCount}
+                  </span>
+                </li>
+              );
+            })
+          )}
+        </ul>
+      )}
+    </div>
+  );
+}

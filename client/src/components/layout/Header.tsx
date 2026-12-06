@@ -1,15 +1,19 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
-import { Search, Bus } from 'lucide-react';
+import { Search, Bus, X } from 'lucide-react';
 import { Link, usePathname } from '@/i18n/routing';
+import { GlobalSearch } from '@/components/search/GlobalSearch';
 
 export function Header() {
   const t = useTranslations('nav');
+  const tHome = useTranslations('home');
+  const tPlanner = useTranslations('planner');
   const locale = useLocale();
   const pathname = usePathname();
   const targetLocale = locale === 'en' ? 'ur' : 'en';
+  const [searchOpen, setSearchOpen] = useState(false);
 
   const navItems = [
     { href: '/', label: t('home') },
@@ -52,13 +56,14 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link
-            href="/plan"
+          <button
+            type="button"
             aria-label={t('searchLabel')}
+            onClick={() => setSearchOpen((prev) => !prev)}
             className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[12px] border border-[var(--color-border)] text-[var(--color-text)] hover:bg-slate-100"
           >
             <Search className="h-5 w-5" aria-hidden="true" />
-          </Link>
+          </button>
           <Link
             href={pathname}
             locale={targetLocale}
@@ -68,6 +73,25 @@ export function Header() {
           </Link>
         </div>
       </div>
+
+      {searchOpen && (
+        <div className="border-t border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3">
+          <div className="mx-auto flex max-w-3xl items-center gap-2">
+            <GlobalSearch
+              placeholder={tHome('searchPlaceholder')}
+              onNavigate={() => setSearchOpen(false)}
+            />
+            <button
+              type="button"
+              aria-label={tPlanner('closeSearch')}
+              onClick={() => setSearchOpen(false)}
+              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-[12px] border border-[var(--color-border)] hover:bg-slate-100"
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
     </header>
   );
 }

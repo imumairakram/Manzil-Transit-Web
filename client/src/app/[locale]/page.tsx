@@ -1,13 +1,12 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { ArrowRight, Search, MapPin } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { getCategories, getRoutesSummary, getStopsSummary } from '@/lib/api';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
+import { GlobalSearch } from '@/components/search/GlobalSearch';
+import { HomePlannerTeaser } from '@/components/home/HomePlannerTeaser';
 import type { Category, CategoryGroup } from '@/types/transit';
 
 export const revalidate = 3600;
@@ -82,19 +81,22 @@ export default async function HomePage({
           <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{t('heroTitle')}</h1>
           <p className="text-base text-teal-100 md:text-lg">{t('heroSubtitle')}</p>
 
-          {/* Static Search-box UI linking to /plan */}
-          <Link
-            href="/plan"
-            className="mt-4 flex min-h-[48px] items-center justify-between gap-3 rounded-[12px] bg-white px-4 py-2.5 text-sm text-[var(--color-muted)] shadow-sm transition-colors hover:bg-slate-50"
-          >
-            <span className="flex items-center gap-2.5 truncate">
-              <Search className="h-5 w-5 shrink-0 text-[var(--color-primary)]" aria-hidden="true" />
-              <span className="truncate">{t('searchPlaceholder')}</span>
-            </span>
-            <span className="shrink-0 rounded-[8px] bg-[var(--color-primary)] px-3 py-1.5 text-xs font-semibold text-white">
-              {t('searchButton')}
-            </span>
-          </Link>
+          <GlobalSearch placeholder={t('searchPlaceholder')} />
+
+          {stopRes?.stops && stopRes.stops.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 pt-2">
+              <span className="text-xs font-semibold text-teal-100">{t('popularStops')}:</span>
+              {stopRes.stops.slice(0, 6).map((stop) => (
+                <Link
+                  key={stop._id}
+                  href={`/plan?from=${encodeURIComponent(stop.slug)}`}
+                  className="rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white hover:bg-white/25"
+                >
+                  {stop.displayName || stop.name}
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -110,33 +112,7 @@ export default async function HomePage({
       {/* Stats + From/To Planner Teaser */}
       <section className="grid gap-6 md:grid-cols-12">
         <Card className="md:col-span-7">
-          <div className="space-y-4">
-            <div>
-              <h2 className="text-xl font-bold text-[var(--color-text)]">{t('plannerTitle')}</h2>
-              <p className="text-sm text-[var(--color-muted)]">{t('plannerSubtitle')}</p>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Input
-                id="teaser-from"
-                label={t('fromLabel')}
-                placeholder={t('fromPlaceholder')}
-                readOnly
-              />
-              <Input
-                id="teaser-to"
-                label={t('toLabel')}
-                placeholder={t('toPlaceholder')}
-                readOnly
-              />
-            </div>
-            <Link href="/plan" className="inline-block">
-              <Button type="button">
-                <MapPin className="h-4 w-4" aria-hidden="true" />
-                <span>{t('findBus')}</span>
-                <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-              </Button>
-            </Link>
-          </div>
+          <HomePlannerTeaser />
         </Card>
 
         <div className="grid grid-cols-3 gap-3 md:col-span-5 md:grid-cols-1">
