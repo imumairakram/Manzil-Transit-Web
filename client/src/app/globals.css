@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+:root {
+  /* Core Palette (UI_UX_BRIEF §2) */
+  --color-primary: #0F766E;
+  --color-primary-hover: #0D5E58;
+  --color-accent: #D97706;
+  --color-bg: #F8FAFC;
+  --color-surface: #FFFFFF;
+  --color-text: #0F172A;
+  --color-muted: #475569;
+  --color-border: #E2E8F0;
+  --color-success: #15803D;
+  --color-danger: #B91C1C;
+
+  /* Category Colors */
+  --cat-red: #DC2626;
+  --cat-ev: #059669;
+  --cat-pink: #DB2777;
+  --cat-brt: #0284C7;
+  --cat-double-decker: #7C3AED;
+  --cat-mini: #D97706;
+  --cat-coach: #4F46E5;
+  --cat-other: #475569;
+
+  /* Radii (UI_UX_BRIEF §4) */
+  --radius-card: 16px;
+  --radius-control: 12px;
+}
+
+@theme inline {
+  --color-primary: var(--color-primary);
+  --color-primary-hover: var(--color-primary-hover);
+  --color-accent: var(--color-accent);
+  --color-bg: var(--color-bg);
+  --color-surface: var(--color-surface);
+  --color-text: var(--color-text);
+  --color-muted: var(--color-muted);
+  --color-border: var(--color-border);
+  --color-success: var(--color-success);
+  --color-danger: var(--color-danger);
+}
+
+html {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+body {
+  font-size: 16px;
+  line-height: 1.5;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+html[lang="ur"] body {
+  font-size: 17px;
+  line-height: 1.95;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

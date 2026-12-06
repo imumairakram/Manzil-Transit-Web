@@ -1,0 +1,66 @@
+{
+  "brand": {
+    "name": "Manzil",
+    "urdu": "منزل",
+    "tagline": "Karachi Public Transport Guide"
+  },
+  "nav": {
+    "home": "Home",
+    "plan": "Plan Trip",
+    "routes": "Routes",
+    "areas": "Areas",
+    "fares": "Fares",
+    "about": "About",
+    "contact": "Contact",
+    "saved": "Saved",
+    "searchLabel": "Search stops or routes",
+    "switchLang": "اردو"
+  },
+  "home": {
+    "heroTitle": "Find your bus. Find your way.",
+    "heroSubtitle": "Official routes, stops, and estimated fares for Karachi's public transport network.",
+    "searchPlaceholder": "Search any stop, area, or bus code (e.g. NIPA, R-1, Tower)...",
+    "searchButton": "Search",
+    "plannerTitle": "Plan Your Trip",
+    "plannerSubtitle": "Enter your starting stop and destination to find direct bus routes.",
+    "fromLabel": "From",
+    "fromPlaceholder": "e.g. NIPA Chorangi",
+    "toLabel": "To",
+    "toPlaceholder": "e.g. Tower",
+    "findBus": "Find Buses",
+    "statsRoutes": "Active Routes",
+    "statsStops": "Mapped Stops",
+    "statsCategories": "Bus Services",
+    "servicesTitle": "Service Types",
+    "servicesSubtitle": "Explore Karachi's bus fleets grouped by service type and fare range.",
+    "routesCount": "{count} routes",
+    "apiFallback": "Live transit stats are temporarily unavailable. Showing cached service overview."
+  },
+  "groups": {
+    "red": "Red Bus (Peoples Bus)",
+    "ev": "EV Bus",
+    "pink": "Pink Bus (Women-only)",
+    "brt": "BRT Line",
+    "double_decker": "Double Decker",
+    "local": "Mini Bus & Coach",
+    "other": "Named & Other Fleets"
+  },
+  "footer": {
+    "disclaimer": "Route details and fares may change. For public information only.",
+    "copyright": "© {year} Manzil Karachi Transit. All rights reserved."
+  },
+  "placeholder": {
+    "comingSoon": "Coming soon",
+    "description": "This section is currently under active development for the next sprint.",
+    "backHome": "Back to Home"
+  },
+  "pages": {
+    "plan": "Plan Trip",
+    "routes": "Bus Routes",
+    "areas": "Areas & Stops",
+    "saved": "Saved Routes",
+    "fares": "Fares Guide",
+    "about": "About Manzil",
+    "contact": "Contact Us"
+  }
+}
