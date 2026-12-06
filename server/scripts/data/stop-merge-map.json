@@ -1,0 +1,839 @@
+{
+  "reviewed": true,
+  "generatedAt": "2026-12-06T11:23:32.049Z",
+  "totalGroups": 35,
+  "groups": [
+    {
+      "baseKey": "nipa",
+      "variants": [
+        "NIPA",
+        "NIPA Chorangi"
+      ],
+      "routeCodes": {
+        "NIPA Chorangi": [
+          "A-3",
+          "D-7",
+          "F-11",
+          "G-3",
+          "G-7",
+          "G-27",
+          "Super Hasanzai",
+          "Gulistan",
+          "Masood",
+          "G-27 (NED connection)"
+        ],
+        "NIPA": [
+          "G-11",
+          "G-19",
+          "W-18",
+          "Shiraz",
+          "11-C",
+          "R-2"
+        ]
+      },
+      "sameRouteConflict": false,
+      "suggestion": "merge",
+      "approved": false
+    },
+    {
+      "baseKey": "petrol pump",
+      "variants": [
+        "Petrol Pump",
+        "Petrol Pump Chorangi"
+      ],
+      "routeCodes": {
+        "Petrol Pump": [
+          "A-3",
+          "A-25",
+          "D-1",
+          "D-11",
+          "W-22",
+          "X-10",
+          "X-23",
+          "7 Star"
+        ],
+        "Petrol Pump Chorangi": [
+          "Bilal"
+        ]
+      },
+      "sameRouteConflict": false,
+      "suggestion": "merge",
+      "approved": false
+    },
+    {
+      "baseKey": "habib bank",
+      "variants": [
+        "Habib Bank",
+        "Habib Bank Chorangi"
+      ],
+      "routeCodes": {
+        "Habib Bank": [
+          "A-3",
+          "A-25",
+          "D-1",
+          "D-11",
+          "G-19",
+          "N-5",
+          "X-10",
+          "X-23",
+          "Z-2",
+          "Z-18",
+          "Mashriq",
+          "7 Star",
+          "MashAllah",
+          "7-C",
+          "20",
+          "Bilal"
+        ],
+        "Habib Bank Chorangi": [
+          "New Afridi"
+        ]
+      },
+      "sameRouteConflict": false,
+      "suggestion": "merge",
+      "approved": false
+    },
+    {
+      "baseKey": "sher shah",
+      "variants": [
+        "Sher Shah",
+        "Sher Shah Chowk"
+      ],
+      "routeCodes": {
+        "Sher Shah": [
+          "A-3",
+          "G-3",
+          "G-7",
+          "N-4",
+          "N-5",
+          "7-C",
+          "R-8"
+        ],
+        "Sher Shah Chowk": [
+          "New Afridi"
+        ]
+      },
+      "sameRouteConflict": false,
+      "suggestion": "merge",
+      "approved": false
+    },
+    {
+      "baseKey": "gulbai",
+      "variants": [
+        "Gulbai",
+        "Gulbai Chowk"
+      ],
+      "routeCodes": {
+        "Gulbai Chowk": [
+          "A-3",
+          "Z-18"
+        ],
+        "Gulbai": [
+          "G-3",
+          "G-7",
+          "N-4",
+          "N-5",
+          "X-8",
+          "Shiraz",
+          "Abdullah",
+          "AL-Qadri",
+          "Marwat",
+          "Ilyas",
+          "R-5",
+          "R-8",
+          "R-13",
+          "Imran"
+        ]
+      },
+      "sameRouteConflict": false,
+      "suggestion": "merge",
+      "approved": false
+    },
+    {
+      "baseKey": "sohrab goth",
+      "variants": [
+        "Sohrab Goth",
+        "Sohrab Goth Chorangi"
+      ],
+      "routeCodes": {
+        "Sohrab Goth": [
+          "A-25",
+          "D-7",
+          "G-17",
+          "G-27",
+          "W-11",
+          "W-18",
+          "Super Hasanzai",
+          "4-L",
+          "4-Q",
+          "R-2",
+          "R-4",
+          "R-14",
+          "EV-4",
+          "EV-5"
+        ],
+        "Sohrab Goth Chorangi": [
+          "Masood"
+        ]
+      },
+      "sameRouteConflict": false,
+      "suggestion": "merge",
+      "approved": false
+    },
+    {
+      "baseKey": "defence",
+      "variants": [
+        "Defence",
+        "Defence Mor"
+      ],
+      "routeCodes": {
+        "Defence Mor": [
+          "C-1",
+          "F-11",
+          "H",
+          "N-4",
+          "N-5",
+          "SL",
+          "W-22",
+          "Mashriq",
+          "Abdullah",
+          "Marwat",
+          "R-12"
+        ],
+        "Defence": [
+          "Ilyas"
+        ]
+      },
+      "sameRouteConflict": false,
+      "suggestion": "merge",
+      "approved": false
+    },
+    {
+      "baseKey": "bhains colony",
+      "variants": [
+        "Bhains Colony",
+        "Bhains Colony Mor"
+      ],
+      "routeCodes": {
+        "Bhains Colony Mor": [
+          "51 (Thatta)",
+          "R-9"
+        ],
+        "Bhains Colony": [
+          "New Afridi",
+          "Masood"
+        ]
+      },
+      "sameRouteConflict": false,
+      "suggestion": "merge",
+      "approved": false
+    },
+    {
+      "baseKey": "drigh road",
+      "variants": [
+        "Drigh Road",
+        "Drigh Road Station",
+        "Drigh Road Stop"
+      ],
+      "routeCodes": {
+        "Drigh Road": [
+          "D-1",
+          "D-7",
+          "D-11",
+          "W-18",
+          "16",
+          "Muslim",
+          "7 Star",
+          "AL-Qadri",
+          "9-C",
+          "Marwat",
+          "Imran"
+        ],
+        "Drigh Road Stop": [
+          "51 (Thatta)",
+          "55"
+        ],
+        "Drigh Road Station": [
+          "R-1",
+          "R-2",
+          "R-9",
+          "EV-1",
+          "DD01"
+        ]
+      },
+      "sameRouteConflict": false,
+      "suggestion": "merge",
+      "approved": false
+    },
+    {
+      "baseKey": "karsaz",
+      "variants": [
+        "Karsaz",
+        "Karsaz Mor"
+      ],
+      "routeCodes": {
+        "Karsaz": [
+          "D-1",
+          "D-11",
+          "16",
+          "Muslim",
+          "7 Star",
+          "9-C",
+          "R-1",
+          "R-3",
+          "R-9",
+          "EV-1",
+          "DD01",
+          "Imran"
+        ],
+        "Karsaz Mor": [
+          "Marwat"
+        ]
+      },
+      "sameRouteConflict": false,
+      "suggestion": "merge",
+      "approved": false
+    },
+    {
+      "baseKey": "frontier",
+      "variants": [
+        "Frontier",
+        "Frontier Mor"
+      ],
+      "routeCodes": {
+        "Frontier Mor": [
+          "D-1",
+          "G-11"
+        ],
+        "Frontier": [
+          "X-23"
+        ]
+      },
+      "sameRouteConflict": false,
+      "suggestion": "merge",
+      "approved": false
+    },
+    {
+      "baseKey": "baldia",
+      "variants": [
+        "Baldia",
+        "Baldia Bridge"
+      ],
+      "routeCodes": {
+        "Baldia": [
+          "D-1",
+          "R-8"
+        ],
+        "Baldia Bridge": [
+          "New Afridi"
+        ]
+      },
+      "sameRouteConflict": false,
+      "suggestion": "merge",
+      "approved": false
+    },
+    {
+      "baseKey": "johar",
+      "variants": [
+        "Johar Chorangi",
+        "Johar Mor"
+      ],
+      "routeCodes": {
+        "Johar Mor": [
+          "D-7",
+          "G-19",
+          "Gulistan",
+          "R-2",
+          "EV-3"
+        ],
+        "Johar Chorangi": [
+          "G-11",
+          "G-19",
+          "G-27",
+          "Gulistan",
+          "EV-3"
+        ]
+      },
+      "sameRouteConflict": true,
+      "suggestion": "keep_separate",
+      "approved": false
+    },
+    {
+      "baseKey": "new town",
+      "variants": [
+        "New Town",
+        "New Town Chowk"
+      ],
+      "routeCodes": {
+        "New Town": [
+          "G-3",
+          "G-7",
+          "Gulistan"
+        ],
+        "New Town Chowk": [
+          "51 (Thatta)",
+          "55"
+        ]
+      },
+      "sameRouteConflict": false,
+      "suggestion": "merge",
+      "approved": false
+    },
+    {
+      "baseKey": "numaish",
+      "variants": [
+        "Numaish",
+        "Numaish Chorangi"
+      ],
+      "routeCodes": {
+        "Numaish": [
+          "G-3",
+          "G-7",
+          "W-11",
+          "X-10",
+          "Shiraz",
+          "4-L",
+          "4-Q",
+          "11-C",
+          "51 (Thatta)",
+          "55",
+          "Marwat",
+          "Gulistan",
+          "Khan",
+          "R-4",
+          "R-14",
+          "EV-3",
+          "Imran"
+        ],
+        "Numaish Chorangi": [
+          "R-10"
+        ]
+      },
+      "sameRouteConflict": false,
+      "suggestion": "merge",
+      "approved": false
+    },
+    {
+      "baseKey": "gulshan ghazi",
+      "variants": [
+        "Gulshan Ghazi",
+        "Gulshan Ghazi Mor"
+      ],
+      "routeCodes": {
+        "Gulshan Ghazi": [
+          "G-7",
+          "Z-2",
+          "Z-18"
+        ],
+        "Gulshan Ghazi Mor": [
+          "Abdullah"
+        ]
+      },
+      "sameRouteConflict": false,
+      "suggestion": "merge",
+      "approved": false
+    },
+    {
+      "baseKey": "abdullah college",
+      "variants": [
+        "Abdullah College",
+        "Abdullah College Station"
+      ],
+      "routeCodes": {
+        "Abdullah College": [
+          "G-11",
+          "G-17",
+          "G-27",
+          "W-22",
+          "W-25",
+          "W-55"
+        ],
+        "Abdullah College Station": [
+          "Orange Line"
+        ]
+      },
+      "sameRouteConflict": false,
+      "suggestion": "merge",
+      "approved": false
+    },
+    {
+      "baseKey": "board office",
+      "variants": [
+        "Board Office",
+        "Board Office Station"
+      ],
+      "routeCodes": {
+        "Board Office": [
+          "G-11",
+          "G-17",
+          "G-27",
+          "W-22",
+          "W-25",
+          "W-55",
+          "Khan",
+          "R-3"
+        ],
+        "Board Office Station": [
+          "Green Line",
+          "Orange Line"
+        ]
+      },
+      "sameRouteConflict": false,
+      "suggestion": "merge",
+      "approved": false
+    },
+    {
+      "baseKey": "kda",
+      "variants": [
+        "KDA",
+        "KDA Chorangi"
+      ],
+      "routeCodes": {
+        "KDA": [
+          "G-11",
+          "G-27",
+          "W-55"
+        ],
+        "KDA Chorangi": [
+          "R-3"
+        ]
+      },
+      "sameRouteConflict": false,
+      "suggestion": "merge",
+      "approved": false
+    },
+    {
+      "baseKey": "nagan",
+      "variants": [
+        "Nagan Chorangi",
+        "Nagan Chorangi Station"
+      ],
+      "routeCodes": {
+        "Nagan Chorangi": [
+          "G-17",
+          "W-18",
+          "W-25",
+          "W-55",
+          "Masood",
+          "Khan",
+          "R-2",
+          "R-3",
+          "R-4"
+        ],
+        "Nagan Chorangi Station": [
+          "Green Line",
+          "Orange Line"
+        ]
+      },
+      "sameRouteConflict": false,
+      "suggestion": "merge",
+      "approved": false
+    },
+    {
+      "baseKey": "golimar",
+      "variants": [
+        "Golimar",
+        "Golimar Chorangi"
+      ],
+      "routeCodes": {
+        "Golimar": [
+          "G-19",
+          "7-C",
+          "R-6"
+        ],
+        "Golimar Chorangi": [
+          "Khan"
+        ]
+      },
+      "sameRouteConflict": false,
+      "suggestion": "merge",
+      "approved": false
+    },
+    {
+      "baseKey": "cantt",
+      "variants": [
+        "Cantt Mor",
+        "Cantt Station"
+      ],
+      "routeCodes": {
+        "Cantt Station": [
+          "N-5",
+          "X-10",
+          "Z-2",
+          "Muslim",
+          "9-C",
+          "20"
+        ],
+        "Cantt Mor": [
+          "SL"
+        ]
+      },
+      "sameRouteConflict": false,
+      "suggestion": "merge",
+      "approved": false
+    },
+    {
+      "baseKey": "5 number",
+      "variants": [
+        "5 Number",
+        "5 Number Stop"
+      ],
+      "routeCodes": {
+        "5 Number Stop": [
+          "W-11"
+        ],
+        "5 Number": [
+          "W-25"
+        ]
+      },
+      "sameRouteConflict": false,
+      "suggestion": "merge",
+      "approved": false
+    },
+    {
+      "baseKey": "up",
+      "variants": [
+        "UP Mor",
+        "UP Mor Station"
+      ],
+      "routeCodes": {
+        "UP Mor": [
+          "W-18",
+          "W-25",
+          "W-55",
+          "Khan",
+          "R-2",
+          "R-3",
+          "R-4"
+        ],
+        "UP Mor Station": [
+          "Green Line"
+        ]
+      },
+      "sameRouteConflict": false,
+      "suggestion": "merge",
+      "approved": false
+    },
+    {
+      "baseKey": "nishan e haider",
+      "variants": [
+        "Nishan-e-Haider",
+        "Nishan-e-Haider Chorangi Station"
+      ],
+      "routeCodes": {
+        "Nishan-e-Haider": [
+          "W-25",
+          "Z-18"
+        ],
+        "Nishan-e-Haider Chorangi Station": [
+          "Orange Line"
+        ]
+      },
+      "sameRouteConflict": false,
+      "suggestion": "merge",
+      "approved": false
+    },
+    {
+      "baseKey": "power house",
+      "variants": [
+        "Power House",
+        "Power House Chorangi",
+        "Power House Chorangi Station"
+      ],
+      "routeCodes": {
+        "Power House": [
+          "W-55",
+          "R-2",
+          "R-3",
+          "R-4"
+        ],
+        "Power House Chorangi": [
+          "Masood",
+          "Khan"
+        ],
+        "Power House Chorangi Station": [
+          "Green Line"
+        ]
+      },
+      "sameRouteConflict": false,
+      "suggestion": "merge",
+      "approved": false
+    },
+    {
+      "baseKey": "2 minute",
+      "variants": [
+        "2 Minute",
+        "2 Minute Chorangi",
+        "2 Minute Chorangi Station"
+      ],
+      "routeCodes": {
+        "2 Minute": [
+          "W-55"
+        ],
+        "2 Minute Chorangi": [
+          "Masood",
+          "Khan"
+        ],
+        "2 Minute Chorangi Station": [
+          "Green Line"
+        ]
+      },
+      "sameRouteConflict": false,
+      "suggestion": "merge",
+      "approved": false
+    },
+    {
+      "baseKey": "surjani kda",
+      "variants": [
+        "Surjani KDA",
+        "Surjani KDA Chorangi"
+      ],
+      "routeCodes": {
+        "Surjani KDA": [
+          "W-55",
+          "Khan"
+        ],
+        "Surjani KDA Chorangi": [
+          "Masood"
+        ]
+      },
+      "sameRouteConflict": false,
+      "suggestion": "merge",
+      "approved": false
+    },
+    {
+      "baseKey": "baloch colony",
+      "variants": [
+        "Baloch Colony",
+        "Baloch Colony Pull"
+      ],
+      "routeCodes": {
+        "Baloch Colony": [
+          "16",
+          "9-C",
+          "Bilal",
+          "R-6",
+          "Imran"
+        ],
+        "Baloch Colony Pull": [
+          "Marwat"
+        ]
+      },
+      "sameRouteConflict": false,
+      "suggestion": "merge",
+      "approved": false
+    },
+    {
+      "baseKey": "lasbela",
+      "variants": [
+        "Lasbela",
+        "Lasbela Chowk Station"
+      ],
+      "routeCodes": {
+        "Lasbela": [
+          "AL-Qadri",
+          "Khan"
+        ],
+        "Lasbela Chowk Station": [
+          "Green Line"
+        ]
+      },
+      "sameRouteConflict": false,
+      "suggestion": "merge",
+      "approved": false
+    },
+    {
+      "baseKey": "abdullah",
+      "variants": [
+        "Abdullah Chowk",
+        "Abdullah Chowk Station"
+      ],
+      "routeCodes": {
+        "Abdullah Chowk": [
+          "Khan"
+        ],
+        "Abdullah Chowk Station": [
+          "Green Line"
+        ]
+      },
+      "sameRouteConflict": false,
+      "suggestion": "merge",
+      "approved": false
+    },
+    {
+      "baseKey": "five star",
+      "variants": [
+        "Five Star Chorangi",
+        "Five Star Chorangi Station"
+      ],
+      "routeCodes": {
+        "Five Star Chorangi": [
+          "Khan"
+        ],
+        "Five Star Chorangi Station": [
+          "Green Line",
+          "Orange Line"
+        ]
+      },
+      "sameRouteConflict": false,
+      "suggestion": "merge",
+      "approved": false
+    },
+    {
+      "baseKey": "hyderi",
+      "variants": [
+        "Hyderi",
+        "Hyderi Station"
+      ],
+      "routeCodes": {
+        "Hyderi": [
+          "Khan"
+        ],
+        "Hyderi Station": [
+          "Green Line",
+          "Orange Line"
+        ]
+      },
+      "sameRouteConflict": false,
+      "suggestion": "merge",
+      "approved": false
+    },
+    {
+      "baseKey": "saudabad",
+      "variants": [
+        "Saudabad",
+        "Saudabad Chorangi"
+      ],
+      "routeCodes": {
+        "Saudabad": [
+          "R-1"
+        ],
+        "Saudabad Chorangi": [
+          "R-12"
+        ]
+      },
+      "sameRouteConflict": false,
+      "suggestion": "merge",
+      "approved": false
+    },
+    {
+      "baseKey": "model colony",
+      "variants": [
+        "Model Colony",
+        "Model Colony Mor"
+      ],
+      "routeCodes": {
+        "Model Colony Mor": [
+          "EV-1"
+        ],
+        "Model Colony": [
+          "DD01",
+          "Imran"
+        ]
+      },
+      "sameRouteConflict": false,
+      "suggestion": "merge",
+      "approved": false
+    }
+  ]
+}

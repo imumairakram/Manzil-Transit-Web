@@ -1,0 +1,46 @@
+{
+  "name": "manzil-karachi-transit",
+  "version": "1.0.0",
+  "description": "Karachi Public Transport & Bus Routes API & Directory",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "db:backup": "node scripts/backup-db.js",
+    "db:validate": "node scripts/validate-data.js",
+    "db:migrate": "node scripts/migrate.js",
+    "db:indexes": "node scripts/ensure-indexes.js",
+    "test": "jest --runInBand"
+  },
+  "keywords": [
+    "karachi",
+    "bus",
+    "transit",
+    "peoples-bus-service",
+    "red-bus",
+    "brt",
+    "routes",
+    "mongodb"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "compression": "^1.8.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-mongo-sanitize": "^2.2.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "mongodb": "^6.22.0",
+    "mongoose": "^9.13.2",
+    "pino-http": "^11.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "jest": "^30.5.2",
+    "mongodb-memory-server": "^11.4.0",
+    "nodemon": "^3.1.14",
+    "supertest": "^7.3.2"
+  }
+}

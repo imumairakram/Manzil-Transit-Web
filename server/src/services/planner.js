@@ -1,0 +1,206 @@
+const Stop = require('../models/Stop');
+const Route = require('../models/Route');
+const { normalize } = require('../utils/normalize');
+const { createError } = require('../middleware/errorHandler');
+
+async function resolveStop(query, fieldName) {
+  const raw = String(query || '').trim();
+  if (!raw) {
+    throw createError(400, 'VALIDATION_ERROR', `Missing required parameter: ${fieldName}`);
+  }
+
+  // 1. Exact slug
+  const bySlug = await Stop.findOne({ slug: raw.toLowerCase(), isActive: true }).lean();
+  if (bySlug) return bySlug;
+
+  // 2. Exact normalized name
+  const norm = normalize(raw);
+  const byNorm = await Stop.find({ normalized: norm, isActive: true }).lean();
+  if (byNorm.length === 1) return byNorm[0];
+  if (byNorm.length > 1) {
+    throw createError(400, 'VALIDATION_ERROR', `Ambiguous stop for ${fieldName}`, {
+      field: fieldName,
+      candidates: byNorm.map((s) => ({ _id: s._id, slug: s.slug, name: s.name }))
+    });
+  }
+
+  // 3. Alias / searchTerms match
+  const byAlias = await Stop.find({
+    $or: [{ searchTerms: norm }, { aliases: new RegExp(`^${raw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }],
+    isActive: true
+  }).lean();
+
+  if (byAlias.length === 1) return byAlias[0];
+  if (byAlias.length > 1) {
+    throw createError(400, 'VALIDATION_ERROR', `Ambiguous stop for ${fieldName}`, {
+      field: fieldName,
+      candidates: byAlias.map((s) => ({ _id: s._id, slug: s.slug, name: s.name }))
+    });
+  }
+
+  throw createError(404, 'NOT_FOUND', `Stop not found for ${fieldName}: ${raw}`);
+}
+
+function evaluateRouteDirection(route, fromId, toId) {
+  const ids = (route.stopIds || []).map((id) => String(id));
+  const fromIdx = ids.indexOf(String(fromId));
+  const toIdx = ids.indexOf(String(toId));
+  if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return null;
+
+  if (fromIdx < toIdx) {
+    return {
+      direction: 'forward',
+      stopsBetween: toIdx - fromIdx,
+      boardAt: route.stops[fromIdx]?.name,
+      alightAt: route.stops[toIdx]?.name
+    };
+  }
+  if (route.isBidirectional && fromIdx > toIdx) {
+    return {
+      direction: 'reverse',
+      stopsBetween: fromIdx - toIdx,
+      boardAt: route.stops[fromIdx]?.name,
+      alightAt: route.stops[toIdx]?.name
+    };
+  }
+  return null;
+}
+
+function formatPlanEntry(route, evalResult, extra = {}) {
+  return {
+    route: {
+      _id: route._id,
+      code: route.code,
+      slug: route.slug,
+      category: route.category,
+      categoryName: route.categoryName,
+      categoryShort: route.categoryShort,
+      womenOnly: route.womenOnly,
+      isBidirectional: route.isBidirectional,
+      stopCount: route.stopCount
+    },
+    boardAt: evalResult.boardAt,
+    alightAt: evalResult.alightAt,
+    stopsBetween: evalResult.stopsBetween,
+    direction: evalResult.direction,
+    fare: route.fare,
+    ...extra
+  };
+}
+
+async function planJourney({ from, to, womenOnly = false, sort = 'stops' }) {
+  const fromStop = await resolveStop(from, 'from');
+  const toStop = await resolveStop(to, 'to');
+
+  if (String(fromStop._id) === String(toStop._id)) {
+    throw createError(400, 'VALIDATION_ERROR', 'Origin and destination stops must be different.');
+  }
+
+  const baseFilter = { isActive: true };
+  if (womenOnly) baseFilter.womenOnly = true;
+
+  // Direct routes
+  const directCandidates = await Route.find({
+    ...baseFilter,
+    stopIds: { $all: [fromStop._id, toStop._id] }
+  }).lean();
+
+  const results = [];
+  const directRouteIds = new Set();
+
+  for (const r of directCandidates) {
+    const ev = evaluateRouteDirection(r, fromStop._id, toStop._id);
+    if (ev) {
+      directRouteIds.add(String(r._id));
+      results.push(formatPlanEntry(r, ev));
+    }
+  }
+
+  const sortFn =
+    sort === 'fare'
+      ? (a, b) => (a.fare?.min || 0) - (b.fare?.min || 0) || a.stopsBetween - b.stopsBetween
+      : (a, b) => a.stopsBetween - b.stopsBetween || (a.fare?.min || 0) - (b.fare?.min || 0);
+
+  results.sort(sortFn);
+
+  // Secondary: viaRelatedStops
+  const fromRelatedIds = (fromStop.relatedStopIds || []).map((id) => String(id));
+  const toRelatedIds = (toStop.relatedStopIds || []).map((id) => String(id));
+  const viaRelatedStops = [];
+
+  if (fromRelatedIds.length > 0 || toRelatedIds.length > 0) {
+    const allFromIds = [fromStop._id, ...(fromStop.relatedStopIds || [])];
+    const allToIds = [toStop._id, ...(toStop.relatedStopIds || [])];
+
+    const relatedCandidates = await Route.find({
+      ...baseFilter,
+      stopIds: { $in: allFromIds }
+    }).lean();
+
+    const relatedStopsDocs = await Stop.find({
+      _id: { $in: [...(fromStop.relatedStopIds || []), ...(toStop.relatedStopIds || [])] }
+    }).lean();
+    const relatedNameMap = new Map(relatedStopsDocs.map((s) => [String(s._id), s.name]));
+
+    for (const r of relatedCandidates) {
+      if (directRouteIds.has(String(r._id))) continue;
+      const rIds = new Set((r.stopIds || []).map((id) => String(id)));
+
+      let matched = null;
+      let viaLabel = null;
+
+      for (const fId of allFromIds) {
+        if (!rIds.has(String(fId))) continue;
+        for (const tId of allToIds) {
+          if (!rIds.has(String(tId))) continue;
+          if (String(fId) === String(fromStop._id) && String(tId) === String(toStop._id)) continue;
+          const ev = evaluateRouteDirection(r, fId, tId);
+          if (ev) {
+            matched = ev;
+            const usedRelName =
+              String(fId) !== String(fromStop._id)
+                ? relatedNameMap.get(String(fId))
+                : relatedNameMap.get(String(tId));
+            viaLabel = usedRelName ? `via ${usedRelName}` : 'via related stop';
+            break;
+          }
+        }
+        if (matched) break;
+      }
+
+      if (matched) {
+        directRouteIds.add(String(r._id));
+        viaRelatedStops.push(formatPlanEntry(r, matched, { viaLabel }));
+      }
+    }
+
+    viaRelatedStops.sort(sortFn);
+  }
+
+  // Empty state suggestions
+  let suggestions = [];
+  if (results.length === 0) {
+    const sugIds = [...(fromStop.relatedStopIds || []), ...(toStop.relatedStopIds || [])].slice(0, 5);
+    if (sugIds.length > 0) {
+      const sugDocs = await Stop.find({ _id: { $in: sugIds } })
+        .select('slug name')
+        .lean();
+      suggestions = sugDocs;
+    }
+  }
+
+  return {
+    from: { _id: fromStop._id, slug: fromStop.slug, name: fromStop.name },
+    to: { _id: toStop._id, slug: toStop.slug, name: toStop.name },
+    count: results.length,
+    results,
+    viaRelatedStops,
+    ...(results.length === 0 ? { suggestions } : {})
+  };
+}
+
+module.exports = {
+  resolveStop,
+  evaluateRouteDirection,
+  planJourney
+};

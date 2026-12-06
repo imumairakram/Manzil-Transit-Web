@@ -73,3 +73,30 @@ Visit the app in your browser at `http://localhost:5000`.
 ## 📄 License
 ISC
 
+
+## API v1 Reference
+
+Base URL: `http://localhost:5000/api/v1`
+
+### Endpoints
+- `GET /api/v1/health` — Service & database health check
+- `GET /api/v1/categories` — List all transit categories (`?lang=ur` supported)
+- `GET /api/v1/routes` — List routes (`category`, `minFare`, `maxFare`, `womenOnly`, `sort=code|fare|stops`, `page`, `limit`)
+- `GET /api/v1/routes/:slug` — Get full route details by slug
+- `GET /api/v1/stops` — List all stops (`?lang=ur` supported)
+- `GET /api/v1/stops/autocomplete?q=...` — Stop autocomplete (`q >= 2` chars, `limit`, `lang=ur`)
+- `GET /api/v1/stops/:slug` — Get stop details and all routes passing through
+- `GET /api/v1/plan?from=...&to=...` — Journey planner (`womenOnly`, `sort=fare|stops`)
+- `GET /api/v1/search?q=...` — Global search across stops, routes, and categories
+
+### Curl Examples
+```bash
+# 1. Plan a journey
+curl "http://localhost:5000/api/v1/plan?from=NIPA%20Chorangi&to=Tower"
+
+# 2. Autocomplete stops
+curl "http://localhost:5000/api/v1/stops/autocomplete?q=nip&limit=8"
+
+# 3. Filter women-only routes
+curl "http://localhost:5000/api/v1/routes?womenOnly=true&sort=fare"
+```
