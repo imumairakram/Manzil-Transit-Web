@@ -48,7 +48,10 @@
   },
   "footer": {
     "disclaimer": "Route details and fares may change. For public information only.",
-    "copyright": "© {year} Manzil Karachi Transit. All rights reserved."
+    "copyright": "© {year} Manzil Karachi Transit. All rights reserved.",
+    "privacy": "Privacy",
+    "disclaimerLink": "Disclaimer",
+    "reportIssue": "Report incorrect info"
   },
   "placeholder": {
     "comingSoon": "Coming soon",
@@ -126,5 +129,48 @@
     "searchRoutesGroup": "Routes",
     "searchCategoriesGroup": "Categories",
     "closeSearch": "Close search"
+  },
+  "saved": {
+    "title": "Saved Buses & Trips",
+    "subtitle": "Saved on this browser only. No account required.",
+    "save": "Save",
+    "saved": "Saved",
+    "toastSaved": "Saved on this browser",
+    "toastRemoved": "Removed",
+    "storageError": "Could not save in this browser (storage blocked or full).",
+    "emptyTitle": "You have no saved routes or trips yet.",
+    "unavailable": "This route is no longer available",
+    "remove": "Remove",
+    "viewRoute": "View route",
+    "runTrip": "View trip"
+  },
+  "areas": {
+    "title": "Karachi Bus Stops & Areas",
+    "subtitle": "Browse all mapped stops and see which buses pass through.",
+    "filterPlaceholder": "Filter stops by name...",
+    "routesPassThrough": "{count} routes pass through",
+    "aliases": "Also known as",
+    "planFrom": "Plan trip from here",
+    "planTo": "Plan trip to here",
+    "backToAreas": "All Areas"
+  },
+  "static": {
+    "skipToContent": "Skip to main content",
+    "aboutTitle": "About Manzil",
+    "aboutBody": "Manzil is a community-maintained public transit directory for Karachi. Our goal is to make bus routes, stops, and estimated fares easy to search in both English and Urdu.",
+    "contactTitle": "Contact Us",
+    "contactBody": "Have a route correction or feedback? Reach out using the channels below.",
+    "emailLabel": "Email",
+    "whatsappLabel": "WhatsApp",
+    "reportLabel": "Report incorrect route info",
+    "faresTitle": "Estimated Bus Fares",
+    "faresSubtitle": "All fares are estimates compiled from public information and may vary by distance.",
+    "colCategory": "Category",
+    "colFare": "Estimated Fare (PKR)",
+    "colRoutes": "Routes",
+    "privacyTitle": "Privacy Policy",
+    "privacyBody": "Manzil does not require accounts and does not set tracking cookies. Your saved routes and trips are stored only in your browser's localStorage. Your language preference (English or Urdu) is stored in a functional cookie.",
+    "disclaimerTitle": "Route Disclaimer",
+    "disclaimerBody": "Route details and fares are estimates compiled from public information and community contributions and may change without notice. Please confirm the exact route and fare with the conductor or operator."
   }
 }

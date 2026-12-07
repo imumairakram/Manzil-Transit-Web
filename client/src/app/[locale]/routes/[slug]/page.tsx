@@ -8,10 +8,19 @@ import { getAllRouteSlugs, getCategories, getRouteBySlug } from '@/lib/api';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { SaveButton } from '@/components/saved/SaveButton';
+import { siteConfig } from '@/lib/site';
 
 export const revalidate = 3600;
 export const dynamicParams = true;
-const AREA_PAGES_ENABLED = false;
+const AREA_PAGES_ENABLED = true;
+
+function toStopSlug(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
 
 export async function generateStaticParams() {
   const slugs = await getAllRouteSlugs();
@@ -125,13 +134,21 @@ export default async function RouteDetailPage({
           </span>
         </div>
 
-        <div>
+        <div className="flex flex-wrap items-center gap-3">
           <Link href="/plan">
             <Button type="button">
               <Navigation className="h-4 w-4" aria-hidden="true" />
               <span>{t('planWithRoute')}</span>
             </Button>
           </Link>
+          <SaveButton
+            item={{
+              id: `route:${route.slug}`,
+              type: 'route',
+              slug: route.slug,
+              label: `${route.code} (${route.origin.name} → ${route.destination.name})`
+            }}
+          />
         </div>
       </Card>
 
@@ -150,7 +167,7 @@ export default async function RouteDetailPage({
                   }`}
                 />
                 {AREA_PAGES_ENABLED ? (
-                  <Link href={`/areas/${stop.stopId}`} className={`text-sm hover:underline ${isEdge ? 'font-bold text-[var(--color-text)]' : 'text-[var(--color-text)]'}`}>
+                  <Link href={`/areas/${toStopSlug(stop.name)}`} className={`text-sm hover:underline ${isEdge ? 'font-bold text-[var(--color-text)]' : 'text-[var(--color-text)]'}`}>
                     {stop.name}
                   </Link>
                 ) : (
@@ -164,7 +181,15 @@ export default async function RouteDetailPage({
         </ol>
       </Card>
 
-      <p className="text-xs text-[var(--color-muted)]">{tFooter('disclaimer')}</p>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--color-muted)]">
+        <p>{tFooter('disclaimer')}</p>
+        <a
+          href={siteConfig.reportIssueUrl}
+          className="font-medium text-[var(--color-primary)] hover:underline"
+        >
+          {tFooter('reportIssue')}
+        </a>
+      </div>
     </div>
   );
 }

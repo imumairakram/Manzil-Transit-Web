@@ -1,4 +1,4 @@
-import type { CategoriesResponse, RouteItem, RoutesResponse, StopsResponse } from '@/types/transit';
+import type { CategoriesResponse, RouteItem, RoutesResponse, StopDetail, StopsResponse } from '@/types/transit';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000/api/v1';
 
@@ -56,6 +56,15 @@ export async function getAllRouteSlugs(): Promise<string[]> {
 export async function getAllCategoryKeys(): Promise<string[]> {
   const res = await getCategories('en');
   return (res?.categories ?? []).map((c) => c.key);
+}
+
+export async function getStopBySlug(slug: string, lang: 'en' | 'ur' = 'en'): Promise<StopDetail | null> {
+  return apiFetch<StopDetail>(`/stops/${encodeURIComponent(slug)}?lang=${lang}`, 3600);
+}
+
+export async function getTopStopSlugs(limit = 100): Promise<string[]> {
+  const res = await getStopsSummary('en');
+  return (res?.stops ?? []).slice(0, limit).map((s) => s.slug);
 }
 
 export async function getStopsSummary(lang: 'en' | 'ur' = 'en'): Promise<StopsResponse | null> {

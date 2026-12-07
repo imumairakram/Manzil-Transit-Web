@@ -75,7 +75,7 @@ export function GlobalSearch({
             id: s._id,
             label: s.displayName || s.name,
             sublabel: t('searchStopsGroup'),
-            href: `/plan?from=${encodeURIComponent(s.slug)}`
+            href: `/areas/${encodeURIComponent(s.slug)}`
           });
         }
         for (const r of data.routes || []) {

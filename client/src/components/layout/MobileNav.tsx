@@ -1,13 +1,25 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Home, Navigation, Bus, Bookmark } from 'lucide-react';
 import { Link, usePathname } from '@/i18n/routing';
+import { getSavedItems, subscribeSaved } from '@/lib/saved';
 
 export function MobileNav() {
   const t = useTranslations('nav');
   const pathname = usePathname();
+  const [savedCount, setSavedCount] = useState(0);
+
+  useEffect(() => {
+    const sync = () => setSavedCount(getSavedItems().length);
+    const timer = setTimeout(sync, 0);
+    const unsub = subscribeSaved(sync);
+    return () => {
+      clearTimeout(timer);
+      unsub();
+    };
+  }, []);
 
   const tabs = [
     { href: '/', label: t('home'), icon: Home },
@@ -29,11 +41,14 @@ export function MobileNav() {
             <Link
               key={tab.href}
               href={tab.href}
-              className={`flex min-h-[56px] flex-col items-center justify-center gap-1 text-xs font-medium ${
+              className={`relative flex min-h-[56px] flex-col items-center justify-center gap-1 text-xs font-medium ${
                 active ? 'text-[var(--color-primary)]' : 'text-[var(--color-muted)]'
               }`}
             >
               <Icon className="h-5 w-5" aria-hidden="true" />
+              {tab.href === '/saved' && savedCount > 0 && (
+                <span className="absolute end-6 top-2 h-2 w-2 rounded-full bg-[var(--color-primary)]" />
+              )}
               <span>{tab.label}</span>
             </Link>
           );

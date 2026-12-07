@@ -10,6 +10,7 @@ import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { SaveButton } from '@/components/saved/SaveButton';
 import type { PlanResponse, PlanResultEntry } from '@/types/transit';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000/api/v1';
@@ -160,12 +161,22 @@ export function PlannerClient() {
           </div>
         </div>
 
-        <div>
+        <div className="flex flex-wrap items-center gap-2">
           <Link href={`/routes/${entry.route.slug}`}>
             <Button variant="secondary" type="button">
               {t('viewRoute')}
             </Button>
           </Link>
+          <SaveButton
+            item={{
+              id: `trip:${entry.boardAt}:${entry.alightAt}:${entry.route.slug}`,
+              type: 'trip',
+              from: entry.boardAt,
+              to: entry.alightAt,
+              routeSlug: entry.route.slug,
+              label: `${entry.route.code}: ${entry.boardAt} → ${entry.alightAt}`
+            }}
+          />
         </div>
       </Card>
     );

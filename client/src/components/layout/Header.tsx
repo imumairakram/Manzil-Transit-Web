@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
-import { Search, Bus, X } from 'lucide-react';
+import { Search, Bus, X, Bookmark } from 'lucide-react';
 import { Link, usePathname } from '@/i18n/routing';
 import { GlobalSearch } from '@/components/search/GlobalSearch';
+import { getSavedItems, subscribeSaved } from '@/lib/saved';
 
 export function Header() {
   const t = useTranslations('nav');
@@ -14,6 +15,17 @@ export function Header() {
   const pathname = usePathname();
   const targetLocale = locale === 'en' ? 'ur' : 'en';
   const [searchOpen, setSearchOpen] = useState(false);
+  const [savedCount, setSavedCount] = useState(0);
+
+  useEffect(() => {
+    const sync = () => setSavedCount(getSavedItems().length);
+    const timer = setTimeout(sync, 0);
+    const unsub = subscribeSaved(sync);
+    return () => {
+      clearTimeout(timer);
+      unsub();
+    };
+  }, []);
 
   const navItems = [
     { href: '/', label: t('home') },
@@ -56,6 +68,16 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <Link
+            href="/saved"
+            aria-label={t('saved')}
+            className="relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[12px] border border-[var(--color-border)] text-[var(--color-text)] hover:bg-slate-100"
+          >
+            <Bookmark className="h-5 w-5" aria-hidden="true" />
+            {savedCount > 0 && (
+              <span className="absolute end-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-[var(--color-primary)]" />
+            )}
+          </Link>
           <button
             type="button"
             aria-label={t('searchLabel')}

@@ -118,6 +118,29 @@ export interface PlanResponse {
   suggestions?: { _id: string; slug: string; name: string }[];
 }
 
+export interface StopDetail {
+  _id: string;
+  slug: string;
+  name: string;
+  nameUr: string | null;
+  displayName?: string;
+  aliases: string[];
+  routeCount: number;
+  routes: {
+    _id: string;
+    code: string;
+    slug: string;
+    category: string;
+    categoryName: string;
+    categoryShort: string | null;
+    fare: FareRange;
+    origin: { stopId: string; name: string };
+    destination: { stopId: string; name: string };
+    stopCount: number;
+    womenOnly: boolean;
+  }[];
+}
+
 export interface SearchResponse {
   query: string;
   stops: { _id: string; slug: string; name: string; displayName?: string; routeCount: number }[];

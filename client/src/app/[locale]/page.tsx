@@ -73,8 +73,25 @@ export default async function HomePage({
     grouped.set(c.group, list);
   }
 
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'Manzil منزل',
+    url: siteUrl,
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: `${siteUrl}/plan?from={search_term_string}`,
+      'query-input': 'required name=search_term_string'
+    }
+  };
+
   return (
     <div className="mx-auto max-w-6xl space-y-12 px-4 py-8 md:py-12">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {/* Hero Section */}
       <section className="rounded-[16px] bg-gradient-to-br from-teal-900 via-teal-800 to-teal-700 px-6 py-10 text-white shadow-sm md:px-10 md:py-14">
         <div className="max-w-2xl space-y-4">
