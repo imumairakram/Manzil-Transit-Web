@@ -31,6 +31,8 @@ export function GlobalSearch({
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(false);
+  const [retryTick, setRetryTick] = useState(0);
   const [flatItems, setFlatItems] = useState<FlatItem[]>([]);
   const [activeIndex, setActiveIndex] = useState(-1);
   const abortRef = useRef<AbortController | null>(null);
@@ -55,6 +57,7 @@ export function GlobalSearch({
       const controller = new AbortController();
       abortRef.current = controller;
       setLoading(true);
+      setError(false);
 
       try {
         const res = await fetch(
@@ -99,14 +102,17 @@ export function GlobalSearch({
         setFlatItems(combined);
         setActiveIndex(-1);
       } catch (err) {
-        if ((err as Error).name !== 'AbortError') setFlatItems([]);
+        if ((err as Error).name !== 'AbortError') {
+          setFlatItems([]);
+          setError(true);
+        }
       } finally {
         setLoading(false);
       }
     }, 200);
 
     return () => clearTimeout(timer);
-  }, [query, locale, t]);
+  }, [query, locale, t, retryTick]);
 
   function navigateTo(item: FlatItem) {
     setOpen(false);
@@ -180,6 +186,20 @@ export function GlobalSearch({
         >
           {loading ? (
             <li className="px-4 py-3 text-sm text-[var(--color-muted)]">{t('loading')}</li>
+          ) : error ? (
+            <li className="flex items-center justify-between gap-2 px-4 py-3 text-sm text-[var(--color-danger)]">
+              <span>{t('loadSuggestionsError')}</span>
+              <button
+                type="button"
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  setRetryTick((n) => n + 1);
+                }}
+                className="font-semibold text-[var(--color-primary)] underline"
+              >
+                {t('retry')}
+              </button>
+            </li>
           ) : flatItems.length === 0 ? (
             <li className="px-4 py-3 text-sm text-[var(--color-muted)]">{t('noStopFound')}</li>
           ) : (

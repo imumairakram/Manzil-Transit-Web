@@ -119,6 +119,7 @@
     "errorTitle": "Could not load trip results.",
     "retry": "Retry",
     "noStopFound": "No stop found - try another spelling",
+    "loadSuggestionsError": "Couldn't load suggestions.",
     "loading": "Searching...",
     "clear": "Clear",
     "searchStopsGroup": "Stops",

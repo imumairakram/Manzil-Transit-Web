@@ -46,6 +46,8 @@ export function StopCombobox({
 
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(false);
+  const [retryTick, setRetryTick] = useState(0);
   const [items, setItems] = useState<AutocompleteStop[]>([]);
   const [activeIndex, setActiveIndex] = useState(-1);
   const abortRef = useRef<AbortController | null>(null);
@@ -70,6 +72,7 @@ export function StopCombobox({
       const controller = new AbortController();
       abortRef.current = controller;
       setLoading(true);
+      setError(false);
       try {
         const res = await fetch(
           `${API_BASE}/stops/autocomplete?q=${encodeURIComponent(q)}&limit=8&lang=${locale}`,
@@ -77,11 +80,12 @@ export function StopCombobox({
         );
         if (!res.ok) throw new Error('Autocomplete failed');
         const data = await res.json();
-        setItems(data.stops || []);
+        setItems(data.stops || data.suggestions || []);
         setActiveIndex(-1);
       } catch (err) {
         if ((err as Error).name !== 'AbortError') {
           setItems([]);
+          setError(true);
         }
       } finally {
         setLoading(false);
@@ -89,7 +93,7 @@ export function StopCombobox({
     }, 200);
 
     return () => clearTimeout(timer);
-  }, [value, locale]);
+  }, [value, locale, retryTick]);
 
   function handleSelect(stop: AutocompleteStop) {
     onChange(stop.displayName || stop.name);
@@ -185,6 +189,20 @@ export function StopCombobox({
         >
           {loading ? (
             <li className="px-4 py-3 text-sm text-[var(--color-muted)]">{t('loading')}</li>
+          ) : error ? (
+            <li className="flex items-center justify-between gap-2 px-4 py-3 text-sm text-[var(--color-danger)]">
+              <span>{t('loadSuggestionsError')}</span>
+              <button
+                type="button"
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  setRetryTick((n) => n + 1);
+                }}
+                className="font-semibold text-[var(--color-primary)] underline"
+              >
+                {t('retry')}
+              </button>
+            </li>
           ) : items.length === 0 ? (
             <li className="px-4 py-3 text-sm text-[var(--color-muted)]">{t('noStopFound')}</li>
           ) : (
