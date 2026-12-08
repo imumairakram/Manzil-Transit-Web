@@ -26,13 +26,11 @@ async function startServer() {
     console.error('MongoDB connection failed:', err.message);
   }
 
-  app.listen(PORT, () => {
-    console.log(`Manzil API server running on http://localhost:${PORT}`);
-  });
+
   const { startKeepAlive } = require('./utils/keepAlive');
   // ...
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`API listening on ${PORT}`);
+    console.log(`Manzil API Server is listening on ${PORT}`);
     startKeepAlive();
   });
 }
