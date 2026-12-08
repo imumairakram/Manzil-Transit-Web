@@ -55,11 +55,10 @@ export function Header() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`inline-flex min-h-[44px] items-center rounded-[12px] px-3 py-2 text-sm font-medium transition-colors ${
-                  active
+                className={`inline-flex min-h-[44px] items-center rounded-[12px] px-3 py-2 text-sm font-medium transition-colors ${active
                     ? 'bg-teal-50 text-[var(--color-primary)]'
                     : 'text-[var(--color-muted)] hover:bg-slate-100 hover:text-[var(--color-text)]'
-                }`}
+                  }`}
               >
                 {item.label}
               </Link>

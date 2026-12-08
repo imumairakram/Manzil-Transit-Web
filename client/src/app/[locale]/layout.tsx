@@ -55,6 +55,7 @@ export default async function LocaleLayout({
       lang={locale}
       dir={isUrdu ? 'rtl' : 'ltr'}
       className={`${inter.variable} ${notoNastaliq.variable} ${notoNaskh.variable}`}
+      suppressHydrationWarning
     >
       <body
         className="flex min-h-screen flex-col antialiased"
@@ -63,6 +64,7 @@ export default async function LocaleLayout({
             ? 'var(--font-urdu), var(--font-arabic), sans-serif'
             : 'var(--font-inter), sans-serif'
         }}
+        suppressHydrationWarning
       >
         <NextIntlClientProvider messages={messages}>
           <a
