@@ -128,7 +128,17 @@
     "searchStopsGroup": "Stops",
     "searchRoutesGroup": "Routes",
     "searchCategoriesGroup": "Categories",
-    "closeSearch": "Close search"
+    "closeSearch": "Close search",
+    "journeysTitle": "No direct bus - here is how to reach your destination",
+    "journeysCount": "{count} multi-bus options found",
+    "journeySummary": "{buses} buses - {transfers} transfers - about {stops} stops - Est. Rs {fare} (Estimated)",
+    "takeBusLeg": "Take <codeTag></codeTag> from {from} to {to}, {stops} stops",
+    "changeAtStop": "Get off at {stop} and change here",
+    "verifyLocationNote": "Please confirm the exact stop on the ground, several stops share this name",
+    "walkLeg": "Walk from {from} to {to}",
+    "walkNearbyNote": "Nearby stop by name only",
+    "noConnectionFound": "We could not find a connection in our data. Try a nearby stop name",
+    "browseAreas": "Browse areas & stops"
   },
   "saved": {
     "title": "Saved Buses & Trips",

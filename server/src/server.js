@@ -5,6 +5,7 @@ const { MongoClient } = require('mongodb');
 require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 
 const app = require('./app');
+const { getGraph } = require('./services/graphCache');
 
 const PORT = process.env.PORT || 5000;
 const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017';
@@ -22,6 +23,11 @@ async function startServer() {
     app.locals.routesCollection = db.collection(COLLECTION_NAME);
 
     console.log(`Connected to MongoDB: ${DB_NAME} (v1: ${process.env.ROUTES_COLLECTION || 'bus_routes_v2'}, legacy: ${COLLECTION_NAME})`);
+
+    // Warm up the journey planner graph in the background (never blocks app.listen)
+    getGraph().catch((err) => {
+      console.warn('[journeyPlanner] Background graph warm-up failed:', err.message);
+    });
   } catch (err) {
     console.error('MongoDB connection failed:', err.message);
   }

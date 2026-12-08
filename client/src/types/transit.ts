@@ -109,13 +109,53 @@ export interface PlanResultEntry {
   viaLabel?: string;
 }
 
+export interface JourneyBusLeg {
+  type: 'bus';
+  route: {
+    slug: string;
+    code: string;
+    category: string;
+    categoryName?: string;
+    womenOnly: boolean;
+  };
+  boardAt: { slug: string; name: string };
+  alightAt: { slug: string; name: string };
+  stopsBetween: number;
+  direction: 'forward' | 'reverse';
+  womenOnly?: boolean;
+}
+
+export interface JourneyWalkLeg {
+  type: 'walk';
+  from: { slug: string; name: string };
+  to: { slug: string; name: string };
+}
+
+export type JourneyLeg = JourneyBusLeg | JourneyWalkLeg;
+
+export interface JourneyTransferPoint {
+  stop: { slug: string; name: string };
+  verifyLocation: boolean;
+}
+
+export interface JourneyOption {
+  buses: number;
+  transfers: number;
+  totalStops: number;
+  fare: FareRange;
+  legs: JourneyLeg[];
+  transferPoints: JourneyTransferPoint[];
+}
+
 export interface PlanResponse {
   from: { _id: string; slug: string; name: string };
   to: { _id: string; slug: string; name: string };
   count: number;
   results: PlanResultEntry[];
   viaRelatedStops: PlanResultEntry[];
+  journeys?: JourneyOption[];
   suggestions?: { _id: string; slug: string; name: string }[];
+  reason?: string;
 }
 
 export interface StopDetail {

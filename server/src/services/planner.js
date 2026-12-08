@@ -2,6 +2,8 @@ const Stop = require('../models/Stop');
 const Route = require('../models/Route');
 const { normalize } = require('../utils/normalize');
 const { createError } = require('../middleware/errorHandler');
+const { getGraph } = require('./graphCache');
+const { findJourneys } = require('./journeyPlanner');
 
 async function resolveStop(query, fieldName) {
   const raw = String(query || '').trim();
@@ -88,7 +90,14 @@ function formatPlanEntry(route, evalResult, extra = {}) {
   };
 }
 
-async function planJourney({ from, to, womenOnly = false, sort = 'stops' }) {
+async function planJourney({
+  from,
+  to,
+  womenOnly = false,
+  sort = 'stops',
+  maxTransfers = 2,
+  includeTransfers = false
+}) {
   const fromStop = await resolveStop(from, 'from');
   const toStop = await resolveStop(to, 'to');
 
@@ -189,13 +198,26 @@ async function planJourney({ from, to, womenOnly = false, sort = 'stops' }) {
     }
   }
 
+  // Multi-bus journeys (only computed when no direct results exist, or includeTransfers=1)
+  let journeys = [];
+  if (results.length === 0 || includeTransfers) {
+    const graph = await getGraph();
+    journeys = findJourneys(graph, fromStop._id, toStop._id, {
+      maxTransfers,
+      womenOnly,
+      limit: 5
+    });
+  }
+
   return {
     from: { _id: fromStop._id, slug: fromStop.slug, name: fromStop.name },
     to: { _id: toStop._id, slug: toStop.slug, name: toStop.name },
     count: results.length,
     results,
     viaRelatedStops,
-    ...(results.length === 0 ? { suggestions } : {})
+    journeys,
+    ...(results.length === 0 ? { suggestions } : {}),
+    ...(results.length === 0 && journeys.length === 0 ? { reason: 'no_connection_found' } : {})
   };
 }
 

@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { ArrowLeftRight, ArrowRight, MapPin } from 'lucide-react';
+import { ArrowLeftRight, ArrowRight, AlertTriangle, Bus, Footprints, MapPin } from 'lucide-react';
 import { Link, useRouter } from '@/i18n/routing';
 import { StopCombobox } from '@/components/search/StopCombobox';
 import { Card } from '@/components/ui/Card';
@@ -11,7 +11,19 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { SaveButton } from '@/components/saved/SaveButton';
-import type { PlanResponse, PlanResultEntry } from '@/types/transit';
+import type { JourneyOption, PlanResponse, PlanResultEntry } from '@/types/transit';
+
+const CODE_BADGE_STYLE: Record<string, string> = {
+  red_bus: 'bg-red-700 text-white',
+  ev_bus: 'bg-emerald-700 text-white',
+  pink_bus: 'bg-pink-700 text-white',
+  brt: 'bg-sky-700 text-white',
+  double_decker: 'bg-violet-700 text-white',
+  mini_bus: 'bg-amber-700 text-white',
+  coach: 'bg-indigo-700 text-white',
+  named_route: 'bg-slate-700 text-white',
+  other: 'bg-slate-700 text-white'
+};
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000/api/v1';
 
@@ -182,6 +194,133 @@ export function PlannerClient() {
     );
   }
 
+  function renderJourneyCard(journey: JourneyOption, idx: number, planData: PlanResponse) {
+    const fareText =
+      journey.fare.min === journey.fare.max
+        ? `${journey.fare.min}`
+        : `${journey.fare.min}–${journey.fare.max}`;
+    const busLegs = journey.legs.filter((l) => l.type === 'bus');
+    const routeCodes = busLegs.map((l) => l.route.code).join(' → ');
+    const routeSlugsKey = busLegs.map((l) => l.route.slug).join('+');
+
+    let transferIdx = 0;
+
+    return (
+      <Card key={`journey-${idx}-${routeSlugsKey}`} className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border)] pb-3">
+          <p className="text-sm font-bold text-[var(--color-text)]">
+            {t('journeySummary', {
+              buses: journey.buses,
+              transfers: journey.transfers,
+              stops: journey.totalStops,
+              fare: fareText
+            })}
+          </p>
+          <SaveButton
+            item={{
+              id: `trip:${planData.from.slug}:${planData.to.slug}:${routeSlugsKey}`,
+              type: 'trip',
+              from: planData.from.slug,
+              to: planData.to.slug,
+              label: `${planData.from.name} → ${planData.to.name} (${routeCodes})`
+            }}
+          />
+        </div>
+
+        <ol className="space-y-4">
+          {journey.legs.map((leg, legIdx) => {
+            if (leg.type === 'walk') {
+              return (
+                <li key={`walk-${legIdx}`} className="flex items-start gap-3 ps-2">
+                  <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-900">
+                    <Footprints className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div className="space-y-1 text-sm">
+                    <p className="font-semibold text-[var(--color-text)]">
+                      {t('walkLeg', { from: leg.from.name, to: leg.to.name })}
+                    </p>
+                    <p className="text-xs text-[var(--color-muted)]">{t('walkNearbyNote')}</p>
+                  </div>
+                </li>
+              );
+            }
+
+            const codeBadgeClass = CODE_BADGE_STYLE[leg.route.category] || CODE_BADGE_STYLE.other;
+            const isWomenOnly = Boolean(leg.womenOnly || leg.route.womenOnly);
+            const nextLeg = journey.legs[legIdx + 1];
+            const showTransferHere = Boolean(nextLeg);
+            const tp = showTransferHere ? journey.transferPoints[transferIdx++] : undefined;
+
+            return (
+              <React.Fragment key={`bus-${legIdx}-${leg.route.slug}`}>
+                <li className="flex items-start gap-3 ps-2">
+                  <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-50 text-[var(--color-primary)]">
+                    <Bus className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div className="flex-1 space-y-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Link
+                        href={`/routes/${leg.route.slug}`}
+                        className={`inline-flex min-h-[28px] items-center rounded-[8px] px-2.5 py-1 text-xs font-bold hover:opacity-90 ${codeBadgeClass}`}
+                      >
+                        <bdi dir="ltr">{leg.route.code}</bdi>
+                      </Link>
+                      <Badge
+                        categoryKey={leg.route.category}
+                        label={leg.route.categoryName || leg.route.category}
+                      />
+                      {isWomenOnly && (
+                        <span className="rounded-full border border-pink-200 bg-pink-50 px-2.5 py-0.5 text-xs font-semibold text-pink-900">
+                          {tRoutes('womenOnlyBadge')}
+                        </span>
+                      )}
+                    </div>
+
+                    <p className="text-sm font-medium text-[var(--color-text)]">
+                      {t.rich('takeBusLeg', {
+                        codeTag: () => (
+                          <bdi dir="ltr" className="font-bold">
+                            {leg.route.code}
+                          </bdi>
+                        ),
+                        from: leg.boardAt.name,
+                        to: leg.alightAt.name,
+                        stops: leg.stopsBetween
+                      })}
+                    </p>
+
+                    <div>
+                      <Link
+                        href={`/routes/${leg.route.slug}`}
+                        className="text-xs font-semibold text-[var(--color-primary)] underline-offset-2 hover:underline"
+                      >
+                        {t('viewRoute')}
+                      </Link>
+                    </div>
+                  </div>
+                </li>
+
+                {showTransferHere && nextLeg?.type === 'bus' && (
+                  <li className="ms-5 border-s-2 border-dashed border-[var(--color-border)] ps-5 py-1">
+                    <p className="text-xs font-semibold text-[var(--color-text)]">
+                      {t('changeAtStop', { stop: leg.alightAt.name })}
+                    </p>
+                    {tp?.verifyLocation && (
+                      <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-amber-800">
+                        <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>{t('verifyLocationNote')}</span>
+                      </p>
+                    )}
+                  </li>
+                )}
+              </React.Fragment>
+            );
+          })}
+        </ol>
+      </Card>
+    );
+  }
+
   return (
     <div className="space-y-8">
       <Card>
@@ -323,28 +462,60 @@ export function PlannerClient() {
           </div>
 
           {data.results.length === 0 ? (
-            <Card className="space-y-4">
-              <p className="text-sm text-[var(--color-muted)]">{t('noDirectTitle')}</p>
-              {data.suggestions && data.suggestions.length > 0 && (
-                <div className="space-y-2">
-                  <p className="text-xs font-semibold text-[var(--color-text)]">{t('suggestionsTitle')}</p>
-                  <div className="flex flex-wrap gap-2">
-                    {data.suggestions.map((s) => (
-                      <Link key={s._id} href={`/plan?from=${encodeURIComponent(s.slug)}`}>
-                        <Button variant="secondary" type="button">
-                          {s.name}
-                        </Button>
-                      </Link>
-                    ))}
+            data.reason === 'no_connection_found' && (!data.journeys || data.journeys.length === 0) ? (
+              <Card className="space-y-4">
+                <p className="text-sm font-medium text-[var(--color-text)]">{t('noConnectionFound')}</p>
+                {data.suggestions && data.suggestions.length > 0 && (
+                  <div className="space-y-2">
+                    <p className="text-xs font-semibold text-[var(--color-text)]">{t('suggestionsTitle')}</p>
+                    <div className="flex flex-wrap gap-2">
+                      {data.suggestions.map((s) => (
+                        <Link key={s._id} href={`/plan?from=${encodeURIComponent(s.slug)}`}>
+                          <Button variant="secondary" type="button">
+                            {s.name}
+                          </Button>
+                        </Link>
+                      ))}
+                    </div>
                   </div>
+                )}
+                <div className="flex flex-wrap gap-3">
+                  <Link href="/areas" className="inline-block">
+                    <Button variant="secondary" type="button">
+                      {t('browseAreas')}
+                    </Button>
+                  </Link>
+                  <Link href="/routes" className="inline-block">
+                    <Button variant="secondary" type="button">
+                      {t('browseRoutes')}
+                    </Button>
+                  </Link>
                 </div>
-              )}
-              <Link href="/routes" className="inline-block">
-                <Button variant="secondary" type="button">
-                  {t('browseRoutes')}
-                </Button>
-              </Link>
-            </Card>
+              </Card>
+            ) : (
+              <Card className="space-y-4">
+                <p className="text-sm text-[var(--color-muted)]">{t('noDirectTitle')}</p>
+                {data.suggestions && data.suggestions.length > 0 && (
+                  <div className="space-y-2">
+                    <p className="text-xs font-semibold text-[var(--color-text)]">{t('suggestionsTitle')}</p>
+                    <div className="flex flex-wrap gap-2">
+                      {data.suggestions.map((s) => (
+                        <Link key={s._id} href={`/plan?from=${encodeURIComponent(s.slug)}`}>
+                          <Button variant="secondary" type="button">
+                            {s.name}
+                          </Button>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                <Link href="/routes" className="inline-block">
+                  <Button variant="secondary" type="button">
+                    {t('browseRoutes')}
+                  </Button>
+                </Link>
+              </Card>
+            )
           ) : (
             <div className="grid gap-4 md:grid-cols-2">
               {data.results.map((entry, idx) => renderResultCard(entry, idx))}
@@ -356,6 +527,20 @@ export function PlannerClient() {
               <h2 className="text-lg font-bold text-[var(--color-text)]">{t('viaRelatedTitle')}</h2>
               <div className="grid gap-4 md:grid-cols-2">
                 {data.viaRelatedStops.map((entry, idx) => renderResultCard(entry, idx))}
+              </div>
+            </section>
+          )}
+
+          {data.journeys && data.journeys.length > 0 && (
+            <section className="space-y-4 border-t border-[var(--color-border)] pt-6">
+              <div className="space-y-1">
+                <h2 className="text-lg font-bold text-[var(--color-text)]">{t('journeysTitle')}</h2>
+                <p aria-live="polite" className="text-sm text-[var(--color-muted)]">
+                  {t('journeysCount', { count: data.journeys.length })}
+                </p>
+              </div>
+              <div className="space-y-4">
+                {data.journeys.map((journey, idx) => renderJourneyCard(journey, idx, data))}
               </div>
             </section>
           )}

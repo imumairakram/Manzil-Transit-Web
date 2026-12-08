@@ -143,10 +143,17 @@ Base URL: `http://localhost:5000/api/v1`
 | `GET` | `/api/v1/stops` | List all active stops (`?lang=en\|ur`) |
 | `GET` | `/api/v1/stops/autocomplete` | Stop autocomplete (`q` >= 2 chars, `limit`, `lang=en\|ur`) |
 | `GET` | `/api/v1/stops/:slug` | Stop details and all routes passing through (`?lang=en\|ur`) |
-| `GET` | `/api/v1/plan` | Journey planner (`from`, `to`, `womenOnly`, `sort=fare\|stops`) |
+| `GET` | `/api/v1/plan` | Journey planner (`from`, `to`, `womenOnly`, `sort=fare\|stops`, `maxTransfers=0..2`, `includeTransfers=1`) |
 | `GET` | `/api/v1/search` | Global search across stops, routes, and categories (`q`, `lang=en\|ur`) |
 
 Legacy endpoints preserved on `/api`: `GET /api/health`, `GET /api/routes`, `GET /api/routes/:slug`.
+
+### Multi-Bus Journey Planner (`GET /api/v1/plan`)
+When `results` (direct buses) is empty—or when `includeTransfers=1` is passed—the planner runs a lazy-cached in-memory **route-based BFS** (`server/src/services/journeyPlanner.js`, rebuilt every 6 hours) to find up to 5 multi-bus options with up to `maxTransfers` (0–2, default 2).
+- **Direction & loops**: Respects `isBidirectional`, never reuses a route or revisits a stop, and filters to pink routes when `womenOnly=true` (flagging pink legs when `false`).
+- **Walking transfers**: Allows at most 1 walking leg between stops listed in `relatedStopIds`.
+- **Ranking & deduplication**: Ranks by fewest buses, fewest walks, fewest total stops, then lowest `fare.min`; keeps the best option per route sequence.
+- **New response fields**: `journeys` (`buses`, `transfers`, `totalStops`, estimated `fare`, `legs` (`bus` | `walk`), `transferPoints` with `verifyLocation` for generic high-traffic stops) and `reason: "no_connection_found"` when unreachable.
 
 ### Curl Examples
 ```bash

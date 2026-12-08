@@ -128,7 +128,17 @@
     "searchStopsGroup": "اسٹاپس",
     "searchRoutesGroup": "روٹس",
     "searchCategoriesGroup": "اقسام",
-    "closeSearch": "تلاش بند کریں"
+    "closeSearch": "تلاش بند کریں",
+    "journeysTitle": "کوئی براہِ راست بس نہیں - منزل تک پہنچنے کے متبادل راستے",
+    "journeysCount": "{count} متبادل سفر کے راستے ملے",
+    "journeySummary": "{buses} بسیں - {transfers} تبدیلیاں - تقریباً {stops} اسٹاپس - متوقع کرایہ {fare} روپے (تخمینہ)",
+    "takeBusLeg": "{from} سے {to} تک <codeTag></codeTag> لیں، {stops} اسٹاپس",
+    "changeAtStop": "{stop} پر اتریں اور یہاں بس تبدیل کریں",
+    "verifyLocationNote": "براہِ کرم موقع پر درست اسٹاپ کی تصدیق کر لیں، اس نام کے کئی اسٹاپس ہیں",
+    "walkLeg": "{from} سے {to} تک پیدل چلیں",
+    "walkNearbyNote": "صرف نام کی بنیاد پر قریبی اسٹاپ",
+    "noConnectionFound": "ہمارے ڈیٹا میں کوئی رابطہ نہیں مل سکا۔ براہِ کرم قریبی اسٹاپ کا نام آزمائیں",
+    "browseAreas": "علاقے اور اسٹاپس دیکھیں"
   },
   "saved": {
     "title": "محفوظ بسیں اور سفر",
