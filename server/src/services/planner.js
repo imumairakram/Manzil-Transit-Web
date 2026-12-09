@@ -130,7 +130,10 @@ async function planJourney({
       ? (a, b) => (a.fare?.min || 0) - (b.fare?.min || 0) || a.stopsBetween - b.stopsBetween
       : (a, b) => a.stopsBetween - b.stopsBetween || (a.fare?.min || 0) - (b.fare?.min || 0);
 
+  const MAX_OPTIONS = 2;
+
   results.sort(sortFn);
+  const topResults = results.slice(0, MAX_OPTIONS);
 
   // Secondary: viaRelatedStops
   const fromRelatedIds = (fromStop.relatedStopIds || []).map((id) => String(id));
@@ -185,10 +188,11 @@ async function planJourney({
 
     viaRelatedStops.sort(sortFn);
   }
+  const topRelatedStops = viaRelatedStops.slice(0, MAX_OPTIONS);
 
   // Empty state suggestions
   let suggestions = [];
-  if (results.length === 0) {
+  if (topResults.length === 0) {
     const sugIds = [...(fromStop.relatedStopIds || []), ...(toStop.relatedStopIds || [])].slice(0, 5);
     if (sugIds.length > 0) {
       const sugDocs = await Stop.find({ _id: { $in: sugIds } })
@@ -198,26 +202,33 @@ async function planJourney({
     }
   }
 
-  // Multi-bus journeys (only computed when no direct results exist, or includeTransfers=1)
+  // Multi-bus journeys: fill remaining slots up to MAX_OPTIONS (2 shortest options total),
+  // or compute up to MAX_OPTIONS when includeTransfers=1.
   let journeys = [];
-  if (results.length === 0 || includeTransfers) {
+  const remainingSlots = MAX_OPTIONS - topResults.length;
+  if (remainingSlots > 0 || includeTransfers) {
     const graph = await getGraph();
-    journeys = findJourneys(graph, fromStop._id, toStop._id, {
+    const directSlugs = new Set(topResults.map((r) => r.route.slug));
+    const rawJourneys = findJourneys(graph, fromStop._id, toStop._id, {
       maxTransfers,
       womenOnly,
-      limit: 5
+      limit: MAX_OPTIONS + directSlugs.size
     });
+    const filtered = rawJourneys.filter(
+      (j) => !(j.buses === 1 && j.legs[0]?.type === 'bus' && directSlugs.has(j.legs[0].route.slug))
+    );
+    journeys = filtered.slice(0, remainingSlots > 0 ? remainingSlots : MAX_OPTIONS);
   }
 
   return {
     from: { _id: fromStop._id, slug: fromStop.slug, name: fromStop.name },
     to: { _id: toStop._id, slug: toStop.slug, name: toStop.name },
-    count: results.length,
-    results,
-    viaRelatedStops,
+    count: topResults.length,
+    results: topResults,
+    viaRelatedStops: topRelatedStops,
     journeys,
-    ...(results.length === 0 ? { suggestions } : {}),
-    ...(results.length === 0 && journeys.length === 0 ? { reason: 'no_connection_found' } : {})
+    ...(topResults.length === 0 ? { suggestions } : {}),
+    ...(topResults.length === 0 && journeys.length === 0 ? { reason: 'no_connection_found' } : {})
   };
 }
 

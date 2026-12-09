@@ -236,7 +236,7 @@ function* reachablePositions(route, boardPos) {
  * Find multi-bus journeys from fromStopId to toStopId using route-based BFS.
  */
 function findJourneys(graph, fromStopId, toStopId, options = {}) {
-  const { maxTransfers = 2, womenOnly = false, limit = 5 } = options;
+  const { maxTransfers = 2, womenOnly = false, limit = 2 } = options;
   const fromId = String(fromStopId);
   const toId = String(toStopId);
 

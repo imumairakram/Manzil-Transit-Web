@@ -534,7 +534,9 @@ export function PlannerClient() {
           {data.journeys && data.journeys.length > 0 && (
             <section className="space-y-4 border-t border-[var(--color-border)] pt-6">
               <div className="space-y-1">
-                <h2 className="text-lg font-bold text-[var(--color-text)]">{t('journeysTitle')}</h2>
+                <h2 className="text-lg font-bold text-[var(--color-text)]">
+                  {data.results.length === 0 ? t('journeysTitle') : t('journeysAltTitle')}
+                </h2>
                 <p aria-live="polite" className="text-sm text-[var(--color-muted)]">
                   {t('journeysCount', { count: data.journeys.length })}
                 </p>

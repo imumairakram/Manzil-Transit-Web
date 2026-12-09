@@ -130,6 +130,7 @@
     "searchCategoriesGroup": "Categories",
     "closeSearch": "Close search",
     "journeysTitle": "No direct bus - here is how to reach your destination",
+    "journeysAltTitle": "Alternative multi-bus route",
     "journeysCount": "{count} multi-bus options found",
     "journeySummary": "{buses} buses - {transfers} transfers - about {stops} stops - Est. Rs {fare} (Estimated)",
     "takeBusLeg": "Take <codeTag></codeTag> from {from} to {to}, {stops} stops",

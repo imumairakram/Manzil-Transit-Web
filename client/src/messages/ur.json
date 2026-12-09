@@ -130,6 +130,7 @@
     "searchCategoriesGroup": "اقسام",
     "closeSearch": "تلاش بند کریں",
     "journeysTitle": "کوئی براہِ راست بس نہیں - منزل تک پہنچنے کے متبادل راستے",
+    "journeysAltTitle": "متبادل ملٹی بس راستہ",
     "journeysCount": "{count} متبادل سفر کے راستے ملے",
     "journeySummary": "{buses} بسیں - {transfers} تبدیلیاں - تقریباً {stops} اسٹاپس - متوقع کرایہ {fare} روپے (تخمینہ)",
     "takeBusLeg": "{from} سے {to} تک <codeTag></codeTag> لیں، {stops} اسٹاپس",

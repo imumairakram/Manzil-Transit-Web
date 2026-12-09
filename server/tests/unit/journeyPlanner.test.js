@@ -320,4 +320,23 @@ describe('journeyPlanner (pure unit tests)', () => {
     expect(top1).toHaveLength(1);
     expect(top1[0].legs.every((l) => !l.womenOnly)).toBe(true);
   });
+
+  test('default limit returns at most 2 shortest journeys', () => {
+    const stops = [
+      makeStop('A', 'Alpha'),
+      makeStop('M1', 'Mid1'),
+      makeStop('M2', 'Mid2'),
+      makeStop('B', 'Beta')
+    ];
+    const routes = [
+      makeRoute('r1', 'R-1', ['A', 'B']),
+      makeRoute('r2', 'R-2', ['A', 'M1', 'B']),
+      makeRoute('r3', 'R-3', ['A', 'M1', 'M2', 'B'])
+    ];
+    const graph = buildGraph(routes, stops);
+
+    const journeys = findJourneys(graph, 'A', 'B');
+    expect(journeys).toHaveLength(2);
+    expect(journeys.map((j) => j.legs[0].route.code)).toEqual(['R-1', 'R-2']);
+  });
 });
