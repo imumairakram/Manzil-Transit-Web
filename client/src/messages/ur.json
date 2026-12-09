@@ -93,7 +93,12 @@
     "planWithRoute": "اس روٹ پر سفر کی منصوبہ بندی کریں",
     "stopsTimeline": "اسٹاپس کی ترتیب",
     "estimated": "متوقع",
-    "backToRoutes": "تمام روٹس"
+    "backToRoutes": "تمام روٹس",
+    "backToSearchResults": "تلاش کے نتائج پر واپس جائیں",
+    "stopsCountRich": "<numTag></numTag> اسٹاپس",
+    "boardHereBadge": "آغاز · یہاں سوار ہوں",
+    "getOffHereBadge": "منزل · یہاں اتریں",
+    "showFullRoute": "مکمل روٹ دیکھیں (کل <numTag></numTag> اسٹاپس)"
   },
   "planner": {
     "title": "اپنے سفر کی منصوبہ بندی کریں",
@@ -139,7 +144,15 @@
     "walkLeg": "{from} سے {to} تک پیدل چلیں",
     "walkNearbyNote": "صرف نام کی بنیاد پر قریبی اسٹاپ",
     "noConnectionFound": "ہمارے ڈیٹا میں کوئی رابطہ نہیں مل سکا۔ براہِ کرم قریبی اسٹاپ کا نام آزمائیں",
-    "browseAreas": "علاقے اور اسٹاپس دیکھیں"
+    "browseAreas": "علاقے اور اسٹاپس دیکھیں",
+    "journeyDetailTitle": "مرحلہ وار سفر کی تفصیل",
+    "backToSearchResults": "تلاش کے نتائج پر واپس جائیں",
+    "journeySummaryRich": "<busesTag></busesTag> بسیں - <transfersTag></transfersTag> تبدیلیاں - تقریباً <stopsTag></stopsTag> اسٹاپس - متوقع کرایہ <fareTag></fareTag> روپے (تخمینہ)",
+    "boardBusHere": "یہاں <codeTag></codeTag> میں سوار ہوں",
+    "getOffShortBadge": "یہاں اتریں",
+    "transferToBus": "{stop} پر اتریں اور <codeTag></codeTag> پر تبدیل کریں",
+    "walkDetailedLeg": "{from} سے {to} تک <distTag></distTag> (~<minTag></minTag> منٹ) پیدل چلیں",
+    "stopsLabel": "اسٹاپس"
   },
   "saved": {
     "title": "محفوظ بسیں اور سفر",

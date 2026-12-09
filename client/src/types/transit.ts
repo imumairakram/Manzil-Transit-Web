@@ -103,6 +103,8 @@ export interface PlanResultEntry {
   };
   boardAt: string;
   alightAt: string;
+  boardAtSlug?: string;
+  alightAtSlug?: string;
   stopsBetween: number;
   direction: 'forward' | 'reverse';
   fare: FareRange;
@@ -129,6 +131,8 @@ export interface JourneyWalkLeg {
   type: 'walk';
   from: { slug: string; name: string };
   to: { slug: string; name: string };
+  walkDistance?: string;
+  walkMinutes?: number;
 }
 
 export type JourneyLeg = JourneyBusLeg | JourneyWalkLeg;

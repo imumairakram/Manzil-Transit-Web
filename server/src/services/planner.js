@@ -43,7 +43,7 @@ async function resolveStop(query, fieldName) {
   throw createError(404, 'NOT_FOUND', `Stop not found for ${fieldName}: ${raw}`);
 }
 
-function evaluateRouteDirection(route, fromId, toId) {
+function evaluateRouteDirection(route, fromId, toId, fromSlug = null, toSlug = null) {
   const ids = (route.stopIds || []).map((id) => String(id));
   const fromIdx = ids.indexOf(String(fromId));
   const toIdx = ids.indexOf(String(toId));
@@ -54,7 +54,9 @@ function evaluateRouteDirection(route, fromId, toId) {
       direction: 'forward',
       stopsBetween: toIdx - fromIdx,
       boardAt: route.stops[fromIdx]?.name,
-      alightAt: route.stops[toIdx]?.name
+      alightAt: route.stops[toIdx]?.name,
+      ...(fromSlug ? { boardAtSlug: fromSlug } : {}),
+      ...(toSlug ? { alightAtSlug: toSlug } : {})
     };
   }
   if (route.isBidirectional && fromIdx > toIdx) {
@@ -62,7 +64,9 @@ function evaluateRouteDirection(route, fromId, toId) {
       direction: 'reverse',
       stopsBetween: fromIdx - toIdx,
       boardAt: route.stops[fromIdx]?.name,
-      alightAt: route.stops[toIdx]?.name
+      alightAt: route.stops[toIdx]?.name,
+      ...(fromSlug ? { boardAtSlug: fromSlug } : {}),
+      ...(toSlug ? { alightAtSlug: toSlug } : {})
     };
   }
   return null;
@@ -83,6 +87,8 @@ function formatPlanEntry(route, evalResult, extra = {}) {
     },
     boardAt: evalResult.boardAt,
     alightAt: evalResult.alightAt,
+    ...(evalResult.boardAtSlug ? { boardAtSlug: evalResult.boardAtSlug } : {}),
+    ...(evalResult.alightAtSlug ? { alightAtSlug: evalResult.alightAtSlug } : {}),
     stopsBetween: evalResult.stopsBetween,
     direction: evalResult.direction,
     fare: route.fare,
@@ -118,7 +124,7 @@ async function planJourney({
   const directRouteIds = new Set();
 
   for (const r of directCandidates) {
-    const ev = evaluateRouteDirection(r, fromStop._id, toStop._id);
+    const ev = evaluateRouteDirection(r, fromStop._id, toStop._id, fromStop.slug, toStop.slug);
     if (ev) {
       directRouteIds.add(String(r._id));
       results.push(formatPlanEntry(r, ev));
@@ -153,6 +159,11 @@ async function planJourney({
       _id: { $in: [...(fromStop.relatedStopIds || []), ...(toStop.relatedStopIds || [])] }
     }).lean();
     const relatedNameMap = new Map(relatedStopsDocs.map((s) => [String(s._id), s.name]));
+    const relatedSlugMap = new Map([
+      [String(fromStop._id), fromStop.slug],
+      [String(toStop._id), toStop.slug],
+      ...relatedStopsDocs.map((s) => [String(s._id), s.slug])
+    ]);
 
     for (const r of relatedCandidates) {
       if (directRouteIds.has(String(r._id))) continue;
@@ -166,7 +177,13 @@ async function planJourney({
         for (const tId of allToIds) {
           if (!rIds.has(String(tId))) continue;
           if (String(fId) === String(fromStop._id) && String(tId) === String(toStop._id)) continue;
-          const ev = evaluateRouteDirection(r, fId, tId);
+          const ev = evaluateRouteDirection(
+            r,
+            fId,
+            tId,
+            relatedSlugMap.get(String(fId)),
+            relatedSlugMap.get(String(tId))
+          );
           if (ev) {
             matched = ev;
             const usedRelName =

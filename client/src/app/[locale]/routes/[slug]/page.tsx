@@ -10,17 +10,11 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { SaveButton } from '@/components/saved/SaveButton';
 import { siteConfig } from '@/lib/site';
+import { sliceJourneySegment, toStopSlug } from '@/utils/routeSlice';
 
 export const revalidate = 3600;
 export const dynamicParams = true;
 const AREA_PAGES_ENABLED = true;
-
-function toStopSlug(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
 
 export async function generateStaticParams() {
   const slugs = await getAllRouteSlugs();
@@ -58,11 +52,13 @@ export async function generateMetadata({
 }
 
 export default async function RouteDetailPage({
-  params
+  params,
+  searchParams
 }: {
   params: Promise<{ locale: string; slug: string }>;
+  searchParams: Promise<{ from?: string; to?: string }>;
 }) {
-  const { locale, slug } = await params;
+  const [{ locale, slug }, { from, to }] = await Promise.all([params, searchParams]);
   setRequestLocale(locale);
   const lang = locale === 'ur' ? 'ur' : 'en';
 
@@ -82,6 +78,15 @@ export default async function RouteDetailPage({
   const fareText =
     route.fare.min === route.fare.max ? `${route.fare.min}` : `${route.fare.min}–${route.fare.max}`;
 
+  const hasSliceParams = Boolean(from && to);
+  const slicedStops = hasSliceParams
+    ? sliceJourneySegment(route.stops, from, to, route.isBidirectional)
+    : route.stops;
+  const isSliced = hasSliceParams && slicedStops.length > 0 && slicedStops.length <= route.stops.length;
+  const displayedOrigin = isSliced ? slicedStops[0].name : route.origin.name;
+  const displayedDestination = isSliced ? slicedStops[slicedStops.length - 1].name : route.destination.name;
+  const displayedStopCount = isSliced ? Math.max(0, slicedStops.length - 1) : route.stopCount;
+
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -100,9 +105,18 @@ export default async function RouteDetailPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <Link href="/routes" className="inline-block text-sm font-medium text-[var(--color-primary)] hover:underline">
-        ← {t('backToRoutes')}
-      </Link>
+      {isSliced && from && to ? (
+        <Link
+          href={`/plan?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`}
+          className="inline-block text-sm font-medium text-[var(--color-primary)] hover:underline"
+        >
+          ← {t('backToSearchResults')}
+        </Link>
+      ) : (
+        <Link href="/routes" className="inline-block text-sm font-medium text-[var(--color-primary)] hover:underline">
+          ← {t('backToRoutes')}
+        </Link>
+      )}
 
       {/* Header Card */}
       <Card className="space-y-4">
@@ -119,9 +133,9 @@ export default async function RouteDetailPage({
         </div>
 
         <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold text-[var(--color-text)]">
-          <span>{route.origin.name}</span>
+          <span>{displayedOrigin}</span>
           <ArrowRight className="h-5 w-5 shrink-0 text-[var(--color-muted)] rtl:rotate-180" aria-hidden="true" />
-          <span>{route.destination.name}</span>
+          <span>{displayedDestination}</span>
         </h1>
 
         <div className="flex flex-wrap items-center gap-3 text-sm text-[var(--color-muted)]">
@@ -130,7 +144,12 @@ export default async function RouteDetailPage({
           </span>
           <span className="inline-flex items-center gap-1 font-medium">
             <MapPin className="h-4 w-4" aria-hidden="true" />
-            <span>{t('stopsCount', { count: route.stopCount })}</span>
+            <span>
+              {t.rich('stopsCountRich', {
+                count: displayedStopCount,
+                numTag: () => <bdi dir="ltr">{displayedStopCount}</bdi>
+              })}
+            </span>
           </span>
         </div>
 
@@ -156,10 +175,12 @@ export default async function RouteDetailPage({
       <Card className="space-y-4">
         <h2 className="text-lg font-bold text-[var(--color-text)]">{t('stopsTimeline')}</h2>
         <ol className="relative space-y-4 border-s-2 border-[var(--color-border)] ps-6">
-          {route.stops.map((stop, idx) => {
-            const isEdge = idx === 0 || idx === route.stops.length - 1;
+          {slicedStops.map((stop, idx) => {
+            const isStart = idx === 0;
+            const isEnd = idx === slicedStops.length - 1;
+            const isEdge = isStart || isEnd;
             return (
-              <li key={`${stop.stopId}-${stop.order}`} className="relative">
+              <li key={`${stop.stopId}-${stop.order}-${idx}`} className="relative flex flex-wrap items-center gap-2">
                 <span
                   aria-hidden="true"
                   className={`absolute -start-[31px] top-1.5 h-3.5 w-3.5 rounded-full border-2 border-white ${
@@ -175,10 +196,52 @@ export default async function RouteDetailPage({
                     {stop.name}
                   </span>
                 )}
+                {isSliced && isStart && (
+                  <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-[var(--color-primary)]">
+                    {t('boardHereBadge')}
+                  </span>
+                )}
+                {isSliced && isEnd && !isStart && (
+                  <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
+                    {t('getOffHereBadge')}
+                  </span>
+                )}
               </li>
             );
           })}
         </ol>
+
+        {isSliced && (
+          <details className="border-t border-[var(--color-border)] pt-4">
+            <summary className="cursor-pointer text-sm font-semibold text-[var(--color-primary)] hover:underline">
+              {t.rich('showFullRoute', {
+                count: route.stopCount,
+                numTag: () => <bdi dir="ltr">{route.stopCount}</bdi>
+              })}
+            </summary>
+            <ol className="relative mt-4 space-y-4 border-s-2 border-[var(--color-border)] ps-6">
+              {route.stops.map((stop, idx) => {
+                const isEdge = idx === 0 || idx === route.stops.length - 1;
+                return (
+                  <li key={`full-${stop.stopId}-${stop.order}`} className="relative">
+                    <span
+                      aria-hidden="true"
+                      className={`absolute -start-[31px] top-1.5 h-3.5 w-3.5 rounded-full border-2 border-white ${
+                        isEdge ? 'bg-[var(--color-primary)] ring-2 ring-teal-200' : 'bg-slate-400'
+                      }`}
+                    />
+                    <Link
+                      href={`/areas/${toStopSlug(stop.name)}`}
+                      className={`text-sm hover:underline ${isEdge ? 'font-bold text-[var(--color-text)]' : 'text-[var(--color-text)]'}`}
+                    >
+                      {stop.name}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ol>
+          </details>
+        )}
       </Card>
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--color-muted)]">

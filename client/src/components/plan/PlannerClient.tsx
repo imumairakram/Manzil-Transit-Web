@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { SaveButton } from '@/components/saved/SaveButton';
+import { toStopSlug } from '@/utils/routeSlice';
 import type { JourneyOption, PlanResponse, PlanResultEntry } from '@/types/transit';
 
 const CODE_BADGE_STYLE: Record<string, string> = {
@@ -134,9 +135,12 @@ export function PlannerClient() {
     }
   }
 
-  function renderResultCard(entry: PlanResultEntry, idx: number) {
+  function renderResultCard(entry: PlanResultEntry, idx: number, planData: PlanResponse, isViaRelated = false) {
     const fareText =
       entry.fare.min === entry.fare.max ? `${entry.fare.min}` : `${entry.fare.min}–${entry.fare.max}`;
+    const boardSlug = entry.boardAtSlug || (isViaRelated ? toStopSlug(entry.boardAt) : planData.from.slug);
+    const alightSlug = entry.alightAtSlug || (isViaRelated ? toStopSlug(entry.alightAt) : planData.to.slug);
+    const viewRouteHref = `/routes/${entry.route.slug}?from=${encodeURIComponent(boardSlug)}&to=${encodeURIComponent(alightSlug)}`;
 
     return (
       <Card key={`${entry.route._id}-${idx}`} className="flex flex-col justify-between gap-4">
@@ -174,7 +178,7 @@ export function PlannerClient() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Link href={`/routes/${entry.route.slug}`}>
+          <Link href={viewRouteHref}>
             <Button variant="secondary" type="button">
               {t('viewRoute')}
             </Button>
@@ -202,6 +206,14 @@ export function PlannerClient() {
     const busLegs = journey.legs.filter((l) => l.type === 'bus');
     const routeCodes = busLegs.map((l) => l.route.code).join(' → ');
     const routeSlugsKey = busLegs.map((l) => l.route.slug).join('+');
+    const journeyQs = new URLSearchParams({
+      from: planData.from.slug,
+      to: planData.to.slug,
+      option: String(idx)
+    });
+    if (womenOnly) journeyQs.set('womenOnly', 'true');
+    if (sort !== 'stops') journeyQs.set('sort', sort);
+    const journeyDetailHref = `/plan/journey?${journeyQs.toString()}`;
 
     let transferIdx = 0;
 
@@ -216,15 +228,6 @@ export function PlannerClient() {
               fare: fareText
             })}
           </p>
-          <SaveButton
-            item={{
-              id: `trip:${planData.from.slug}:${planData.to.slug}:${routeSlugsKey}`,
-              type: 'trip',
-              from: planData.from.slug,
-              to: planData.to.slug,
-              label: `${planData.from.name} → ${planData.to.name} (${routeCodes})`
-            }}
-          />
         </div>
 
         <ol className="space-y-4">
@@ -259,12 +262,11 @@ export function PlannerClient() {
                   </span>
                   <div className="flex-1 space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Link
-                        href={`/routes/${leg.route.slug}`}
-                        className={`inline-flex min-h-[28px] items-center rounded-[8px] px-2.5 py-1 text-xs font-bold hover:opacity-90 ${codeBadgeClass}`}
+                      <span
+                        className={`inline-flex min-h-[28px] items-center rounded-[8px] px-2.5 py-1 text-xs font-bold ${codeBadgeClass}`}
                       >
                         <bdi dir="ltr">{leg.route.code}</bdi>
-                      </Link>
+                      </span>
                       <Badge
                         categoryKey={leg.route.category}
                         label={leg.route.categoryName || leg.route.category}
@@ -288,15 +290,6 @@ export function PlannerClient() {
                         stops: leg.stopsBetween
                       })}
                     </p>
-
-                    <div>
-                      <Link
-                        href={`/routes/${leg.route.slug}`}
-                        className="text-xs font-semibold text-[var(--color-primary)] underline-offset-2 hover:underline"
-                      >
-                        {t('viewRoute')}
-                      </Link>
-                    </div>
                   </div>
                 </li>
 
@@ -317,6 +310,23 @@ export function PlannerClient() {
             );
           })}
         </ol>
+
+        <div className="flex flex-wrap items-center gap-2 border-t border-[var(--color-border)] pt-3">
+          <Link href={journeyDetailHref}>
+            <Button variant="secondary" type="button">
+              {t('viewRoute')}
+            </Button>
+          </Link>
+          <SaveButton
+            item={{
+              id: `trip:${planData.from.slug}:${planData.to.slug}:${routeSlugsKey}`,
+              type: 'trip',
+              from: planData.from.slug,
+              to: planData.to.slug,
+              label: `${planData.from.name} → ${planData.to.name} (${routeCodes})`
+            }}
+          />
+        </div>
       </Card>
     );
   }
@@ -518,7 +528,7 @@ export function PlannerClient() {
             )
           ) : (
             <div className="grid gap-4 md:grid-cols-2">
-              {data.results.map((entry, idx) => renderResultCard(entry, idx))}
+              {data.results.map((entry, idx) => renderResultCard(entry, idx, data, false))}
             </div>
           )}
 
@@ -526,7 +536,7 @@ export function PlannerClient() {
             <section className="space-y-4 border-t border-[var(--color-border)] pt-6">
               <h2 className="text-lg font-bold text-[var(--color-text)]">{t('viaRelatedTitle')}</h2>
               <div className="grid gap-4 md:grid-cols-2">
-                {data.viaRelatedStops.map((entry, idx) => renderResultCard(entry, idx))}
+                {data.viaRelatedStops.map((entry, idx) => renderResultCard(entry, idx, data, true))}
               </div>
             </section>
           )}

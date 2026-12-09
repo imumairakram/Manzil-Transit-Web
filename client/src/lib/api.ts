@@ -1,4 +1,4 @@
-import type { CategoriesResponse, RouteItem, RoutesResponse, StopDetail, StopsResponse } from '@/types/transit';
+import type { CategoriesResponse, PlanResponse, RouteItem, RoutesResponse, StopDetail, StopsResponse } from '@/types/transit';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000/api/v1';
 
@@ -69,4 +69,20 @@ export async function getTopStopSlugs(limit = 100): Promise<string[]> {
 
 export async function getStopsSummary(lang: 'en' | 'ur' = 'en'): Promise<StopsResponse | null> {
   return apiFetch<StopsResponse>(`/stops?lang=${lang}`, 60);
+}
+
+export async function getPlanWithTransfers(params: {
+  from: string;
+  to: string;
+  womenOnly?: boolean;
+  sort?: 'stops' | 'fare';
+}): Promise<PlanResponse | null> {
+  const qs = new URLSearchParams({
+    from: params.from,
+    to: params.to,
+    sort: params.sort || 'stops',
+    includeTransfers: '1'
+  });
+  if (params.womenOnly) qs.set('womenOnly', 'true');
+  return apiFetch<PlanResponse>(`/plan?${qs.toString()}`, 60);
 }

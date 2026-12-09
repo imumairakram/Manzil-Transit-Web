@@ -93,7 +93,12 @@
     "planWithRoute": "Plan trip using this route",
     "stopsTimeline": "Ordered Stop Timeline",
     "estimated": "Estimated",
-    "backToRoutes": "All Routes"
+    "backToRoutes": "All Routes",
+    "backToSearchResults": "Back to search results",
+    "stopsCountRich": "<numTag></numTag> stops",
+    "boardHereBadge": "Start · Board here",
+    "getOffHereBadge": "Destination · Get off here",
+    "showFullRoute": "Show full route (all <numTag></numTag> stops)"
   },
   "planner": {
     "title": "Plan Your Trip",
@@ -139,7 +144,15 @@
     "walkLeg": "Walk from {from} to {to}",
     "walkNearbyNote": "Nearby stop by name only",
     "noConnectionFound": "We could not find a connection in our data. Try a nearby stop name",
-    "browseAreas": "Browse areas & stops"
+    "browseAreas": "Browse areas & stops",
+    "journeyDetailTitle": "Step-by-step Journey",
+    "backToSearchResults": "Back to search results",
+    "journeySummaryRich": "<busesTag></busesTag> buses - <transfersTag></transfersTag> transfers - about <stopsTag></stopsTag> stops - Est. Rs <fareTag></fareTag> (Estimated)",
+    "boardBusHere": "Board <codeTag></codeTag> here",
+    "getOffShortBadge": "Get off here",
+    "transferToBus": "Get off at {stop} and transfer to <codeTag></codeTag>",
+    "walkDetailedLeg": "Walk <distTag></distTag> (~<minTag></minTag> min) from {from} to {to}",
+    "stopsLabel": "stops"
   },
   "saved": {
     "title": "Saved Buses & Trips",
