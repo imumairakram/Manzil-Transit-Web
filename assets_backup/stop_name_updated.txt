@@ -1,0 +1,66 @@
+Stops before: 678  after: 624  (merged spellings: 54)
+
+RENAMES APPLIED (variant -> actual name | routes changed | confidence)
+Agra Taj -> Agra Taj Colony | 3 route(s) | high
+Agrah Taj -> Agra Taj Colony | 5 route(s) | high
+Allah Waali Chorangi -> Allah Wali Chorangi | 1 route(s) | high
+Aisha Manzil -> Ayesha Manzil | 1 route(s) | high
+Baloch Colony -> Baloch Colony Pull | 3 route(s) | CHECK (medium)
+Baloch Pul -> Baloch Colony Pull | 1 route(s) | high
+Boulton Market -> Bolton Market | 6 route(s) | high
+Chiragh Hotel -> Chirag Hotel | 1 route(s) | high
+Chungi Stop -> Chungi | 3 route(s) | high
+Dakhana -> Dak Khana | 2 route(s) | high
+Drigh Road -> Drigh Road Stop | 10 route(s) | CHECK (medium)
+Drigh Road Station -> Drigh Road Stop | 8 route(s) | CHECK (medium)
+Gulshan Ghazi -> Gulshan Ghazi Mor | 3 route(s) | high
+Gulshan-e-Ghazi -> Gulshan Ghazi Mor | 1 route(s) | high
+Gulzaar-e-Hijri -> Gulzar-e-Hijri | 1 route(s) | high
+Guromandar -> Guru Mandir | 1 route(s) | high
+Guru Mandar -> Guru Mandir | 6 route(s) | high
+Haidri -> Hyderi | 1 route(s) | high
+Hydri -> Hyderi | 2 route(s) | high
+Ibrahim Haidri -> Ibrahim Hyderi | 1 route(s) | high
+Jehangir Road -> Jahangir Road | 1 route(s) | high
+Jinnah Ave -> Jinnah Avenue | 2 route(s) | high
+Karachi University (KU) -> Karachi University | 1 route(s) | high
+University -> Karachi University | 3 route(s) | CHECK (medium)
+Keemari -> Keamari | 3 route(s) | high
+Khada Market -> Khadda Market | 1 route(s) | high
+Khokrapar -> Khokhrapar | 1 route(s) | high
+Lal Kothi -> Laal Kothi | 1 route(s) | high
+Fazal Mill/Lucky One -> Lucky One Mall | 1 route(s) | CHECK (medium)
+Lucky One -> Lucky One Mall | 2 route(s) | high
+Lucky One Mill -> Lucky One Mall | 1 route(s) | high
+Maleer 15 -> Malir 15 | 4 route(s) | high
+Maleer Halt -> Malir Halt | 4 route(s) | high
+Mensehra Colony -> Mansehra Colony | 1 route(s) | high
+Merroville -> Metroville | 1 route(s) | high
+Metrovill -> Metroville | 1 route(s) | high
+Metrovils -> Metroville | 1 route(s) | high
+Metrowel -> Metroville | 1 route(s) | high
+Mausamiyat Chorangi -> Mosamiyat Bus Stop | 1 route(s) | high
+Mosamiyat -> Mosamiyat Bus Stop | 1 route(s) | high
+Mosmiat -> Mosamiyat Bus Stop | 4 route(s) | high
+Nata Khan Bridge -> Natha Khan Bridge | 6 route(s) | high
+Port Bin Qasim Mor -> Port Bin Qasim Mor Bus Stop | 2 route(s) | high
+Port Qasim Mor -> Port Bin Qasim Mor Bus Stop | 1 route(s) | high
+Qalandaria Chowk -> Qalandria Chowk | 1 route(s) | high
+Qayoomabad -> Qayyumabad | 15 route(s) | high
+Qayumabad -> Qayyumabad | 2 route(s) | high
+Cantt Mor -> Railway Cantt Station | 1 route(s) | CHECK (medium)
+Cantt Station -> Railway Cantt Station | 6 route(s) | high
+Reejant Plaza -> Regent Plaza | 1 route(s) | high
+Rejant Plaza -> Regent Plaza | 1 route(s) | high
+Sadar -> Saddar | 7 route(s) | high
+Safora Goth -> Safoora Goth | 1 route(s) | high
+Saforah Goth -> Safoora Goth | 2 route(s) | high
+Shafique Mor -> Shafiq Mor | 2 route(s) | high
+Shereen Jinnah Colony -> Shireen Jinnah Colony | 4 route(s) | high
+Sherin Jinnah -> Shireen Jinnah Colony | 1 route(s) | high
+Sherin Jinnah Colony -> Shireen Jinnah Colony | 1 route(s) | high
+3 Hatti -> Teen Hatti | 1 route(s) | high
+Teen Hati -> Teen Hatti | 4 route(s) | high
+Yousaf Goth -> Yousuf Goth | 2 route(s) | high
+
+NOT RENAMED (both spellings appear in the same route, so they are different stops)

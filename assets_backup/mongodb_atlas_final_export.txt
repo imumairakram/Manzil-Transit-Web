@@ -1,0 +1,888 @@
+Manzil MongoDB Atlas Complete Export (2026-12-09T21:38:35.238Z)
+Database: manzil_db
+Total Categories: 9 | Total Routes: 77 | Total Stops: 624
+
+=== Red Bus (Peoples Bus) (red_bus) — 11 routes | Fare: PKR 80 - 120 ===
+
+R-1: (22 stops, bidirectional, PKR 80-120)
+Khokhrapar · Saudabad · RCD Ground · Kala Board · Malir Halt · Colony Gate · Natha Khan Bridge · Drigh Road Stop · PAF Base Faisal · Laal Kothi · Karsaz · Nursery · FTC · Regent Plaza · Metropole · Fawwara Chowk · Arts Council · Shaheen Complex · I.I. Chundrigar · Tower · Fisheries · Dockyard
+
+R-2: (16 stops, bidirectional, PKR 80-120)
+Power House · UP Mor · Nagan Chorangi · Shafiq Mor · Sohrab Goth · Gulshan Chorangi · NIPA · Johar Mor · COD · Drigh Road Stop · Colony Gate · Shah Faisal Colony · Singer Chorangi · Korangi 5, 4, 3, 2½, 2, 1 · Khaddi Stop · Indus Hospital
+
+R-3: (21 stops, bidirectional, PKR 80-120)
+Power House · UP Mor · Nagan Chorangi · Sakhi Hasan · 5 Star Chorangi · KDA Chorangi · Board Office · Nazimabad Eid Gah Ground · Liaqatabad 10 · Essa Nagri · Civic Centre · National Stadium · Karsaz · Nursery · FTC · Korangi Road · KPT Interchange · Qayyumabad · Brooks Chorangi · Shan Chorangi · Nasir Jump
+
+R-4: (21 stops, bidirectional, PKR 80-120)
+Power House · UP Mor · Nagan Chorangi · Shafiq Mor · Sohrab Goth · Water Pump · Ayesha Manzil · Karimabad · Liaqatabad 10 · Laloo Khait · Teen Hatti · Jahangir Road · Numaish · Mobile Market · Urdu Bazar · Civil Hospital · City Court · Light House · Bolton Market · Tower · Keamari
+
+R-8: (9 stops, bidirectional, PKR 80-120)
+Yousuf Goth · Naval Colony · Baldia · Sher Shah · Gulbai · Agra Taj Colony · Daryabad · Jinnah Bridge · Tower
+
+R-9: (35 stops, bidirectional, PKR 80-120)
+Gulshan-e-Hadeed · Salah Uddin Ayubi Road · Allah Wali Chorangi · National Highway 5 · Steel Mill Mor · Port Bin Qasim Mor Bus Stop · Razzakabad · Abdullah Goth · Chowkundi Mor · Fast University · Bhains Colony Mor · Manzil Pump · Quaidabad · Murghi Khana · Prince Aly Boys School · Nadra Center Malir · Malir Session Court · Malir 15 · Kala Board · Malir Halt · Colony Gate · Natha Khan Bridge · Drigh Road Stop · PAF Base Faisal · Laal Kothi · Karsaz · Nursery · FTC · Regent Plaza · Metropole · Fawwara Chowk · Arts Council · Shaheen Complex · I.I. Chundrigar · Tower
+
+R-10: (17 stops, bidirectional, PKR 80-120)
+Numaish Chorangi · Mobile Market · Metropole · Frere Hall · Teen Talwar · Do Talwar · Abdullah Shah Ghazi · Dolmen Mall · Clock Tower DHA · 26th Street · Masjid-e-Ayesha · Rahat Park · KPT Interchange · Korangi Crossing · CBM University · Parco · Ibrahim Hyderi
+
+R-11: (16 stops, bidirectional, PKR 80-120)
+Miran Nakka · Gulistan Colony · Bihar Colony · Agra Taj Colony · Daryabad · Jinnah Bridge · Bahria Complex · MT Khan Road · PICD · Submarine Chowk · Bahria Complex 3 · Khadda Market · Abdullah Shah Ghazi · Bilawal Chorangi · Ziauddin Hospital · Shireen Jinnah Colony
+
+R-12: (25 stops, bidirectional, PKR 80-120)
+Naddi Kinara · Khokhrapar · Saudabad Chorangi · RCD Ground · Kala Board · Malir 15 · Malir Mandir · Malir Session Court · Murghi Khana · Quaidabad · Dawood Chorangi · Babar Market · Landhi Road · Nasir Jump · Indus Hospital · Korangi Crossing · Qayyumabad · Defence Mor · National Medical Center · Gora Qabristan · FTC · Jutt Land · Lines Area · Army Public School · Lucky Star Saddar
+
+R-13: (7 stops, bidirectional, PKR 80-120)
+Hawksbay · Mauripur · Gulbai · Agra Taj Colony · Daryabad · Jinnah Bridge · Tower
+
+R-14: (15 stops, bidirectional, PKR 80-120)
+Maymar Extension · Maymar Mor · Ahsanabad · Jamali Pull · Al-Asif Square · Sohrab Goth · Ayesha Manzil · Liaqatabad · Teen Hatti · Jahangir Road · Guru Mandir · Numaish · Taj Complex · Sindh High Court · Tower
+
+
+=== EV Bus (ev_bus) — 5 routes | Fare: PKR 80 - 80 ===
+
+EV-1: (18 stops, bidirectional, PKR 80-80)
+CMH Malir Cantt · Tank Chowk · Model Colony Mor · Jinnah Avenue · Airport · Colony Gate · Natha Khan Bridge · Drigh Road Stop · PAF Base Faisal · Laal Kothi · Karsaz · Nursery · FTC · Korangi Road · DHA Phase 1 · Masjid-e-Ayesha · Clock Tower DHA · Dolmen Mall Clifton
+
+EV-2: (10 stops, bidirectional, PKR 80-80)
+Bahria Town · Dumba Goth · Toll Plaza · Baqai University · Malir Cantt Gate 5 · Malir Cantt Gate 6 · Tank Chowk · Model Mor · Jinnah Avenue · Malir Halt
+
+EV-3: (20 stops, bidirectional, PKR 80-80)
+Malir Cantt Check Post 5 · Rim Jhim Tower · Safoora Chorangi · Mosamiyat Bus Stop · Kamran Chorangi · Darul Sehat Hospital · Johar Chorangi · Johar Mor · Millennium Mall · Dalmia Road · Bahria University · National Stadium · Aga Khan Hospital · Liaquat National Hospital · PIB Colony · Jail Chorangi · Dawood Engineering University · Islamia College · People Secretariat Chorangi · Numaish
+
+EV-4: (9 stops, bidirectional, PKR 80-80)
+Bahria Town · Dumba Goth · M9 Toll Plaza · Jamali Pull · New Sabzi Mandi · Al Asif · Sohrab Goth · Water Pump · Ayesha Manzil
+
+EV-5: (8 stops, bidirectional, PKR 80-80)
+DHA City · Bahria Town · Dumba Goth · M9 Toll Plaza · Jamali Pull · New Sabzi Mandi · Al Asif · Sohrab Goth
+
+
+=== Pink Bus (Women-only) (pink_bus) — 5 routes | Fare: PKR 80 - 120 ===
+
+R-1: (27 stops, bidirectional, PKR 80-120)
+Khokhrapar · Saudabad · RCD Ground · Kala Board · Malir Halt · Colony Gate · Natha Khan Bridge · Drigh Road Stop · PAF Base Faisal · Laal Kothi · Karsaz · Nursery · FTC · Regent Plaza · Metropole · Fawwara Chowk · Mehran Hotel · Avari Tower · Zainab Market · Governor House · Press Club · Arts Council · Shaheen Complex · I.I. Chundrigar · Tower · Fisheries · Dockyard
+
+R-2: (15 stops, bidirectional, PKR 80-120)
+Power House · UP Mor · Nagan Chorangi · Shafiq Mor · Sohrab Goth · Gulshan Chorangi · NIPA · Johar Mor · COD · Drigh Road Stop · Colony Gate · Shah Faisal Colony · Singer Chorangi · Khaddi Stop · Indus Hospital
+
+R-3: (19 stops, bidirectional, PKR 80-120)
+Power House · UP Mor · Nagan Chorangi · Sakhi Hasan · 5 Star Chorangi · KDA Chorangi · Board Office · Nazimabad Eid Gah Ground · Liaqatabad 10 · Essa Nagri · Civic Centre · National Stadium · Karsaz · Nursery · FTC · Korangi Road · KPT Interchange · Shan Chorangi · Nasir Jump
+
+R-9: (41 stops, bidirectional, PKR 80-120)
+Gulshan-e-Hadeed · Salah Uddin Ayubi Road · Allah Wali Chorangi · National Highway 5 · Steel Mill Mor · Port Bin Qasim Mor Bus Stop · Razzakabad · Abdullah Goth · Chowkundi Mor · Fast University · Shah Latif Town · Bhains Colony Mor · Manzil Pump · Quaidabad · Murghi Khana · Prince Aly Boys School · Nadra Center Malir · Malir Session Court · Malir 15 · Kala Board · Malir Halt · Colony Gate · Natha Khan Bridge · Drigh Road Stop · PAF Base Faisal · Laal Kothi · Karsaz · Nursery · FTC · Regent Plaza · Metropole · Fawwara Chowk · Mehran Hotel · Avari Tower · Zainab Market · Governor House · Press Club · Arts Council · Shaheen Complex · I.I. Chundrigar · Tower
+
+R-10: (17 stops, bidirectional, PKR 80-120)
+Numaish Chorangi · Mobile Market · Metropole · Frere Hall · Teen Talwar · Do Talwar · Abdullah Shah Ghazi · Dolmen Mall · Clock Tower DHA · 26th Street · Masjid-e-Ayesha · Rahat Park · KPT Interchange · Korangi Crossing · CBM University · Parco · Ibrahim Hyderi
+
+
+=== BRT Line (brt) — 2 routes | Fare: PKR 80 - 120 ===
+
+Green Line: (21 stops, bidirectional, PKR 80-120)
+Abdullah Chowk Station · KDA Flats Station · Karimi Chorangi Station · Surjani Chorangi (4K) Station · 2 Minute Chorangi Station · Road 2400 (Aisha Complex) Station · Power House Chorangi Station · Road 4200 (Saleem Centre) Station · UP Mor Station · Nagan Chorangi Station · Erum Shopping Mall (Shadman No.2) Station · Jummah Bazaar (Bhayani Center) Station · Five Star Chorangi Station · Hyderi Station · Board Office Station · Annu Bhai Park Station · Enquiry Office Station · Nazimabad No.1 Station · Sanitary Market (Gulbahar) Station · Lasbela Chowk Station · Patel Para (Guru Mandir) Station
+
+Orange Line: (10 stops, bidirectional, PKR 80-120)
+Orangi Town Headquarter Terminal · Nishan-e-Haider Chorangi Station · Abdullah College Station · Jinnah University Station · Board Office Station · Hyderi Station · Five Star Chorangi Station · Jummah Bazaar (Bhayani Center) Station · Erum Shopping Mall (Shadman No.2) Station · Nagan Chorangi Station
+
+
+=== Double Decker Bus (double_decker) — 1 routes | Fare: PKR 80 - 80 ===
+
+DD01: (17 stops, bidirectional, PKR 80-80)
+Model Colony · Malir Halt · Colony Gate · Natha Khan Bridge · Drigh Road Stop · PAF Base Faisal · Laal Kothi · Karsaz · Nursery · FTC · Regent Plaza · Metropole · Fawwara Chowk · Arts Council · Shaheen Complex · I.I. Chundrigar · Tower
+
+
+=== Mini Bus (mini_bus) — 28 routes | Fare: PKR 30 - 150 ===
+
+A-3: (26 stops, bidirectional, PKR 30-150)
+New Sabzi Mandi · Al-Asif Square · Scout Colony · Maskan · Disco Bakery · Gulshan Chorangi · NIPA Chorangi · Urdu College · Hasan Square · Essa Nagri · Ghareebabad · Liaqatabad 10 · No.4 · Petrol Pump · Nazimabad 2 · Habib Bank · Ghani Chorangi · Sher Shah · Gulbai Chowk · Machar Colony · Agra Taj Colony · IC · Kharadar · Tower · West Wharf · Dockyard
+
+A-25: (23 stops, bidirectional, PKR 30-150)
+Abdullah Gabol Goth · New Sabzi Mandi · Punjab Adda · Al-Asif Square · Sohrab Goth · Water Pump · Ayesha Manzil · Karimabad · Liaqatabad 10 · No.4 · Petrol Pump · Nazimabad 2 · Habib Bank · Valika · Site Thana · Labour Square · Rasheedabad · Muhajir Camp 7 · 19-D · Roobi Cinema · Mwach Goth · Naval Colony · Yousuf Goth
+
+C-1: (12 stops, bidirectional, PKR 30-150)
+Saddar · Lucky Star · Regent Plaza · Jinnah Hospital · Kala Pul · Defence Mor · Akhtar Colony · Qayyumabad · Godam Chorangi · Chamra Chorangi · Veta Chorangi · Bilal Colony
+
+D-1: (29 stops, bidirectional, PKR 30-150)
+Sindhi Goth · Shah Town · Steel Town · Razzakabad · Bacha Jail · Manzil Pump · Quaidabad · Malir 15 · Kala Board · Malir Halt · Airport · Star Gate · Colony Gate · Natha Khan · Drigh Road Stop · Karsaz · National Stadium · Hasan Square · Liaqatabad 10 · No.4 · Petrol Pump · Nazimabad 2 · Habib Bank · Habib Chorangi · Frontier Mor · Metroville · Frontier Colony · Mominabad · Abidabad
+
+D-7: (24 stops, bidirectional, PKR 30-150)
+Landhi Majeed Colony 2 · Muzafarabad Colony · Social Security Hospital · Gul Ahmed Textile · Dawood Chorangi · Quaidabad · Malir 15 · Kala Board · Malir Halt · Airport · Star Gate · Colony Gate · Natha Khan · Drigh Road Stop · Labour Camp · Johar Mor · Aladeen · NIPA Chorangi · Gulshan Chorangi · Lucky One Mall · Sohrab Goth · Al-Asif Square · Punjab Adda · New Sabzi Mandi
+
+D-11: (34 stops, bidirectional, PKR 30-150)
+Qayyumabad · Bilal Chorangi · Chamra Chorangi · Sharafi Goth · Mills Area · Mansehra Colony · Dawood Chorangi · Quaidabad · Malir 15 · Kala Board · Malir Halt · Airport · Star Gate · Colony Gate · Natha Khan · Drigh Road Stop · Karsaz · National Stadium · Hasan Square · Ghareebabad · Liaqatabad 10 · No.4 · Petrol Pump · Nazimabad 2 · Habib Bank · Valika · Site Police Station · College Mor · Labour Square · Rasheedabad · 19-D · Nayi Abadi 8,9 · Khaibar Chowk · Itihad Town
+
+F-11: (39 stops, bidirectional, PKR 30-150)
+Bhains Colony · Gul Ahmed · Dawood Chorangi · Landhi · Korangi No.6 · 5½ · 5 · 3 · 1 · Crossing · Qayyumabad · Akhtar Colony · Defence Mor · Kala Pul · Gora Qabristan · Nursery · Shahrah e Qaideen · Kashmir Road · Jail Chorangi · Askari Park · Hasan Square · Urdu College · NIPA Chorangi · Gulshan Chorangi · Lucky One Mall · KMC Cardio Hospital · Water Pump · Gulberg · Piyala Hotel · Peoples Chorangi · DC Office · Sakhi Hasan · Qalandria Chowk · Nusrat Bhutto Colony · Mianwali Colony · Naya Nazimabad · Pakhtunabad · Garam Chashma · Chungi
+
+G-3: (30 stops, bidirectional, PKR 30-150)
+Sachal Goth · Marora Goth · Safoora Goth · Mosamiyat Bus Stop · Karachi University · Safari Park · NIPA Chorangi · Urdu College · Hasan Square · Askari Park · New Town · Jail Chorangi · Jamshed Road · Guru Mandir · Numaish · Taj Complex · Saddar · Reegal · Burns Road · Civil Hospital · Light House · City Court · Bolton Market · Tower · Khoja Jamat Khana · Agra Taj Colony · Machar Colony · Gulbai · Sher Shah · Muhajir Camp 8½
+
+G-7: (24 stops, bidirectional, PKR 30-150)
+Gulshan Ghazi Mor · Nayi Abadi · Muhajir Camp 7,8 · Sher Shah · Gulbai · Machar Colony · Agra Taj Colony · Tower · Jama Cloth Plaza · Numaish · Khudad Colony · Khalid Bin Waleed Road · Bahadurabad · Jail Chorangi · New Town · Askari Park · Hasan Square · Urdu College · NIPA Chorangi · Safari Park · Karachi University · Mosamiyat Bus Stop · DOW Ojha Campus · Madras Chowk
+
+G-11: (30 stops, bidirectional, PKR 30-150)
+Yousuf Goth · Itihad Town · New Saeedabad · Hub River Road · Philips · Poly Technic · Site Police Station · Bhawani Chali · Frontier Mor · Badar Chowk · Orangi 4,5 · Metro · Banaras · Abdullah College · Board Office · KDA · Ziauddin Hospital · Musa Colony · Karimabad · Ayesha Manzil · Water Pump · KMC Cardio Hospital · Fazal Mill · Gulshan Chorangi · NIPA · Safari Park · Johar Chorangi · Pehlwan Goth · Trauma Center · Kiran Hospital
+
+G-17: (22 stops, bidirectional, PKR 30-150)
+Mwach Goth · Rubi Mor · Saeedabad · Pareshan Chowk · Faqeer Colony · 10 · Badar Chowk 4,5 · Bacha Khan Chowk · Abdullah College · Board Office · Hyderi · Sakhi Hasan · Nagan Chorangi · Shafiq Mor · Sohrab Goth · Al-Asif Square · Scout Colony · Abul-Hasan Asfahani Road · Safari Park · Karachi University · Safoora Goth · Gul City
+
+G-19: (26 stops, bidirectional, PKR 30-150)
+Chungi · Garam Chashma · Manghopir · Kawari Colony · Qasba Mor · Banaras · Valika · Habib Bank · Bara Board · Golimar · Khamosh Colony · Dak Khana · Liaqatabad 10 · Ghareebabad · Hasan Square · Urdu College · NIPA · Aladeen · Johar Mor · Johar Chorangi · Rabia City · Pehlwan Goth · Gul City · Mosamiyat Bus Stop · DOW Ojha Campus · Madras Chowk
+
+G-27: (25 stops, bidirectional, PKR 30-150)
+Safoora Chorangi · PIA Society · Pehlwan Goth · Habib University · Johar Chorangi · Continental Bakery · Safari Park · NIPA Chorangi · Gulshan Chorangi · Fazal Mill · Sohrab Goth · Shafiq Mor · Bufferzone · Peoples Chorangi · Dental College · Landi Kotal · Ziauddin Hospital · KDA · Board Office · Abdullah College · Urdu Chowk · L Block · Jamia Mehmoodia Orangi · Eid Gah Mor · Hub River Road
+
+H: (18 stops, bidirectional, PKR 30-150)
+Lee Market · Pan Mandi · Civil Hospital · Sindh Secretariat · High Court · Press Club · Zainab Market · Lucky Star · Saddar · Regent Plaza · Jinnah Hospital · Kala Pul · Defence Mor · Akhtar Colony · Qayyumabad · Crossing · Korangi Creek · Ibrahim Hyderi
+
+N-4: (29 stops, bidirectional, PKR 30-150)
+Islam Nagar Orangi · Faqeer Colony · Mominabad · Metroville · Frontier Colony · Bhawani Chali · Site Police Station · Ghani Chorangi · Sher Shah · Gulbai · Tower · Keamari · Masan Road · Shireen Jinnah Colony · Shahrah-e-Ghalib · Shahrah-e-Firdosi · Abdullah Shah · Khayaban-e-Shamsheer · Saudi Sifaratkhana · Punjab Colony · Sun Set Boulevard · Defence Mor · Akhtar Colony · Qayyumabad · Korangi Crossing · Nasir Colony · Chamra Chorangi · Mehran Town · Jinnah Medical College
+
+N-5: (23 stops, bidirectional, PKR 30-150)
+Naval Colony · Fareed Colony · Urdu Chowk · Orangi 4,5 · Metro · Banaras · Valika · Habib Bank · Ghani Chorangi · Sher Shah · Gulbai · Tower · PIDC · Railway Cantt Station · Jinnah Hospital · Kala Pul · Defence Mor · Akhtar Colony · Qayyumabad · Godam Chorangi · Chamra Chorangi · Mansehra Colony · Dawood Chorangi
+
+SL: (16 stops, bidirectional, PKR 30-150)
+Saddar · Lucky Star · Jinnah Hospital · Railway Cantt Station · CSD · Kala Pul · Defence Mor · Akhtar Colony · Qayyumabad · Korangi Crossing · Nasir Jump · Korangi 1-6 · Chirag Hotel · Landhi 4 · Babar Market · Landhi 89
+
+W-11: (29 stops, bidirectional, PKR 30-150)
+Ahsanabad · New Karachi Allah Wali Chorangi · 5 Number Stop · Godhra · Shafiq Mor · Al Noor Mor · Sohrab Goth · Ancholi · Water Pump · Ayesha Manzil · Karimabad · Liaqatabad 10 · Dak Khana · Teen Hatti · Jahangir Road · Guru Mandir · Numaish · Seven Day Hospital · Tibet Center · Radio Pakistan · Jama Cloth · Light House · City Court · Bolton Market · Memon Masjid · Tower · Native Jetty · Jackson Market · Keamari
+
+W-18: (23 stops, bidirectional, PKR 30-150)
+Baba Mor · Rahmania Mor · W9 Stop · Ajmer Nagri · Baradari · Disco Mor · UP Mor · Nagan Chorangi · Sohrab Goth · NIPA · Aladeen Park · Millennium Mall · Drigh Road Stop · Natha Khan · Star Gate · Airport · Malir Halt · Kala Board · Quaidabad · Dawood Chorangi · Sher Pao · Lalabad · Rehri Goth
+
+W-22: (31 stops, bidirectional, PKR 30-150)
+Chungi · Baba Mor · Rahmania Mor · W9 Stop · Ajmer Nagri · Baradari · Disco Mor · Jamia Masjid Al Falahiya Sector 10 · Anda Mor · Qalandria Chowk · Kati Pahari · Pahar Ganj · Abdullah College · Board Office · Nazimabad 7 · Petrol Pump · Liaqatabad 4,10 · Ghareebabad · Hasan Square · Askari Park · Jail Chorangi · Khalid Bin Waleed Road · Allah Wali Chorangi · Nursery · Gora Qabristan · Kala Pul · Defence Mor · Akhtar Colony · Qayyumabad · Shah Bhatai Colony · Double Road Korangi 2½
+
+W-25: (25 stops, bidirectional, PKR 30-150)
+Khameso Goth · Sindhi Hotel · 5 Number · Saba Cinema · Gabol Town · Godhra · Bismillah Hotel · UP Mor · Nagan Chorangi · Sakhi Hasan · Hyderi · Board Office · Abdullah College · Banaras · Metro · Orangi 5 · ZMC · Nishan-e-Haider · Islam Chowk · Daba Mor · Raees Amrohi · Tori Chowk · Khyber Chowk · Qabail Chowk · Itihad Town
+
+W-55: (23 stops, bidirectional, PKR 30-150)
+Khaibarabad · Gulshan Bahar · German School · Faisal Chowk · Qatar Hospital · Orangi 1 · Qasba Mor · Banaras · Abdullah College · Board Office · KDA · Hyderi · 2K Stop · Sakhi Hasan · Nagan Chorangi · UP Mor · Saleem Center · Power House · 2 Minute · 4K Chorangi · Surjani KDA · Khuda Ki Basti · New Lyari
+
+X-8: (35 stops, bidirectional, PKR 30-150)
+Itihad Town · Dawood Goth · Naval Colony · Mwach Goth · Hub River Road · Sher Shah · Gulbai · Mauripur Road · ICI Bridge · Kharadar · Tower · Keamari · Masan Road · Shireen Jinnah Colony · Shahrah-e-Firdosi · Abdullah Shah Ghazi · 26th Street · Khayaban-e-Shamsheer · Saba Avenue · Khayaban-e-Itihad · Qayyumabad · Godam Chorangi · Chamra Chorangi · Veta Chorangi · Bilal Chorangi · Singer Chorangi · K Area · Darul-Uloom · 36-B · Zamanabad · Landhi 4 · Babar Market · 89 · Dawood Chorangi · Hospital Chorangi
+
+X-10: (20 stops, bidirectional, PKR 30-150)
+Itihad Town · Muhajir Camp · Sher Shah · Ghani Chorangi · Habib Bank · Nazimabad 2 · Petrol Pump · Liaqatabad 4 · Liaqatabad 10 · Dak Khana · Teen Hatti · Guru Mandir · Numaish · Saddar · Mehran Hotel · Railway Cantt Station · Race Course · Dehli Colony · Gizri · Misri Shah
+
+X-23: (23 stops, bidirectional, PKR 30-150)
+Fareed Colony · Faqeer Colony · Orangi 10 · No.4 · Mominabad · Frontier · Site Area · Valika · Habib Bank · Nazimabad 2 · Petrol Pump · Liaqatabad 4 · Liaqatabad 10 · Ghareebabad · Hasan Square · Askari Park · Bahadurabad · Tariq Road · Mehmoodabad · Manzoor Colony · Qayyumabad · Chamra Chorangi · Bilal Colony
+
+Z-2: (15 stops, bidirectional, PKR 30-150)
+Gulshan Ghazi Mor · Fareed Colony · Orangi 10,5 · Banaras · Habib Bank · Bara Board · Garden · Maki Masjid · Jubilee · Saddar · Mehran Hotel · Railway Cantt Station · Punjab Colony · Khayaban-e-Ghalib · Khayaban-e-Shaheed
+
+Z-18: (28 stops, bidirectional, PKR 30-150)
+Fareed Colony · Gulshan Ghazi Mor · Jangal School · Saeedabad · Mwach Mor · Muhajir Camp · Sher Shah · Gulbai Chowk · Khoja Jamat Khana · Kharadar · Kakri Ground · Lee Market · Purana Haji Camp · Ranchor Lane · Ramswami · Garden · Raiksar · Bismillah Hotel · Bara Board · Habib Bank · Valika · Banaras · Orangi 5 · Nishan-e-Haider · Orangi 11½ · Islam Chowk · Noori Chowk · Itihad Town
+
+16: (18 stops, bidirectional, PKR 30-150)
+Saddar · Jutt Lane · Gora Qabristan · Nursery · Baloch Colony Pull · Karsaz · Drigh Road Stop · Natha Khan · Colony Gate · Star Gate · Airport · Malir Halt · Kala Board · Malir 15 · Quaidabad · Bacha Jail · Bhains Colony Mor · Bhens Colony 5,6,9
+
+
+=== Coach Bus (coach) — 7 routes | Fare: PKR 30 - 150 ===
+
+Marwat: (48 stops, bidirectional, PKR 30-150)
+Hawksbay Beach · Pakistan Marine Academy Maripur · Truck Adda Maripur · PAF Masroor Base · Gulbai · Agra Taj Colony · ICI Bridge · Tower · Paper Market · Bolton Market · Light House · Civil Hospital · Jama Cloth · Burns Road · Amma Tower · Numaish · Khudad Colony · Noorani Kabab House · Allah Wali Chorangi · Nursery · Habib/Fine House · Baloch Colony Pull · Karsaz Mor · Karsaz Market · Drigh Road Stop · Malir Halt · Malir 15 · Malir Nadi · Quaidabad · Dawood Chorangi · Future Colony · Murtaza Chorangi · Jamia DarulUloom · Indus Chorangi · Bilal Chorangi · Shan Chorangi · Brooks Chorangi · Sadiq Jam Bridge · Qayyumabad · Akhtar Colony · Defence Mor · Khayaban-e-Shahbaz · Khayaban-e-Badar · 26th Street · Abdullah Shah Ghazi · South City Hospital · Bilawal Chorangi · Shireen Jinnah Colony
+
+Bilal: (27 stops, bidirectional, PKR 30-150)
+Itihad Town · Fareed Colony · Urdu Chowk · Orangi 10 · No.5 · Banaras · Habib Bank · Nazimabad 2 · Petrol Pump Chorangi · Liaqatabad 4 · No.10 · Ghareebabad · Hasan Square · Askari Park · Jail Chorangi · Tariq Road · Hill Park · Baloch Colony Pull · Qayyumabad · Brooks Chorangi · Chamra Chorangi · Mansehra Colony · Dawood Chorangi · Gul Ahmed · Labour Square · Landhi · BMDF Colony
+
+Gulistan: (21 stops, bidirectional, PKR 30-150)
+Bhitayabad · Habib University · Johar Chorangi · Johar Mor · NIPA Chorangi · Hasan Square · New Town · Jail Chorangi · Numaish · MA Jinnah Road · Tower · Bahria Complex (1,2,3) · American Embassy · Mai Kolachi Road · Boat Basin · Bilawal Chorangi · South City Hospital · Abdullah Shah Ghazi · Sea View · Saudi Embassy · Sultan Masjid
+
+Ilyas: (21 stops, bidirectional, PKR 30-150)
+Landhi 1 · Chaawal Godam · Landhi 6 · Korangi 6 · Korangi 1 · Crossing · Qayyumabad · Akhtar Colony · Defence · Punjab Colony · Cantt Post Office · PIDC · Light House · City Court · Bolton Market · Tower · Gulbai · Sher Shah · Hub River Road · Saeedabad · Itihad Town
+
+Masood: (21 stops, bidirectional, PKR 30-150)
+Bhains Colony · Labour Square · Manzil Pump · Quaidabad · Malir 15 · Malir Halt · Jinnah Avenue · Race Course Road · Safoora Chorangi · Karachi University · NED University · NIPA Chorangi · Gulshan Chorangi · Lucky One Mall · Sohrab Goth Chorangi · Nagan Chorangi · Power House Chorangi · 2 Minute Chorangi · 4K Chorangi · Surjani KDA Chorangi · Khuda Ki Basti
+
+Khan: (25 stops, bidirectional, PKR 30-150)
+Abdullah Chowk · Surjani KDA · 4K Chorangi · 2 Minute Chorangi · Power House Chorangi · Saleem Center · UP Mor · Nagan Chorangi · Sakhi Hasan · Five Star Chorangi · Hyderi · Board Office · Nazimabad Petrol Pump · Nazimabad 1 · Golimar Chorangi · Lasbela · Patel Para · Numaish · MA Jinnah Road · Tower · American Embassy · Boat Basin · Schon Circle · 2 Talwar · Abdullah Shah Ghazi
+
+Imran: (15 stops, bidirectional, PKR 30-150)
+Chungi · Coast Guard · Korangi 2½ · Nasir Jump · Korangi Crossing · Qayyumabad · Akhtar Colony · Defence Mor · Defence · Punjab Chorangi · Boat Basin · American Embassy · Tower · Gulbai · Mauripur
+
+
+=== Named Fleet (named_route) — 10 routes | Fare: PKR 30 - 150 ===
+
+Mashriq: (22 stops, bidirectional, PKR 30-150)
+Muzafarabad Colony · Landhi · Gul Ahmed · Dawood Chorangi · Mansehra Colony · Singer Chorangi · Chamra Chorangi · Qayyumabad · Akhtar Colony · Defence Mor · Kala Pul · Jinnah Hospital · Saddar · Maki Masjid · Garden · Bara Board · Habib Bank · Valika · Metroville · Mominabad · Faqeer Colony · Itihad Town
+
+Muslim: (29 stops, bidirectional, PKR 30-150)
+Steel Town · Pipri · Fast University · Shah Latif Town · Quaidabad · Malir 15 · Malir Halt · Airport · Drigh Road Stop · Karsaz · Baloch Colony Pull · Nursery · Gora Qabristan · Regent Plaza · Jinnah Hospital · Railway Cantt Station · PIDC · Shaheen Complex · Arts Council · Press Club · Governor House · Zainab Market · Avari Tower · Mehran Hotel · Light House · City Court · Bolton Market · Tower · Shireen Jinnah Colony
+
+New Afridi: (30 stops, bidirectional, PKR 30-150)
+Bhains Colony · Jumma Goth · Mansehra Colony · Hospital Chorangi · Dawood Chorangi · Murtaza Chorangi · Indus Chorangi · Bilal Chorangi · Shan Chorangi · Brooks Chorangi · KPT Interchange · Nadra Mega Center DHA · Gold Mark Shipping Mall · Sun Set Boulevard · Punjab Chorangi · Schon Circle · Tower · IC · Baldia Bridge · Meezan Head Office · Sher Shah Chowk · Ghani Chorangi · Rasheedabad · Siemens Chorangi · Habib Bank Chorangi · Metroville · Khyber Gate · Mominabad · Faqeer Colony · Gulshan Ghazi Mor
+
+Super Hasanzai: (22 stops, bidirectional, PKR 30-150)
+New Sabzi Mandi · Jamali Pull · Maymar Mor · Sohrab Goth · Lucky One Mall · Gulshan Chorangi · NIPA Chorangi · Hasan Square · Old Sabzi Mandi · Jail Chorangi · Tariq Road · Shahrah e Qaideen · Nursery · Shahrah-e-Faisal · FTC · Jinnah Hospital · Railway Cantt Station · Teen Talwar · Do Talwar · South City Hospital · Bilawal Chorangi · Shireen Jinnah Colony
+
+7 Star: (20 stops, bidirectional, PKR 30-150)
+Orangi Zahoor Chowk 11½ · No.5 · Banaras · Habib Bank · Nazimabad 2 · Petrol Pump · Liaqatabad 4 · No.10 · Ghareebabad · Hasan Square · National Stadium · Karsaz · Drigh Road Stop · Natha Khan · Airport · Kala Board · Lal Masjid · Tanki · Saoodabad · Khokhrapar
+
+Shiraz: (31 stops, bidirectional, PKR 30-150)
+Malir Cantt · Race Course · Safoora Goth · Mosamiyat Bus Stop · Karachi University · NED University · Safari Park · NIPA · Urdu College · Hasan Square · Askari Park · Jail Chorangi · Islamia College · Numaish · Taj Complex · Plaza · Jama Cloth · Light House · City Court · Bolton Market · Tower · Kharadar · IC · Agra Taj Colony · Machar Colony · Gulbai · Truck Adda · Mauripur Graks · Mauripur Village · 500 Quarters · Musharaf Colony
+
+MashAllah: (18 stops, bidirectional, PKR 30-150)
+Hijrat Colony · Sultanabad · Tower · Bolton Market · Light House · Jama Cloth · Plaza · Maki Masjid · Garden · Raiksar · Bismillah Hotel · Bara Board · Habib Bank · Valika · Banaras · Metro · Orangi 5,12,13,14 · Khairabad
+
+Abdullah: (33 stops, bidirectional, PKR 30-150)
+Itihad Town · Saeedabad 9,8 · Gulshan Ghazi Mor · Bismillah Chowk · Nayi Abadi · Jangal School · 19-D · Baldia 7 · Muhajir Camp 4 · Sher Shah · Gulbai · Machar Colony · Agra Taj Colony · IC · Kharadar · Tower · Mai Kolachi Road · Schon Circle · Punjab Chorangi · Sun Set Boulevard · Defence Mor · Akhtar Colony · Qayyumabad · Korangi Crossing · Nasir Jump · Korangi 2½,3,4,5,6 · Landhi 6 · Chirag Hotel · Babar Market · 89 · Dawood Chorangi · Quaidabad · Qazafi Town
+
+AL-Qadri: (17 stops, bidirectional, PKR 30-150)
+Khokhrapar · Drigh Road Stop · National Cement · National Stadium · Liaquat Medical Hospital · Jail Road · Teen Hatti · Lasbela · Lawrence Road · Ranchor Lane · Lee Market · Kharadar · Jamat Khana · Gulbai · Mauripur · Naval Colony · Hawksbay
+
+Rind: (2 stops, bidirectional, PKR 30-150)
+Lee Market · Hub Chowki
+
+
+=== Other Bus (other) — 8 routes | Fare: PKR 30 - 150 ===
+
+9-C: (23 stops, bidirectional, PKR 30-150)
+Malir Cantt · Wireless Gate · Star Gate · Colony Gate · Natha Khan · Drigh Road Stop · Karsaz · Awami Markaz · Baloch Colony Pull · Fine House · Laal Kothi · Nursery · FTC · Jinnah Hospital · Railway Cantt Station · Race Course · Bacha Party · Punjab Chorangi · Khadda Market · DHA 26th Street · Abdullah Shah Ghazi · Bilawal Chorangi · Clifton Ziauddin Hospital
+
+4-L: (15 stops, bidirectional, PKR 30-150)
+Maymar Complex · Paradise Bakery · Al-Asif Square · Sohrab Goth · Water Pump · Karimabad · Liaqatabad · Teen Hatti · Guru Mandir · Numaish · Saddar · Empress Market · Burns Road · MA Jinnah Road · Bolton Market
+
+4-Q: (12 stops, bidirectional, PKR 30-150)
+Gulzar-e-Hijri · Abbas Town · Sohrab Goth · Water Pump · Karimabad · Liaqatabad · Teen Hatti · Guru Mandir · Numaish · MA Jinnah Road · Jama Cloth · Bolton Market
+
+7-C: (23 stops, bidirectional, PKR 30-150)
+Bufferzone Gulzar-e-Madina Masjid · DC Office · Peoples Chorangi · Saifi College · Dental College · Ziauddin Hospital · Musa Colony · Karimabad · Liaqatabad 10 · Dak Khana · Khamosh Colony · Golimar · Bara Board · Habib Bank · Ghani Chorangi · Sher Shah · Meranaka · Chakiwarah · Lee Market · Kharadar · Tower · Fisheries · Dockyard
+
+11-C: (22 stops, bidirectional, PKR 30-150)
+Azam Basti · Parsi Colony · Kala Pul · Jinnah Hospital · Saddar · 7th Day Hospital · Numaish · Guru Mandir · Islamia College · Jail Chorangi · New Town Police Station · Sabzi Mandi · Civic Centre · Urdu College · NIPA · Safari Park · Karachi University · Samama · Mosamiyat Bus Stop · Johar Complex · Safoora Goth · Saadi Town
+
+20: (25 stops, bidirectional, PKR 30-150)
+Baldia Town Sector 9-E · Sector 8 · Saeedabad · Rubi Mor · Police Training School · Swat Colony 2 · No.3 · Rasheedabad · Labour Square · Police Station · Valika · Habib Bank · Bara Board · Bismillah Hotel · Raiksar · Garden · Maki Masjid · Taj Complex · Saddar · Lucky Star · Zainab Market · Mehran Hotel · Railway Cantt Station · Mohta Palace · Shireen Jinnah Colony
+
+51 (Thatta): (32 stops, bidirectional, PKR 30-150)
+Thatta City · Shidi Village · Pir Sarhindi Village · Lashari Village · Model Village · Ghaghar Phatak · Steel Town · Steel Mill Mor · Port Bin Qasim Mor Bus Stop · Abdullah Goth · Chokandi Qabristan · Fast University · Bhains Colony Mor · Manzil Pump · Quaidabad · Murghi Khana · Malir High Court · Malir 15 · Malir Halt · Natha Khan · Drigh Road Stop · COD · Millennium Mall · Dalmia/Stadium Road · Bahria University · National Cricket Stadium · Aga Khan Hospital · Liaquat National Hospital · New Town Chowk · Numaish · Garden · Lee Market
+
+55: (17 stops, bidirectional, PKR 30-150)
+Memon Goth · Bakra Piri · Malir 15 · Malir Halt · Natha Khan · Drigh Road Stop · COD · Millennium Mall · Dalmia/Stadium Road · Bahria University · National Cricket Stadium · Aga Khan Hospital · Liaquat National Hospital · New Town Chowk · Numaish · Garden · Lee Market
+
+
+=== All Mapped Stops (624) ===
+
+- 1 (1) [routes: 1]
+- 10 (10) [routes: 1]
+- 19-D (19-d) [routes: 3 | aliases: 19/D]
+- 2 Minute (2-minute) [routes: 1]
+- 2 Minute Chorangi (2-minute-chorangi) [routes: 2]
+- 2 Minute Chorangi Station (2-minute-chorangi-station) [routes: 1]
+- 2 Talwar (2-talwar) [routes: 1]
+- 26th Street (26th-street) [routes: 4]
+- 2K Stop (2k-stop) [routes: 1]
+- 3 (3) [routes: 1]
+- 36-B (36-b) [routes: 1]
+- 4K Chorangi (4k-chorangi) [routes: 3]
+- 5 (5-2) [routes: 1]
+- 5 Number (5-number) [routes: 1]
+- 5 Number Stop (5-number-stop) [routes: 1]
+- 5 Star Chorangi (5-star-chorangi) [routes: 2]
+- 500 Quarters (500-quarters) [routes: 1]
+- 5½ (5) [routes: 1]
+- 7th Day Hospital (7th-day-hospital) [routes: 1]
+- 89 (89) [routes: 2]
+- Abbas Town (abbas-town) [routes: 1]
+- Abdullah Chowk (abdullah-chowk) [routes: 1]
+- Abdullah Chowk Station (abdullah-chowk-station) [routes: 1]
+- Abdullah College (abdullah-college) [routes: 6]
+- Abdullah College Station (abdullah-college-station) [routes: 1]
+- Abdullah Gabol Goth (abdullah-gabol-goth) [routes: 1]
+- Abdullah Goth (abdullah-goth) [routes: 3]
+- Abdullah Shah (abdullah-shah) [routes: 1]
+- Abdullah Shah Ghazi (abdullah-shah-ghazi) [routes: 8]
+- Abidabad (abidabad) [routes: 1]
+- Abul-Hasan Asfahani Road (abul-hasan-asfahani-road) [routes: 1]
+- Aga Khan Hospital (aga-khan-hospital) [routes: 3]
+- Agra Taj Colony (agra-taj-colony) [routes: 9 | aliases: Agra Taj, Agrah Taj]
+- Ahsanabad (ahsanabad) [routes: 2]
+- Airport (airport) [routes: 8]
+- Ajmer Nagri (ajmer-nagri) [routes: 2]
+- Akhtar Colony (akhtar-colony) [routes: 12]
+- Al Asif (al-asif) [routes: 2]
+- Al Noor Mor (al-noor-mor) [routes: 1]
+- Al-Asif Square (al-asif-square) [routes: 6]
+- Aladeen (aladeen) [routes: 2]
+- Aladeen Park (aladeen-park) [routes: 1]
+- Allah Wali Chorangi (allah-wali-chorangi) [routes: 4 | aliases: Allah Waali Chorangi]
+- American Embassy (american-embassy) [routes: 3]
+- Amma Tower (amma-tower) [routes: 1]
+- Ancholi (ancholi) [routes: 1]
+- Anda Mor (anda-mor) [routes: 1]
+- Annu Bhai Park Station (annu-bhai-park-station) [routes: 1]
+- Army Public School (army-public-school) [routes: 1]
+- Arts Council (arts-council) [routes: 6]
+- Askari Park (askari-park) [routes: 7]
+- Avari Tower (avari-tower) [routes: 3]
+- Awami Markaz (awami-markaz) [routes: 1]
+- Ayesha Manzil (ayesha-manzil) [routes: 6 | aliases: Aisha Manzil]
+- Azam Basti (azam-basti) [routes: 1]
+- Baba Mor (baba-mor) [routes: 2]
+- Babar Market (babar-market) [routes: 4]
+- Bacha Jail (bacha-jail) [routes: 2]
+- Bacha Khan Chowk (bacha-khan-chowk) [routes: 1]
+- Bacha Party (bacha-party) [routes: 1]
+- Badar Chowk (badar-chowk) [routes: 1]
+- Badar Chowk 4,5 (badar-chowk-4-5) [routes: 1]
+- Bahadurabad (bahadurabad) [routes: 2]
+- Bahria Complex (bahria-complex) [routes: 1]
+- Bahria Complex (1,2,3) (bahria-complex-1-2-3) [routes: 1]
+- Bahria Complex 3 (bahria-complex-3) [routes: 1]
+- Bahria Town (bahria-town) [routes: 3]
+- Bahria University (bahria-university) [routes: 3]
+- Bakra Piri (bakra-piri) [routes: 1]
+- Baldia (baldia) [routes: 1]
+- Baldia 7 (baldia-7) [routes: 1]
+- Baldia Bridge (baldia-bridge) [routes: 1]
+- Baldia Town Sector 9-E (baldia-town-sector-9-e) [routes: 1]
+- Baloch Colony Pull (baloch-colony-pull) [routes: 5 | aliases: Baloch Colony, Baloch Pul]
+- Banaras (banaras) [routes: 10]
+- Baqai University (baqai-university) [routes: 1]
+- Bara Board (bara-board) [routes: 7]
+- Baradari (baradari) [routes: 2]
+- Bhains Colony (bhains-colony) [routes: 3 | aliases: Bhens Colony]
+- Bhains Colony Mor (bhains-colony-mor) [routes: 4 | aliases: Bhens Colony Mor]
+- Bhawani Chali (bhawani-chali) [routes: 2]
+- Bhens Colony 5,6,9 (bhens-colony-5-6-9) [routes: 1]
+- Bhitayabad (bhitayabad) [routes: 1]
+- Bihar Colony (bihar-colony) [routes: 1]
+- Bilal Chorangi (bilal-chorangi) [routes: 4]
+- Bilal Colony (bilal-colony) [routes: 2]
+- Bilawal Chorangi (bilawal-chorangi) [routes: 5]
+- Bismillah Chowk (bismillah-chowk) [routes: 1]
+- Bismillah Hotel (bismillah-hotel) [routes: 4]
+- BMDF Colony (bmdf-colony) [routes: 1]
+- Board Office (board-office) [routes: 9]
+- Board Office Station (board-office-station) [routes: 2]
+- Boat Basin (boat-basin) [routes: 3]
+- Bolton Market (bolton-market) [routes: 10 | aliases: Boulton Market]
+- Brooks Chorangi (brooks-chorangi) [routes: 4]
+- Bufferzone (bufferzone) [routes: 1]
+- Bufferzone Gulzar-e-Madina Masjid (bufferzone-gulzar-e-madina-masjid) [routes: 1]
+- Burns Road (burns-road) [routes: 3]
+- Cantt Post Office (cantt-post-office) [routes: 1]
+- CBM University (cbm-university) [routes: 2]
+- Chaawal Godam (chaawal-godam) [routes: 1]
+- Chakiwarah (chakiwarah) [routes: 1]
+- Chamra Chorangi (chamra-chorangi) [routes: 8]
+- Chirag Hotel (chirag-hotel) [routes: 2 | aliases: Chiragh Hotel]
+- Chokandi Qabristan (chokandi-qabristan) [routes: 1]
+- Chowkundi Mor (chowkundi-mor) [routes: 2]
+- Chungi (chungi) [routes: 4 | aliases: Chungi Stop]
+- City Court (city-court) [routes: 6]
+- Civic Centre (civic-centre) [routes: 3]
+- Civil Hospital (civil-hospital) [routes: 4]
+- Clifton Ziauddin Hospital (clifton-ziauddin-hospital) [routes: 1]
+- Clock Tower DHA (clock-tower-dha) [routes: 3]
+- CMH Malir Cantt (cmh-malir-cantt) [routes: 1]
+- Coast Guard (coast-guard) [routes: 1]
+- COD (cod) [routes: 4]
+- College Mor (college-mor) [routes: 1]
+- Colony Gate (colony-gate) [routes: 13]
+- Continental Bakery (continental-bakery) [routes: 1]
+- Crossing (crossing) [routes: 3]
+- CSD (csd) [routes: 1]
+- Daba Mor (daba-mor) [routes: 1]
+- Dak Khana (dak-khana) [routes: 4 | aliases: Dakhana]
+- Dalmia Road (dalmia-road) [routes: 1]
+- Dalmia/Stadium Road (dalmia-stadium-road) [routes: 2]
+- Darul Sehat Hospital (darul-sehat-hospital) [routes: 1]
+- Darul-Uloom (darul-uloom) [routes: 1]
+- Daryabad (daryabad) [routes: 3]
+- Dawood Chorangi (dawood-chorangi) [routes: 12]
+- Dawood Engineering University (dawood-engineering-university) [routes: 1]
+- Dawood Goth (dawood-goth) [routes: 1]
+- DC Office (dc-office) [routes: 2]
+- Defence (defence) [routes: 2]
+- Defence Mor (defence-mor) [routes: 12]
+- Dehli Colony (dehli-colony) [routes: 1]
+- Dental College (dental-college) [routes: 2]
+- DHA 26th Street (dha-26th-street) [routes: 1]
+- DHA City (dha-city) [routes: 1]
+- DHA Phase 1 (dha-phase-1) [routes: 1]
+- Disco Bakery (disco-bakery) [routes: 1]
+- Disco Mor (disco-mor) [routes: 2]
+- Do Talwar (do-talwar) [routes: 3]
+- Dockyard (dockyard) [routes: 4]
+- Dolmen Mall (dolmen-mall) [routes: 2]
+- Dolmen Mall Clifton (dolmen-mall-clifton) [routes: 1]
+- Double Road Korangi 2½ (double-road-korangi-2) [routes: 1]
+- DOW Ojha Campus (dow-ojha-campus) [routes: 2]
+- Drigh Road Stop (drigh-road-stop) [routes: 20 | aliases: Drigh Road, Drigh Road Station]
+- Dumba Goth (dumba-goth) [routes: 3]
+- Eid Gah Mor (eid-gah-mor) [routes: 1]
+- Empress Market (empress-market) [routes: 1]
+- Enquiry Office Station (enquiry-office-station) [routes: 1]
+- Erum Shopping Mall (Shadman No.2) Station (erum-shopping-mall-shadman-no-2-station) [routes: 2]
+- Essa Nagri (essa-nagri) [routes: 3]
+- Faisal Chowk (faisal-chowk) [routes: 1]
+- Faqeer Colony (faqeer-colony) [routes: 5]
+- Fareed Colony (fareed-colony) [routes: 5]
+- Fast University (fast-university) [routes: 4 | aliases: FAST University]
+- Fawwara Chowk (fawwara-chowk) [routes: 5]
+- Fazal Mill (fazal-mill) [routes: 2]
+- Fine House (fine-house) [routes: 1]
+- Fisheries (fisheries) [routes: 3]
+- Five Star Chorangi (five-star-chorangi) [routes: 1]
+- Five Star Chorangi Station (five-star-chorangi-station) [routes: 2]
+- Frere Hall (frere-hall) [routes: 2]
+- Frontier (frontier) [routes: 1]
+- Frontier Colony (frontier-colony) [routes: 2]
+- Frontier Mor (frontier-mor) [routes: 2]
+- FTC (ftc) [routes: 11]
+- Future Colony (future-colony) [routes: 1]
+- Gabol Town (gabol-town) [routes: 1]
+- Garam Chashma (garam-chashma) [routes: 2]
+- Garden (garden) [routes: 7]
+- German School (german-school) [routes: 1]
+- Ghaghar Phatak (ghaghar-phatak) [routes: 1]
+- Ghani Chorangi (ghani-chorangi) [routes: 6]
+- Ghareebabad (ghareebabad) [routes: 7]
+- Gizri (gizri) [routes: 1]
+- Godam Chorangi (godam-chorangi) [routes: 3]
+- Godhra (godhra) [routes: 2]
+- Gold Mark Shipping Mall (gold-mark-shipping-mall) [routes: 1]
+- Golimar (golimar) [routes: 2]
+- Golimar Chorangi (golimar-chorangi) [routes: 1]
+- Gora Qabristan (gora-qabristan) [routes: 5]
+- Governor House (governor-house) [routes: 3]
+- Gul Ahmed (gul-ahmed) [routes: 3]
+- Gul Ahmed Textile (gul-ahmed-textile) [routes: 1]
+- Gul City (gul-city) [routes: 2]
+- Gulbai (gulbai) [routes: 13]
+- Gulbai Chowk (gulbai-chowk) [routes: 2]
+- Gulberg (gulberg) [routes: 1]
+- Gulistan Colony (gulistan-colony) [routes: 1]
+- Gulshan Bahar (gulshan-bahar) [routes: 1]
+- Gulshan Chorangi (gulshan-chorangi) [routes: 9]
+- Gulshan Ghazi Mor (gulshan-ghazi-mor) [routes: 5 | aliases: Gulshan-e-Ghazi, Gulshan Ghazi]
+- Gulshan-e-Hadeed (gulshan-e-hadeed) [routes: 2]
+- Gulzar-e-Hijri (gulzar-e-hijri) [routes: 1 | aliases: Gulzaar-e-Hijri]
+- Guru Mandir (guru-mandir) [routes: 7 | aliases: Guru Mandar, Guromandar]
+- Habib Bank (habib-bank) [routes: 16]
+- Habib Bank Chorangi (habib-bank-chorangi) [routes: 1]
+- Habib Chorangi (habib-chorangi) [routes: 1]
+- Habib University (habib-university) [routes: 2]
+- Habib/Fine House (habib-fine-house) [routes: 1]
+- Hasan Square (hasan-square) [routes: 14]
+- Hawksbay (hawksbay) [routes: 2]
+- Hawksbay Beach (hawksbay-beach) [routes: 1]
+- High Court (high-court) [routes: 1]
+- Hijrat Colony (hijrat-colony) [routes: 1]
+- Hill Park (hill-park) [routes: 1]
+- Hospital Chorangi (hospital-chorangi) [routes: 2 | aliases: Hospital Chowrangi]
+- Hub Chowki (hub-chowki) [routes: 1]
+- Hub River Road (hub-river-road) [routes: 4]
+- Hyderi (hyderi) [routes: 4 | aliases: Hydri, Haidri]
+- Hyderi Station (hyderi-station) [routes: 2]
+- I.I. Chundrigar (i-i-chundrigar) [routes: 5]
+- Ibrahim Hyderi (ibrahim-hyderi) [routes: 3 | aliases: Ibrahim Haidri]
+- IC (ic) [routes: 4]
+- ICI Bridge (ici-bridge) [routes: 2]
+- Indus Chorangi (indus-chorangi) [routes: 2]
+- Indus Hospital (indus-hospital) [routes: 3]
+- Islam Chowk (islam-chowk) [routes: 2]
+- Islam Nagar Orangi (islam-nagar-orangi) [routes: 1]
+- Islamia College (islamia-college) [routes: 3]
+- Itihad Town (itihad-town) [routes: 10]
+- Jackson Market (jackson-market) [routes: 1]
+- Jahangir Road (jahangir-road) [routes: 3 | aliases: Jehangir Road]
+- Jail Chorangi (jail-chorangi) [routes: 10]
+- Jail Road (jail-road) [routes: 1]
+- Jama Cloth (jama-cloth) [routes: 5]
+- Jama Cloth Plaza (jama-cloth-plaza) [routes: 1]
+- Jamali Pull (jamali-pull) [routes: 4]
+- Jamat Khana (jamat-khana) [routes: 1]
+- Jamia DarulUloom (jamia-darululoom) [routes: 1]
+- Jamia Masjid Al Falahiya Sector 10 (jamia-masjid-al-falahiya-sector-10) [routes: 1]
+- Jamia Mehmoodia Orangi (jamia-mehmoodia-orangi) [routes: 1]
+- Jamshed Road (jamshed-road) [routes: 1]
+- Jangal School (jangal-school) [routes: 2]
+- Jinnah Avenue (jinnah-avenue) [routes: 3 | aliases: Jinnah Ave]
+- Jinnah Bridge (jinnah-bridge) [routes: 3]
+- Jinnah Hospital (jinnah-hospital) [routes: 9]
+- Jinnah Medical College (jinnah-medical-college) [routes: 1]
+- Jinnah University Station (jinnah-university-station) [routes: 1]
+- Johar Chorangi (johar-chorangi) [routes: 5]
+- Johar Complex (johar-complex) [routes: 1]
+- Johar Mor (johar-mor) [routes: 6]
+- Jubilee (jubilee) [routes: 1]
+- Jumma Goth (jumma-goth) [routes: 1]
+- Jummah Bazaar (Bhayani Center) Station (jummah-bazaar-bhayani-center-station) [routes: 2]
+- Jutt Land (jutt-land) [routes: 1]
+- Jutt Lane (jutt-lane) [routes: 1]
+- K Area (k-area) [routes: 1]
+- Kakri Ground (kakri-ground) [routes: 1]
+- Kala Board (kala-board) [routes: 11 | aliases: Kalaboard]
+- Kala Pul (kala-pul) [routes: 8]
+- Kamran Chorangi (kamran-chorangi) [routes: 1]
+- Karachi University (karachi-university) [routes: 6 | aliases: University, Karachi University (KU)]
+- Karimabad (karimabad) [routes: 7]
+- Karimi Chorangi Station (karimi-chorangi-station) [routes: 1]
+- Karsaz (karsaz) [routes: 14]
+- Karsaz Market (karsaz-market) [routes: 1]
+- Karsaz Mor (karsaz-mor) [routes: 1]
+- Kashmir Road (kashmir-road) [routes: 1]
+- Kati Pahari (kati-pahari) [routes: 1]
+- Kawari Colony (kawari-colony) [routes: 1]
+- KDA (kda) [routes: 3]
+- KDA Chorangi (kda-chorangi) [routes: 2]
+- KDA Flats Station (kda-flats-station) [routes: 1]
+- Keamari (keamari) [routes: 4 | aliases: Keemari]
+- Khadda Market (khadda-market) [routes: 2 | aliases: Khada Market]
+- Khaddi Stop (khaddi-stop) [routes: 2]
+- Khaibar Chowk (khaibar-chowk) [routes: 1]
+- Khaibarabad (khaibarabad) [routes: 1]
+- Khairabad (khairabad) [routes: 1]
+- Khalid Bin Waleed Road (khalid-bin-waleed-road) [routes: 2]
+- Khameso Goth (khameso-goth) [routes: 1]
+- Khamosh Colony (khamosh-colony) [routes: 2]
+- Kharadar (kharadar) [routes: 7]
+- Khayaban-e-Badar (khayaban-e-badar) [routes: 1]
+- Khayaban-e-Ghalib (khayaban-e-ghalib) [routes: 1]
+- Khayaban-e-Itihad (khayaban-e-itihad) [routes: 1]
+- Khayaban-e-Shahbaz (khayaban-e-shahbaz) [routes: 1]
+- Khayaban-e-Shaheed (khayaban-e-shaheed) [routes: 1]
+- Khayaban-e-Shamsheer (khayaban-e-shamsheer) [routes: 2]
+- Khoja Jamat Khana (khoja-jamat-khana) [routes: 2]
+- Khokhrapar (khokhrapar) [routes: 5 | aliases: Khokrapar]
+- Khuda Ki Basti (khuda-ki-basti) [routes: 2]
+- Khudad Colony (khudad-colony) [routes: 2]
+- Khyber Chowk (khyber-chowk) [routes: 1]
+- Khyber Gate (khyber-gate) [routes: 1]
+- Kiran Hospital (kiran-hospital) [routes: 1]
+- KMC Cardio Hospital (kmc-cardio-hospital) [routes: 2]
+- Korangi 1 (korangi-1) [routes: 1]
+- Korangi 1-6 (korangi-1-6) [routes: 1]
+- Korangi 2½ (korangi-2) [routes: 1]
+- Korangi 2½,3,4,5,6 (korangi-2-3-4-5-6) [routes: 1]
+- Korangi 5, 4, 3, 2½, 2, 1 (korangi-5-4-3-2-2-1) [routes: 1]
+- Korangi 6 (korangi-6) [routes: 1]
+- Korangi Creek (korangi-creek) [routes: 1]
+- Korangi Crossing (korangi-crossing) [routes: 7]
+- Korangi No.6 (korangi-no-6) [routes: 1]
+- Korangi Road (korangi-road) [routes: 3]
+- KPT Interchange (kpt-interchange) [routes: 5]
+- L Block (l-block) [routes: 1]
+- Laal Kothi (laal-kothi) [routes: 7 | aliases: Lal Kothi]
+- Labour Camp (labour-camp) [routes: 1]
+- Labour Square (labour-square) [routes: 5]
+- Lal Masjid (lal-masjid) [routes: 1]
+- Lalabad (lalabad) [routes: 1]
+- Laloo Khait (laloo-khait) [routes: 1]
+- Landhi (landhi) [routes: 3]
+- Landhi 1 (landhi-1) [routes: 1]
+- Landhi 4 (landhi-4) [routes: 2]
+- Landhi 6 (landhi-6) [routes: 2]
+- Landhi 89 (landhi-89) [routes: 1]
+- Landhi Majeed Colony 2 (landhi-majeed-colony-2) [routes: 1]
+- Landhi Road (landhi-road) [routes: 1]
+- Landi Kotal (landi-kotal) [routes: 1]
+- Lasbela (lasbela) [routes: 2]
+- Lasbela Chowk Station (lasbela-chowk-station) [routes: 1]
+- Lashari Village (lashari-village) [routes: 1]
+- Lawrence Road (lawrence-road) [routes: 1]
+- Lee Market (lee-market) [routes: 7]
+- Liaqatabad (liaqatabad) [routes: 3]
+- Liaqatabad 10 (liaqatabad-10) [routes: 12]
+- Liaqatabad 4 (liaqatabad-4) [routes: 4]
+- Liaqatabad 4,10 (liaqatabad-4-10) [routes: 1]
+- Liaquat Medical Hospital (liaquat-medical-hospital) [routes: 1]
+- Liaquat National Hospital (liaquat-national-hospital) [routes: 3]
+- Light House (light-house) [routes: 8]
+- Lines Area (lines-area) [routes: 1]
+- Lucky One Mall (lucky-one-mall) [routes: 4 | aliases: Fazal Mill/Lucky One, Lucky One, Lucky One Mill]
+- Lucky Star (lucky-star) [routes: 4]
+- Lucky Star Saddar (lucky-star-saddar) [routes: 1]
+- M9 Toll Plaza (m9-toll-plaza) [routes: 2]
+- MA Jinnah Road (ma-jinnah-road) [routes: 4]
+- Machar Colony (machar-colony) [routes: 5]
+- Madras Chowk (madras-chowk) [routes: 2]
+- Mai Kolachi Road (mai-kolachi-road) [routes: 2]
+- Maki Masjid (maki-masjid) [routes: 4]
+- Malir 15 (malir-15) [routes: 12 | aliases: Maleer 15]
+- Malir Cantt (malir-cantt) [routes: 2]
+- Malir Cantt Check Post 5 (malir-cantt-check-post-5) [routes: 1]
+- Malir Cantt Gate 5 (malir-cantt-gate-5) [routes: 1]
+- Malir Cantt Gate 6 (malir-cantt-gate-6) [routes: 1]
+- Malir Halt (malir-halt) [routes: 16 | aliases: Maleer Halt]
+- Malir High Court (malir-high-court) [routes: 1]
+- Malir Mandir (malir-mandir) [routes: 1]
+- Malir Nadi (malir-nadi) [routes: 1]
+- Malir Session Court (malir-session-court) [routes: 3]
+- Manghopir (manghopir) [routes: 1]
+- Mansehra Colony (mansehra-colony) [routes: 5 | aliases: Mensehra Colony]
+- Manzil Pump (manzil-pump) [routes: 5]
+- Manzoor Colony (manzoor-colony) [routes: 1]
+- Marora Goth (marora-goth) [routes: 1]
+- Masan Road (masan-road) [routes: 2]
+- Masjid-e-Ayesha (masjid-e-ayesha) [routes: 3]
+- Maskan (maskan) [routes: 1]
+- Mauripur (mauripur) [routes: 3]
+- Mauripur Graks (mauripur-graks) [routes: 1]
+- Mauripur Road (mauripur-road) [routes: 1]
+- Mauripur Village (mauripur-village) [routes: 1]
+- Maymar Complex (maymar-complex) [routes: 1]
+- Maymar Extension (maymar-extension) [routes: 1]
+- Maymar Mor (maymar-mor) [routes: 2]
+- Meezan Head Office (meezan-head-office) [routes: 1]
+- Mehmoodabad (mehmoodabad) [routes: 1]
+- Mehran Hotel (mehran-hotel) [routes: 6]
+- Mehran Town (mehran-town) [routes: 1]
+- Memon Goth (memon-goth) [routes: 1]
+- Memon Masjid (memon-masjid) [routes: 1]
+- Meranaka (meranaka) [routes: 1]
+- Metro (metro) [routes: 4]
+- Metropole (metropole) [routes: 7]
+- Metroville (metroville) [routes: 4 | aliases: Merroville, Metrovils, Metrowel, Metrovill]
+- Mianwali Colony (mianwali-colony) [routes: 1]
+- Millennium Mall (millennium-mall) [routes: 4]
+- Mills Area (mills-area) [routes: 1]
+- Miran Nakka (miran-nakka) [routes: 1]
+- Misri Shah (misri-shah) [routes: 1]
+- Mobile Market (mobile-market) [routes: 3]
+- Model Colony (model-colony) [routes: 1]
+- Model Colony Mor (model-colony-mor) [routes: 1]
+- Model Mor (model-mor) [routes: 1]
+- Model Village (model-village) [routes: 1]
+- Mohta Palace (mohta-palace) [routes: 1]
+- Mominabad (mominabad) [routes: 5]
+- Mosamiyat Bus Stop (mosamiyat-bus-stop) [routes: 6 | aliases: Mosmiat, Mosamiyat, Mausamiyat Chorangi]
+- MT Khan Road (mt-khan-road) [routes: 1]
+- Muhajir Camp (muhajir-camp) [routes: 2]
+- Muhajir Camp 4 (muhajir-camp-4) [routes: 1]
+- Muhajir Camp 7 (muhajir-camp-7) [routes: 1]
+- Muhajir Camp 7,8 (muhajir-camp-7-8) [routes: 1]
+- Muhajir Camp 8½ (muhajir-camp-8) [routes: 1]
+- Murghi Khana (murghi-khana) [routes: 4]
+- Murtaza Chorangi (murtaza-chorangi) [routes: 2]
+- Musa Colony (musa-colony) [routes: 2]
+- Musharaf Colony (musharaf-colony) [routes: 1]
+- Muzafarabad Colony (muzafarabad-colony) [routes: 2]
+- Mwach Goth (mwach-goth) [routes: 3]
+- Mwach Mor (mwach-mor) [routes: 1]
+- Naddi Kinara (naddi-kinara) [routes: 1]
+- Nadra Center Malir (nadra-center-malir) [routes: 2]
+- Nadra Mega Center DHA (nadra-mega-center-dha) [routes: 1]
+- Nagan Chorangi (nagan-chorangi) [routes: 11]
+- Nagan Chorangi Station (nagan-chorangi-station) [routes: 2]
+- Nasir Colony (nasir-colony) [routes: 1]
+- Nasir Jump (nasir-jump) [routes: 6]
+- Natha Khan (natha-khan) [routes: 9]
+- Natha Khan Bridge (natha-khan-bridge) [routes: 6 | aliases: Nata Khan Bridge]
+- National Cement (national-cement) [routes: 1]
+- National Cricket Stadium (national-cricket-stadium) [routes: 2]
+- National Highway 5 (national-highway-5) [routes: 2]
+- National Medical Center (national-medical-center) [routes: 1]
+- National Stadium (national-stadium) [routes: 7]
+- Native Jetty (native-jetty) [routes: 1]
+- Naval Colony (naval-colony) [routes: 5]
+- Naya Nazimabad (naya-nazimabad) [routes: 1]
+- Nayi Abadi (nayi-abadi) [routes: 2]
+- Nayi Abadi 8,9 (nayi-abadi-8-9) [routes: 1]
+- Nazimabad 1 (nazimabad-1) [routes: 1]
+- Nazimabad 2 (nazimabad-2) [routes: 8]
+- Nazimabad 7 (nazimabad-7) [routes: 1]
+- Nazimabad Eid Gah Ground (nazimabad-eid-gah-ground) [routes: 2]
+- Nazimabad No.1 Station (nazimabad-no-1-station) [routes: 1]
+- Nazimabad Petrol Pump (nazimabad-petrol-pump) [routes: 1]
+- NED University (ned-university) [routes: 2]
+- New Karachi Allah Wali Chorangi (new-karachi-allah-wali-chorangi) [routes: 1]
+- New Lyari (new-lyari) [routes: 1]
+- New Sabzi Mandi (new-sabzi-mandi) [routes: 6]
+- New Saeedabad (new-saeedabad) [routes: 1]
+- New Town (new-town) [routes: 3]
+- New Town Chowk (new-town-chowk) [routes: 2]
+- New Town Police Station (new-town-police-station) [routes: 1]
+- NIPA (nipa) [routes: 7]
+- NIPA Chorangi (nipa-chorangi) [routes: 9]
+- Nishan-e-Haider (nishan-e-haider) [routes: 2]
+- Nishan-e-Haider Chorangi Station (nishan-e-haider-chorangi-station) [routes: 1]
+- No.10 (no-10) [routes: 2]
+- No.3 (no-3) [routes: 1]
+- No.4 (no-4) [routes: 5]
+- No.5 (no-5) [routes: 2]
+- Noorani Kabab House (noorani-kabab-house) [routes: 1]
+- Noori Chowk (noori-chowk) [routes: 1]
+- Numaish (numaish) [routes: 16]
+- Numaish Chorangi (numaish-chorangi) [routes: 2]
+- Nursery (nursery) [routes: 15]
+- Nusrat Bhutto Colony (nusrat-bhutto-colony) [routes: 1]
+- Old Sabzi Mandi (old-sabzi-mandi) [routes: 1]
+- Orangi 1 (orangi-1) [routes: 1]
+- Orangi 10 (orangi-10) [routes: 2]
+- Orangi 10,5 (orangi-10-5) [routes: 1]
+- Orangi 11½ (orangi-11) [routes: 1]
+- Orangi 4,5 (orangi-4-5) [routes: 2]
+- Orangi 5 (orangi-5) [routes: 2]
+- Orangi 5,12,13,14 (orangi-5-12-13-14) [routes: 1]
+- Orangi Town Headquarter Terminal (orangi-town-headquarter-terminal) [routes: 1]
+- Orangi Zahoor Chowk 11½ (orangi-zahoor-chowk-11) [routes: 1]
+- PAF Base Faisal (paf-base-faisal) [routes: 6]
+- PAF Masroor Base (paf-masroor-base) [routes: 1]
+- Pahar Ganj (pahar-ganj) [routes: 1]
+- Pakhtunabad (pakhtunabad) [routes: 1]
+- Pakistan Marine Academy Maripur (pakistan-marine-academy-maripur) [routes: 1]
+- Pan Mandi (pan-mandi) [routes: 1]
+- Paper Market (paper-market) [routes: 1]
+- Paradise Bakery (paradise-bakery) [routes: 1]
+- Parco (parco) [routes: 2]
+- Pareshan Chowk (pareshan-chowk) [routes: 1]
+- Parsi Colony (parsi-colony) [routes: 1]
+- Patel Para (patel-para) [routes: 1]
+- Patel Para (Guru Mandir) Station (patel-para-guru-mandir-station) [routes: 1]
+- Pehlwan Goth (pehlwan-goth) [routes: 3]
+- People Secretariat Chorangi (people-secretariat-chorangi) [routes: 1]
+- Peoples Chorangi (peoples-chorangi) [routes: 3]
+- Petrol Pump (petrol-pump) [routes: 8]
+- Petrol Pump Chorangi (petrol-pump-chorangi) [routes: 1]
+- Philips (philips) [routes: 1]
+- PIA Society (pia-society) [routes: 1]
+- PIB Colony (pib-colony) [routes: 1]
+- PICD (picd) [routes: 1]
+- PIDC (pidc) [routes: 3]
+- Pipri (pipri) [routes: 1]
+- Pir Sarhindi Village (pir-sarhindi-village) [routes: 1]
+- Piyala Hotel (piyala-hotel) [routes: 1]
+- Plaza (plaza) [routes: 2]
+- Police Station (police-station) [routes: 1]
+- Police Training School (police-training-school) [routes: 1]
+- Poly Technic (poly-technic) [routes: 1]
+- Port Bin Qasim Mor Bus Stop (port-bin-qasim-mor-bus-stop) [routes: 3 | aliases: Port Bin Qasim Mor, Port Qasim Mor]
+- Power House (power-house) [routes: 6]
+- Power House Chorangi (power-house-chorangi) [routes: 2]
+- Power House Chorangi Station (power-house-chorangi-station) [routes: 1]
+- Press Club (press-club) [routes: 4]
+- Prince Aly Boys School (prince-aly-boys-school) [routes: 2]
+- Punjab Adda (punjab-adda) [routes: 2]
+- Punjab Chorangi (punjab-chorangi) [routes: 4]
+- Punjab Colony (punjab-colony) [routes: 3]
+- Purana Haji Camp (purana-haji-camp) [routes: 1]
+- Qabail Chowk (qabail-chowk) [routes: 1]
+- Qalandria Chowk (qalandria-chowk) [routes: 2 | aliases: Qalandaria Chowk]
+- Qasba Mor (qasba-mor) [routes: 2]
+- Qatar Hospital (qatar-hospital) [routes: 1]
+- Qayyumabad (qayyumabad) [routes: 18 | aliases: Qayoomabad, Qayumabad]
+- Qazafi Town (qazafi-town) [routes: 1]
+- Quaidabad (quaidabad) [routes: 13]
+- Rabia City (rabia-city) [routes: 1]
+- Race Course (race-course) [routes: 3]
+- Race Course Road (race-course-road) [routes: 1]
+- Radio Pakistan (radio-pakistan) [routes: 1]
+- Raees Amrohi (raees-amrohi) [routes: 1]
+- Rahat Park (rahat-park) [routes: 2]
+- Rahmania Mor (rahmania-mor) [routes: 2]
+- Raiksar (raiksar) [routes: 3]
+- Railway Cantt Station (railway-cantt-station) [routes: 8 | aliases: Cantt Mor, Cantt Station]
+- Ramswami (ramswami) [routes: 1]
+- Ranchor Lane (ranchor-lane) [routes: 2]
+- Rasheedabad (rasheedabad) [routes: 4]
+- Razzakabad (razzakabad) [routes: 3]
+- RCD Ground (rcd-ground) [routes: 3]
+- Reegal (reegal) [routes: 1]
+- Regent Plaza (regent-plaza) [routes: 8 | aliases: Reejant Plaza, Rejant Plaza]
+- Rehri Goth (rehri-goth) [routes: 1]
+- Rim Jhim Tower (rim-jhim-tower) [routes: 1]
+- Road 2400 (Aisha Complex) Station (road-2400-aisha-complex-station) [routes: 1]
+- Road 4200 (Saleem Centre) Station (road-4200-saleem-centre-station) [routes: 1]
+- Roobi Cinema (roobi-cinema) [routes: 1]
+- Rubi Mor (rubi-mor) [routes: 2]
+- Saadi Town (saadi-town) [routes: 1]
+- Saba Avenue (saba-avenue) [routes: 1]
+- Saba Cinema (saba-cinema) [routes: 1]
+- Sabzi Mandi (sabzi-mandi) [routes: 1]
+- Sachal Goth (sachal-goth) [routes: 1]
+- Saddar (saddar) [routes: 11 | aliases: Sadar]
+- Sadiq Jam Bridge (sadiq-jam-bridge) [routes: 1]
+- Saeedabad (saeedabad) [routes: 4]
+- Saeedabad 9,8 (saeedabad-9-8) [routes: 1]
+- Safari Park (safari-park) [routes: 7]
+- Safoora Chorangi (safoora-chorangi) [routes: 3]
+- Safoora Goth (safoora-goth) [routes: 4 | aliases: Saforah Goth, Safora Goth]
+- Saifi College (saifi-college) [routes: 1]
+- Sakhi Hasan (sakhi-hasan) [routes: 7]
+- Salah Uddin Ayubi Road (salah-uddin-ayubi-road) [routes: 2]
+- Saleem Center (saleem-center) [routes: 2]
+- Samama (samama) [routes: 1]
+- Sanitary Market (Gulbahar) Station (sanitary-market-gulbahar-station) [routes: 1]
+- Saoodabad (saoodabad) [routes: 1]
+- Saudabad (saudabad) [routes: 2]
+- Saudabad Chorangi (saudabad-chorangi) [routes: 1]
+- Saudi Embassy (saudi-embassy) [routes: 1]
+- Saudi Sifaratkhana (saudi-sifaratkhana) [routes: 1]
+- Schon Circle (schon-circle) [routes: 3]
+- Scout Colony (scout-colony) [routes: 2]
+- Sea View (sea-view) [routes: 1]
+- Sector 8 (sector-8) [routes: 1]
+- Seven Day Hospital (seven-day-hospital) [routes: 1]
+- Shafiq Mor (shafiq-mor) [routes: 6 | aliases: Shafique Mor]
+- Shah Bhatai Colony (shah-bhatai-colony) [routes: 1]
+- Shah Faisal Colony (shah-faisal-colony) [routes: 2]
+- Shah Latif Town (shah-latif-town) [routes: 2]
+- Shah Town (shah-town) [routes: 1]
+- Shaheen Complex (shaheen-complex) [routes: 6]
+- Shahrah e Qaideen (shahrah-e-qaideen) [routes: 2 | aliases: Shahrah-e-Qaideen]
+- Shahrah-e-Faisal (shahrah-e-faisal) [routes: 1]
+- Shahrah-e-Firdosi (shahrah-e-firdosi) [routes: 2]
+- Shahrah-e-Ghalib (shahrah-e-ghalib) [routes: 1]
+- Shan Chorangi (shan-chorangi) [routes: 4]
+- Sharafi Goth (sharafi-goth) [routes: 1]
+- Sher Pao (sher-pao) [routes: 1]
+- Sher Shah (sher-shah) [routes: 12 | aliases: Shershah]
+- Sher Shah Chowk (sher-shah-chowk) [routes: 1]
+- Shidi Village (shidi-village) [routes: 1]
+- Shireen Jinnah Colony (shireen-jinnah-colony) [routes: 7 | aliases: Shereen Jinnah Colony, Sherin Jinnah, Sherin Jinnah Colony]
+- Siemens Chorangi (siemens-chorangi) [routes: 1]
+- Sindh High Court (sindh-high-court) [routes: 1]
+- Sindh Secretariat (sindh-secretariat) [routes: 1]
+- Sindhi Goth (sindhi-goth) [routes: 1]
+- Sindhi Hotel (sindhi-hotel) [routes: 1]
+- Singer Chorangi (singer-chorangi) [routes: 4]
+- Site Area (site-area) [routes: 1]
+- Site Police Station (site-police-station) [routes: 3]
+- Site Thana (site-thana) [routes: 1]
+- Social Security Hospital (social-security-hospital) [routes: 1]
+- Sohrab Goth (sohrab-goth) [routes: 15]
+- Sohrab Goth Chorangi (sohrab-goth-chorangi) [routes: 1]
+- South City Hospital (south-city-hospital) [routes: 3]
+- Star Gate (star-gate) [routes: 6]
+- Steel Mill Mor (steel-mill-mor) [routes: 3]
+- Steel Town (steel-town) [routes: 3]
+- Submarine Chowk (submarine-chowk) [routes: 1]
+- Sultan Masjid (sultan-masjid) [routes: 1]
+- Sultanabad (sultanabad) [routes: 1]
+- Sun Set Boulevard (sun-set-boulevard) [routes: 3]
+- Surjani Chorangi (4K) Station (surjani-chorangi-4k-station) [routes: 1]
+- Surjani KDA (surjani-kda) [routes: 2]
+- Surjani KDA Chorangi (surjani-kda-chorangi) [routes: 1]
+- Swat Colony 2 (swat-colony-2) [routes: 1]
+- Taj Complex (taj-complex) [routes: 4]
+- Tank Chowk (tank-chowk) [routes: 2]
+- Tanki (tanki) [routes: 1]
+- Tariq Road (tariq-road) [routes: 3]
+- Teen Hatti (teen-hatti) [routes: 7 | aliases: Teen Hati, 3 Hatti]
+- Teen Talwar (teen-talwar) [routes: 3]
+- Thatta City (thatta-city) [routes: 1]
+- Tibet Center (tibet-center) [routes: 1]
+- Toll Plaza (toll-plaza) [routes: 1]
+- Tori Chowk (tori-chowk) [routes: 1]
+- Tower (tower) [routes: 27]
+- Trauma Center (trauma-center) [routes: 1]
+- Truck Adda (truck-adda) [routes: 1]
+- Truck Adda Maripur (truck-adda-maripur) [routes: 1]
+- UP Mor (up-mor) [routes: 9]
+- UP Mor Station (up-mor-station) [routes: 1]
+- Urdu Bazar (urdu-bazar) [routes: 1]
+- Urdu Chowk (urdu-chowk) [routes: 3]
+- Urdu College (urdu-college) [routes: 7]
+- Valika (valika) [routes: 9]
+- Veta Chorangi (veta-chorangi) [routes: 2]
+- W9 Stop (w9-stop) [routes: 2]
+- Water Pump (water-pump) [routes: 8]
+- West Wharf (west-wharf) [routes: 1]
+- Wireless Gate (wireless-gate) [routes: 1]
+- Yousuf Goth (yousuf-goth) [routes: 3 | aliases: Yousaf Goth]
+- Zainab Market (zainab-market) [routes: 5]
+- Zamanabad (zamanabad) [routes: 1]
+- Ziauddin Hospital (ziauddin-hospital) [routes: 4]
+- ZMC (zmc) [routes: 1]
