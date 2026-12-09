@@ -9,7 +9,7 @@ import { GlobalSearch } from '@/components/search/GlobalSearch';
 import { HomePlannerTeaser } from '@/components/home/HomePlannerTeaser';
 import type { Category, CategoryGroup } from '@/types/transit';
 
-export const revalidate = 3600;
+export const revalidate = 60;
 
 const GROUP_ORDER: CategoryGroup[] = [
   'red',
@@ -61,9 +61,10 @@ export default async function HomePage({
   ]);
 
   const apiDown = !catRes && !routeRes && !stopRes;
-  const totalRoutes = routeRes?.total ?? 81;
-  const totalStops = stopRes?.count ?? 700;
-  const categories = catRes?.categories ?? [];
+  const totalRoutes = routeRes?.total ?? '—';
+  const totalStops = stopRes?.count ?? '—';
+  const categories = (catRes?.categories ?? []).filter((c) => (c.routeCount || 0) > 0);
+  const totalServices = catRes ? categories.length : '—';
 
   const grouped = new Map<CategoryGroup, Category[]>();
   for (const g of GROUP_ORDER) grouped.set(g, []);
@@ -151,7 +152,7 @@ export default async function HomePage({
           </Card>
           <Card className="flex flex-col justify-center">
             <span className="text-2xl font-bold text-[var(--color-primary)] md:text-3xl">
-              {categories.length || 9}
+              {totalServices}
             </span>
             <span className="text-xs font-medium text-[var(--color-muted)] md:text-sm">
               {t('statsCategories')}
