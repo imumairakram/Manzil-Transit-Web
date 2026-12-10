@@ -182,6 +182,7 @@
     "skipToContent": "Skip to main content",
     "aboutTitle": "About Manzil",
     "aboutBody": "Manzil is a community-maintained public transit directory for Karachi. Our goal is to make bus routes, stops, and estimated fares easy to search in both English and Urdu.",
+    "aboutDataSource": "Map data (c) OpenStreetMap contributors",
     "contactTitle": "Contact Us",
     "contactBody": "Have a route correction or feedback? Reach out using the channels below.",
     "emailLabel": "Email",

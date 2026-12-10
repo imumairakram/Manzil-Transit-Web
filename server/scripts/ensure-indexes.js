@@ -31,6 +31,7 @@ async function ensureIndexes() {
     await db.collection('stops').createIndex({ normalized: 1 }, { unique: true });
     await db.collection('stops').createIndex({ searchTerms: 1 });
     await db.collection('stops').createIndex({ name: 'text', aliases: 'text' });
+    await db.collection('stops').createIndex({ location: '2dsphere' }, { sparse: true });
 
     await db.collection(TARGET_ROUTES).createIndex({ slug: 1 }, { unique: true });
     await db.collection(TARGET_ROUTES).createIndex({ category: 1, code: 1 }, { unique: true });

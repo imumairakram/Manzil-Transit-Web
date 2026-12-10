@@ -1,0 +1,625 @@
+slug,name,lat,lng,source,confidence,status,forWalking,culprit,neighbourDistanceKm,osmUrl,routeCodes
+abdullah-college,Abdullah College,,,osm,rejected,rejected,false,true,8.27,https://www.openstreetmap.org/way/721030415,G-11|G-27|W-55|W-25|G-17|W-22
+labour-square,Labour Square,,,osm,rejected,rejected,false,true,9.1,https://www.openstreetmap.org/node/5333760796,Masood|D-11|A-25|Bilal|20
+naval-colony,Naval Colony,,,osm,rejected,rejected,false,true,11.01,https://www.openstreetmap.org/node/5311735185,X-8|R-8|A-25|AL-Qadri|N-5
+babar-market,Babar Market,,,osm,rejected,rejected,false,true,17.71,https://www.openstreetmap.org/node/5121782753,X-8|SL|Abdullah|R-12
+bismillah-hotel,Bismillah Hotel,,,osm,rejected,rejected,false,true,14.66,https://www.openstreetmap.org/node/12293642412,Z-18|W-25|MashAllah|20
+dak-khana,Dak Khana,,,osm,rejected,rejected,false,true,18.58,https://www.openstreetmap.org/way/219921382,W-11|X-10|G-19|7-C
+ziauddin-hospital,Ziauddin Hospital,,,osm,rejected,rejected,false,true,14.39,https://www.openstreetmap.org/node/5130890307,G-11|R-11|G-27|7-C
+race-course,Race Course,,,osm,rejected,rejected,false,true,8.86,https://www.openstreetmap.org/way/717791957,X-10|9-C|Shiraz
+urdu-chowk,Urdu Chowk,,,osm,rejected,rejected,false,true,21.88,https://www.openstreetmap.org/node/5230089982,G-27|N-5|Bilal
+yousuf-goth,Yousuf Goth,,,osm,rejected,rejected,false,true,34.07,https://www.openstreetmap.org/node/5331463983,G-11|R-8|A-25
+chirag-hotel,Chirag Hotel,,,osm,rejected,rejected,false,true,12.71,https://www.openstreetmap.org/node/5124262203,SL|Abdullah
+landhi-4,Landhi 4,,,osm,rejected,rejected,false,true,15.97,https://www.openstreetmap.org/relation/16350631,X-8|SL
+malir-cantt,Malir Cantt,,,osm,rejected,rejected,false,true,9.44,https://www.openstreetmap.org/way/59263683,9-C|Shiraz
+coast-guard,Coast Guard,,,osm,rejected,rejected,false,true,10.26,https://www.openstreetmap.org/way/740544924,Imran
+sector-8,Sector 8,,,osm,rejected,rejected,false,true,49.61,https://www.openstreetmap.org/way/595244145,20
+social-security-hospital,Social Security Hospital,,,osm,rejected,rejected,false,true,23.99,https://www.openstreetmap.org/node/5088733607,D-7
+habib-bank,Habib Bank,,,osm,low,needsManual,false,false,,,Mashriq|D-1|X-10|Z-18|A-3|X-23|D-11|G-19|7-C|7 Star|A-25|Z-2|N-5|Bilal|MashAllah|20
+petrol-pump,Petrol Pump,,,osm,low,needsManual,false,false,,,D-1|X-10|A-3|X-23|D-11|7 Star|A-25|W-22
+no-4,No.4,,,osm,low,needsManual,false,false,,,D-1|A-3|X-23|D-11|A-25
+chungi,Chungi,,,osm,low,needsManual,false,false,,,Imran|G-19|F-11|W-22
+crossing,Crossing,,,osm,low,needsManual,false,false,,,H|Ilyas|F-11
+5-number,5 Number,,,osm,low,needsManual,false,false,,,W-25
+5-number-stop,5 Number Stop,,,osm,low,needsManual,false,false,,,W-11
+no-3,No.3,,,osm,low,needsManual,false,false,,,20
+police-station,Police Station,,,osm,low,needsManual,false,false,,,20
+drigh-road-stop,Drigh Road Stop,,,osm,low,unresolved,false,false,,,DD01|51 (Thatta)|D-1|R-2|9-C|Muslim|R-1|D-11|7 Star|55|AL-Qadri|D-7|W-18|16|Marwat|R-9|EV-1
+liaqatabad-10,Liaqatabad 10,,,osm,low,unresolved,false,false,,,W-11|R-3|D-1|X-10|R-4|A-3|X-23|D-11|G-19|7-C|A-25
+sher-shah,Sher Shah,,,osm,low,unresolved,false,false,,,G-3|N-4|X-10|Z-18|A-3|X-8|Ilyas|G-7|R-8|7-C|Abdullah|N-5
+itihad-town,Itihad Town,,,osm,low,unresolved,false,false,,,Mashriq|X-10|Z-18|G-11|X-8|Ilyas|D-11|W-25|Abdullah|Bilal
+jail-chorangi,Jail Chorangi,,,osm,low,unresolved,false,false,,,G-3|G-7|Gulistan|EV-3|F-11|Bilal|Super Hasanzai|W-22|11-C|Shiraz
+up-mor,UP Mor,,,osm,low,unresolved,false,false,,,R-3|R-2|R-4|W-55|Khan|W-25|W-18
+chamra-chorangi,Chamra Chorangi,,,osm,low,unresolved,false,false,,,Mashriq|C-1|N-4|X-8|X-23|D-11|N-5|Bilal
+light-house,Light House,,,osm,low,unresolved,false,false,,,W-11|G-3|R-4|Ilyas|Muslim|MashAllah|Marwat|Shiraz
+railway-cantt-station,Railway Cantt Station,,,osm,low,unresolved,false,false,,,X-10|9-C|Muslim|SL|Z-2|N-5|Super Hasanzai|20
+bara-board,Bara Board,,,osm,low,unresolved,false,false,,,Mashriq|Z-18|G-19|7-C|Z-2|MashAllah|20
+ghani-chorangi,Ghani Chorangi,,,osm,low,unresolved,false,false,,,N-4|X-10|A-3|7-C|N-5|New Afridi
+mosamiyat-bus-stop,Mosamiyat Bus Stop,,,osm,low,unresolved,false,false,,,G-3|G-7|EV-3|G-19|11-C|Shiraz
+johar-chorangi,Johar Chorangi,,,osm,low,unresolved,false,false,,,G-11|G-27|Gulistan|EV-3|G-19
+manzil-pump,Manzil Pump,,,osm,low,unresolved,false,false,,,51 (Thatta)|D-1|Masood|R-9
+allah-wali-chorangi,Allah Wali Chorangi,,,osm,low,unresolved,false,false,,,Marwat|R-9|W-22
+bilal-chorangi,Bilal Chorangi,,,osm,low,unresolved,false,false,,,X-8|D-11|Marwat|New Afridi
+brooks-chorangi,Brooks Chorangi,,,osm,low,unresolved,false,false,,,R-3|Bilal|Marwat|New Afridi
+jamali-pull,Jamali Pull,,,osm,low,unresolved,false,false,,,EV-4|EV-5|Super Hasanzai|R-14
+metro,Metro,,,osm,low,unresolved,false,false,,,G-11|W-25|N-5|MashAllah
+punjab-chorangi,Punjab Chorangi,,,osm,low,unresolved,false,false,,,9-C|Imran|Abdullah|New Afridi
+shan-chorangi,Shan Chorangi,,,osm,low,unresolved,false,false,,,R-3|Marwat|New Afridi
+singer-chorangi,Singer Chorangi,,,osm,low,unresolved,false,false,,,Mashriq|R-2|X-8
+4k-chorangi,4K Chorangi,,,osm,low,unresolved,false,false,,,Masood|W-55|Khan
+godam-chorangi,Godam Chorangi,,,osm,low,unresolved,false,false,,,C-1|X-8|N-5
+gul-ahmed,Gul Ahmed,,,osm,low,unresolved,false,false,,,Mashriq|F-11|Bilal
+mauripur,Mauripur,,,osm,low,unresolved,false,false,,,R-13|Imran|AL-Qadri
+safoora-chorangi,Safoora Chorangi,,,osm,low,unresolved,false,false,,,Masood|G-27|EV-3
+ajmer-nagri,Ajmer Nagri,,,osm,low,unresolved,false,false,,,W-18|W-22
+baba-mor,Baba Mor,,,osm,low,unresolved,false,false,,,W-18|W-22
+board-office-station,Board Office Station,,,osm,low,unresolved,false,false,,,Green Line|Orange Line
+erum-shopping-mall-shadman-no-2-station,Erum Shopping Mall (Shadman No.2) Station,,,osm,low,unresolved,false,false,,,Green Line|Orange Line
+five-star-chorangi-station,Five Star Chorangi Station,,,osm,low,unresolved,false,false,,,Green Line|Orange Line
+garam-chashma,Garam Chashma,,,osm,low,unresolved,false,false,,,G-19|F-11
+indus-chorangi,Indus Chorangi,,,osm,low,unresolved,false,false,,,Marwat|New Afridi
+jummah-bazaar-bhayani-center-station,Jummah Bazaar (Bhayani Center) Station,,,osm,low,unresolved,false,false,,,Green Line|Orange Line
+madras-chowk,Madras Chowk,,,osm,low,unresolved,false,false,,,G-7|G-19
+muzafarabad-colony,Muzafarabad Colony,,,osm,low,unresolved,false,false,,,Mashriq|D-7
+nagan-chorangi-station,Nagan Chorangi Station,,,osm,low,unresolved,false,false,,,Green Line|Orange Line
+nayi-abadi,Nayi Abadi,,,osm,low,unresolved,false,false,,,G-7|Abdullah
+numaish-chorangi,Numaish Chorangi,,,osm,low,unresolved,false,false,,,R-10
+punjab-adda,Punjab Adda,,,osm,low,unresolved,false,false,,,A-25|D-7
+rahmania-mor,Rahmania Mor,,,osm,low,unresolved,false,false,,,W-18|W-22
+rubi-mor,Rubi Mor,,,osm,low,unresolved,false,false,,,G-17|20
+w9-stop,W9 Stop,,,osm,low,unresolved,false,false,,,W-18|W-22
+2-minute-chorangi-station,2 Minute Chorangi Station,,,osm,low,unresolved,false,false,,,Green Line
+500-quarters,500 Quarters,,,osm,low,unresolved,false,false,,,Shiraz
+abdullah-chowk-station,Abdullah Chowk Station,,,osm,low,unresolved,false,false,,,Green Line
+abdullah-college-station,Abdullah College Station,,,osm,low,unresolved,false,false,,,Orange Line
+abdullah-gabol-goth,Abdullah Gabol Goth,,,osm,low,unresolved,false,false,,,A-25
+al-noor-mor,Al Noor Mor,,,osm,low,unresolved,false,false,,,W-11
+annu-bhai-park-station,Annu Bhai Park Station,,,osm,low,unresolved,false,false,,,Green Line
+baldia,Baldia,,,osm,low,unresolved,false,false,,,R-8
+baldia-town-sector-9-e,Baldia Town Sector 9-E,,,osm,low,unresolved,false,false,,,20
+bhens-colony-5-6-9,"Bhens Colony 5,6,9",,,osm,low,unresolved,false,false,,,16
+bhitayabad,Bhitayabad,,,osm,low,unresolved,false,false,,,Gulistan
+bmdf-colony,BMDF Colony,,,osm,low,unresolved,false,false,,,Bilal
+bufferzone-gulzar-e-madina-masjid,Bufferzone Gulzar-e-Madina Masjid,,,osm,low,unresolved,false,false,,,7-C
+clifton-ziauddin-hospital,Clifton Ziauddin Hospital,,,osm,low,unresolved,false,false,,,9-C
+college-mor,College Mor,,,osm,low,unresolved,false,false,,,D-11
+dolmen-mall-clifton,Dolmen Mall Clifton,,,osm,low,unresolved,false,false,,,EV-1
+double-road-korangi-2,Double Road Korangi 2½,,,osm,low,unresolved,false,false,,,W-22
+eid-gah-mor,Eid Gah Mor,,,osm,low,unresolved,false,false,,,G-27
+enquiry-office-station,Enquiry Office Station,,,osm,low,unresolved,false,false,,,Green Line
+hawksbay-beach,Hawksbay Beach,,,osm,low,unresolved,false,false,,,Marwat
+jamia-mehmoodia-orangi,Jamia Mehmoodia Orangi,,,osm,low,unresolved,false,false,,,G-27
+jinnah-university-station,Jinnah University Station,,,osm,low,unresolved,false,false,,,Orange Line
+karimi-chorangi-station,Karimi Chorangi Station,,,osm,low,unresolved,false,false,,,Green Line
+kawari-colony,Kawari Colony,,,osm,low,unresolved,false,false,,,G-19
+kda-flats-station,KDA Flats Station,,,osm,low,unresolved,false,false,,,Green Line
+khaibar-chowk,Khaibar Chowk,,,osm,low,unresolved,false,false,,,D-11
+khaibarabad,Khaibarabad,,,osm,low,unresolved,false,false,,,W-55
+khameso-goth,Khameso Goth,,,osm,low,unresolved,false,false,,,W-25
+landhi-majeed-colony-2,Landhi Majeed Colony 2,,,osm,low,unresolved,false,false,,,D-7
+lasbela-chowk-station,Lasbela Chowk Station,,,osm,low,unresolved,false,false,,,Green Line
+malir-cantt-check-post-5,Malir Cantt Check Post 5,,,osm,low,unresolved,false,false,,,EV-3
+manghopir,Manghopir,,,osm,low,unresolved,false,false,,,G-19
+marora-goth,Marora Goth,,,osm,low,unresolved,false,false,,,G-3
+mauripur-graks,Mauripur Graks,,,osm,low,unresolved,false,false,,,Shiraz
+mauripur-village,Mauripur Village,,,osm,low,unresolved,false,false,,,Shiraz
+maymar-complex,Maymar Complex,,,osm,low,unresolved,false,false,,,4-L
+miran-nakka,Miran Nakka,,,osm,low,unresolved,false,false,,,R-11
+muhajir-camp-7,Muhajir Camp 7,,,osm,low,unresolved,false,false,,,A-25
+muhajir-camp-8,Muhajir Camp 8½,,,osm,low,unresolved,false,false,,,G-3
+musharaf-colony,Musharaf Colony,,,osm,low,unresolved,false,false,,,Shiraz
+naddi-kinara,Naddi Kinara,,,osm,low,unresolved,false,false,,,R-12
+nayi-abadi-8-9,"Nayi Abadi 8,9",,,osm,low,unresolved,false,false,,,D-11
+nazimabad-no-1-station,Nazimabad No.1 Station,,,osm,low,unresolved,false,false,,,Green Line
+new-karachi-allah-wali-chorangi,New Karachi Allah Wali Chorangi,,,osm,low,unresolved,false,false,,,W-11
+new-saeedabad,New Saeedabad,,,osm,low,unresolved,false,false,,,G-11
+nishan-e-haider-chorangi-station,Nishan-e-Haider Chorangi Station,,,osm,low,unresolved,false,false,,,Orange Line
+noori-chowk,Noori Chowk,,,osm,low,unresolved,false,false,,,Z-18
+orangi-town-headquarter-terminal,Orangi Town Headquarter Terminal,,,osm,low,unresolved,false,false,,,Orange Line
+orangi-zahoor-chowk-11,Orangi Zahoor Chowk 11½,,,osm,low,unresolved,false,false,,,7 Star
+pakhtunabad,Pakhtunabad,,,osm,low,unresolved,false,false,,,F-11
+pakistan-marine-academy-maripur,Pakistan Marine Academy Maripur,,,osm,low,unresolved,false,false,,,Marwat
+pareshan-chowk,Pareshan Chowk,,,osm,low,unresolved,false,false,,,G-17
+patel-para-guru-mandir-station,Patel Para (Guru Mandir) Station,,,osm,low,unresolved,false,false,,,Green Line
+philips,Philips,,,osm,low,unresolved,false,false,,,G-11
+police-training-school,Police Training School,,,osm,low,unresolved,false,false,,,20
+poly-technic,Poly Technic,,,osm,low,unresolved,false,false,,,G-11
+power-house-chorangi-station,Power House Chorangi Station,,,osm,low,unresolved,false,false,,,Green Line
+qabail-chowk,Qabail Chowk,,,osm,low,unresolved,false,false,,,W-25
+road-2400-aisha-complex-station,Road 2400 (Aisha Complex) Station,,,osm,low,unresolved,false,false,,,Green Line
+road-4200-saleem-centre-station,Road 4200 (Saleem Centre) Station,,,osm,low,unresolved,false,false,,,Green Line
+roobi-cinema,Roobi Cinema,,,osm,low,unresolved,false,false,,,A-25
+saadi-town,Saadi Town,,,osm,low,unresolved,false,false,,,11-C
+sachal-goth,Sachal Goth,,,osm,low,unresolved,false,false,,,G-3
+saeedabad-9-8,"Saeedabad 9,8",,,osm,low,unresolved,false,false,,,Abdullah
+sanitary-market-gulbahar-station,Sanitary Market (Gulbahar) Station,,,osm,low,unresolved,false,false,,,Green Line
+shah-bhatai-colony,Shah Bhatai Colony,,,osm,low,unresolved,false,false,,,W-22
+sindhi-goth,Sindhi Goth,,,osm,low,unresolved,false,false,,,D-1
+sindhi-hotel,Sindhi Hotel,,,osm,low,unresolved,false,false,,,W-25
+site-thana,Site Thana,,,osm,low,unresolved,false,false,,,A-25
+surjani-chorangi-4k-station,Surjani Chorangi (4K) Station,,,osm,low,unresolved,false,false,,,Green Line
+swat-colony-2,Swat Colony 2,,,osm,low,unresolved,false,false,,,20
+truck-adda,Truck Adda,,,osm,low,unresolved,false,false,,,Shiraz
+truck-adda-maripur,Truck Adda Maripur,,,osm,low,unresolved,false,false,,,Marwat
+up-mor-station,UP Mor Station,,,osm,low,unresolved,false,false,,,Green Line
+tower,Tower,24.8487556,66.9966678,osm,route-consistent,ok,true,false,1.5,https://www.openstreetmap.org/node/4792041177,W-11|DD01|G-3|N-4|R-4|A-3|X-8|Ilyas|Khan|R-13|Muslim|G-7|Imran|Gulistan|R-8|R-1|7-C|Abdullah|N-5|MashAllah|Marwat|R-9|R-14|New Afridi|Shiraz
+qayyumabad,Qayyumabad,24.829419,67.080768,osm,high,ok,true,false,3.07,https://www.openstreetmap.org/node/4786563395,Mashriq|C-1|R-3|H|N-4|X-8|Ilyas|X-23|Imran|D-11|SL|F-11|Abdullah|R-12|N-5|Bilal|Marwat|W-22
+malir-halt,Malir Halt,24.8844268,67.1745528,osm,high,ok,true,false,1.62,https://www.openstreetmap.org/node/5226556649,DD01|51 (Thatta)|D-1|Masood|Muslim|R-1|D-11|55|D-7|W-18|EV-2|16|Marwat|R-9
+numaish,Numaish,24.8733627,67.0359938,osm,route-consistent,ok,true,false,1.09,https://www.openstreetmap.org/node/5124127904,W-11|51 (Thatta)|G-3|X-10|R-4|4-L|Khan|G-7|Gulistan|EV-3|4-Q|55|Marwat|R-14|11-C|Shiraz
+nursery,Nursery,24.8719317,67.078799,osm,route-consistent,ok,true,false,3.05,https://www.openstreetmap.org/node/4773397447,DD01|R-3|9-C|Muslim|R-1|F-11|16|Marwat|R-9|Super Hasanzai|W-22|EV-1
+sohrab-goth,Sohrab Goth,24.9505443,67.0897399,osm,route-consistent,ok,true,false,1.47,https://www.openstreetmap.org/node/4785718492,W-11|EV-4|R-2|R-4|G-27|4-L|EV-5|4-Q|A-25|D-7|W-18|G-17|Super Hasanzai|R-14
+hasan-square,Hasan Square,24.9007046,67.0725224,osm,route-consistent,ok,true,false,1.37,https://www.openstreetmap.org/node/1867146960,D-1|G-3|A-3|G-7|X-23|Gulistan|D-11|G-19|7 Star|F-11|Bilal|Super Hasanzai|W-22|Shiraz
+karsaz,Karsaz,24.8778199,67.0989711,osm,route-consistent,ok,true,false,2.23,https://www.openstreetmap.org/node/6774116520,DD01|R-3|D-1|9-C|Muslim|R-1|D-11|7 Star|16|R-9|EV-1
+colony-gate,Colony Gate,24.88711,67.1501422,osm,high,ok,true,false,0.83,https://www.openstreetmap.org/node/5123980564,DD01|D-1|R-2|9-C|R-1|D-11|D-7|16|R-9|EV-1
+gulbai,Gulbai,24.8765871,66.969813,osm,route-consistent,ok,true,false,2.17,https://www.openstreetmap.org/node/7416125312,G-3|N-4|X-8|Ilyas|R-13|G-7|Imran|R-8|Abdullah|AL-Qadri|N-5|Marwat|Shiraz
+quaidabad,Quaidabad,24.8551282,67.2117445,osm,high,ok,true,false,3.56,https://www.openstreetmap.org/node/5217715771,51 (Thatta)|D-1|Masood|Muslim|D-11|Abdullah|D-7|W-18|R-12|16|Marwat|R-9
+akhtar-colony,Akhtar Colony,24.831522,67.076783,interpolated,estimated,ok,false,false,,,Mashriq|C-1|H|N-4|Ilyas|Imran|SL|F-11|Abdullah|N-5|Marwat|W-22
+dawood-chorangi,Dawood Chorangi,24.8503838,67.2071912,osm,route-consistent,ok,true,false,0.71,https://www.openstreetmap.org/node/2056774043,Mashriq|X-8|D-11|F-11|Abdullah|D-7|W-18|R-12|N-5|Bilal|Marwat|New Afridi
+defence-mor,Defence Mor,24.8336954,67.0736861,osm,route-consistent,ok,true,false,2.75,https://www.openstreetmap.org/node/286464835,Mashriq|C-1|H|N-4|Imran|SL|F-11|Abdullah|R-12|N-5|Marwat|W-22
+malir-15,Malir 15,24.8790242,67.1882644,osm,high,ok,true,false,1.51,https://www.openstreetmap.org/node/4299693694,51 (Thatta)|D-1|Masood|Muslim|D-11|55|D-7|R-12|16|Marwat|R-9
+ftc,FTC,24.8574919,67.0505528,osm,route-consistent,ok,true,false,3.27,https://www.openstreetmap.org/way/1223256741,DD01|R-3|9-C|R-1|R-12|R-9|Super Hasanzai|EV-1
+kala-board,Kala Board,24.8827634,67.1822471,osm,high,ok,true,false,0.8,https://www.openstreetmap.org/node/1609081126,D-1|R-1|D-11|7 Star|D-7|W-18|R-12|16|R-9
+nagan-chorangi,Nagan Chorangi,24.9658566,67.0666415,osm,high,ok,true,false,1.45,https://www.openstreetmap.org/node/5333549822,R-3|Masood|R-2|R-4|W-55|Khan|W-25|W-18|G-17
+saddar,Saddar,24.8605712,67.0317406,osm,route-consistent,ok,true,false,0.99,https://www.openstreetmap.org/relation/16350835,Mashriq|C-1|G-3|H|X-10|4-L|SL|Z-2|16|11-C|20
+banaras,Banaras,24.9392939,67.0062147,osm,route-consistent,ok,true,false,4.25,https://www.openstreetmap.org/way/1020583448,Z-18|G-11|W-55|G-19|W-25|7 Star|Z-2|N-5|Bilal|MashAllah
+bolton-market,Bolton Market,24.8507404,67.0001432,osm,route-consistent,ok,true,false,0.78,https://www.openstreetmap.org/node/4776942997,W-11|G-3|R-4|4-L|Ilyas|Muslim|4-Q|MashAllah|Marwat|Shiraz
+agra-taj-colony,Agra Taj Colony,24.8714202,66.9826114,osm,route-consistent,ok,true,false,0.98,https://www.openstreetmap.org/node/6771187869,G-3|R-11|A-3|R-13|G-7|R-8|Abdullah|Marwat|Shiraz
+board-office,Board Office,24.9128333,67.0455094,osm,route-consistent,ok,true,false,5.05,https://www.openstreetmap.org/node/12182186866,R-3|G-11|G-27|W-55|Khan|W-25|G-17|W-22
+gulshan-chorangi,Gulshan Chorangi,24.92676,67.090946,interpolated,estimated,ok,false,false,,,Masood|G-11|R-2|A-3|G-27|F-11|D-7|Super Hasanzai
+jinnah-hospital,Jinnah Hospital,24.8580615,67.1203248,osm,medium,ok,true,false,7.04,https://www.openstreetmap.org/way/151733317,Mashriq|C-1|H|9-C|Muslim|SL|N-5|Super Hasanzai|11-C
+natha-khan,Natha Khan,24.8868895,67.1430482,osm,route-consistent,ok,true,false,0.72,https://www.openstreetmap.org/way/365090236,51 (Thatta)|D-1|9-C|D-11|7 Star|55|D-7|W-18|16
+nipa-chorangi,NIPA Chorangi,24.9179068,67.0966529,osm,high,ok,true,false,1.52,https://www.openstreetmap.org/node/5112921419,G-3|Masood|A-3|G-27|G-7|Gulistan|F-11|D-7|Super Hasanzai
+valika,Valika,24.9033099,66.9919873,osm,medium,ok,true,false,4.25,https://www.openstreetmap.org/way/126392702,Mashriq|Z-18|X-23|D-11|G-19|A-25|N-5|MashAllah|20
+abdullah-shah-ghazi,Abdullah Shah Ghazi,24.8112242,67.0299826,osm,route-consistent,ok,true,false,1.01,https://www.openstreetmap.org/way/691601995,R-11|X-8|Khan|9-C|Gulistan|Marwat|R-10
+airport,Airport,24.8861183,67.1440848,osm,high,ok,true,false,3.08,https://www.openstreetmap.org/node/4104333346,D-1|Muslim|D-11|7 Star|D-7|W-18|16|EV-1
+kala-pul,Kala Pul,24.8503816,67.0536257,osm,route-consistent,ok,true,false,2.75,https://www.openstreetmap.org/node/5534257392,Mashriq|C-1|H|SL|F-11|N-5|W-22|11-C
+nazimabad-2,Nazimabad 2,24.9067285,67.0346271,osm,route-consistent,ok,true,false,4.62,https://www.openstreetmap.org/way/521272808,D-1|X-10|A-3|X-23|D-11|7 Star|A-25|Bilal
+regent-plaza,Regent Plaza,24.8548693,67.0401855,osm,route-consistent,ok,true,false,1.09,https://www.openstreetmap.org/way/483716641,DD01|C-1|H|Muslim|R-1|R-9
+water-pump,Water Pump,24.935607,67.074449,interpolated,estimated,ok,false,true,11.89,https://www.openstreetmap.org/node/5269335978,W-11|EV-4|G-11|R-4|4-L|4-Q|A-25|F-11
+askari-park,Askari Park,24.8946639,67.0632976,osm,route-consistent,ok,true,false,1.15,https://www.openstreetmap.org/way/237685983,G-3|G-7|X-23|F-11|Bilal|W-22|Shiraz
+garden,Garden,24.8819943,67.0309179,osm,route-consistent,ok,true,false,2.18,https://www.openstreetmap.org/way/719068961,Mashriq|51 (Thatta)|Z-18|Z-2|55|MashAllah|20
+ghareebabad,Ghareebabad,24.90174,67.062905,interpolated,estimated,ok,false,false,,,A-3|X-23|D-11|G-19|7 Star|Bilal|W-22
+guru-mandir,Guru Mandir,24.88136,67.0380082,osm,high,ok,true,false,0.91,https://www.openstreetmap.org/node/12183370529,W-11|G-3|X-10|4-L|4-Q|R-14|11-C
+karimabad,Karimabad,24.9195535,67.0556807,osm,medium,ok,true,false,2,https://www.openstreetmap.org/node/8321073498,W-11|G-11|R-4|4-L|4-Q|7-C|A-25
+kharadar,Kharadar,24.8500499,66.9943642,osm,route-consistent,ok,true,false,1.64,https://www.openstreetmap.org/node/4776942995,Z-18|A-3|X-8|7-C|Abdullah|AL-Qadri|Shiraz
+korangi-crossing,Korangi Crossing,24.8170248,67.1079526,osm,high,ok,true,false,3.07,https://www.openstreetmap.org/node/3418586768,N-4|Imran|SL|Abdullah|R-12|R-10
+laal-kothi,Laal Kothi,24.8621502,67.0690638,osm,route-consistent,ok,true,false,3.48,https://www.openstreetmap.org/node/8428197373,DD01|9-C|R-1|R-9|EV-1
+lee-market,Lee Market,24.8597993,67.0158198,osm,route-consistent,ok,true,false,2.66,https://www.openstreetmap.org/node/12312150079,51 (Thatta)|H|Z-18|Rind|7-C|55|AL-Qadri
+metropole,Metropole,24.8511971,67.0303951,osm,route-consistent,ok,true,false,1.07,https://www.openstreetmap.org/node/5122919869,DD01|R-1|R-9|R-10
+national-stadium,National Stadium,24.8928039,67.082938,osm,route-consistent,ok,true,false,2.32,https://www.openstreetmap.org/node/5091305056,R-3|D-1|EV-3|D-11|7 Star|AL-Qadri
+nipa,NIPA,24.9130278,67.0869993,osm,high,ok,true,false,2.6,https://www.openstreetmap.org/node/4762593144,G-11|R-2|G-19|W-18|11-C|Shiraz
+safari-park,Safari Park,24.9205008,67.1114464,osm,route-consistent,ok,true,false,1.52,https://www.openstreetmap.org/way/26635428,G-3|G-11|G-27|G-7|G-17|11-C|Shiraz
+sakhi-hasan,Sakhi Hasan,24.9588863,67.0544298,osm,route-consistent,ok,true,false,1.45,https://www.openstreetmap.org/way/381459025,R-3|W-55|Khan|W-25|F-11|G-17
+shireen-jinnah-colony,Shireen Jinnah Colony,24.8173568,66.9957814,osm,high,ok,true,false,0.78,https://www.openstreetmap.org/node/5327511417,N-4|R-11|X-8|Muslim|Marwat|Super Hasanzai|20
+teen-hatti,Teen Hatti,24.8916589,67.0436876,osm,route-consistent,ok,true,false,0.75,https://www.openstreetmap.org/node/12235981673,W-11|X-10|R-4|4-L|4-Q|AL-Qadri|R-14
+urdu-college,Urdu College,24.9130813,67.0912676,osm,route-consistent,ok,true,false,0.76,https://www.openstreetmap.org/node/4762522249,G-3|A-3|G-7|G-19|F-11|11-C|Shiraz
+al-asif-square,Al-Asif Square,24.949737,67.0899162,osm,route-consistent,ok,true,false,0.09,https://www.openstreetmap.org/node/5109660604,A-3|4-L|A-25|D-7|G-17|R-14
+arts-council,Arts Council,24.8525072,67.0202069,osm,route-consistent,ok,true,false,0.2,https://www.openstreetmap.org/way/933757834,DD01|Muslim|R-1|R-9
+ayesha-manzil,Ayesha Manzil,24.9267993,67.0642152,osm,route-consistent,ok,true,false,1.18,https://www.openstreetmap.org/node/2671310324,W-11|EV-4|G-11|R-4|A-25|R-14
+city-court,City Court,24.8558392,67.0054719,osm,route-consistent,ok,true,false,0.78,https://www.openstreetmap.org/node/5119721589,W-11|G-3|R-4|Ilyas|Muslim|Shiraz
+johar-mor,Johar Mor,24.9044705,67.1133487,osm,high,ok,true,false,1.57,https://www.openstreetmap.org/node/5340602456,R-2|Gulistan|EV-3|G-19|D-7
+karachi-university,Karachi University,24.9214191,67.1010134,osm,route-consistent,ok,true,false,1.31,https://www.openstreetmap.org/node/12304700769,G-3|Masood|G-7|G-17|11-C|Shiraz
+mehran-hotel,Mehran Hotel,24.8517571,67.0339393,osm,medium,ok,true,false,1,https://www.openstreetmap.org/way/321410584,X-10|Muslim|R-1|Z-2|R-9|20
+nasir-jump,Nasir Jump,24.8204627,67.1251142,osm,high,ok,true,false,1.61,https://www.openstreetmap.org/node/12126274344,R-3|Imran|SL|Abdullah|R-12
+natha-khan-bridge,Natha Khan Bridge,24.8871948,67.1362327,osm,route-consistent,ok,true,false,1.4,https://www.openstreetmap.org/way/516410835,DD01|R-1|R-9|EV-1
+new-sabzi-mandi,New Sabzi Mandi,24.970727,67.136781,interpolated,estimated,ok,false,false,,,EV-4|A-3|EV-5|A-25|D-7|Super Hasanzai
+paf-base-faisal,PAF Base Faisal,24.8764859,67.1176524,osm,route-consistent,ok,true,false,5.15,https://www.openstreetmap.org/relation/12591576,DD01|R-1|R-9|EV-1
+power-house,Power House,24.9510446,67.0750685,osm,route-consistent,ok,true,false,4.28,https://www.openstreetmap.org/way/688768159,R-3|R-2|R-4|W-55
+shafiq-mor,Shafiq Mor,24.957379,67.078858,interpolated,estimated,ok,false,false,,,W-11|R-2|R-4|G-27|G-17
+shaheen-complex,Shaheen Complex,24.8508147,67.0195102,osm,route-consistent,ok,true,false,0.46,https://www.openstreetmap.org/way/479790520,DD01|Muslim|R-1|R-9
+star-gate,Star Gate,24.8870129,67.1557701,osm,route-consistent,ok,true,false,1.18,https://www.openstreetmap.org/node/5085266888,D-1|9-C|D-11|D-7|W-18|16
+baloch-colony-pull,Baloch Colony Pull,24.87176,67.0797974,osm,route-consistent,ok,true,false,1.18,https://www.openstreetmap.org/node/5160730943,9-C|Muslim|16|Bilal|Marwat
+bilawal-chorangi,Bilawal Chorangi,24.815636,67.014275,interpolated,estimated,ok,false,false,,,R-11|9-C|Gulistan|Marwat|Super Hasanzai
+faqeer-colony,Faqeer Colony,24.9261565,66.9753375,osm,route-consistent,ok,true,false,1.72,https://www.openstreetmap.org/way/792355455,Mashriq|N-4|X-23|G-17|New Afridi
+fareed-colony,Fareed Colony,24.9364701,66.9806566,osm,route-consistent,ok,true,false,3.1,https://www.openstreetmap.org/node/5179982966,Z-18|X-23|Z-2|N-5|Bilal
+fawwara-chowk,Fawwara Chowk,24.851702,67.028047,interpolated,estimated,ok,false,false,,,DD01|R-1|R-9
+gora-qabristan,Gora Qabristan,24.8552149,67.0503499,osm,route-consistent,ok,true,false,2.22,https://www.openstreetmap.org/way/39989268,Muslim|F-11|R-12|16|W-22
+gulshan-ghazi-mor,Gulshan Ghazi Mor,24.923948,66.9793321,osm,route-consistent,ok,true,false,1.18,https://www.openstreetmap.org/node/6877587077,Z-18|G-7|Z-2|Abdullah|New Afridi
+i-i-chundrigar,I.I. Chundrigar,24.8491817,67.0025148,osm,route-consistent,ok,true,false,1.16,https://www.openstreetmap.org/node/4724172666,DD01|R-1|R-9
+jama-cloth,Jama Cloth,24.8587823,67.0144873,osm,route-consistent,ok,true,false,1.28,https://www.openstreetmap.org/way/681548019,W-11|4-Q|MashAllah|Marwat|Shiraz
+khokhrapar,Khokhrapar,24.9040971,67.211932,osm,route-consistent,ok,true,false,0.93,https://www.openstreetmap.org/node/4776942990,R-1|7 Star|AL-Qadri|R-12
+kpt-interchange,KPT Interchange,24.8312646,67.0809597,osm,route-consistent,ok,true,false,1.5,https://www.openstreetmap.org/node/4734551221,R-3|R-10|New Afridi
+machar-colony,Machar Colony,24.8629434,66.9798579,osm,route-consistent,ok,true,false,0.98,https://www.openstreetmap.org/node/6773459837,G-3|A-3|G-7|Abdullah|Shiraz
+mansehra-colony,Mansehra Colony,24.8574063,67.1871262,osm,route-consistent,ok,true,false,2.17,https://www.openstreetmap.org/way/1139663145,Mashriq|D-11|N-5|Bilal|New Afridi
+mominabad,Mominabad,24.9304645,66.9917469,osm,route-consistent,ok,true,false,1.4,https://www.openstreetmap.org/relation/16351170,Mashriq|D-1|N-4|X-23|New Afridi
+zainab-market,Zainab Market,24.8557042,67.0282717,osm,route-consistent,ok,true,false,0.57,https://www.openstreetmap.org/node/5119792984,H|Muslim|R-1|R-9|20
+26th-street,26th Street,24.8097354,67.0335551,osm,route-consistent,ok,true,false,0.74,https://www.openstreetmap.org/node/9238217996,X-8|Marwat|R-10
+bhains-colony-mor,Bhains Colony Mor,24.855043,67.247789,interpolated,estimated,ok,false,false,,,51 (Thatta)|16|R-9
+civil-hospital,Civil Hospital,24.8585162,67.0105758,osm,route-consistent,ok,true,false,0.65,https://www.openstreetmap.org/way/722429724,G-3|H|R-4|Marwat
+cod,COD,24.9090751,67.1204979,osm,route-consistent,ok,true,false,0.94,https://www.openstreetmap.org/node/4772708948,51 (Thatta)|R-2|55
+dockyard,Dockyard,24.8332995,66.9719249,osm,route-consistent,ok,true,false,2.2,https://www.openstreetmap.org/node/5585878046,A-3|R-1|7-C
+fast-university,Fast University,24.8569128,67.2646384,osm,route-consistent,ok,true,false,0.73,https://www.openstreetmap.org/way/39368356,51 (Thatta)|Muslim|R-9
+hub-river-road,Hub River Road,24.905211,66.960577,interpolated,estimated,ok,false,false,,,G-11|G-27|X-8|Ilyas
+hyderi,Hyderi,24.93622,67.0439858,osm,route-consistent,ok,true,false,2.61,https://www.openstreetmap.org/node/5306266432,W-55|Khan|W-25|G-17
+ic,IC,24.8546842,67.0207055,osm,route-consistent,ok,true,false,2.71,https://www.openstreetmap.org/relation/6080948,A-3|Abdullah|New Afridi|Shiraz
+keamari,Keamari,24.821889,66.9840531,osm,route-consistent,ok,true,false,3.25,https://www.openstreetmap.org/relation/16351020,W-11|N-4|R-4|X-8
+liaqatabad-4,Liaqatabad 4,24.903414,67.046902,interpolated,estimated,ok,false,false,,,X-10|X-23|7 Star|Bilal
+lucky-one-mall,Lucky One Mall,24.9322928,67.0870913,osm,route-consistent,ok,true,false,2.05,https://www.openstreetmap.org/way/549120622,Masood|F-11|D-7|Super Hasanzai
+lucky-star,Lucky Star,24.8627509,67.0309268,osm,route-consistent,ok,true,false,0.54,https://www.openstreetmap.org/node/12265958755,C-1|H|SL|20
+ma-jinnah-road,MA Jinnah Road,24.865228,67.0250134,osm,route-consistent,ok,true,false,1.43,https://www.openstreetmap.org/way/484235170,4-L|Khan|Gulistan|4-Q
+maki-masjid,Maki Masjid,24.874875,67.029688,interpolated,estimated,ok,false,true,33.65,https://www.openstreetmap.org/node/2552018263,Mashriq|Z-2|MashAllah|20
+metroville,Metroville,24.9232505,66.9977742,osm,route-consistent,ok,true,false,1.02,https://www.openstreetmap.org/node/6774049798,Mashriq|D-1|N-4|New Afridi
+millennium-mall,Millennium Mall,24.9015171,67.1152148,osm,route-consistent,ok,true,false,0.89,https://www.openstreetmap.org/way/522052430,51 (Thatta)|EV-3|55|W-18
+murghi-khana,Murghi Khana,24.861204,67.205905,interpolated,estimated,ok,false,false,,,51 (Thatta)|R-12|R-9
+press-club,Press Club,24.8554594,67.0275299,osm,route-consistent,ok,true,false,0.52,https://www.openstreetmap.org/node/5159027403,H|Muslim|R-1|R-9
+rasheedabad,Rasheedabad,24.902184,66.985391,interpolated,estimated,ok,false,false,,,D-11|A-25|New Afridi|20
+saeedabad,Saeedabad,24.915729,66.971611,interpolated,estimated,ok,false,true,49.61,https://www.openstreetmap.org/node/6773994417,Z-18|Ilyas|G-17|20
+safoora-goth,Safoora Goth,24.9392946,67.1561264,osm,high,ok,true,false,1.03,https://www.openstreetmap.org/node/5223039136,G-3|G-17|11-C|Shiraz
+taj-complex,Taj Complex,24.86933,67.0321651,osm,route-consistent,ok,true,false,0.76,https://www.openstreetmap.org/node/12273330134,G-3|R-14|20|Shiraz
+19-d,19-D,24.920212,66.963505,interpolated,estimated,ok,false,true,13.37,https://www.openstreetmap.org/node/5081737747,D-11|A-25|Abdullah
+abdullah-goth,Abdullah Goth,24.864376,67.2848392,osm,route-consistent,ok,true,false,1.03,https://www.openstreetmap.org/node/4775344242,51 (Thatta)|R-9
+aga-khan-hospital,Aga Khan Hospital,24.8927752,67.0740719,osm,route-consistent,ok,true,false,0.57,https://www.openstreetmap.org/relation/17336276,51 (Thatta)|EV-3|55
+american-embassy,American Embassy,24.837492,67.006852,interpolated,estimated,ok,false,false,,,Khan|Imran|Gulistan
+avari-tower,Avari Tower,24.853731,67.031105,interpolated,estimated,ok,false,false,,,Muslim|R-1|R-9
+bahria-town,Bahria Town,24.9940186,67.3168881,osm,high,ok,true,false,14.15,https://www.openstreetmap.org/node/5339148394,EV-4|EV-5|EV-2
+bahria-university,Bahria University,24.897728,67.094788,interpolated,estimated,ok,false,false,,,51 (Thatta)|EV-3|55
+bhains-colony,Bhains Colony,24.8240238,67.2629334,osm,medium,ok,true,false,6.64,https://www.openstreetmap.org/way/521749032,Masood|F-11|New Afridi
+boat-basin,Boat Basin,24.821449,67.0183042,osm,route-consistent,ok,true,false,1.96,https://www.openstreetmap.org/way/712243900,Khan|Imran|Gulistan
+burns-road,Burns Road,24.8568754,67.0168321,osm,route-consistent,ok,true,false,1.24,https://www.openstreetmap.org/node/4621623190,G-3|4-L|Marwat
+civic-centre,Civic Centre,24.900909,67.075506,interpolated,estimated,ok,false,false,,,R-3|11-C
+clock-tower-dha,Clock Tower DHA,24.805949,67.032207,interpolated,estimated,ok,false,false,,,R-10|EV-1
+daryabad,Daryabad,24.8660561,66.9843377,osm,high,ok,true,false,1.51,https://www.openstreetmap.org/node/5162828833,R-11|R-13|R-8
+do-talwar,Do Talwar,24.8210182,67.0340956,osm,route-consistent,ok,true,false,1.4,https://www.openstreetmap.org/way/479576934,Super Hasanzai|R-10
+dumba-goth,Dumba Goth,24.98941,67.27539,interpolated,estimated,ok,false,false,,,EV-4|EV-5|EV-2
+essa-nagri,Essa Nagri,24.90253,67.0663842,osm,route-consistent,ok,true,false,0.65,https://www.openstreetmap.org/node/6773410423,R-3|A-3
+fisheries,Fisheries,24.8513686,66.9806925,osm,route-consistent,ok,true,false,1.92,https://www.openstreetmap.org/way/688499763,R-1|7-C
+governor-house,Governor House,24.8509174,67.0263763,osm,route-consistent,ok,true,false,0.54,https://www.openstreetmap.org/way/539450277,Muslim|R-1|R-9
+ibrahim-hyderi,Ibrahim Hyderi,24.797538,67.1358935,osm,high,ok,true,false,1.7,https://www.openstreetmap.org/node/5283675745,H|R-10
+indus-hospital,Indus Hospital,24.8165883,67.1113862,osm,route-consistent,ok,true,false,0.9,https://www.openstreetmap.org/way/1144173764,R-2|R-12
+islamia-college,Islamia College,24.8797964,67.0461659,osm,route-consistent,ok,true,false,0.84,https://www.openstreetmap.org/way/687683683,EV-3|11-C|Shiraz
+jahangir-road,Jahangir Road,24.8881768,67.0386064,osm,route-consistent,ok,true,false,0.7,https://www.openstreetmap.org/node/8320871194,W-11|R-4|R-14
+jinnah-avenue,Jinnah Avenue,24.8981127,67.1799909,osm,route-consistent,ok,true,false,1.62,https://www.openstreetmap.org/way/656192464,Masood|EV-2|EV-1
+jinnah-bridge,Jinnah Bridge,24.8459458,66.9929461,osm,route-consistent,ok,true,false,1.44,https://www.openstreetmap.org/node/5026134342,R-11|R-13|R-8
+kda,KDA,24.9566478,67.0588131,osm,route-consistent,ok,true,false,5.05,https://www.openstreetmap.org/way/435276167,G-11|G-27|W-55
+korangi-road,Korangi Road,24.8347329,67.0717581,osm,route-consistent,ok,true,false,2.24,https://www.openstreetmap.org/way/26160517,R-3|EV-1
+landhi,Landhi,24.8508469,67.211895,osm,route-consistent,ok,true,false,3.51,https://www.openstreetmap.org/node/4104332771,Mashriq|F-11|Bilal
+liaqatabad,Liaqatabad,24.8966241,67.0438291,osm,route-consistent,ok,true,false,1.68,https://www.openstreetmap.org/node/12151747016,4-L|4-Q|R-14
+liaquat-national-hospital,Liaquat National Hospital,24.8931161,67.0684484,osm,route-consistent,ok,true,false,0.57,https://www.openstreetmap.org/relation/17336275,51 (Thatta)|EV-3|55
+malir-session-court,Malir Session Court,24.872393,67.19513,interpolated,estimated,ok,false,false,,,R-12|R-9
+masjid-e-ayesha,Masjid-e-Ayesha,24.812781,67.054567,interpolated,estimated,ok,false,true,24.21,https://www.openstreetmap.org/node/5066703325,R-10|EV-1
+mobile-market,Mobile Market,24.8633579,67.0254339,osm,route-consistent,ok,true,false,1.44,https://www.openstreetmap.org/way/723275252,R-4|R-10
+mwach-goth,Mwach Goth,24.919523,66.955959,interpolated,estimated,ok,false,false,,,X-8|A-25|G-17
+new-town,New Town,24.890833,67.060607,interpolated,estimated,ok,false,true,35.81,https://www.openstreetmap.org/way/452171965,G-3|G-7|Gulistan
+pehlwan-goth,Pehlwan Goth,24.908283,67.1374916,osm,route-consistent,ok,true,false,0.87,https://www.openstreetmap.org/node/5297150728,G-11|G-27|G-19
+peoples-chorangi,Peoples Chorangi,24.9497013,67.0639752,osm,route-consistent,ok,true,false,0.8,https://www.openstreetmap.org/node/12133572411,G-27|7-C|F-11
+pidc,PIDC,24.846516,67.0248435,osm,route-consistent,ok,true,false,1.31,https://www.openstreetmap.org/node/3851857156,Ilyas|Muslim|N-5
+port-bin-qasim-mor-bus-stop,Port Bin Qasim Mor Bus Stop,24.8662738,67.3001756,osm,route-consistent,ok,true,false,0.56,https://www.openstreetmap.org/node/4299624393,51 (Thatta)|R-9
+punjab-colony,Punjab Colony,24.830219,67.0466072,osm,route-consistent,ok,true,false,1.76,https://www.openstreetmap.org/way/483404668,N-4|Ilyas|Z-2
+raiksar,Raiksar,24.886257,67.023132,interpolated,estimated,ok,false,false,,,Z-18|MashAllah|20
+razzakabad,Razzakabad,24.8668724,67.2946275,osm,route-consistent,ok,true,false,1.03,https://www.openstreetmap.org/way/485810050,D-1|R-9
+rcd-ground,RCD Ground,24.9004187,67.1963745,osm,route-consistent,ok,true,false,2.43,https://www.openstreetmap.org/way/544789621,R-1|R-12
+schon-circle,Schon Circle,24.8274523,67.0348843,osm,route-consistent,ok,true,false,2.31,https://www.openstreetmap.org/node/4731136982,Khan|Abdullah|New Afridi
+site-police-station,Site Police Station,24.9068299,66.9968733,osm,medium,ok,true,false,0.63,https://www.openstreetmap.org/node/4785775169,N-4|G-11|D-11
+south-city-hospital,South City Hospital,24.8141289,67.0223897,osm,route-consistent,ok,true,false,0.83,https://www.openstreetmap.org/way/734635651,Gulistan|Marwat|Super Hasanzai
+steel-mill-mor,Steel Mill Mor,24.865759,67.311835,interpolated,estimated,ok,false,false,,,51 (Thatta)|R-9
+steel-town,Steel Town,24.8691966,67.3381208,osm,high,ok,true,false,1.99,https://www.openstreetmap.org/node/5339148390,51 (Thatta)|D-1|Muslim
+sun-set-boulevard,Sun Set Boulevard,24.831809,67.057852,interpolated,estimated,ok,false,false,,,N-4|Abdullah|New Afridi
+tariq-road,Tariq Road,24.8687727,67.0581325,osm,route-consistent,ok,true,false,1.56,https://www.openstreetmap.org/way/544944991,X-23|Bilal|Super Hasanzai
+teen-talwar,Teen Talwar,24.8335775,67.0335694,osm,route-consistent,ok,true,false,1.4,https://www.openstreetmap.org/node/4963136514,Super Hasanzai|R-10
+2-minute-chorangi,2 Minute Chorangi,24.995294,67.071317,interpolated,estimated,ok,false,false,,,Masood|Khan
+5-star-chorangi,5 Star Chorangi,24.9143968,67.0573854,osm,route-consistent,ok,true,false,4.96,https://www.openstreetmap.org/way/487001901,R-3
+89,89,24.847493,67.200219,interpolated,estimated,ok,false,false,,,X-8|Abdullah
+ahsanabad,Ahsanabad,24.98324,67.104091,interpolated,estimated,ok,false,false,,,W-11|R-14
+al-asif,Al Asif,24.9649043,67.0917538,osm,route-consistent,ok,true,false,1.61,https://www.openstreetmap.org/way/656486749,EV-4|EV-5
+aladeen,Aladeen,24.909969,67.102587,interpolated,estimated,ok,false,false,,,G-19|D-7
+bacha-jail,Bacha Jail,24.862958,67.267,interpolated,estimated,ok,false,false,,,D-1|16
+bahadurabad,Bahadurabad,24.8823404,67.0674014,osm,route-consistent,ok,true,false,1.43,https://www.openstreetmap.org/node/6773410421,G-7|X-23
+baradari,Baradari,24.9311222,66.9474418,osm,medium,ok,true,false,,https://www.openstreetmap.org/way/1302811144,W-18|W-22
+bhawani-chali,Bhawani Chali,24.916774,66.99923,interpolated,estimated,ok,false,false,,,N-4|G-11
+bilal-colony,Bilal Colony,24.8478476,67.1342808,osm,route-consistent,ok,true,false,5.78,https://www.openstreetmap.org/node/5333621987,C-1|X-23
+cbm-university,CBM University,24.811311,67.114789,interpolated,estimated,ok,false,false,,,R-10
+chowkundi-mor,Chowkundi Mor,24.860644,67.274739,interpolated,estimated,ok,false,false,,,R-9
+dalmia-stadium-road,Dalmia/Stadium Road,24.8996597,67.1077872,osm,route-consistent,ok,true,false,0.78,https://www.openstreetmap.org/way/1227884406,51 (Thatta)|55
+dc-office,DC Office,24.9517781,67.0620371,osm,route-consistent,ok,true,false,0.3,https://www.openstreetmap.org/way/791789836,7-C|F-11
+defence,Defence,24.8328496,67.0630248,osm,route-consistent,ok,true,false,1.38,https://www.openstreetmap.org/way/488250290,Ilyas|Imran
+dental-college,Dental College,24.9330967,67.0847148,osm,medium,ok,true,false,3,https://www.openstreetmap.org/node/5147084785,G-27|7-C
+disco-mor,Disco Mor,24.942505,66.985006,interpolated,estimated,ok,false,false,,,W-18|W-22
+dolmen-mall,Dolmen Mall,24.8021619,67.0308588,osm,route-consistent,ok,true,false,1.01,https://www.openstreetmap.org/node/4788556573,R-10
+dow-ojha-campus,DOW Ojha Campus,24.9442144,67.1420522,osm,medium,ok,true,false,,https://www.openstreetmap.org/way/752913493,G-7|G-19
+fazal-mill,Fazal Mill,24.9378924,67.0854602,osm,route-consistent,ok,true,false,1.47,https://www.openstreetmap.org/node/5117510214,G-11|G-27
+frere-hall,Frere Hall,24.8475202,67.0330882,osm,route-consistent,ok,true,false,1.02,https://www.openstreetmap.org/node/3735483787,R-10
+frontier-colony,Frontier Colony,24.9291862,67.0055184,osm,route-consistent,ok,true,false,1.02,https://www.openstreetmap.org/node/5333760864,D-1|N-4
+frontier-mor,Frontier Mor,24.921686,67.00232,interpolated,estimated,ok,false,false,,,D-1|G-11
+godhra,Godhra,24.978392,67.07813,interpolated,estimated,ok,false,true,14.66,https://www.openstreetmap.org/node/5331594627,W-11|W-25
+golimar,Golimar,24.882604,67.006767,interpolated,estimated,ok,false,false,,,G-19|7-C
+gul-city,Gul City,24.92026,67.139012,interpolated,estimated,ok,false,false,,,G-19|G-17
+gulbai-chowk,Gulbai Chowk,24.87524,66.984969,interpolated,estimated,ok,false,false,,,Z-18|A-3
+gulshan-e-hadeed,Gulshan-e-Hadeed,24.8699988,67.3600518,osm,medium,ok,true,false,,https://www.openstreetmap.org/way/481044367,R-9
+habib-university,Habib University,24.9051283,67.1385737,osm,route-consistent,ok,true,false,0.37,https://www.openstreetmap.org/node/5134894140,G-27|Gulistan
+hawksbay,Hawksbay,24.8824956,66.8484823,osm,medium,ok,true,false,11.01,https://www.openstreetmap.org/node/5339148348,R-13|AL-Qadri
+hospital-chorangi,Hospital Chorangi,24.853895,67.197159,interpolated,estimated,ok,false,false,,,X-8|New Afridi
+hyderi-station,Hyderi Station,24.9376468,67.0562252,osm,medium,ok,true,false,,https://www.openstreetmap.org/node/4166731921,Green Line|Orange Line
+ici-bridge,ICI Bridge,24.859492,66.98791,interpolated,estimated,ok,false,false,,,X-8|Marwat
+islam-chowk,Islam Chowk,24.9552879,66.9900921,osm,route-consistent,ok,true,false,1.75,https://www.openstreetmap.org/node/2488056875,Z-18|W-25
+jangal-school,Jangal School,24.920742,66.970543,interpolated,estimated,ok,false,false,,,Z-18|Abdullah
+kda-chorangi,KDA Chorangi,24.913615,67.051447,interpolated,estimated,ok,false,false,,,R-3
+khadda-market,Khadda Market,24.8133507,67.0492703,osm,route-consistent,ok,true,false,1.96,https://www.openstreetmap.org/node/4790169083,R-11|9-C
+khaddi-stop,Khaddi Stop,24.835403,67.121253,interpolated,estimated,ok,false,false,,,R-2
+khalid-bin-waleed-road,Khalid Bin Waleed Road,24.878868,67.0598122,osm,route-consistent,ok,true,false,0.86,https://www.openstreetmap.org/way/447302719,G-7|W-22
+khamosh-colony,Khamosh Colony,24.8811721,67.0083441,osm,medium,ok,true,false,20.39,https://www.openstreetmap.org/node/4776898504,G-19|7-C
+khayaban-e-shamsheer,Khayaban-e-Shamsheer,24.8095272,67.0443122,osm,route-consistent,ok,true,false,1.3,https://www.openstreetmap.org/way/484462588,N-4|X-8
+khoja-jamat-khana,Khoja Jamat Khana,24.862251,66.988193,interpolated,estimated,ok,false,false,,,G-3|Z-18
+khuda-ki-basti,Khuda Ki Basti,25.0326153,67.0937426,osm,route-consistent,ok,true,false,6.06,https://www.openstreetmap.org/node/5331572198,Masood|W-55
+khudad-colony,Khudad Colony,24.873328,67.046064,interpolated,estimated,ok,false,false,,,G-7|Marwat
+kmc-cardio-hospital,KMC Cardio Hospital,24.933285,67.07998,interpolated,estimated,ok,false,false,,,G-11|F-11
+landhi-6,Landhi 6,24.8351918,67.1774095,osm,route-consistent,ok,true,false,7.63,https://www.openstreetmap.org/relation/16350631,Ilyas|Abdullah
+lasbela,Lasbela,24.8858107,67.032284,osm,route-consistent,ok,true,false,0.81,https://www.openstreetmap.org/node/12176550340,Khan|AL-Qadri
+m9-toll-plaza,M9 Toll Plaza,24.982373,67.226834,interpolated,estimated,ok,false,false,,,EV-4|EV-5
+mai-kolachi-road,Mai Kolachi Road,24.8390284,67.0100425,osm,route-consistent,ok,true,false,2.13,https://www.openstreetmap.org/way/480074415,Gulistan|Abdullah
+masan-road,Masan Road,24.819623,66.989917,interpolated,estimated,ok,false,false,,,N-4|X-8
+maymar-mor,Maymar Mor,24.999991,67.111178,interpolated,estimated,ok,false,false,,,Super Hasanzai|R-14
+muhajir-camp,Muhajir Camp,24.9075095,66.9638897,osm,route-consistent,ok,true,false,0.67,https://www.openstreetmap.org/node/7416096974,X-10|Z-18
+murtaza-chorangi,Murtaza Chorangi,24.849148,67.185413,interpolated,estimated,ok,false,false,,,Marwat|New Afridi
+musa-colony,Musa Colony,24.8889569,66.9864372,osm,route-consistent,ok,true,false,8.01,https://www.openstreetmap.org/node/12241716931,G-11|7-C
+nadra-center-malir,Nadra Center Malir,24.869466,67.197656,interpolated,estimated,ok,false,false,,,R-9
+national-cricket-stadium,National Cricket Stadium,24.89507,67.08531,interpolated,estimated,ok,false,false,,,51 (Thatta)|55
+national-highway-5,National Highway 5,24.8632679,67.31618,osm,route-consistent,ok,true,false,1.65,https://www.openstreetmap.org/way/834100220,R-9
+nazimabad-eid-gah-ground,Nazimabad Eid Gah Ground,24.9116234,67.0298084,osm,route-consistent,ok,true,false,1.59,https://www.openstreetmap.org/node/4757989801,R-3
+ned-university,NED University,24.932737,67.1102796,osm,route-consistent,ok,true,false,1.57,https://www.openstreetmap.org/way/376064879,Masood|Shiraz
+new-town-chowk,New Town Chowk,24.883239,67.052221,interpolated,estimated,ok,false,false,,,51 (Thatta)|55
+nishan-e-haider,Nishan-e-Haider,24.9472562,66.9941289,osm,route-consistent,ok,true,false,1.44,https://www.openstreetmap.org/node/5097830010,Z-18|W-25
+no-10,No.10,24.903114,67.057364,interpolated,estimated,ok,false,false,,,7 Star|Bilal
+no-5,No.5,24.9427,67.009548,interpolated,estimated,ok,false,false,,,7 Star|Bilal
+orangi-10,Orangi 10,24.9461056,67.0128813,osm,route-consistent,ok,true,false,12.99,https://www.openstreetmap.org/relation/16347665,X-23|Bilal
+orangi-4-5,"Orangi 4,5",24.9329456,66.9988308,osm,route-consistent,ok,true,false,11.12,https://www.openstreetmap.org/node/5179982972,G-11|N-5
+orangi-5,Orangi 5,24.9461056,67.0128813,osm,route-consistent,ok,true,false,1.54,https://www.openstreetmap.org/relation/16347665,Z-18|W-25
+parco,Parco,24.8055977,67.1216246,osm,route-consistent,ok,true,false,1.7,https://www.openstreetmap.org/way/1278396874,R-10
+plaza,Plaza,24.8760775,67.031263,osm,route-consistent,ok,true,false,2.56,https://www.openstreetmap.org/node/12172035295,MashAllah|Shiraz
+power-house-chorangi,Power House Chorangi,24.983602,67.068996,interpolated,estimated,ok,false,false,,,Masood|Khan
+prince-aly-boys-school,Prince Aly Boys School,24.864687,67.202352,interpolated,estimated,ok,false,false,,,R-9
+qalandria-chowk,Qalandria Chowk,24.9595579,67.0500548,osm,route-consistent,ok,true,false,0.56,https://www.openstreetmap.org/way/262675746,F-11|W-22
+qasba-mor,Qasba Mor,24.9390864,67.0192293,osm,route-consistent,ok,true,false,1.31,https://www.openstreetmap.org/node/2446000129,W-55|G-19
+rahat-park,Rahat Park,24.815826,67.0755787,osm,route-consistent,ok,true,false,1.8,https://www.openstreetmap.org/way/345701525,R-10
+ranchor-lane,Ranchor Lane,24.867685,67.019737,interpolated,estimated,ok,false,false,,,Z-18|AL-Qadri
+salah-uddin-ayubi-road,Salah Uddin Ayubi Road,24.867755,67.345428,interpolated,estimated,ok,false,false,,,R-9
+saleem-center,Saleem Center,24.9779622,67.0667087,osm,route-consistent,ok,true,false,3.11,https://www.openstreetmap.org/node/5144678706,W-55|Khan
+saudabad,Saudabad,24.9010045,67.2033252,osm,route-consistent,ok,true,false,0.82,https://www.openstreetmap.org/node/1640164794,R-1
+scout-colony,Scout Colony,24.9428021,67.0988568,osm,route-consistent,ok,true,false,1.19,https://www.openstreetmap.org/way/222941867,A-3|G-17
+shah-faisal-colony,Shah Faisal Colony,24.8810955,67.145214,osm,route-consistent,ok,true,false,0.83,https://www.openstreetmap.org/node/6989393142,R-2
+shah-latif-town,Shah Latif Town,24.8511756,67.2681556,osm,route-consistent,ok,true,false,0.73,https://www.openstreetmap.org/node/5339148355,Muslim|R-9
+shahrah-e-qaideen,Shahrah e Qaideen,24.8683002,67.0508097,osm,route-consistent,ok,true,false,2.35,https://www.openstreetmap.org/way/524044058,F-11|Super Hasanzai
+shahrah-e-firdosi,Shahrah-e-Firdosi,24.814427,67.014035,interpolated,estimated,ok,false,false,,,N-4|X-8
+surjani-kda,Surjani KDA,25.0180939,67.0635958,osm,high,ok,true,false,2.02,https://www.openstreetmap.org/node/5112958729,W-55|Khan
+tank-chowk,Tank Chowk,24.933108,67.198149,interpolated,estimated,ok,false,false,,,EV-2|EV-1
+veta-chorangi,Veta Chorangi,24.838934,67.12213,interpolated,estimated,ok,false,false,,,C-1|X-8
+1,1,24.835541,67.118233,interpolated,estimated,ok,false,false,,,F-11
+10,10,24.929559,66.98669,interpolated,estimated,ok,false,false,,,G-17
+2-minute,2 Minute,24.999079,67.0644087,osm,route-consistent,ok,true,false,5.45,https://www.openstreetmap.org/node/12232000047,W-55
+2-talwar,2 Talwar,24.8210342,67.0341425,osm,route-consistent,ok,true,false,0.94,https://www.openstreetmap.org/way/26634723,Khan
+2k-stop,2K Stop,24.9491313,67.0527188,osm,high,ok,true,false,1.39,https://www.openstreetmap.org/node/5196022432,W-55
+3,3,24.838602,67.136965,interpolated,estimated,ok,false,false,,,F-11
+36-b,36-B,24.8773764,67.0883963,osm,medium,ok,true,false,7.45,https://www.openstreetmap.org/way/531667734,X-8
+5-2,5,24.841664,67.155698,interpolated,estimated,ok,false,false,,,F-11
+5,5½,24.844725,67.17443,interpolated,estimated,ok,false,false,,,F-11
+7th-day-hospital,7th Day Hospital,24.8661719,67.0276214,osm,route-consistent,ok,true,false,0.96,https://www.openstreetmap.org/way/723897308,11-C
+abbas-town,Abbas Town,24.9420831,67.0937862,osm,high,ok,true,false,3.58,https://www.openstreetmap.org/node/5330973770,4-Q
+abdullah-chowk,Abdullah Chowk,25.0235505,67.0636461,osm,route-consistent,ok,true,false,0.61,https://www.openstreetmap.org/node/8637079791,Khan
+abdullah-shah,Abdullah Shah,24.8112242,67.0299826,osm,route-consistent,ok,true,false,1.46,https://www.openstreetmap.org/way/691601995,N-4
+abidabad,Abidabad,24.9277653,66.9796671,osm,route-consistent,ok,true,false,1.25,https://www.openstreetmap.org/node/12254393427,D-1
+abul-hasan-asfahani-road,Abul-Hasan Asfahani Road,24.931651,67.105152,interpolated,estimated,ok,false,false,,,G-17
+aladeen-park,Aladeen Park,24.907272,67.101107,interpolated,estimated,ok,false,false,,,W-18
+amma-tower,Amma Tower,24.8649954,67.0255231,osm,route-consistent,ok,true,false,1.33,https://www.openstreetmap.org/way/528445827,Marwat
+ancholi,Ancholi,24.9447754,67.0795328,osm,high,ok,true,false,1.21,https://www.openstreetmap.org/node/5157033897,W-11
+anda-mor,Anda Mor,24.9646823,67.0536277,osm,high,ok,true,false,0.67,https://www.openstreetmap.org/node/5333549523,W-22
+army-public-school,Army Public School,24.8600778,67.0386024,osm,route-consistent,ok,true,false,0.74,https://www.openstreetmap.org/node/5158977105,R-12
+awami-markaz,Awami Markaz,24.8708003,67.0914152,osm,route-consistent,ok,true,false,1.13,https://www.openstreetmap.org/node/933074617,9-C
+azam-basti,Azam Basti,24.8469791,67.0700699,osm,route-consistent,ok,true,false,4.9,https://www.openstreetmap.org/way/969843577,11-C
+bacha-khan-chowk,Bacha Khan Chowk,24.926252,67.013865,interpolated,estimated,ok,false,false,,,G-17
+bacha-party,Bacha Party,24.831235,67.077692,interpolated,estimated,ok,false,false,,,9-C
+badar-chowk,Badar Chowk,24.9329617,66.9980435,osm,route-consistent,ok,true,false,0.08,https://www.openstreetmap.org/way/550256510,G-11
+badar-chowk-4-5,"Badar Chowk 4,5",24.9329617,66.9980435,osm,route-consistent,ok,true,false,2.41,https://www.openstreetmap.org/way/550256510,G-17
+bahria-complex,Bahria Complex,24.8450234,66.9965719,osm,route-consistent,ok,true,false,0.9,https://www.openstreetmap.org/way/182281546,R-11
+bahria-complex-1-2-3,"Bahria Complex (1,2,3)",24.845513,67.001126,interpolated,estimated,ok,false,false,,,Gulistan
+bahria-complex-3,Bahria Complex 3,24.843933,67.003093,osm,medium,ok,true,false,5.77,https://www.openstreetmap.org/node/4724246283,R-11
+bakra-piri,Bakra Piri,24.899685,67.219938,interpolated,estimated,ok,false,true,21.85,https://www.openstreetmap.org/way/722065588,55
+baldia-7,Baldia 7,24.9187786,66.9613949,osm,route-consistent,ok,true,false,7.32,https://www.openstreetmap.org/relation/16347666,Abdullah
+baldia-bridge,Baldia Bridge,24.867901,66.996856,interpolated,estimated,ok,false,false,,,New Afridi
+baqai-university,Baqai University,24.9874768,67.2135668,osm,medium,ok,true,false,,https://www.openstreetmap.org/way/528125673,EV-2
+bihar-colony,Bihar Colony,24.8731917,66.9871711,osm,route-consistent,ok,true,false,0.46,https://www.openstreetmap.org/way/719069394,R-11
+bismillah-chowk,Bismillah Chowk,24.9245113,66.9698342,osm,route-consistent,ok,true,false,0.96,https://www.openstreetmap.org/way/236779439,Abdullah
+bufferzone,Bufferzone,24.9576415,67.0733113,osm,route-consistent,ok,true,false,1.29,https://www.openstreetmap.org/node/5157033894,G-27
+cantt-post-office,Cantt Post Office,24.8436842,67.0373955,osm,route-consistent,ok,true,false,1.53,https://www.openstreetmap.org/node/5281628940,Ilyas
+chaawal-godam,Chaawal Godam,24.839967,67.189603,interpolated,estimated,ok,false,false,,,Ilyas
+chakiwarah,Chakiwarah,24.862471,67.014885,interpolated,estimated,ok,false,false,,,7-C
+chokandi-qabristan,Chokandi Qabristan,24.860644,67.274739,interpolated,estimated,ok,false,false,,,51 (Thatta)
+cmh-malir-cantt,CMH Malir Cantt,24.9494808,67.214321,osm,medium,ok,true,false,,https://www.openstreetmap.org/node/4344000389,EV-1
+continental-bakery,Continental Bakery,24.9206491,67.0865218,osm,route-consistent,ok,true,false,2.51,https://www.openstreetmap.org/node/4100689202,G-27
+csd,CSD,24.8532219,67.0519387,osm,route-consistent,ok,true,false,0.36,https://www.openstreetmap.org/node/5534032003,SL
+daba-mor,Daba Mor,24.958108,66.982239,interpolated,estimated,ok,false,false,,,W-25
+dalmia-road,Dalmia Road,24.904105,67.0995977,osm,route-consistent,ok,true,false,1.6,https://www.openstreetmap.org/way/485354911,EV-3
+darul-sehat-hospital,Darul Sehat Hospital,24.9144218,67.1271755,osm,route-consistent,ok,true,false,1.78,https://www.openstreetmap.org/node/5128563392,EV-3
+darul-uloom,Darul-Uloom,24.875718,67.1355602,osm,medium,ok,true,false,4.9,https://www.openstreetmap.org/node/5273172654,X-8
+dawood-engineering-university,Dawood Engineering University,24.8787907,67.0475386,osm,route-consistent,ok,true,false,0.18,https://www.openstreetmap.org/way/687683684,EV-3
+dawood-goth,Dawood Goth,24.9481475,66.9467232,osm,route-consistent,ok,true,false,1.37,https://www.openstreetmap.org/node/4777338452,X-8
+dehli-colony,Dehli Colony,24.827201,67.044593,interpolated,estimated,ok,false,true,9.11,https://www.openstreetmap.org/node/12161657652,X-10
+dha-26th-street,DHA 26th Street,24.8074791,67.0376376,osm,route-consistent,ok,true,false,1.11,https://www.openstreetmap.org/node/5504959316,9-C
+dha-city,DHA City,25.0140223,67.4555682,osm,medium,ok,true,false,14.15,https://www.openstreetmap.org/node/5328183537,EV-5
+dha-phase-1,DHA Phase 1,24.8418337,67.0631958,osm,high,ok,true,false,1.17,https://www.openstreetmap.org/node/5327511637,EV-1
+disco-bakery,Disco Bakery,24.929117,67.097339,osm,route-consistent,ok,true,false,0.97,https://www.openstreetmap.org/node/4738119325,A-3
+empress-market,Empress Market,24.8625266,67.0295135,osm,route-consistent,ok,true,false,0.87,https://www.openstreetmap.org/way/681523985,4-L
+faisal-chowk,Faisal Chowk,24.944763,67.027835,interpolated,estimated,ok,false,false,,,W-55
+fine-house,Fine House,24.866955,67.074431,interpolated,estimated,ok,false,false,,,9-C
+five-star-chorangi,Five Star Chorangi,24.947553,67.049208,interpolated,estimated,ok,false,false,,,Khan
+frontier,Frontier,24.9291862,67.0055184,osm,route-consistent,ok,true,false,1.41,https://www.openstreetmap.org/node/5333760864,X-23
+future-colony,Future Colony,24.8558803,67.2035705,osm,high,ok,true,false,0.71,https://www.openstreetmap.org/node/5333621980,Marwat
+gabol-town,Gabol Town,24.98257,67.081959,interpolated,estimated,ok,false,false,,,W-25
+german-school,German School,24.944051,67.0462128,osm,route-consistent,ok,true,false,6.22,https://www.openstreetmap.org/node/12211999490,W-55
+ghaghar-phatak,Ghaghar Phatak,24.866873,67.317252,interpolated,estimated,ok,false,false,,,51 (Thatta)
+gizri,Gizri,24.8190156,67.0481437,osm,medium,ok,true,false,2.31,https://www.openstreetmap.org/node/12170134740,X-10
+gold-mark-shipping-mall,Gold Mark Shipping Mall,24.834057,67.061542,interpolated,estimated,ok,false,false,,,New Afridi
+golimar-chorangi,Golimar Chorangi,24.896093,67.029846,interpolated,estimated,ok,false,false,,,Khan
+gul-ahmed-textile,Gul Ahmed Textile,24.8453241,67.2152123,osm,route-consistent,ok,true,false,0.99,https://www.openstreetmap.org/way/1425404595,D-7
+gulberg,Gulberg,24.9325432,67.0705588,osm,route-consistent,ok,true,false,2.02,https://www.openstreetmap.org/relation/16349280,F-11
+gulistan-colony,Gulistan Colony,24.8735675,66.9912968,osm,route-consistent,ok,true,false,0.42,https://www.openstreetmap.org/node/6771187872,R-11
+gulshan-bahar,Gulshan Bahar,24.9715756,66.9925217,osm,route-consistent,ok,true,false,6.22,https://www.openstreetmap.org/node/12213979610,W-55
+gulzar-e-hijri,Gulzar-e-Hijri,24.9774247,67.1406141,osm,high,ok,true,false,6.14,https://www.openstreetmap.org/node/4775171570,4-Q
+habib-bank-chorangi,Habib Bank Chorangi,24.916228,66.993646,interpolated,estimated,ok,false,false,,,New Afridi
+habib-chorangi,Habib Chorangi,24.91499,67.016201,interpolated,estimated,ok,false,false,,,D-1
+habib-fine-house,Habib/Fine House,24.871846,67.079298,interpolated,estimated,ok,false,false,,,Marwat
+high-court,High Court,24.8565204,67.0226984,osm,route-consistent,ok,true,false,0.47,https://www.openstreetmap.org/node/5142917280,H
+hijrat-colony,Hijrat Colony,24.8370182,67.0228253,osm,route-consistent,ok,true,false,0.69,https://www.openstreetmap.org/way/243208945,MashAllah
+hill-park,Hill Park,24.870432,67.0713521,osm,route-consistent,ok,true,false,1.11,https://www.openstreetmap.org/way/26633897,Bilal
+hub-chowki,Hub Chowki,24.9881335,66.904288,osm,medium,ok,true,false,18.17,https://www.openstreetmap.org/node/5176470443,Rind
+islam-nagar-orangi,Islam Nagar Orangi,24.9484829,67.004238,osm,route-consistent,ok,true,false,3.83,https://www.openstreetmap.org/way/689008568,N-4
+jackson-market,Jackson Market,24.8233196,66.9788695,osm,route-consistent,ok,true,false,0.55,https://www.openstreetmap.org/way/721108014,W-11
+jail-road,Jail Road,24.889493,67.0517636,osm,route-consistent,ok,true,false,1.23,https://www.openstreetmap.org/way/833770604,AL-Qadri
+jama-cloth-plaza,Jama Cloth Plaza,24.861059,67.016331,interpolated,estimated,ok,false,false,,,G-7
+jamat-khana,Jamat Khana,24.863318,66.982089,interpolated,estimated,ok,false,true,13.38,https://www.openstreetmap.org/way/693278314,AL-Qadri
+jamia-darululoom,Jamia DarulUloom,24.8463171,67.1657771,osm,route-consistent,ok,true,false,3.96,https://www.openstreetmap.org/relation/7604357,Marwat
+jamia-masjid-al-falahiya-sector-10,Jamia Masjid Al Falahiya Sector 10,24.953496,67.018232,interpolated,estimated,ok,false,false,,,W-22
+jamshed-road,Jamshed Road,24.8817322,67.0438308,osm,route-consistent,ok,true,false,0.59,https://www.openstreetmap.org/way/550218832,G-3
+jinnah-medical-college,Jinnah Medical College,24.8580615,67.1203248,osm,route-consistent,ok,true,false,1.74,https://www.openstreetmap.org/way/151733317,N-4
+johar-complex,Johar Complex,24.937808,67.1472038,osm,route-consistent,ok,true,false,0.91,https://www.openstreetmap.org/node/5299323424,11-C
+jubilee,Jubilee,24.865045,67.0186624,osm,route-consistent,ok,true,false,1.41,https://www.openstreetmap.org/way/476400683,Z-2
+jumma-goth,Jumma Goth,24.8385132,67.2618905,osm,medium,ok,true,false,4.72,https://www.openstreetmap.org/way/521744341,New Afridi
+jutt-land,Jutt Land,24.86131,67.042994,interpolated,estimated,ok,false,false,,,R-12
+jutt-lane,Jutt Lane,24.857893,67.041045,interpolated,estimated,ok,false,false,,,16
+k-area,K Area,24.8398374,67.1659474,osm,medium,ok,true,false,5.03,https://www.openstreetmap.org/way/546051728,X-8
+kakri-ground,Kakri Ground,24.8563007,66.9992906,osm,route-consistent,ok,true,false,1.28,https://www.openstreetmap.org/node/5124031057,Z-18
+kamran-chorangi,Kamran Chorangi,24.920928,67.135351,interpolated,estimated,ok,false,false,,,EV-3
+karsaz-market,Karsaz Market,24.8764489,67.1011936,osm,high,ok,true,false,,https://www.openstreetmap.org/node/5893613283,Marwat
+karsaz-mor,Karsaz Mor,24.874104,67.090496,interpolated,estimated,ok,false,false,,,Marwat
+kashmir-road,Kashmir Road,24.884059,67.0564936,osm,route-consistent,ok,true,false,1.84,https://www.openstreetmap.org/way/176378489,F-11
+kati-pahari,Kati Pahari,24.9440737,67.0314766,osm,route-consistent,ok,true,false,1.54,https://www.openstreetmap.org/node/3494728239,W-22
+khairabad,Khairabad,24.8609727,67.0010755,osm,medium,ok,true,false,,https://www.openstreetmap.org/node/5121933031,MashAllah
+khayaban-e-badar,Khayaban-e-Badar,24.8184885,67.0668839,osm,route-consistent,ok,true,false,1.93,https://www.openstreetmap.org/way/826123528,Marwat
+khayaban-e-ghalib,Khayaban-e-Ghalib,24.7824132,67.0774138,osm,medium,ok,true,false,5.35,https://www.openstreetmap.org/way/545014086,Z-2
+khayaban-e-itihad,Khayaban-e-Itihad,24.813675,67.061805,interpolated,estimated,ok,false,false,,,X-8
+khayaban-e-shahbaz,Khayaban-e-Shahbaz,24.8154335,67.0681698,osm,route-consistent,ok,true,false,1.23,https://www.openstreetmap.org/way/479722517,Marwat
+khayaban-e-shaheed,Khayaban-e-Shaheed,24.8230742,67.0806959,osm,route-consistent,ok,true,false,4.53,https://www.openstreetmap.org/node/12154985508,Z-2
+khyber-chowk,Khyber Chowk,24.9653497,66.9594937,osm,high,ok,true,false,,https://www.openstreetmap.org/node/5311908308,W-25
+khyber-gate,Khyber Gate,24.926858,66.994761,interpolated,estimated,ok,false,false,,,New Afridi
+kiran-hospital,Kiran Hospital,24.9470857,67.1449134,osm,route-consistent,ok,true,false,16.6,https://www.openstreetmap.org/node/12301503654,G-11
+korangi-1,Korangi 1,24.8294,67.139804,interpolated,estimated,ok,false,false,,,Ilyas
+korangi-1-6,Korangi 1-6,24.826819,67.1298134,osm,route-consistent,ok,true,false,6.02,https://www.openstreetmap.org/relation/7799431,SL
+korangi-2,Korangi 2½,24.8308331,67.118538,osm,route-consistent,ok,true,false,5.8,https://www.openstreetmap.org/way/544146225,Imran
+korangi-2-3-4-5-6,"Korangi 2½,3,4,5,6",24.827827,67.151262,interpolated,estimated,ok,false,false,,,Abdullah
+korangi-5-4-3-2-2-1,"Korangi 5, 4, 3, 2½, 2, 1",24.848842,67.1283,interpolated,estimated,ok,false,false,,,R-2
+korangi-6,Korangi 6,24.8293911,67.1693213,osm,high,ok,true,false,1.04,https://www.openstreetmap.org/node/5142915729,Ilyas
+korangi-creek,Korangi Creek,24.7877016,67.1349231,osm,medium,ok,true,false,1.1,https://www.openstreetmap.org/way/26166305,H
+korangi-no-6,Korangi No.6,24.847786,67.193163,interpolated,estimated,ok,false,false,,,F-11
+l-block,L Block,24.9417884,67.0542945,osm,medium,ok,true,false,17.82,https://www.openstreetmap.org/way/521476810,G-27
+labour-camp,Labour Camp,24.89861,67.123249,interpolated,estimated,ok,false,false,,,D-7
+lal-masjid,Lal Masjid,24.8942379,67.1909198,osm,route-consistent,ok,true,false,1.55,https://www.openstreetmap.org/node/4767596794,7 Star
+lalabad,Lalabad,24.824186,67.2091981,osm,high,ok,true,false,2.12,https://www.openstreetmap.org/node/5333621962,W-18
+laloo-khait,Laloo Khait,24.9105289,67.0511395,osm,route-consistent,ok,true,false,2.23,https://www.openstreetmap.org/node/12179818692,R-4
+landhi-1,Landhi 1,24.8447419,67.2017969,osm,route-consistent,ok,true,false,2.68,https://www.openstreetmap.org/way/196748506,Ilyas
+landhi-89,Landhi 89,24.8351918,67.1774095,osm,route-consistent,ok,true,false,17.71,https://www.openstreetmap.org/relation/16350631,SL
+landhi-road,Landhi Road,24.830436,67.152473,interpolated,estimated,ok,false,true,15.23,https://www.openstreetmap.org/way/195271101,R-12
+landi-kotal,Landi Kotal,24.9369527,67.0552788,osm,medium,ok,true,false,8.69,https://www.openstreetmap.org/way/26482715,G-27
+lashari-village,Lashari Village,24.862225,67.275515,interpolated,estimated,ok,false,false,,,51 (Thatta)
+lawrence-road,Lawrence Road,24.8795299,67.032422,osm,route-consistent,ok,true,false,0.7,https://www.openstreetmap.org/way/687681273,AL-Qadri
+liaqatabad-4-10,"Liaqatabad 4,10",24.909998,67.055579,interpolated,estimated,ok,false,false,,,W-22
+liaquat-medical-hospital,Liaquat Medical Hospital,24.8904754,67.0676323,osm,route-consistent,ok,true,false,1.58,https://www.openstreetmap.org/node/4762117190,AL-Qadri
+lines-area,Lines Area,24.8651278,67.0354348,osm,route-consistent,ok,true,false,0.65,https://www.openstreetmap.org/node/5143101218,R-12
+lucky-star-saddar,Lucky Star Saddar,24.8627509,67.0309268,osm,route-consistent,ok,true,false,0.83,https://www.openstreetmap.org/node/12265958755,R-12
+malir-cantt-gate-5,Malir Cantt Gate 5,24.969604,67.206852,interpolated,estimated,ok,false,false,,,EV-2
+malir-cantt-gate-6,Malir Cantt Gate 6,24.951731,67.200136,interpolated,estimated,ok,false,false,,,EV-2
+malir-high-court,Malir High Court,24.871059,67.196091,interpolated,estimated,ok,false,false,,,51 (Thatta)
+malir-mandir,Malir Mandir,24.8754713,67.1933307,osm,route-consistent,ok,true,false,0.65,https://www.openstreetmap.org/node/4737747431,R-12
+malir-nadi,Malir Nadi,24.867076,67.200004,interpolated,estimated,ok,false,false,,,Marwat
+manzoor-colony,Manzoor Colony,24.8502545,67.0884543,osm,route-consistent,ok,true,false,2,https://www.openstreetmap.org/node/12187685905,X-23
+maskan,Maskan,24.934966,67.104481,osm,route-consistent,ok,true,false,1,https://www.openstreetmap.org/way/480853718,A-3
+mauripur-road,Mauripur Road,24.867741,66.977997,interpolated,estimated,ok,false,true,16.07,https://www.openstreetmap.org/way/824780407,X-8
+maymar-extension,Maymar Extension,25.0167426,67.1182656,osm,medium,ok,true,false,,https://www.openstreetmap.org/way/147536579,R-14
+meezan-head-office,Meezan Head Office,24.8811175,66.9730071,osm,route-consistent,ok,true,false,5.64,https://www.openstreetmap.org/node/5091080685,New Afridi
+mehmoodabad,Mehmoodabad,24.8507778,67.07301,osm,route-consistent,ok,true,false,2.03,https://www.openstreetmap.org/way/497388217,X-23
+mehran-town,Mehran Town,24.8471256,67.1079556,osm,route-consistent,ok,true,false,1.74,https://www.openstreetmap.org/way/1140027346,N-4
+memon-goth,Memon Goth,24.9203449,67.2516126,osm,medium,ok,true,false,25.25,https://www.openstreetmap.org/relation/10685404,55
+memon-masjid,Memon Masjid,24.849748,66.998405,interpolated,estimated,ok,false,true,9.83,https://www.openstreetmap.org/node/12146012690,W-11
+meranaka,Meranaka,24.865142,67.013951,interpolated,estimated,ok,false,false,,,7-C
+mianwali-colony,Mianwali Colony,24.969201,67.036073,interpolated,estimated,ok,false,false,,,F-11
+mills-area,Mills Area,24.855228,67.187535,interpolated,estimated,ok,false,false,,,D-11
+misri-shah,Misri Shah,24.7992574,67.0698109,osm,medium,ok,true,false,3.1,https://www.openstreetmap.org/way/547634952,X-10
+model-colony,Model Colony,24.9068326,67.1894182,osm,route-consistent,ok,true,false,2.91,https://www.openstreetmap.org/way/521855117,DD01
+model-colony-mor,Model Colony Mor,24.915235,67.191434,interpolated,estimated,ok,false,false,,,EV-1
+model-mor,Model Mor,24.915986,67.186706,interpolated,estimated,ok,false,false,,,EV-2
+model-village,Model Village,24.864549,67.296384,interpolated,estimated,ok,false,false,,,51 (Thatta)
+mohta-palace,Mohta Palace,24.828824,67.008501,interpolated,estimated,ok,false,false,,,20
+mt-khan-road,MT Khan Road,24.8420847,67.0102864,osm,route-consistent,ok,true,false,1.42,https://www.openstreetmap.org/way/471352067,R-11
+muhajir-camp-4,Muhajir Camp 4,24.9075095,66.9638897,osm,route-consistent,ok,true,false,1.28,https://www.openstreetmap.org/node/7416096974,Abdullah
+muhajir-camp-7-8,"Muhajir Camp 7,8",24.900268,66.974573,interpolated,estimated,ok,false,false,,,G-7
+mwach-mor,Mwach Mor,24.911619,66.96775,interpolated,estimated,ok,false,false,,,Z-18
+nadra-mega-center-dha,Nadra Mega Center DHA,24.8362586,67.0704277,osm,route-consistent,ok,true,false,1.2,https://www.openstreetmap.org/way/651643429,New Afridi
+nasir-colony,Nasir Colony,24.8211272,67.1280661,osm,high,ok,true,false,2.08,https://www.openstreetmap.org/node/12126146585,N-4
+national-cement,National Cement,24.9088813,67.1052219,osm,medium,ok,true,false,2.87,https://www.openstreetmap.org/way/520986471,AL-Qadri
+national-medical-center,National Medical Center,24.844455,67.062018,interpolated,estimated,ok,false,false,,,R-12
+native-jetty,Native Jetty,24.836038,66.987769,interpolated,estimated,ok,false,false,,,W-11
+naya-nazimabad,Naya Nazimabad,24.97596,67.0241948,osm,route-consistent,ok,true,false,2.83,https://www.openstreetmap.org/node/7034669627,F-11
+nazimabad-1,Nazimabad 1,24.9063763,67.0274086,osm,route-consistent,ok,true,false,2.34,https://www.openstreetmap.org/way/521246895,Khan
+nazimabad-7,Nazimabad 7,24.9192907,67.038635,osm,route-consistent,ok,true,false,1,https://www.openstreetmap.org/node/5330681490,W-22
+nazimabad-petrol-pump,Nazimabad Petrol Pump,24.909605,67.036459,interpolated,estimated,ok,false,false,,,Khan
+new-lyari,New Lyari,24.9556206,67.1084819,osm,route-consistent,ok,true,false,8.69,https://www.openstreetmap.org/node/5333528320,W-55
+new-town-police-station,New Town Police Station,24.8888121,67.0604742,osm,route-consistent,ok,true,false,1.46,https://www.openstreetmap.org/node/4734266941,11-C
+noorani-kabab-house,Noorani Kabab House,24.8677182,67.0524568,osm,route-consistent,ok,true,false,1.78,https://www.openstreetmap.org/node/13710633902,Marwat
+nusrat-bhutto-colony,Nusrat Bhutto Colony,24.9624416,67.047952,osm,route-consistent,ok,true,false,0.38,https://www.openstreetmap.org/node/4340681783,F-11
+old-sabzi-mandi,Old Sabzi Mandi,24.9017058,67.063124,osm,route-consistent,ok,true,false,0.95,https://www.openstreetmap.org/node/5147829623,Super Hasanzai
+orangi-1,Orangi 1,24.9461056,67.0128813,osm,route-consistent,ok,true,false,0.68,https://www.openstreetmap.org/relation/16347665,W-55
+orangi-10-5,"Orangi 10,5",24.937882,66.993436,interpolated,estimated,ok,false,false,,,Z-2
+orangi-11,Orangi 11½,24.9461056,67.0128813,osm,route-consistent,ok,true,false,2.2,https://www.openstreetmap.org/relation/16347665,Z-18
+orangi-5-12-13-14,"Orangi 5,12,13,14",24.88708,67.002789,interpolated,estimated,ok,false,false,,,MashAllah
+paf-masroor-base,PAF Masroor Base,24.8743731,66.9449586,osm,medium,ok,true,false,2.52,https://www.openstreetmap.org/node/4266186576,Marwat
+pahar-ganj,Pahar Ganj,24.941144,67.0272792,osm,route-consistent,ok,true,false,5.29,https://www.openstreetmap.org/node/5330851428,W-22
+pan-mandi,Pan Mandi,24.859158,67.013198,interpolated,estimated,ok,false,false,,,H
+paper-market,Paper Market,24.8543469,67.0087699,osm,route-consistent,ok,true,false,1.16,https://www.openstreetmap.org/way/933769316,Marwat
+paradise-bakery,Paradise Bakery,24.9428553,67.097034,osm,route-consistent,ok,true,false,1.05,https://www.openstreetmap.org/node/5137562851,4-L
+parsi-colony,Parsi Colony,24.8720444,67.0301676,osm,medium,ok,true,false,4.14,https://www.openstreetmap.org/node/6865847437,11-C
+patel-para,Patel Para,24.8810081,67.038289,osm,high,ok,true,false,0.84,https://www.openstreetmap.org/node/12180188762,Khan
+people-secretariat-chorangi,People Secretariat Chorangi,24.87658,67.04108,interpolated,estimated,ok,false,false,,,EV-3
+petrol-pump-chorangi,Petrol Pump Chorangi,24.905524,67.042206,interpolated,estimated,ok,false,false,,,Bilal
+pia-society,PIA Society,24.915292,67.1444446,osm,route-consistent,ok,true,false,1.05,https://www.openstreetmap.org/way/865421029,G-27
+pib-colony,PIB Colony,24.8923258,67.0540413,osm,route-consistent,ok,true,false,1.46,https://www.openstreetmap.org/node/4741335303,EV-3
+picd,PICD,24.842701,67.007889,interpolated,estimated,ok,false,false,,,R-11
+pipri,Pipri,24.8535509,67.3476642,osm,high,ok,true,false,5.19,https://www.openstreetmap.org/node/5331463979,Muslim
+pir-sarhindi-village,Pir Sarhindi Village,24.859901,67.254646,interpolated,estimated,ok,false,false,,,51 (Thatta)
+piyala-hotel,Piyala Hotel,24.941122,67.067267,interpolated,estimated,ok,false,true,13.16,https://www.openstreetmap.org/node/4791846701,F-11
+purana-haji-camp,Purana Haji Camp,24.862752,67.015586,interpolated,estimated,ok,false,false,,,Z-18
+qatar-hospital,Qatar Hospital,24.9454742,67.0094571,osm,route-consistent,ok,true,false,0.35,https://www.openstreetmap.org/way/689008498,W-55
+qazafi-town,Qazafi Town,24.849501,67.225506,osm,route-consistent,ok,true,false,1.52,https://www.openstreetmap.org/node/4775344238,Abdullah
+rabia-city,Rabia City,24.9083967,67.130701,osm,route-consistent,ok,true,false,0.68,https://www.openstreetmap.org/node/5086088020,G-19
+race-course-road,Race Course Road,24.905881,67.153665,interpolated,estimated,ok,false,false,,,Masood
+radio-pakistan,Radio Pakistan,24.8602855,67.0184288,osm,route-consistent,ok,true,false,0.43,https://www.openstreetmap.org/node/5107406196,W-11
+raees-amrohi,Raees Amrohi,24.9609285,66.9743851,osm,route-consistent,ok,true,false,1.58,https://www.openstreetmap.org/node/7037339185,W-25
+ramswami,Ramswami,24.8686581,67.0151187,osm,route-consistent,ok,true,false,2.18,https://www.openstreetmap.org/node/6773257693,Z-18
+reegal,Reegal,24.858723,67.024286,interpolated,estimated,ok,false,false,,,G-3
+rehri-goth,Rehri Goth,24.8158871,67.2281223,osm,route-consistent,ok,true,false,2.12,https://www.openstreetmap.org/node/5156598927,W-18
+rim-jhim-tower,Rim Jhim Tower,24.9404477,67.1598766,osm,medium,ok,true,false,,https://www.openstreetmap.org/node/5223204906,EV-3
+saba-avenue,Saba Avenue,24.7979301,67.0428428,osm,route-consistent,ok,true,false,1.3,https://www.openstreetmap.org/way/523708144,X-8
+saba-cinema,Saba Cinema,24.9867486,67.0857887,osm,medium,ok,true,false,,https://www.openstreetmap.org/way/382861926,W-25
+sabzi-mandi,Sabzi Mandi,24.9017058,67.063124,osm,route-consistent,ok,true,false,1.46,https://www.openstreetmap.org/node/5147829623,11-C
+sadiq-jam-bridge,Sadiq Jam Bridge,24.8317794,67.0858587,osm,route-consistent,ok,true,false,0.58,https://www.openstreetmap.org/way/793092855,Marwat
+saifi-college,Saifi College,24.941399,67.074345,interpolated,estimated,ok,false,false,,,7-C
+samama,Samama,24.9096111,67.1148666,osm,route-consistent,ok,true,false,1.92,https://www.openstreetmap.org/node/5297001609,11-C
+saoodabad,Saoodabad,24.900811,67.204928,interpolated,estimated,ok,false,false,,,7 Star
+saudabad-chorangi,Saudabad Chorangi,24.902258,67.204153,interpolated,estimated,ok,false,false,,,R-12
+saudi-embassy,Saudi Embassy,24.8167137,67.051722,osm,route-consistent,ok,true,false,1.12,https://www.openstreetmap.org/node/4196686261,Gulistan
+saudi-sifaratkhana,Saudi Sifaratkhana,24.819873,67.04546,interpolated,estimated,ok,false,false,,,N-4
+sea-view,Sea View,24.8252664,67.0427374,osm,route-consistent,ok,true,false,1.67,https://www.openstreetmap.org/node/5327511635,Gulistan
+seven-day-hospital,Seven Day Hospital,24.869004,67.030139,interpolated,estimated,ok,false,false,,,W-11
+shah-town,Shah Town,24.8536004,67.3340681,osm,route-consistent,ok,true,false,1.78,https://www.openstreetmap.org/node/4775344244,D-1
+shahrah-e-faisal,Shahrah-e-Faisal,24.8795824,67.1078181,osm,route-consistent,ok,true,false,4.66,https://www.openstreetmap.org/way/545271740,Super Hasanzai
+shahrah-e-ghalib,Shahrah-e-Ghalib,24.8179037,67.0003924,osm,route-consistent,ok,true,false,0.47,https://www.openstreetmap.org/way/26182601,N-4
+sharafi-goth,Sharafi Goth,24.8530492,67.187944,osm,route-consistent,ok,true,false,0.49,https://www.openstreetmap.org/node/5156598719,D-11
+sher-pao,Sher Pao,24.837285,67.208195,interpolated,estimated,ok,false,false,,,W-18
+sher-shah-chowk,Sher Shah Chowk,24.88814,66.977135,interpolated,estimated,ok,false,false,,,New Afridi
+shidi-village,Shidi Village,24.857577,67.233778,interpolated,estimated,ok,false,false,,,51 (Thatta)
+siemens-chorangi,Siemens Chorangi,24.909206,66.989519,interpolated,estimated,ok,false,false,,,New Afridi
+sindh-high-court,Sindh High Court,24.8566023,67.0214089,osm,route-consistent,ok,true,false,2.21,https://www.openstreetmap.org/way/58734564,R-14
+sindh-secretariat,Sindh Secretariat,24.8551904,67.0185075,osm,route-consistent,ok,true,false,0.66,https://www.openstreetmap.org/way/737450689,H
+site-area,Site Area,24.9199575,66.9957889,osm,route-consistent,ok,true,false,1.66,https://www.openstreetmap.org/node/12202056745,X-23
+sohrab-goth-chorangi,Sohrab Goth Chorangi,24.949075,67.076866,interpolated,estimated,ok,false,false,,,Masood
+submarine-chowk,Submarine Chowk,24.843317,67.005491,interpolated,estimated,ok,false,false,,,R-11
+sultan-masjid,Sultan Masjid,24.8109122,67.0583186,osm,route-consistent,ok,true,false,0.93,https://www.openstreetmap.org/node/5098139042,Gulistan
+sultanabad,Sultanabad,24.8418221,67.0185108,osm,route-consistent,ok,true,false,1.51,https://www.openstreetmap.org/node/6681687685,MashAllah
+surjani-kda-chorangi,Surjani KDA Chorangi,25.019264,67.088322,interpolated,estimated,ok,false,false,,,Masood
+tanki,Tanki,24.897524,67.197924,interpolated,estimated,ok,false,true,17.24,https://www.openstreetmap.org/way/282261320,7 Star
+thatta-city,Thatta City,24.8552533,67.212909,osm,high,ok,true,false,,https://www.openstreetmap.org/node/6900316385,51 (Thatta)
+tibet-center,Tibet Center,24.864645,67.024284,interpolated,estimated,ok,false,false,,,W-11
+toll-plaza,Toll Plaza,24.989657,67.248007,interpolated,estimated,ok,false,false,,,EV-2
+tori-chowk,Tori Chowk,24.963139,66.966939,interpolated,estimated,ok,false,false,,,W-25
+trauma-center,Trauma Center,24.927684,67.141202,interpolated,estimated,ok,false,true,15.22,https://www.openstreetmap.org/node/5109119036,G-11
+urdu-bazar,Urdu Bazar,24.8591628,67.0169926,osm,route-consistent,ok,true,false,0.81,https://www.openstreetmap.org/way/797257213,R-4
+west-wharf,West Wharf,24.8467111,66.9838167,osm,route-consistent,ok,true,false,1.62,https://www.openstreetmap.org/way/688258167,A-3
+wireless-gate,Wireless Gate,24.8853875,67.1681466,osm,route-consistent,ok,true,false,1.26,https://www.openstreetmap.org/node/5893587118,9-C
+zamanabad,Zamanabad,24.8424487,67.1811961,osm,high,ok,true,false,5.51,https://www.openstreetmap.org/node/5156598716,X-8
+zmc,ZMC,24.9420496,66.9983031,osm,route-consistent,ok,true,false,1.13,https://www.openstreetmap.org/node/5088820043,W-25

@@ -26,6 +26,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       <Card className="space-y-4">
         <h1 className="text-2xl font-bold text-[var(--color-text)]">{t('aboutTitle')}</h1>
         <p className="text-sm text-[var(--color-muted)]">{t('aboutBody')}</p>
+        <p className="text-xs text-[var(--color-muted)]">{t('aboutDataSource')}</p>
       </Card>
     </div>
   );
