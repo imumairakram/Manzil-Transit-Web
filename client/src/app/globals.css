@@ -1,31 +1,36 @@
+@import url("https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@900,800,700,500,400&display=swap");
 @import "tailwindcss";
 
 :root {
-  /* Core Palette (UI_UX_BRIEF §2) */
-  --color-primary: #0F766E;
-  --color-primary-hover: #0D5E58;
-  --color-accent: #D97706;
-  --color-bg: #F8FAFC;
-  --color-surface: #FFFFFF;
-  --color-text: #0F172A;
-  --color-muted: #475569;
-  --color-border: #E2E8F0;
-  --color-success: #15803D;
-  --color-danger: #B91C1C;
+  /* CloudLabWeb-Inspired Design System Palette */
+  --color-primary: #0476af;
+  --color-primary-hover: #03608f;
+  --color-primary-soft: rgba(4, 118, 175, 0.08);
+  --color-hero-sky: #7dd3fc;
+  --color-accent: #d97706;
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f8fafc;
+  --color-text: #0f131a;
+  --color-muted: #5a6272;
+  --color-border: #e0e5eb;
+  --color-success: #15803d;
+  --color-danger: #b91c1c;
 
   /* Category Colors */
-  --cat-red: #DC2626;
+  --cat-red: #dc2626;
   --cat-ev: #059669;
-  --cat-pink: #DB2777;
-  --cat-brt: #0284C7;
-  --cat-double-decker: #7C3AED;
-  --cat-mini: #D97706;
-  --cat-coach: #4F46E5;
+  --cat-pink: #db2777;
+  --cat-brt: #0284c7;
+  --cat-double-decker: #7c3aed;
+  --cat-mini: #d97706;
+  --cat-coach: #4f46e5;
   --cat-other: #475569;
 
-  /* Radii (UI_UX_BRIEF §4) */
-  --radius-card: 16px;
+  /* Radii */
+  --radius-card: 24px;
   --radius-control: 12px;
+  --radius-pill: 9999px;
 }
 
 @theme inline {
@@ -44,6 +49,7 @@
 html {
   background-color: var(--color-bg);
   color: var(--color-text);
+  scroll-behavior: smooth;
 }
 
 body {
@@ -51,11 +57,199 @@ body {
   line-height: 1.5;
   background-color: var(--color-bg);
   color: var(--color-text);
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 html[lang="ur"] body {
   font-size: 17px;
   line-height: 1.95;
+}
+
+/* Typography utilities matching CloudLabWeb */
+.font-heading {
+  font-family: "Cabinet Grotesk", var(--font-jakarta), system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.font-jakarta {
+  font-family: var(--font-jakarta), system-ui, sans-serif;
+}
+
+.font-mono-eyebrow {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+html[lang="ur"] .font-heading,
+html[lang="ur"] .font-jakarta {
+  font-family: var(--font-urdu), var(--font-arabic), sans-serif;
+  letter-spacing: 0;
+}
+
+html[lang="ur"] .font-mono-eyebrow {
+  font-family: var(--font-urdu), var(--font-arabic), sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Floating Frosted Glass Navbar */
+.glass-nav {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 20px 50px -20px rgba(15, 19, 26, 0.18);
+}
+
+/* Clean Editorial Card with Lift & Hover Glow */
+.card-clean {
+  background: #ffffff;
+  border: 1px solid var(--color-border);
+  border-radius: 24px;
+  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 350ms ease,
+    box-shadow 350ms ease;
+}
+
+.card-clean:hover {
+  transform: translateY(-4px);
+  border-color: rgba(4, 118, 175, 0.4);
+  box-shadow: 0 20px 60px -20px rgba(4, 118, 175, 0.25);
+}
+
+.card-glow {
+  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 350ms ease,
+    box-shadow 350ms ease;
+}
+
+.card-glow:hover {
+  transform: translateY(-4px);
+  border-color: rgba(var(--card-glow, 4, 118, 175), 0.45);
+  box-shadow: 0 22px 54px -16px rgba(var(--card-glow, 56, 189, 248), 0.38);
+}
+
+/* Hero Atmospheric Background & Warm Gradient Highlight */
+.hero-atmosphere {
+  background:
+    radial-gradient(1200px 600px at 18% 22%, rgba(4, 118, 175, 0.42), transparent 60%),
+    radial-gradient(900px 520px at 84% 28%, rgba(217, 119, 6, 0.26), transparent 60%),
+    radial-gradient(800px 500px at 55% 78%, rgba(14, 165, 233, 0.22), transparent 65%),
+    linear-gradient(165deg, #07131e 0%, #0d2133 42%, #132c3d 72%, #1f333a 100%);
+}
+
+.hero-gradient-text {
+  background: linear-gradient(90deg, #ffffff 0%, #fff3d0 55%, #ffc48a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Dark Multi-Stop Ambient Mesh Section (CloudLabWeb Case Studies Style) */
+.mesh-dark-section {
+  background:
+    radial-gradient(650px 520px at 8% 35%, rgba(161, 136, 56, 0.32), transparent 65%),
+    radial-gradient(700px 560px at 50% 45%, rgba(18, 35, 62, 0.92), transparent 72%),
+    radial-gradient(650px 540px at 92% 30%, rgba(194, 65, 36, 0.36), transparent 65%),
+    radial-gradient(520px 440px at 78% 85%, rgba(153, 27, 46, 0.28), transparent 65%),
+    #0b111c;
+}
+
+/* Giant Outlined Italic Stat Watermarks */
+.text-stroke-dark {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.32);
+}
+
+.text-stroke-light {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(15, 19, 26, 0.14);
+}
+
+/* Subtle Grid Texture & Luminous Ice-Blue Glass Card (CloudLabWeb Recognition Style) */
+.recognition-card {
+  position: relative;
+  border-radius: 28px;
+  border: 1px solid rgba(4, 118, 175, 0.16);
+  background:
+    linear-gradient(to right, rgba(4, 118, 175, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(4, 118, 175, 0.04) 1px, transparent 1px),
+    radial-gradient(520px 260px at 96% 50%, rgba(147, 197, 233, 0.42), transparent 70%),
+    radial-gradient(360px 220px at 4% 50%, rgba(186, 230, 253, 0.24), transparent 70%),
+    linear-gradient(
+      100deg,
+      rgba(244, 249, 253, 0.96) 0%,
+      rgba(255, 255, 255, 0.98) 48%,
+      rgba(235, 245, 252, 0.95) 78%,
+      rgba(208, 230, 245, 0.92) 100%
+    );
+  background-size: 32px 32px, 32px 32px, 100% 100%, 100% 100%, 100% 100%;
+  box-shadow:
+    0 20px 55px -15px rgba(4, 118, 175, 0.16),
+    0 6px 24px -6px rgba(125, 211, 252, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 350ms ease,
+    border-color 350ms ease;
+}
+
+.recognition-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(4, 118, 175, 0.28);
+  box-shadow:
+    0 26px 65px -14px rgba(4, 118, 175, 0.22),
+    0 10px 30px -6px rgba(125, 211, 252, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+/* Infinite Horizontal Marquee */
+@keyframes marquee-ltr {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes marquee-rtl {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-ltr 36s linear infinite;
+}
+
+.animate-marquee-reverse {
+  display: flex;
+  width: max-content;
+  animation: marquee-rtl 42s linear infinite;
+}
+
+.marquee-wrapper:hover .animate-marquee,
+.marquee-wrapper:hover .animate-marquee-reverse {
+  animation-play-state: paused;
+}
+
+/* Hide scrollbars cleanly for carousels */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 *:focus-visible {
