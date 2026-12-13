@@ -229,7 +229,17 @@
     "getOffShortBadge": "یہاں اتریں",
     "transferToBus": "{stop} پر اتریں اور <codeTag></codeTag> پر تبدیل کریں",
     "walkDetailedLeg": "{from} سے {to} تک <distTag></distTag> (~<minTag></minTag> منٹ) پیدل چلیں",
-    "stopsLabel": "اسٹاپس"
+    "stopsLabel": "اسٹاپس",
+    "mapEyebrow": "کراچی ٹرانزٹ نقشہ",
+    "mapTitle": "اہم بس روٹس کا نقشہ دیکھیں",
+    "mapSubtitle": "کراچی بھر میں ریڈ بس، ای وی بس، پنک بس، بی آر ٹی اور ڈبل ڈیکر کی روٹ لائنز۔",
+    "mapAllFleets": "تمام بسیں",
+    "mapReset": "نقشہ تازہ کریں",
+    "mapHint": "روٹ کی تفصیل کے لیے کسی بھی بس لائن پر کلک کریں",
+    "mapViewRoute": "مکمل روٹ دیکھیں",
+    "mapPlanFrom": "یہاں سے سفر پلان کریں",
+    "mapRoutesShowing": "نقشے پر {count} روٹس",
+    "mapClearSelection": "تمام لائنز دکھائیں"
   },
   "saved": {
     "title": "محفوظ بسیں اور سفر",

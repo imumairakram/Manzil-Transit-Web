@@ -2,6 +2,7 @@ import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { PlannerClient } from '@/components/plan/PlannerClient';
+import { KarachiBusMap } from '@/components/plan/KarachiBusMap';
 import { Skeleton } from '@/components/ui/Skeleton';
 
 export async function generateMetadata({
@@ -50,6 +51,8 @@ export default async function PlanPage({
       <Suspense fallback={<Skeleton className="h-48 w-full" />}>
         <PlannerClient />
       </Suspense>
+
+      <KarachiBusMap />
     </div>
   );
 }

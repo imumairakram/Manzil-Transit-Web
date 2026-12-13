@@ -12,6 +12,7 @@ export function Header() {
   const pathname = usePathname();
   const targetLocale = locale === 'en' ? 'ur' : 'en';
   const [savedCount, setSavedCount] = useState(0);
+  const [scrollZone, setScrollZone] = useState<'top' | 'hero' | 'page'>('top');
 
   useEffect(() => {
     const sync = () => setSavedCount(getSavedItems().length);
@@ -23,6 +24,24 @@ export function Header() {
     };
   }, []);
 
+  const isHome = pathname === '/';
+
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y <= 8) {
+        setScrollZone('top');
+      } else if (isHome && y < 480) {
+        setScrollZone('hero');
+      } else {
+        setScrollZone('page');
+      }
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [isHome]);
+
   const navItems = [
     { href: '/', label: t('home') },
     { href: '/plan', label: t('plan') },
@@ -33,7 +52,13 @@ export function Header() {
     { href: '/contact', label: t('contact') }
   ];
 
-  const isHome = pathname === '/';
+  // Prevents scrolled text/elements from peeking through the 12px top gap above the floating pill
+  const topCapClass =
+    scrollZone === 'top'
+      ? 'bg-transparent'
+      : scrollZone === 'hero'
+        ? 'bg-[#091826]/95 backdrop-blur-md'
+        : 'bg-white/95 backdrop-blur-md';
 
   return (
     <header
@@ -41,7 +66,13 @@ export function Header() {
         isHome ? '-mb-[76px]' : 'mb-3'
       }`}
     >
-      <div className="glass-nav mx-auto flex h-[64px] max-w-[1440px] items-center justify-between gap-3 rounded-full px-3 sm:px-5">
+      {/* Seamless top-edge mask so scrolled content never peeks above the floating pill */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none fixed inset-x-0 top-0 z-30 h-3 transition-colors duration-200 ${topCapClass}`}
+      />
+
+      <div className="glass-nav relative z-40 mx-auto flex h-[64px] max-w-[1440px] items-center justify-between gap-3 rounded-full px-3 sm:px-5">
         {/* Brand Logo */}
         <Link
           href="/"

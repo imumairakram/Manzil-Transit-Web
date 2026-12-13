@@ -203,7 +203,8 @@ export default async function HomePage({
           style={{
             backgroundImage:
               'radial-gradient(circle at 1px 1px, rgba(255,255,255,0.22) 1px, transparent 0)',
-            backgroundSize: '36px 36px'
+            backgroundSize: '36px 36px',
+            backgroundPosition: '0 18px'
           }}
         />
 

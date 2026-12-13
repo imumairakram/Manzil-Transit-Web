@@ -1,0 +1,747 @@
+'use client';
+
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { ArrowRight, Info, RotateCcw, X } from 'lucide-react';
+import { Link } from '@/i18n/routing';
+import mapDataset from '@/data/karachi-bus-map.json';
+import 'leaflet/dist/leaflet.css';
+
+interface MapPoint {
+  name: string;
+  nameUr: string | null;
+  slug: string;
+  coord: [number, number];
+}
+
+interface MapRouteItem {
+  id: string;
+  code: string;
+  slug: string;
+  category: 'red_bus' | 'ev_bus' | 'pink_bus' | 'brt' | 'double_decker';
+  categoryName: string;
+  origin: string;
+  destination: string;
+  stopCount: number;
+  fare: { min: number; max: number; currency: string };
+  womenOnly: boolean;
+  points: MapPoint[];
+  path?: [number, number][];
+}
+
+type FleetFilter = 'all' | 'red_bus' | 'ev_bus' | 'pink_bus' | 'brt' | 'double_decker';
+
+const KARACHI_CENTER: [number, number] = [24.902, 67.075];
+const KARACHI_ZOOM = 12;
+const GOOGLE_MAPS_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || '';
+
+// Minimal Google Maps types for official JS API mode (no extra package required)
+interface GoogleMapsWindow extends Window {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  google?: { maps?: any };
+}
+
+const ROUTE_PALETTE: Record<MapRouteItem['category'], string[]> = {
+  red_bus: ['#dc2626', '#b91c1c', '#ea580c', '#c2410c', '#991b1b', '#e11d48', '#d97706'],
+  ev_bus: ['#059669', '#16a34a', '#0d9488', '#15803d', '#047857'],
+  pink_bus: ['#db2777', '#ec4899', '#be185d', '#a21caf', '#c026d3'],
+  brt: ['#0284c7', '#f97316'],
+  double_decker: ['#7c3aed']
+};
+
+const FLEET_META: {
+  key: Exclude<FleetFilter, 'all'>;
+  groupKey: 'red' | 'ev' | 'pink' | 'brt' | 'double_decker';
+  dotColor: string;
+  activeBg: string;
+}[] = [
+  {
+    key: 'red_bus',
+    groupKey: 'red',
+    dotColor: '#dc2626',
+    activeBg: 'border-red-600 bg-red-50 text-red-900'
+  },
+  {
+    key: 'ev_bus',
+    groupKey: 'ev',
+    dotColor: '#059669',
+    activeBg: 'border-emerald-600 bg-emerald-50 text-emerald-900'
+  },
+  {
+    key: 'pink_bus',
+    groupKey: 'pink',
+    dotColor: '#db2777',
+    activeBg: 'border-pink-600 bg-pink-50 text-pink-900'
+  },
+  {
+    key: 'brt',
+    groupKey: 'brt',
+    dotColor: '#0284c7',
+    activeBg: 'border-sky-600 bg-sky-50 text-sky-900'
+  },
+  {
+    key: 'double_decker',
+    groupKey: 'double_decker',
+    dotColor: '#7c3aed',
+    activeBg: 'border-violet-600 bg-violet-50 text-violet-900'
+  }
+];
+
+const ALL_ROUTES = (mapDataset.routes || []) as unknown as MapRouteItem[];
+
+function getRouteColor(route: MapRouteItem, idxInCategory: number): string {
+  if (route.category === 'brt') {
+    return route.code.toLowerCase().includes('orange') ? '#f97316' : '#16a34a';
+  }
+  const list = ROUTE_PALETTE[route.category] || ['#0476af'];
+  return list[idxInCategory % list.length];
+}
+
+function minDistToPathDeg(pt: [number, number], path: [number, number][]): number {
+  let minD = Infinity;
+  for (const p of path) {
+    const d = Math.hypot(pt[0] - p[0], pt[1] - p[1]);
+    if (d < minD) minD = d;
+  }
+  return minD;
+}
+
+function loadGoogleMapsScript(apiKey: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const win = window as GoogleMapsWindow;
+    if (win.google?.maps) {
+      resolve();
+      return;
+    }
+    const existing = document.getElementById('google-maps-js-sdk') as HTMLScriptElement | null;
+    if (existing) {
+      existing.addEventListener('load', () => resolve(), { once: true });
+      existing.addEventListener('error', () => reject(new Error('Google Maps failed to load')), {
+        once: true
+      });
+      return;
+    }
+    const script = document.createElement('script');
+    script.id = 'google-maps-js-sdk';
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&v=weekly`;
+    script.async = true;
+    script.defer = true;
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error('Google Maps failed to load'));
+    document.head.appendChild(script);
+  });
+}
+
+export function KarachiBusMap() {
+  const t = useTranslations('planner');
+  const tGroups = useTranslations('groups');
+  const tRoutes = useTranslations('routes');
+  const locale = useLocale();
+  const isUrdu = locale === 'ur';
+
+  const [activeFleet, setActiveFleet] = useState<FleetFilter>('all');
+  const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
+  const [engine, setEngine] = useState<'google' | 'leaflet'>(
+    GOOGLE_MAPS_KEY ? 'google' : 'leaflet'
+  );
+
+  const mapElRef = useRef<HTMLDivElement>(null);
+
+  // Leaflet refs
+  const mapInstanceRef = useRef<import('leaflet').Map | null>(null);
+  const layersGroupRef = useRef<import('leaflet').LayerGroup | null>(null);
+  const leafletRef = useRef<typeof import('leaflet') | null>(null);
+
+  // Google Maps refs
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const gMapRef = useRef<any>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const gOverlaysRef = useRef<any[]>([]);
+
+  const [mapReady, setMapReady] = useState(false);
+
+  const countsByFleet = useMemo(() => {
+    const counts: Record<FleetFilter, number> = {
+      all: ALL_ROUTES.length,
+      red_bus: 0,
+      ev_bus: 0,
+      pink_bus: 0,
+      brt: 0,
+      double_decker: 0
+    };
+    for (const r of ALL_ROUTES) {
+      if (counts[r.category] !== undefined) counts[r.category]++;
+    }
+    return counts;
+  }, []);
+
+  const visibleRoutes = useMemo(() => {
+    if (activeFleet === 'all') return ALL_ROUTES;
+    return ALL_ROUTES.filter((r) => r.category === activeFleet);
+  }, [activeFleet]);
+
+  const selectedRoute = useMemo(
+    () => visibleRoutes.find((r) => r.id === selectedRouteId) || null,
+    [visibleRoutes, selectedRouteId]
+  );
+
+  // Initialize Official Google Maps JS API (when NEXT_PUBLIC_GOOGLE_MAPS_API_KEY is set)
+  // OR crisp white Esri Light Gray Canvas (Leaflet) fallback
+  useEffect(() => {
+    let cancelled = false;
+    const container = mapElRef.current;
+    if (!container) return;
+
+    setMapReady(false);
+
+    if (engine === 'google' && GOOGLE_MAPS_KEY) {
+      (async () => {
+        try {
+          await loadGoogleMapsScript(GOOGLE_MAPS_KEY);
+          const win = window as GoogleMapsWindow;
+          if (cancelled || !mapElRef.current || !win.google?.maps) return;
+
+          const gm = win.google.maps;
+          const map = new gm.Map(mapElRef.current, {
+            center: { lat: KARACHI_CENTER[0], lng: KARACHI_CENTER[1] },
+            zoom: KARACHI_ZOOM,
+            minZoom: 10,
+            maxZoom: 18,
+            mapTypeControl: false,
+            streetViewControl: false,
+            fullscreenControl: false,
+            gestureHandling: 'greedy',
+            zoomControl: true,
+            zoomControlOptions: { position: gm.ControlPosition.TOP_LEFT }
+          });
+
+          map.addListener('click', () => setSelectedRouteId(null));
+          gMapRef.current = map;
+          setMapReady(true);
+        } catch {
+          if (!cancelled) setEngine('leaflet');
+        }
+      })();
+
+      return () => {
+        cancelled = true;
+        for (const ov of gOverlaysRef.current) {
+          ov.setMap?.(null);
+        }
+        gOverlaysRef.current = [];
+        gMapRef.current = null;
+      };
+    }
+
+    // Clean White Canvas Basemap (Esri World Light Gray Base + Crisp Labels Reference)
+    (async () => {
+      const L = (await import('leaflet')).default;
+      if (cancelled || !mapElRef.current) return;
+
+      leafletRef.current = L;
+
+      const map = L.map(mapElRef.current, {
+        center: KARACHI_CENTER,
+        zoom: KARACHI_ZOOM,
+        minZoom: 10,
+        maxZoom: 18,
+        zoomControl: true,
+        scrollWheelZoom: true
+      });
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: 'Routes: Think Transportation &middot; &copy; OpenStreetMap',
+        maxZoom: 18
+      }).addTo(map);
+
+      const group = L.layerGroup().addTo(map);
+      mapInstanceRef.current = map;
+      layersGroupRef.current = group;
+
+      map.on('click', () => setSelectedRouteId(null));
+      setMapReady(true);
+    })();
+
+    return () => {
+      cancelled = true;
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.remove();
+        mapInstanceRef.current = null;
+        layersGroupRef.current = null;
+      }
+    };
+  }, [engine]);
+
+  // Draw polylines, route badges, and stop markers on active engine (Google Maps OR Leaflet)
+  useEffect(() => {
+    if (!mapReady) return;
+
+    // 1. Official Google Maps JS API rendering
+    if (engine === 'google' && gMapRef.current) {
+      const win = window as GoogleMapsWindow;
+      const gm = win.google?.maps;
+      const map = gMapRef.current;
+      if (!gm) return;
+
+      for (const ov of gOverlaysRef.current) {
+        ov.setMap?.(null);
+      }
+      gOverlaysRef.current = [];
+
+      const catCounter: Record<string, number> = {};
+      const allBounds = new gm.LatLngBounds();
+
+      for (const route of visibleRoutes) {
+        const idx = catCounter[route.category] || 0;
+        catCounter[route.category] = idx + 1;
+        const color = getRouteColor(route, idx);
+        const latlngs =
+          route.path && route.path.length >= 2
+            ? route.path
+            : route.points.map((p) => p.coord);
+        if (latlngs.length < 2) continue;
+
+        const gPath = latlngs.map(([lat, lng]) => ({ lat, lng }));
+        const isSelected = selectedRouteId === route.id;
+        const isDimmed = Boolean(selectedRouteId) && !isSelected;
+
+        const lineSymbol = {
+          path: 'M 0,-1 0,1',
+          strokeOpacity: isDimmed ? 0.2 : 0.92,
+          strokeWeight: isSelected ? 5.5 : 4,
+          scale: 3.5
+        };
+
+        const poly = new gm.Polyline({
+          path: gPath,
+          strokeColor: color,
+          strokeOpacity: isSelected ? 0.95 : 0,
+          strokeWeight: isSelected ? 5.5 : 4,
+          icons: isSelected
+            ? undefined
+            : [{ icon: lineSymbol, offset: '0', repeat: '16px' }],
+          zIndex: isSelected ? 500 : 10,
+          map
+        });
+
+        poly.addListener('click', () => {
+          setSelectedRouteId(route.id);
+          const rb = new gm.LatLngBounds();
+          gPath.forEach((p) => rb.extend(p));
+          map.fitBounds(rb, 55);
+        });
+        gOverlaysRef.current.push(poly);
+
+        // Route code pill marker
+        const anchorRatio = route.category === 'pink_bus' ? 0.34 : 0.52;
+        const midIdx = Math.min(
+          gPath.length - 1,
+          Math.max(0, Math.floor(gPath.length * anchorRatio))
+        );
+        const badgeLabel =
+          route.category === 'pink_bus' ? `Pink ${route.code}` : route.code;
+
+        const marker = new gm.Marker({
+          position: gPath[midIdx],
+          map,
+          label: {
+            text: badgeLabel,
+            color: '#ffffff',
+            fontSize: '10px',
+            fontWeight: '700'
+          },
+          icon: {
+            path: gm.SymbolPath.CIRCLE,
+            scale: 13,
+            fillColor: color,
+            fillOpacity: isDimmed ? 0.28 : 0.96,
+            strokeColor: '#ffffff',
+            strokeWeight: 1.5
+          },
+          zIndex: isSelected ? 600 : 100
+        });
+
+        marker.addListener('click', () => {
+          setSelectedRouteId(route.id);
+          const rb = new gm.LatLngBounds();
+          gPath.forEach((p) => rb.extend(p));
+          map.fitBounds(rb, 55);
+        });
+        gOverlaysRef.current.push(marker);
+
+        if (isSelected) {
+          const endpoints = [
+            { coord: gPath[0], title: route.origin, scale: 7 },
+            { coord: gPath[gPath.length - 1], title: route.destination, scale: 7 }
+          ];
+          for (const ep of endpoints) {
+            const epMarker = new gm.Marker({
+              position: ep.coord,
+              title: ep.title,
+              map,
+              icon: {
+                path: gm.SymbolPath.CIRCLE,
+                scale: ep.scale,
+                fillColor: color,
+                fillOpacity: 1,
+                strokeColor: '#ffffff',
+                strokeWeight: 2
+              },
+              zIndex: 700
+            });
+            gOverlaysRef.current.push(epMarker);
+          }
+
+          for (const pt of route.points) {
+            if (minDistToPathDeg(pt.coord, latlngs) > 0.011) continue;
+            const stopMarker = new gm.Marker({
+              position: { lat: pt.coord[0], lng: pt.coord[1] },
+              title: isUrdu && pt.nameUr ? pt.nameUr : pt.name,
+              map,
+              icon: {
+                path: gm.SymbolPath.CIRCLE,
+                scale: 4.5,
+                fillColor: color,
+                fillOpacity: 1,
+                strokeColor: '#ffffff',
+                strokeWeight: 1.8
+              },
+              zIndex: 650
+            });
+            gOverlaysRef.current.push(stopMarker);
+          }
+        }
+
+        if (!selectedRouteId) {
+          gPath.forEach((p) => allBounds.extend(p));
+        }
+      }
+
+      if (!selectedRouteId && activeFleet !== 'all' && !allBounds.isEmpty()) {
+        map.fitBounds(allBounds, 45);
+      }
+      return;
+    }
+
+    // 2. Leaflet White-Canvas rendering
+    const L = leafletRef.current;
+    const map = mapInstanceRef.current;
+    const group = layersGroupRef.current;
+    if (!L || !map || !group) return;
+
+    group.clearLayers();
+
+    const catCounter: Record<string, number> = {};
+    const boundsPoints: [number, number][] = [];
+
+    for (const route of visibleRoutes) {
+      const idx = catCounter[route.category] || 0;
+      catCounter[route.category] = idx + 1;
+      const color = getRouteColor(route, idx);
+      const latlngs =
+        route.path && route.path.length >= 2
+          ? route.path
+          : route.points.map((p) => p.coord);
+      if (latlngs.length < 2) continue;
+
+      const isSelected = selectedRouteId === route.id;
+      const isDimmed = Boolean(selectedRouteId) && !isSelected;
+
+      const polyline = L.polyline(latlngs, {
+        color,
+        weight: isSelected ? 6 : 4.2,
+        opacity: isDimmed ? 0.16 : 0.9,
+        dashArray: isSelected ? undefined : '10, 7',
+        lineCap: 'round',
+        lineJoin: 'round'
+      });
+
+      polyline.on('mouseover', () => {
+        if (!isSelected) {
+          polyline.setStyle({ weight: 6.5, opacity: 1 });
+          polyline.bringToFront();
+        }
+      });
+
+      polyline.on('mouseout', () => {
+        if (!isSelected) {
+          polyline.setStyle({ weight: 4.2, opacity: isDimmed ? 0.16 : 0.9 });
+        }
+      });
+
+      polyline.on('click', (e) => {
+        L.DomEvent.stopPropagation(e);
+        setSelectedRouteId(route.id);
+        map.fitBounds(polyline.getBounds(), { padding: [55, 55], maxZoom: 14 });
+      });
+
+      polyline.bindTooltip(
+        `<div style="font-weight:700;font-size:12px;">${route.code} · ${route.categoryName}</div><div style="font-size:11px;color:#5a6272;">${route.origin} → ${route.destination}</div>`,
+        { sticky: true, direction: 'top', offset: [0, -6] }
+      );
+
+      polyline.addTo(group);
+      if (isSelected) polyline.bringToFront();
+
+      const anchorRatio = route.category === 'pink_bus' ? 0.34 : 0.52;
+      const midIdx = Math.min(
+        latlngs.length - 1,
+        Math.max(0, Math.floor(latlngs.length * anchorRatio))
+      );
+      const midCoord = latlngs[midIdx];
+      const badgeLabel =
+        route.category === 'pink_bus' ? `Pink ${route.code}` : route.code;
+
+      const iconHtml = `
+        <div style="
+          display:inline-flex;
+          align-items:center;
+          gap:4px;
+          padding:2px 8px;
+          border-radius:9999px;
+          background:${color};
+          color:#ffffff;
+          font-size:10px;
+          font-weight:700;
+          letter-spacing:0.02em;
+          white-space:nowrap;
+          border:1.5px solid #ffffff;
+          box-shadow:0 4px 12px rgba(15,19,26,0.32);
+          opacity:${isDimmed ? '0.28' : '0.96'};
+          transform:translate(-50%,-50%);
+        ">${badgeLabel}</div>
+      `;
+
+      const badgeMarker = L.marker(midCoord, {
+        icon: L.divIcon({
+          className: 'bus-route-badge-marker',
+          html: iconHtml,
+          iconSize: [0, 0],
+          iconAnchor: [0, 0]
+        }),
+        zIndexOffset: isSelected ? 600 : 100
+      });
+
+      badgeMarker.on('click', (e) => {
+        L.DomEvent.stopPropagation(e);
+        setSelectedRouteId(route.id);
+        map.fitBounds(polyline.getBounds(), { padding: [55, 55], maxZoom: 14 });
+      });
+
+      badgeMarker.addTo(group);
+
+      if (isSelected) {
+        const startDot = L.circleMarker(latlngs[0], {
+          radius: 7,
+          color: '#ffffff',
+          weight: 2.5,
+          fillColor: color,
+          fillOpacity: 1
+        });
+        startDot.bindTooltip(route.origin, { direction: 'top', offset: [0, -6] });
+        startDot.addTo(group);
+
+        const endDot = L.circleMarker(latlngs[latlngs.length - 1], {
+          radius: 7,
+          color: '#ffffff',
+          weight: 2.5,
+          fillColor: color,
+          fillOpacity: 1
+        });
+        endDot.bindTooltip(route.destination, { direction: 'top', offset: [0, -6] });
+        endDot.addTo(group);
+
+        for (const pt of route.points) {
+          if (minDistToPathDeg(pt.coord, latlngs) > 0.011) continue;
+          const stopDot = L.circleMarker(pt.coord, {
+            radius: 4.5,
+            color: '#ffffff',
+            weight: 2,
+            fillColor: color,
+            fillOpacity: 1
+          });
+          const label = isUrdu && pt.nameUr ? pt.nameUr : pt.name;
+          stopDot.bindTooltip(label, { direction: 'top', offset: [0, -6] });
+          stopDot.addTo(group);
+        }
+      }
+
+      if (!selectedRouteId) {
+        boundsPoints.push(...latlngs);
+      }
+    }
+
+    if (!selectedRouteId && activeFleet !== 'all' && boundsPoints.length >= 2) {
+      map.fitBounds(L.latLngBounds(boundsPoints), { padding: [45, 45], maxZoom: 13 });
+    }
+  }, [mapReady, engine, visibleRoutes, selectedRouteId, activeFleet, isUrdu]);
+
+  function handleResetMap() {
+    setSelectedRouteId(null);
+    setActiveFleet('all');
+    if (engine === 'google' && gMapRef.current) {
+      gMapRef.current.setCenter({ lat: KARACHI_CENTER[0], lng: KARACHI_CENTER[1] });
+      gMapRef.current.setZoom(KARACHI_ZOOM);
+    } else if (mapInstanceRef.current) {
+      mapInstanceRef.current.setView(KARACHI_CENTER, KARACHI_ZOOM, { animate: true });
+    }
+  }
+
+  return (
+    <section className="space-y-5 pt-4">
+      {/* Header Row */}
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        <div className="space-y-1.5">
+          <p className="font-mono-eyebrow text-[#0476af]">{t('mapEyebrow')}</p>
+          <h2 className="font-heading text-2xl font-bold tracking-tight text-[#0f131a] sm:text-3xl">
+            {t('mapTitle')}
+          </h2>
+          <p className="text-sm text-[#5a6272]">{t('mapSubtitle')}</p>
+        </div>
+
+        <span className="inline-flex w-fit items-center rounded-full border border-[#e0e5eb] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#5a6272]">
+          {t('mapRoutesShowing', { count: visibleRoutes.length })}
+        </span>
+      </div>
+
+      {/* Interactive Fleet Filter Pills */}
+      <div className="flex flex-wrap items-center gap-2.5">
+        <button
+          type="button"
+          onClick={() => {
+            setActiveFleet('all');
+            setSelectedRouteId(null);
+            if (engine === 'google' && gMapRef.current) {
+              gMapRef.current.setCenter({ lat: KARACHI_CENTER[0], lng: KARACHI_CENTER[1] });
+              gMapRef.current.setZoom(KARACHI_ZOOM);
+            } else if (mapInstanceRef.current) {
+              mapInstanceRef.current.setView(KARACHI_CENTER, KARACHI_ZOOM, { animate: true });
+            }
+          }}
+          className={`inline-flex min-h-[40px] items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-semibold transition-all ${
+            activeFleet === 'all'
+              ? 'border-[#0476af] bg-[#0476af] text-white shadow-xs'
+              : 'border-[#e0e5eb] bg-white text-[#0f131a] hover:border-[#0476af]/40 hover:text-[#0476af]'
+          }`}
+        >
+          <span>{t('mapAllFleets')}</span>
+          <span className={activeFleet === 'all' ? 'text-white/80' : 'text-[#5a6272]'}>
+            ({countsByFleet.all})
+          </span>
+        </button>
+
+        {FLEET_META.map((fleet) => {
+          const isActive = activeFleet === fleet.key;
+          return (
+            <button
+              key={fleet.key}
+              type="button"
+              onClick={() => {
+                setActiveFleet(fleet.key);
+                setSelectedRouteId(null);
+              }}
+              className={`inline-flex min-h-[40px] items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-medium transition-all ${
+                isActive
+                  ? `${fleet.activeBg} font-semibold shadow-xs`
+                  : 'border-[#e0e5eb] bg-white text-[#0f131a] hover:border-[#0476af]/40'
+              }`}
+            >
+              <span
+                className="h-2.5 w-2.5 shrink-0 rounded-full"
+                style={{ backgroundColor: fleet.dotColor }}
+                aria-hidden="true"
+              />
+              <span>{tGroups(fleet.groupKey)}</span>
+              <span className="text-xs opacity-75">({countsByFleet[fleet.key]})</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Interactive Map Container */}
+      <div className="karachi-map-container relative overflow-hidden rounded-[24px] border border-[#e0e5eb] bg-[#f8fafc] shadow-sm">
+        <div
+          ref={mapElRef}
+          className="h-[460px] w-full sm:h-[560px]"
+          style={{ zIndex: 1 }}
+        />
+
+        {/* Floating Top-Right Reset Map Button (Brand Primary Blue #0476af) */}
+        <button
+          type="button"
+          onClick={handleResetMap}
+          className="absolute end-4 top-4 z-[400] inline-flex items-center gap-2 rounded-full bg-[#0476af] px-4 py-2.5 text-xs font-semibold text-white shadow-lg shadow-[#0476af]/30 transition-all hover:bg-[#03608f] sm:text-sm"
+        >
+          <RotateCcw className="h-4 w-4" aria-hidden="true" />
+          <span>{t('mapReset')}</span>
+        </button>
+
+        {/* Floating Bottom-Left Clean Icon (Expands on Hover) OR Selected Route Card */}
+        {selectedRoute ? (
+          <div className="absolute bottom-4 start-4 z-[400] max-w-sm rounded-2xl border border-white/15 bg-[#0f172a]/95 p-4 text-white shadow-2xl backdrop-blur-md">
+            <div className="flex items-start justify-between gap-3">
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-[#0476af] px-2.5 py-0.5 text-xs font-bold text-white">
+                    <bdi dir="ltr">{selectedRoute.code}</bdi>
+                  </span>
+                  <span className="text-xs font-medium text-white/75">
+                    {selectedRoute.categoryName}
+                  </span>
+                </div>
+                <p className="font-heading text-base font-bold leading-snug text-white">
+                  {selectedRoute.origin} → {selectedRoute.destination}
+                </p>
+                <p className="text-xs text-white/70">
+                  {tRoutes('stopsCount', { count: selectedRoute.stopCount })} · PKR{' '}
+                  {selectedRoute.fare.min === selectedRoute.fare.max
+                    ? selectedRoute.fare.min
+                    : `${selectedRoute.fare.min}–${selectedRoute.fare.max}`}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedRouteId(null)}
+                aria-label={t('mapClearSelection')}
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-white/80 transition-colors hover:bg-white/20 hover:text-white"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <Link
+                href={`/routes/${selectedRoute.slug}`}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#0476af] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#0588c9]"
+              >
+                <span>{t('mapViewRoute')}</span>
+                <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => setSelectedRouteId(null)}
+                className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-medium text-white/90 transition-colors hover:bg-white/20"
+              >
+                {t('mapClearSelection')}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div
+            tabIndex={0}
+            aria-label={t('mapHint')}
+            className="group absolute bottom-4 start-4 z-[400] hidden h-9 cursor-default items-center overflow-hidden rounded-full border border-transparent bg-transparent px-1.5 text-xs font-medium text-white transition-all duration-300 hover:border-white/15 hover:bg-[#0f172a]/92 hover:px-3.5 hover:shadow-lg hover:backdrop-blur-md focus:border-white/15 focus:bg-[#0f172a]/92 focus:px-3.5 focus:shadow-lg focus:backdrop-blur-md sm:inline-flex"
+          >
+            <Info
+              className="h-5 w-5 shrink-0 text-[#0476af] drop-shadow-[0_1px_2px_rgba(255,255,255,0.95)] transition-colors duration-300 group-hover:h-4 group-hover:w-4 group-hover:text-[#7dd3fc] group-hover:drop-shadow-none group-focus:h-4 group-focus:w-4 group-focus:text-[#7dd3fc] group-focus:drop-shadow-none"
+              aria-hidden="true"
+            />
+            <span className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-all duration-300 group-hover:max-w-[340px] group-hover:ps-2 group-hover:opacity-100 group-focus:max-w-[340px] group-focus:ps-2 group-focus:opacity-100">
+              {t('mapHint')}
+            </span>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

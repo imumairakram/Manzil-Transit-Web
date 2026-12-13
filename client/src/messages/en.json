@@ -229,7 +229,17 @@
     "getOffShortBadge": "Get off here",
     "transferToBus": "Get off at {stop} and transfer to <codeTag></codeTag>",
     "walkDetailedLeg": "Walk <distTag></distTag> (~<minTag></minTag> min) from {from} to {to}",
-    "stopsLabel": "stops"
+    "stopsLabel": "stops",
+    "mapEyebrow": "KARACHI TRANSIT MAP",
+    "mapTitle": "Explore Major Bus Corridors",
+    "mapSubtitle": "Interactive route lines for Red Bus, EV Bus, Pink Bus, BRT Line, and Double Decker across Karachi.",
+    "mapAllFleets": "All Fleets",
+    "mapReset": "Reset Map",
+    "mapHint": "Click any bus line to view route details & stops",
+    "mapViewRoute": "View route details",
+    "mapPlanFrom": "Plan from origin",
+    "mapRoutesShowing": "{count} routes on map",
+    "mapClearSelection": "Show all lines"
   },
   "saved": {
     "title": "Saved Buses & Trips",
