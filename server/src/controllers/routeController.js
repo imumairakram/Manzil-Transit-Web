@@ -1,6 +1,7 @@
 const { z } = require('zod');
 const Route = require('../models/Route');
 const { createError } = require('../middleware/errorHandler');
+const { getCached, setCached } = require('../middleware/cache');
 
 const listRoutesSchema = z.object({
   category: z.string().optional(),
@@ -20,6 +21,10 @@ async function listRoutes(req, res, next) {
     }
 
     const { category, minFare, maxFare, womenOnly, sort, page, limit } = parsed.data;
+    const cacheKey = `routes:${JSON.stringify({ category, minFare, maxFare, womenOnly, sort, page, limit })}`;
+    const cached = getCached(cacheKey);
+    if (cached) return res.json(cached);
+
     const filter = { isActive: true };
 
     if (category) filter.category = category;
@@ -38,13 +43,15 @@ async function listRoutes(req, res, next) {
       Route.find(filter).sort(sortObj).skip(skip).limit(limit).lean()
     ]);
 
-    res.json({
+    const payload = {
       total,
       page,
       limit,
       totalPages: Math.ceil(total / limit),
       routes
-    });
+    };
+    setCached(cacheKey, payload, 60 * 1000);
+    res.json(payload);
   } catch (err) {
     next(err);
   }

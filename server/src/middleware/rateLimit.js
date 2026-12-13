@@ -1,6 +1,6 @@
 const rateLimit = require('express-rate-limit');
 
-const limitPerMin = Number(process.env.RATE_LIMIT_PER_MIN) || 120;
+const limitPerMin = Number(process.env.RATE_LIMIT_PER_MIN) || 300;
 
 const apiRateLimiter = rateLimit({
   windowMs: 60 * 1000,

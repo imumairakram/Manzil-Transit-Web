@@ -5,10 +5,7 @@ import {
   ArrowRight,
   Bus,
   Compass,
-  MapPin,
-  Navigation,
-  ShieldCheck,
-  Ticket
+  MapPin
 } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { getCategories, getRoutesSummary, getStopsSummary } from '@/lib/api';
@@ -121,9 +118,13 @@ export default async function HomePage({
   ]);
 
   const apiDown = !catRes && !routeRes && !stopRes;
-  const totalRoutes = routeRes?.total ?? '—';
-  const totalStops = stopRes?.count ?? '—';
   const categories = (catRes?.categories ?? []).filter((c) => (c.routeCount || 0) > 0);
+  const totalRoutesFromCategories =
+    catRes && categories.length > 0
+      ? categories.reduce((sum, c) => sum + (c.routeCount || 0), 0)
+      : null;
+  const totalRoutes = routeRes?.total ?? totalRoutesFromCategories ?? '—';
+  const totalStops = stopRes?.count ?? '—';
   const totalServices = catRes ? categories.length : '—';
 
   const grouped = new Map<CategoryGroup, Category[]>();
@@ -170,59 +171,6 @@ export default async function HomePage({
   // Ensure each marquee half is wide enough for ultra-wide viewports
   const marqueeRow1 = rawRow1.length < 10 ? [...rawRow1, ...rawRow1] : rawRow1;
   const marqueeRow2 = rawRow2.length < 10 ? [...rawRow2, ...rawRow2] : rawRow2;
-
-  const intentCards = [
-    {
-      title: t('intentPlanTitle'),
-      desc: t('intentPlanDesc'),
-      action: t('intentPlanAction'),
-      tag: t('intentPlanTag'),
-      href: '/plan',
-      Icon: Navigation,
-      iconBg: 'bg-sky-50 text-[#0476af]',
-      wash: 'radial-gradient(240px 180px at 100% 0%, rgba(14, 165, 233, 0.14), transparent 70%)'
-    },
-    {
-      title: t('intentRoutesTitle'),
-      desc: t('intentRoutesDesc'),
-      action: t('intentRoutesAction'),
-      tag: t('intentRoutesTag'),
-      href: '/routes',
-      Icon: Bus,
-      iconBg: 'bg-indigo-50 text-indigo-600',
-      wash: 'radial-gradient(240px 180px at 100% 0%, rgba(99, 102, 241, 0.14), transparent 70%)'
-    },
-    {
-      title: t('intentPinkTitle'),
-      desc: t('intentPinkDesc'),
-      action: t('intentPinkAction'),
-      tag: t('intentPinkTag'),
-      href: '/routes?womenOnly=true',
-      Icon: ShieldCheck,
-      iconBg: 'bg-pink-50 text-pink-600',
-      wash: 'radial-gradient(240px 180px at 100% 0%, rgba(236, 72, 153, 0.14), transparent 70%)'
-    },
-    {
-      title: t('intentAreasTitle'),
-      desc: t('intentAreasDesc'),
-      action: t('intentAreasAction'),
-      tag: t('intentAreasTag'),
-      href: '/areas',
-      Icon: MapPin,
-      iconBg: 'bg-emerald-50 text-emerald-600',
-      wash: 'radial-gradient(240px 180px at 100% 0%, rgba(16, 185, 129, 0.14), transparent 70%)'
-    },
-    {
-      title: t('intentFaresTitle'),
-      desc: t('intentFaresDesc'),
-      action: t('intentFaresAction'),
-      tag: t('intentFaresTag'),
-      href: '/fares',
-      Icon: Ticket,
-      iconBg: 'bg-amber-50 text-amber-600',
-      wash: 'radial-gradient(240px 180px at 100% 0%, rgba(245, 158, 11, 0.16), transparent 70%)'
-    }
-  ];
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
   const jsonLd = {
@@ -353,52 +301,13 @@ export default async function HomePage({
 
         {/* Interactive From/To Trip Planner Card */}
         <div
-          className="card-clean mb-8 p-6 sm:p-8"
+          className="card-clean p-6 sm:p-8"
           style={{
             backgroundImage:
               'radial-gradient(480px 240px at 100% 0%, rgba(4, 118, 175, 0.08), transparent 70%)'
           }}
         >
           <HomePlannerTeaser />
-        </div>
-
-        {/* 5 Pastel-Wash Intent Cards (3 + 2 CloudLabWeb Grid) */}
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {intentCards.map((card) => {
-            const Icon = card.Icon;
-            return (
-              <Link
-                key={card.title}
-                href={card.href}
-                style={{ backgroundImage: card.wash }}
-                className="card-clean group flex flex-col justify-between p-6"
-              >
-                <div className="space-y-4">
-                  <div
-                    className={`flex h-11 w-11 items-center justify-center rounded-xl ${card.iconBg}`}
-                  >
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <div className="space-y-2">
-                    <h3 className="font-heading text-xl font-bold text-[#0f131a]">
-                      {card.title}
-                    </h3>
-                    <p className="text-sm leading-relaxed text-[#5a6272]">{card.desc}</p>
-                  </div>
-                </div>
-
-                <div className="mt-6 flex items-center justify-between border-t border-[#e0e5eb]/80 pt-4">
-                  <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0476af] transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5">
-                    <span>{card.action}</span>
-                    <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-                  </span>
-                  <span className="font-mono-eyebrow text-[10px] text-[#5a6272]">
-                    {card.tag}
-                  </span>
-                </div>
-              </Link>
-            );
-          })}
         </div>
       </section>
 

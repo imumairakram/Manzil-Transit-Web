@@ -11,6 +11,9 @@ const v1Router = require('./routes/v1');
 
 const app = express();
 
+// Trust first reverse proxy (Render/Vercel/Nginx) so rate-limiting uses real client IP
+app.set('trust proxy', 1);
+
 // Security, sanitization & performance middleware
 app.use(helmet());
 app.use(compression());

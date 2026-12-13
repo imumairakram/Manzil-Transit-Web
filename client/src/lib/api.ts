@@ -3,15 +3,29 @@ import type { CategoriesResponse, PlanResponse, RouteItem, RoutesResponse, StopD
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000/api/v1';
 
 async function apiFetch<T>(path: string, revalidate = 3600): Promise<T | null> {
-  try {
-    const res = await fetch(`${API_BASE}${path}`, {
-      next: { revalidate }
-    });
-    if (!res.ok) return null;
-    return (await res.json()) as T;
-  } catch {
-    return null;
+  const maxAttempts = 2;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const res = await fetch(`${API_BASE}${path}`, {
+        next: { revalidate }
+      });
+      if (res.ok) {
+        return (await res.json()) as T;
+      }
+      if ((res.status === 429 || res.status >= 500) && attempt < maxAttempts) {
+        await new Promise((r) => setTimeout(r, 400));
+        continue;
+      }
+      return null;
+    } catch {
+      if (attempt < maxAttempts) {
+        await new Promise((r) => setTimeout(r, 400));
+        continue;
+      }
+      return null;
+    }
   }
+  return null;
 }
 
 export async function getCategories(lang: 'en' | 'ur' = 'en'): Promise<CategoriesResponse | null> {
