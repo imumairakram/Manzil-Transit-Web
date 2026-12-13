@@ -3,21 +3,18 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import {
   ArrowRight,
-  ArrowUpRight,
   Bus,
   Compass,
   MapPin,
   Navigation,
   ShieldCheck,
-  Ticket,
-  Bookmark,
-  Search,
-  Route
+  Ticket
 } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { getCategories, getRoutesSummary, getStopsSummary } from '@/lib/api';
 import { HomePlannerTeaser } from '@/components/home/HomePlannerTeaser';
 import { HeroRouteTicker } from '@/components/home/HeroRouteTicker';
+import { AppLaunchBanner } from '@/components/home/AppLaunchBanner';
 import {
   ServicesCarousel,
   type ServiceCarouselItem
@@ -167,9 +164,12 @@ export default async function HomePage({
         }))
       : FALLBACK_STOPS;
 
-  const marqueeRow1 = liveStops.slice(0, Math.ceil(liveStops.length / 2));
-  const marqueeRow2 =
+  const rawRow1 = liveStops.slice(0, Math.ceil(liveStops.length / 2));
+  const rawRow2 =
     liveStops.length > 6 ? liveStops.slice(Math.ceil(liveStops.length / 2)) : liveStops;
+  // Ensure each marquee half is wide enough for ultra-wide viewports
+  const marqueeRow1 = rawRow1.length < 10 ? [...rawRow1, ...rawRow1] : rawRow1;
+  const marqueeRow2 = rawRow2.length < 10 ? [...rawRow2, ...rawRow2] : rawRow2;
 
   const intentCards = [
     {
@@ -403,37 +403,45 @@ export default async function HomePage({
       </section>
 
       {/* =====================================================================
-          SECTION 3: RECOGNITION / TRANSIT NETWORK BANNER STRIP
+          SECTION 3: RECOGNITION / TRANSIT NETWORK BANNER STRIP (Dark CTA Style)
          ===================================================================== */}
       <section className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">
-        <div className="recognition-card overflow-hidden p-6 sm:p-8 lg:px-10">
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
-            <div className="space-y-1.5">
-              <h3 className="font-heading text-xl font-bold text-[#0f131a] sm:text-2xl">
+        <div
+          className="relative overflow-hidden rounded-[32px] border border-white/10 p-6 text-white shadow-[0_24px_70px_-20px_rgba(11,14,20,0.45)] sm:p-8 lg:px-12 lg:py-10"
+          style={{
+            background:
+              'radial-gradient(620px 440px at 94% 12%, rgba(4, 118, 175, 0.48), rgba(4, 118, 175, 0.14) 48%, transparent 74%), radial-gradient(460px 320px at 100% 100%, rgba(14, 165, 233, 0.16), transparent 65%), #0a0d12'
+          }}
+        >
+          <div className="relative z-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+            <div className="space-y-2">
+              <h3 className="font-heading text-xl font-bold text-white sm:text-2xl lg:text-[28px]">
                 {t('recognitionTitle')}
               </h3>
-              <p className="max-w-2xl text-sm text-[#5a6272]">{t('recognitionDesc')}</p>
+              <p className="max-w-2xl text-sm leading-relaxed text-white/70">
+                {t('recognitionDesc')}
+              </p>
             </div>
 
-            {/* Live Transit Metrics Pills */}
+            {/* Live Transit Metrics Dark Glass Pills */}
             <div className="grid shrink-0 grid-cols-3 gap-3 sm:gap-4">
-              <div className="rounded-2xl border border-[#e0e5eb] bg-white/90 px-4 py-3 text-center shadow-xs">
-                <div className="font-heading text-2xl font-bold text-[#0476af]">
+              <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-center backdrop-blur-md">
+                <div className="font-heading text-2xl font-bold text-[#7dd3fc]">
                   {totalRoutes}
                 </div>
-                <div className="text-[11px] font-medium text-[#5a6272]">{t('statsRoutes')}</div>
+                <div className="text-[11px] font-medium text-white/70">{t('statsRoutes')}</div>
               </div>
-              <div className="rounded-2xl border border-[#e0e5eb] bg-white/90 px-4 py-3 text-center shadow-xs">
-                <div className="font-heading text-2xl font-bold text-[#0476af]">
+              <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-center backdrop-blur-md">
+                <div className="font-heading text-2xl font-bold text-[#7dd3fc]">
                   {totalStops}
                 </div>
-                <div className="text-[11px] font-medium text-[#5a6272]">{t('statsStops')}</div>
+                <div className="text-[11px] font-medium text-white/70">{t('statsStops')}</div>
               </div>
-              <div className="rounded-2xl border border-[#e0e5eb] bg-white/90 px-4 py-3 text-center shadow-xs">
-                <div className="font-heading text-2xl font-bold text-[#0476af]">
+              <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-center backdrop-blur-md">
+                <div className="font-heading text-2xl font-bold text-[#7dd3fc]">
                   {totalServices}
                 </div>
-                <div className="text-[11px] font-medium text-[#5a6272]">
+                <div className="text-[11px] font-medium text-white/70">
                   {t('statsCategories')}
                 </div>
               </div>
@@ -470,7 +478,10 @@ export default async function HomePage({
             </div>
 
             <div className="flex items-baseline gap-3 select-none" aria-hidden="true">
-              <span className="font-heading text-stroke-light text-6xl font-black italic leading-none sm:text-7xl">
+              <span
+                dir="ltr"
+                className="font-heading text-stroke-light text-6xl font-black italic leading-none sm:text-7xl"
+              >
                 {totalStops !== '—' ? `${totalStops}+` : '500+'}
               </span>
               <span className="font-mono-eyebrow text-[11px] text-[#5a6272]">
@@ -481,39 +492,39 @@ export default async function HomePage({
         </div>
 
         {/* Dual-Row Infinite Marquee with White Edge Fade Masks */}
-        <div className="marquee-wrapper relative space-y-4">
+        <div dir="ltr" className="marquee-wrapper relative space-y-4">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 start-0 z-10 w-16 bg-gradient-to-r from-white to-transparent sm:w-28 rtl:bg-gradient-to-l"
+            className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-white to-transparent sm:w-28"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 end-0 z-10 w-16 bg-gradient-to-l from-white to-transparent sm:w-28 rtl:bg-gradient-to-r"
+            className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-white to-transparent sm:w-28"
           />
 
           {/* Row 1 */}
-          <div className="animate-marquee gap-4">
+          <div className="animate-marquee">
             {[...marqueeRow1, ...marqueeRow1].map((stop, idx) => (
               <Link
                 key={`r1-${stop.slug}-${idx}`}
                 href={`/plan?from=${encodeURIComponent(stop.slug)}`}
-                className="mx-2 inline-flex items-center gap-2.5 rounded-2xl border border-[#e0e5eb] bg-white px-5 py-3.5 text-sm font-semibold text-[#0f131a] shadow-xs transition-all hover:border-[#0476af]/50 hover:text-[#0476af] hover:shadow-md"
+                className="mx-2 inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-2xl border border-[#e0e5eb] bg-white px-5 py-3.5 text-sm font-semibold text-[#0f131a] shadow-xs transition-all hover:border-[#0476af]/50 hover:text-[#0476af] hover:shadow-md"
               >
-                <MapPin className="h-4 w-4 text-[#0476af]" aria-hidden="true" />
+                <MapPin className="h-4 w-4 shrink-0 text-[#0476af]" aria-hidden="true" />
                 <span>{stop.name}</span>
               </Link>
             ))}
           </div>
 
           {/* Row 2 (Reverse direction) */}
-          <div className="animate-marquee-reverse gap-4">
+          <div className="animate-marquee-reverse">
             {[...marqueeRow2, ...marqueeRow2].map((stop, idx) => (
               <Link
                 key={`r2-${stop.slug}-${idx}`}
                 href={`/plan?from=${encodeURIComponent(stop.slug)}`}
-                className="mx-2 inline-flex items-center gap-2.5 rounded-2xl border border-[#e0e5eb] bg-white px-5 py-3.5 text-sm font-semibold text-[#0f131a] shadow-xs transition-all hover:border-[#0476af]/50 hover:text-[#0476af] hover:shadow-md"
+                className="mx-2 inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-2xl border border-[#e0e5eb] bg-white px-5 py-3.5 text-sm font-semibold text-[#0f131a] shadow-xs transition-all hover:border-[#0476af]/50 hover:text-[#0476af] hover:shadow-md"
               >
-                <Bus className="h-4 w-4 text-[#5a6272]" aria-hidden="true" />
+                <Bus className="h-4 w-4 shrink-0 text-[#5a6272]" aria-hidden="true" />
                 <span>{stop.name}</span>
               </Link>
             ))}
@@ -522,75 +533,9 @@ export default async function HomePage({
       </section>
 
       {/* =====================================================================
-          SECTION 7: HOW IT WORKS / COMMUTER GUIDE ("Articles." 3-Col Style)
+          SECTION 6: ANDROID APP COMING SOON CTA BANNER (CloudLabWeb /about Style)
          ===================================================================== */}
-      <section className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6 lg:px-8">
-        <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div className="space-y-2">
-            <p className="font-mono-eyebrow text-[#5a6272]">{t('guideEyebrow')}</p>
-            <h2 className="font-heading text-4xl font-bold tracking-tight text-[#0476af] sm:text-5xl">
-              {t('guideTitle')}
-            </h2>
-          </div>
-
-          <Link
-            href="/plan"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0476af] hover:underline"
-          >
-            <span>{t('guideCta')}</span>
-            <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
-          </Link>
-        </div>
-
-        <div className="grid gap-6 md:grid-cols-3">
-          {[
-            {
-              tag: t('guideStep1Tag'),
-              title: t('guideStep1Title'),
-              desc: t('guideStep1Desc'),
-              Icon: Search,
-              gradient: 'from-sky-50 via-cyan-50/70 to-white',
-              iconColor: 'text-[#0476af]'
-            },
-            {
-              tag: t('guideStep2Tag'),
-              title: t('guideStep2Title'),
-              desc: t('guideStep2Desc'),
-              Icon: Route,
-              gradient: 'from-indigo-50 via-sky-50/60 to-white',
-              iconColor: 'text-indigo-600'
-            },
-            {
-              tag: t('guideStep3Tag'),
-              title: t('guideStep3Title'),
-              desc: t('guideStep3Desc'),
-              Icon: Bookmark,
-              gradient: 'from-emerald-50 via-teal-50/60 to-white',
-              iconColor: 'text-emerald-600'
-            }
-          ].map((step) => {
-            const Icon = step.Icon;
-            return (
-              <div key={step.tag} className="card-clean overflow-hidden">
-                <div
-                  className={`flex h-40 items-center justify-center bg-gradient-to-br ${step.gradient} p-6`}
-                >
-                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
-                    <Icon className={`h-7 w-7 ${step.iconColor}`} aria-hidden="true" />
-                  </div>
-                </div>
-                <div className="space-y-3 p-6">
-                  <p className="font-mono-eyebrow text-[11px] text-[#0476af]">{step.tag}</p>
-                  <h3 className="font-heading text-xl font-bold leading-snug text-[#0f131a]">
-                    {step.title}
-                  </h3>
-                  <p className="text-sm leading-relaxed text-[#5a6272]">{step.desc}</p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
+      <AppLaunchBanner />
     </div>
   );
 }
