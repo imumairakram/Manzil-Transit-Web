@@ -16,8 +16,8 @@ export function Footer() {
       <div className="mx-auto max-w-[1280px] px-4 pt-14 sm:px-6 lg:px-8">
         {/* Upper 4-Column Editorial Grid (CloudLabWeb Footer Style) */}
         <div className="grid gap-10 lg:grid-cols-12">
-          {/* Brand & Mission Column (Right Side on Desktop) */}
-          <div className="space-y-5 lg:order-last lg:col-span-5">
+          {/* Brand & Mission Column */}
+          <div className="space-y-5 lg:col-span-5">
             <Link
               href="/"
               className="inline-flex items-center gap-2.5 font-heading text-xl font-bold text-[#0f131a]"
