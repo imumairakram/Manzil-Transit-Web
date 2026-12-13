@@ -588,22 +588,7 @@ export function KarachiBusMap() {
   }
 
   return (
-    <section className="space-y-5 pt-4">
-      {/* Header Row */}
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-        <div className="space-y-1.5">
-          <p className="font-mono-eyebrow text-[#0476af]">{t('mapEyebrow')}</p>
-          <h2 className="font-heading text-2xl font-bold tracking-tight text-[#0f131a] sm:text-3xl">
-            {t('mapTitle')}
-          </h2>
-          <p className="text-sm text-[#5a6272]">{t('mapSubtitle')}</p>
-        </div>
-
-        <span className="inline-flex w-fit items-center rounded-full border border-[#e0e5eb] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#5a6272]">
-          {t('mapRoutesShowing', { count: visibleRoutes.length })}
-        </span>
-      </div>
-
+    <section className="space-y-4 pt-2">
       {/* Interactive Fleet Filter Pills */}
       <div className="flex flex-wrap items-center gap-2.5">
         <button

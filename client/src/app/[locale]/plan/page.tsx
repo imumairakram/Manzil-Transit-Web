@@ -43,9 +43,12 @@ export default async function PlanPage({
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-8">
-      <div>
-        <h1 className="text-2xl font-bold text-[var(--color-text)] md:text-3xl">{t('title')}</h1>
-        <p className="text-sm text-[var(--color-muted)]">{t('subtitle')}</p>
+      <div className="space-y-1.5">
+        <p className="font-mono-eyebrow text-[#0476af]">{t('eyebrow')}</p>
+        <h1 className="font-heading text-3xl font-bold tracking-tight text-[#0f131a] sm:text-4xl">
+          {t('title')}
+        </h1>
+        <p className="text-sm text-[#5a6272] sm:text-base">{t('subtitle')}</p>
       </div>
 
       <Suspense fallback={<Skeleton className="h-48 w-full" />}>

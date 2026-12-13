@@ -178,8 +178,9 @@
     "showFullRoute": "Show full route (all <numTag></numTag> stops)"
   },
   "planner": {
+    "eyebrow": "KARACHI TRANSIT PLANNER",
     "title": "Plan Your Trip",
-    "subtitle": "Find direct buses between any two stops in Karachi.",
+    "subtitle": "Find direct & multi-bus journeys and explore Karachi's major bus corridors on the interactive map.",
     "fromLabel": "From",
     "fromPlaceholder": "Search starting stop...",
     "toLabel": "To",
