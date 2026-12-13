@@ -305,21 +305,11 @@ export function KarachiBusMap() {
         const isSelected = selectedRouteId === route.id;
         const isDimmed = Boolean(selectedRouteId) && !isSelected;
 
-        const lineSymbol = {
-          path: 'M 0,-1 0,1',
-          strokeOpacity: isDimmed ? 0.2 : 0.92,
-          strokeWeight: isSelected ? 5.5 : 4,
-          scale: 3.5
-        };
-
         const poly = new gm.Polyline({
           path: gPath,
           strokeColor: color,
-          strokeOpacity: isSelected ? 0.95 : 0,
-          strokeWeight: isSelected ? 5.5 : 4,
-          icons: isSelected
-            ? undefined
-            : [{ icon: lineSymbol, offset: '0', repeat: '16px' }],
+          strokeOpacity: isDimmed ? 0.18 : 0.92,
+          strokeWeight: isSelected ? 6 : 4.2,
           zIndex: isSelected ? 500 : 10,
           map
         });
@@ -451,7 +441,6 @@ export function KarachiBusMap() {
         color,
         weight: isSelected ? 6 : 4.2,
         opacity: isDimmed ? 0.16 : 0.9,
-        dashArray: isSelected ? undefined : '10, 7',
         lineCap: 'round',
         lineJoin: 'round'
       });
