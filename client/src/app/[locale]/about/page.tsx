@@ -1,8 +1,28 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { ArrowRight, Bus, MapPin, Navigation, ShieldCheck, Ticket } from 'lucide-react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Bookmark,
+  Bus,
+  CheckCircle2,
+  Compass,
+  Globe,
+  Lock,
+  MapPin,
+  Navigation,
+  Route,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  Ticket
+} from 'lucide-react';
 import { Link } from '@/i18n/routing';
+import { getCategories, getRoutesSummary, getStopsSummary } from '@/lib/api';
+import { siteConfig } from '@/lib/site';
+
+export const revalidate = 60;
 
 export async function generateMetadata({
   params
@@ -29,8 +49,24 @@ export default async function AboutPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations('static');
-  const tHome = await getTranslations('home');
+  const lang = locale === 'ur' ? 'ur' : 'en';
+
+  const [t, tHome, catRes, routeRes, stopRes] = await Promise.all([
+    getTranslations('static'),
+    getTranslations('home'),
+    getCategories(lang),
+    getRoutesSummary(),
+    getStopsSummary(lang)
+  ]);
+
+  const categories = (catRes?.categories ?? []).filter((c) => (c.routeCount || 0) > 0);
+  const routesFromCats =
+    catRes && categories.length > 0
+      ? categories.reduce((sum, c) => sum + (c.routeCount || 0), 0)
+      : null;
+  const totalRoutes = routeRes?.total ?? routesFromCats ?? '77';
+  const totalStops = stopRes?.count ?? '624';
+  const totalFleets = categories.length || '9';
 
   const intentCards = [
     {
@@ -85,26 +121,272 @@ export default async function AboutPage({
     }
   ];
 
+  const flowSteps = [
+    {
+      num: '01',
+      title: t('aboutStep1Title'),
+      desc: t('aboutStep1Desc'),
+      Icon: Search,
+      accentBg: 'bg-sky-50 text-[#0476af]'
+    },
+    {
+      num: '02',
+      title: t('aboutStep2Title'),
+      desc: t('aboutStep2Desc'),
+      Icon: Route,
+      accentBg: 'bg-indigo-50 text-indigo-600'
+    },
+    {
+      num: '03',
+      title: t('aboutStep3Title'),
+      desc: t('aboutStep3Desc'),
+      Icon: Bookmark,
+      accentBg: 'bg-emerald-50 text-emerald-600'
+    }
+  ];
+
   return (
-    <div className="mx-auto max-w-[1280px] space-y-12 px-4 py-10 sm:px-6 lg:px-8">
-      {/* About Overview Card */}
-      <div
-        className="card-clean space-y-4 p-7 sm:p-10"
+    <div className="mx-auto max-w-[1280px] space-y-16 px-4 py-8 sm:px-6 lg:px-8">
+      {/* =====================================================================
+          SECTION 1: DARK ATMOSPHERIC EDITORIAL ABOUT HERO
+         ===================================================================== */}
+      <section
+        className="relative overflow-hidden rounded-[32px] border border-white/10 px-6 py-12 text-white shadow-[0_24px_70px_-20px_rgba(11,14,20,0.45)] sm:px-12 sm:py-16 lg:px-16"
         style={{
-          backgroundImage:
-            'radial-gradient(480px 240px at 100% 0%, rgba(4, 118, 175, 0.08), transparent 70%)'
+          background:
+            'radial-gradient(640px 440px at 92% 14%, rgba(4, 118, 175, 0.52), rgba(4, 118, 175, 0.14) 50%, transparent 74%), radial-gradient(460px 320px at 12% 95%, rgba(217, 119, 6, 0.18), transparent 65%), #0a0d12'
         }}
       >
-        <p className="font-mono-eyebrow text-[#0476af]">{tHome('startHereEyebrow')}</p>
-        <h1 className="font-heading text-3xl font-bold tracking-tight text-[#0f131a] sm:text-4xl">
-          {t('aboutTitle')}
-        </h1>
-        <p className="max-w-3xl text-base leading-relaxed text-[#5a6272]">{t('aboutBody')}</p>
-        <p className="text-xs text-[#5a6272]">{t('aboutDataSource')}</p>
-      </div>
+        {/* Subtle Giant Outlined Watermark */}
+        <div
+          aria-hidden="true"
+          dir="ltr"
+          className="font-heading text-stroke-dark pointer-events-none absolute -end-6 top-6 hidden select-none text-[120px] font-black italic leading-none opacity-45 lg:block"
+        >
+          Manzil
+        </div>
 
-      {/* 5 Pastel-Wash Feature / Intent Cards (Moved from Homepage) */}
-      <section className="space-y-6">
+        <div className="relative z-10 space-y-10">
+          <div className="max-w-3xl space-y-5">
+            <p className="font-mono-eyebrow inline-flex items-center gap-2 text-[#38bdf8]">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{t('aboutEyebrow')}</span>
+            </p>
+
+            <h1 className="font-jakarta text-3xl font-bold leading-[1.1] tracking-tight sm:text-4xl lg:text-5xl">
+              <span className="block text-white">{t('aboutHeroLine1')}</span>
+              <span className="block text-[#7dd3fc]">{t('aboutHeroLine2')}</span>
+            </h1>
+
+            <p className="max-w-2xl text-sm leading-relaxed text-white/75 sm:text-base">
+              {t('aboutBody')}
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Link
+                href="/plan"
+                className="inline-flex min-h-[48px] items-center gap-2.5 rounded-full bg-[#0476af] py-2 pe-2.5 ps-5 text-sm font-semibold text-white shadow-lg shadow-[#0476af]/30 transition-all hover:bg-[#0588c9]"
+              >
+                <span>{tHome('heroCtaPrimary')}</span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#0476af]">
+                  <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+                </span>
+              </Link>
+
+              <Link
+                href="/routes"
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-medium text-white backdrop-blur-sm transition-colors hover:bg-white/20"
+              >
+                <Compass className="h-4 w-4 text-[#7dd3fc]" aria-hidden="true" />
+                <span>{tHome('heroCtaSecondary')}</span>
+              </Link>
+            </div>
+          </div>
+
+          {/* Bottom Live Metrics Strip */}
+          <div className="grid grid-cols-2 gap-3 border-t border-white/10 pt-8 sm:grid-cols-4 sm:gap-4">
+            <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 backdrop-blur-sm">
+              <div className="font-heading text-2xl font-bold text-[#7dd3fc] sm:text-3xl">
+                {totalRoutes}
+              </div>
+              <div className="mt-0.5 text-xs text-white/70">{tHome('statsRoutes')}</div>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 backdrop-blur-sm">
+              <div className="font-heading text-2xl font-bold text-[#7dd3fc] sm:text-3xl">
+                {totalStops}
+              </div>
+              <div className="mt-0.5 text-xs text-white/70">{tHome('statsStops')}</div>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 backdrop-blur-sm">
+              <div className="font-heading text-2xl font-bold text-[#7dd3fc] sm:text-3xl">
+                {totalFleets}
+              </div>
+              <div className="mt-0.5 text-xs text-white/70">{tHome('statsCategories')}</div>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 backdrop-blur-sm">
+              <div className="font-heading text-2xl font-bold text-white sm:text-3xl">100%</div>
+              <div className="mt-0.5 text-xs text-white/70">{t('aboutStatFree')}</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          SECTION 2: ASYMMETRIC MISSION & PRINCIPLES BENTO GRID
+         ===================================================================== */}
+      <section className="space-y-8">
+        <div className="max-w-2xl space-y-2">
+          <p className="font-mono-eyebrow text-[#0476af]">{t('aboutMissionEyebrow')}</p>
+          <h2 className="font-heading text-3xl font-bold tracking-tight text-[#0f131a] sm:text-4xl">
+            {t('aboutMissionTitle')}
+          </h2>
+        </div>
+
+        <div className="grid gap-5 lg:grid-cols-12">
+          {/* Left Wide Editorial Story Card */}
+          <div
+            className="card-clean flex flex-col justify-between space-y-6 p-7 sm:p-9 lg:col-span-7"
+            style={{
+              backgroundImage:
+                'radial-gradient(360px 240px at 100% 0%, rgba(4, 118, 175, 0.11), transparent 72%)'
+            }}
+          >
+            <div className="space-y-4">
+              <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-sky-50 text-[#0476af]">
+                <Globe className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <h3 className="font-heading text-2xl font-bold text-[#0f131a] sm:text-3xl">
+                {t('aboutStoryTitle')}
+              </h3>
+              <p className="text-sm leading-relaxed text-[#5a6272] sm:text-base">
+                {t('aboutStoryBody')}
+              </p>
+            </div>
+
+            {/* 4 Clean Principle Pills */}
+            <div className="grid grid-cols-2 gap-2.5 border-t border-[#e0e5eb]/80 pt-5 sm:gap-3">
+              {[
+                t('aboutBadgeNoLogin'),
+                t('aboutBadgeBilingual'),
+                t('aboutBadgeLocal'),
+                t('aboutBadgeOpen')
+              ].map((badge) => (
+                <div
+                  key={badge}
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#e0e5eb] bg-[#f8fafc] px-3.5 py-2.5 text-xs font-semibold text-[#0f131a]"
+                >
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0476af]" aria-hidden="true" />
+                  <span className="truncate">{badge}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Right Stacked Pillar Cards */}
+          <div className="grid gap-5 lg:col-span-5">
+            {/* Dark Charcoal Privacy Card */}
+            <div
+              className="relative overflow-hidden rounded-[24px] border border-white/10 p-6 text-white shadow-sm sm:p-7"
+              style={{
+                background:
+                  'radial-gradient(320px 220px at 96% 8%, rgba(4, 118, 175, 0.42), transparent 72%), #0b0f17'
+              }}
+            >
+              <div className="space-y-3">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-[#7dd3fc]">
+                  <Lock className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <h3 className="font-heading text-xl font-bold text-white">
+                  {t('aboutPrivacyCardTitle')}
+                </h3>
+                <p className="text-sm leading-relaxed text-white/75">
+                  {t('aboutPrivacyCardBody')}
+                </p>
+              </div>
+            </div>
+
+            {/* Soft Emerald Community Accuracy Card */}
+            <div
+              className="card-clean p-6 sm:p-7"
+              style={{
+                backgroundImage:
+                  'radial-gradient(280px 180px at 100% 0%, rgba(16, 185, 129, 0.14), transparent 72%)'
+              }}
+            >
+              <div className="space-y-3">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                  <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <h3 className="font-heading text-xl font-bold text-[#0f131a]">
+                  {t('aboutCommunityCardTitle')}
+                </h3>
+                <p className="text-sm leading-relaxed text-[#5a6272]">
+                  {t('aboutCommunityCardBody')}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          SECTION 3: 3-STEP CONNECTED HORIZONTAL TIMELINE
+         ===================================================================== */}
+      <section className="space-y-8">
+        <div className="max-w-2xl space-y-2">
+          <p className="font-mono-eyebrow text-[#0476af]">{t('aboutFlowEyebrow')}</p>
+          <h2 className="font-heading text-3xl font-bold tracking-tight text-[#0f131a] sm:text-4xl">
+            {t('aboutFlowTitle')}
+          </h2>
+        </div>
+
+        <div className="relative grid gap-6 md:grid-cols-3">
+          {/* Connecting horizontal dashed line on desktop */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-16 top-10 hidden h-px border-t-2 border-dashed border-[#cbd5e1] md:block"
+          />
+
+          {flowSteps.map((step) => {
+            const Icon = step.Icon;
+            return (
+              <div key={step.num} className="card-clean relative space-y-4 p-6">
+                <div className="flex items-center justify-between">
+                  <span
+                    className={`flex h-12 w-12 items-center justify-center rounded-2xl ${step.accentBg} shadow-xs`}
+                  >
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <span
+                    dir="ltr"
+                    className="font-heading text-stroke-light text-4xl font-black italic leading-none select-none"
+                  >
+                    {step.num}
+                  </span>
+                </div>
+
+                <div className="space-y-2">
+                  <h3 className="font-heading text-xl font-bold text-[#0f131a]">{step.title}</h3>
+                  <p className="text-sm leading-relaxed text-[#5a6272]">{step.desc}</p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* =====================================================================
+          SECTION 4: 5 PASTEL-WASH PLATFORM FEATURE CARDS
+         ===================================================================== */}
+      <section className="space-y-8">
+        <div className="max-w-2xl space-y-2">
+          <p className="font-mono-eyebrow text-[#0476af]">{t('aboutExploreEyebrow')}</p>
+          <h2 className="font-heading text-3xl font-bold tracking-tight text-[#0f131a] sm:text-4xl">
+            {t('aboutExploreTitle')}
+          </h2>
+          <p className="text-sm text-[#5a6272] sm:text-base">{t('aboutExploreSubtitle')}</p>
+        </div>
+
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {intentCards.map((card) => {
             const Icon = card.Icon;
@@ -122,9 +404,7 @@ export default async function AboutPage({
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <div className="space-y-2">
-                    <h2 className="font-heading text-xl font-bold text-[#0f131a]">
-                      {card.title}
-                    </h2>
+                    <h3 className="font-heading text-xl font-bold text-[#0f131a]">{card.title}</h3>
                     <p className="text-sm leading-relaxed text-[#5a6272]">{card.desc}</p>
                   </div>
                 </div>
@@ -134,14 +414,58 @@ export default async function AboutPage({
                     <span>{card.action}</span>
                     <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
                   </span>
-                  <span className="font-mono-eyebrow text-[10px] text-[#5a6272]">
-                    {card.tag}
-                  </span>
+                  <span className="font-mono-eyebrow text-[10px] text-[#5a6272]">{card.tag}</span>
                 </div>
               </Link>
             );
           })}
         </div>
+      </section>
+
+      {/* =====================================================================
+          SECTION 5: OPEN COMMUNITY CONTRIBUTION CTA + DATA ATTRIBUTION
+         ===================================================================== */}
+      <section className="space-y-4">
+        <div
+          className="relative overflow-hidden rounded-[32px] border border-white/10 px-7 py-10 text-white shadow-[0_24px_70px_-20px_rgba(11,14,20,0.45)] sm:px-12 sm:py-14"
+          style={{
+            background:
+              'radial-gradient(620px 440px at 94% 12%, rgba(4, 118, 175, 0.48), rgba(4, 118, 175, 0.14) 48%, transparent 74%), #0a0d12'
+          }}
+        >
+          <div className="relative z-10 flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
+            <div className="max-w-xl space-y-3">
+              <p className="font-mono-eyebrow text-[#38bdf8]">{t('aboutContribEyebrow')}</p>
+              <h2 className="font-heading text-2xl font-bold leading-tight text-white sm:text-3xl lg:text-4xl">
+                {t('aboutContribTitle')}
+              </h2>
+              <p className="text-sm leading-relaxed text-white/75 sm:text-base">
+                {t('aboutContribBody')}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href={siteConfig.reportIssueUrl}
+                className="inline-flex min-h-[48px] items-center gap-2.5 rounded-full bg-[#0476af] py-2 pe-2.5 ps-5 text-sm font-semibold text-white shadow-lg shadow-[#0476af]/30 transition-all hover:bg-[#0588c9]"
+              >
+                <span>{t('aboutContribCta')}</span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#0476af]">
+                  <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
+                </span>
+              </a>
+
+              <Link
+                href="/contact"
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-medium text-white backdrop-blur-sm transition-colors hover:bg-white/20"
+              >
+                <span>{t('aboutContribContact')}</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        <p className="px-2 text-center text-xs text-[#5a6272]">{t('aboutDataSource')}</p>
       </section>
     </div>
   );
