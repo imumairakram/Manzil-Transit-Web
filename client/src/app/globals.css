@@ -68,20 +68,22 @@ html[lang="ur"] body {
 }
 
 /* Typography utilities matching CloudLabWeb */
-.font-heading {
-  font-family: "Cabinet Grotesk", var(--font-jakarta), system-ui, sans-serif;
-  letter-spacing: -0.02em;
-}
+@layer components {
+  .font-heading {
+    font-family: "Cabinet Grotesk", var(--font-jakarta), system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
 
-.font-jakarta {
-  font-family: var(--font-jakarta), system-ui, sans-serif;
-}
+  .font-jakarta {
+    font-family: var(--font-jakarta), system-ui, sans-serif;
+  }
 
-.font-mono-eyebrow {
-  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
-  font-size: 12px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+  .font-mono-eyebrow {
+    font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
 }
 
 html[lang="ur"] .font-heading,

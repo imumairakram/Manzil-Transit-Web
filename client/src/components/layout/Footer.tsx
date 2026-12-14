@@ -135,7 +135,9 @@ export function Footer() {
 
           {/* Transit Column */}
           <div className="space-y-4 lg:col-span-2">
-            <h3 className="font-mono-eyebrow text-[#0f131a]">{t('colTransit')}</h3>
+            <h3 className="font-mono-eyebrow text-[11px] font-semibold tracking-[0.14em] text-[#0f131a]">
+              {t('colTransit')}
+            </h3>
             <ul className="space-y-2.5 text-sm text-[#5a6272]">
               <li>
                 <Link href="/plan" className="transition-colors hover:text-[#0476af]">
@@ -167,7 +169,9 @@ export function Footer() {
 
           {/* Bus Fleets Column */}
           <div className="space-y-4 lg:col-span-2">
-            <h3 className="font-mono-eyebrow text-[#0f131a]">{t('colFleets')}</h3>
+            <h3 className="font-mono-eyebrow text-[11px] font-semibold tracking-[0.14em] text-[#0f131a]">
+              {t('colFleets')}
+            </h3>
             <ul className="space-y-2.5 text-sm text-[#5a6272]">
               <li>
                 <Link href="/routes" className="transition-colors hover:text-[#0476af]">
@@ -197,7 +201,9 @@ export function Footer() {
 
           {/* Company / Info Column */}
           <div className="space-y-4 lg:col-span-3">
-            <h3 className="font-mono-eyebrow text-[#0f131a]">{t('colCompany')}</h3>
+            <h3 className="font-mono-eyebrow text-[11px] font-semibold tracking-[0.14em] text-[#0f131a]">
+              {t('colCompany')}
+            </h3>
             <ul className="space-y-2.5 text-sm text-[#5a6272]">
               <li>
                 <Link href="/about" className="transition-colors hover:text-[#0476af]">
@@ -236,7 +242,7 @@ export function Footer() {
         {/* Bottom Copyright & Serving Bar */}
         <div className="mt-12 flex flex-col gap-3 border-t border-[#e0e5eb] pt-6 text-xs text-[#5a6272] md:flex-row md:items-center md:justify-between">
           <p>{t('copyright', { year })}</p>
-          <p className="font-mono-eyebrow text-[11px] text-[#5a6272]">
+          <p className="font-mono-eyebrow text-[10px] tracking-[0.12em] text-[#5a6272]">
             <span className="font-semibold text-[#0f131a]">{t('serving')} </span>
             {t('corridorsList')}
           </p>

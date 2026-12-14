@@ -55,7 +55,7 @@ export async function getRoutes(params: RouteQueryParams = {}): Promise<RoutesRe
   if (params.sort) qs.set('sort', params.sort);
   if (params.page) qs.set('page', String(params.page));
   qs.set('limit', String(params.limit ?? 24));
-  return apiFetch<RoutesResponse>(`/routes?${qs.toString()}`, 3600);
+  return apiFetch<RoutesResponse>(`/routes?${qs.toString()}`, 60);
 }
 
 export async function getRouteBySlug(slug: string): Promise<RouteItem | null> {
