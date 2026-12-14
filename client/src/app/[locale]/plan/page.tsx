@@ -1,11 +1,11 @@
 import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { Bus, GitBranch, Map, MapPin, Navigation, Search, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Bus, GitBranch, Map, MapPin, Navigation, Search, ShieldCheck } from 'lucide-react';
+import { Link } from '@/i18n/routing';
 import { getCategories, getRoutesSummary, getStopsSummary } from '@/lib/api';
 import { networkStatsFallback } from '@/lib/site';
 import { PlannerClient } from '@/components/plan/PlannerClient';
-import { KarachiBusMap } from '@/components/plan/KarachiBusMap';
 import { Skeleton } from '@/components/ui/Skeleton';
 
 export const revalidate = 60;
@@ -166,32 +166,23 @@ export default async function PlanPage({
       </div>
 
       {/* =====================================================================
-          SECTION 2: INTERACTIVE KARACHI BUS CORRIDORS MAP
-         ===================================================================== */}
-      <section className="space-y-5 pt-2">
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-          <div className="space-y-1.5">
-            <p className="font-mono-eyebrow inline-flex items-center gap-2 text-[#0476af]">
-              <Map className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{t('mapEyebrow')}</span>
-            </p>
-            <h2 className="font-heading text-2xl font-bold tracking-tight text-[#0f131a] sm:text-3xl">
-              {t('mapTitle')}
-            </h2>
-            <p className="max-w-2xl text-sm text-[#5a6272] sm:text-base">{t('mapSubtitle')}</p>
-          </div>
-        </div>
-
-        <KarachiBusMap />
-      </section>
-
-      {/* =====================================================================
-          SECTION 3: SMART TRIP FEATURES BENTO STRIP
+          SECTION 2: SMART TRIP FEATURES BENTO STRIP
          ===================================================================== */}
       <section className="space-y-5 border-t border-[#e0e5eb] pt-10">
-        <h2 className="font-heading text-xl font-bold tracking-tight text-[#0f131a] sm:text-2xl">
-          {t('quickTipsTitle')}
-        </h2>
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <h2 className="font-heading text-xl font-bold tracking-tight text-[#0f131a] sm:text-2xl">
+            {t('quickTipsTitle')}
+          </h2>
+
+          <Link
+            href="/map"
+            className="inline-flex min-h-[42px] w-fit items-center gap-2 rounded-full border border-[#e0e5eb] bg-white px-4 py-2 text-xs font-semibold text-[#0476af] shadow-2xs transition-all hover:border-[#0476af] hover:bg-[#0476af] hover:text-white sm:text-sm"
+          >
+            <Map className="h-4 w-4" aria-hidden="true" />
+            <span>{t('mapTitle')}</span>
+            <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+          </Link>
+        </div>
 
         <div className="grid gap-5 md:grid-cols-3">
           {smartTips.map(({ title, desc, Icon, iconBg, wash }) => (

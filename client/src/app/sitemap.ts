@@ -3,7 +3,7 @@ import { getAllCategoryKeys, getAllRouteSlugs, getStopsSummary } from '@/lib/api
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
-  const staticPaths = ['', '/plan', '/routes', '/areas', '/fares', '/about', '/contact', '/privacy', '/disclaimer'];
+  const staticPaths = ['', '/plan', '/routes', '/map', '/areas', '/fares', '/about', '/contact', '/privacy', '/disclaimer'];
 
   const entries: MetadataRoute.Sitemap = [];
 

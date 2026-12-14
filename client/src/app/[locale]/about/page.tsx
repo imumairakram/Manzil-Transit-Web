@@ -158,7 +158,7 @@ export default async function AboutPage({
             'radial-gradient(640px 440px at 92% 14%, rgba(4, 118, 175, 0.52), rgba(4, 118, 175, 0.14) 50%, transparent 74%), radial-gradient(460px 320px at 12% 95%, rgba(217, 119, 6, 0.18), transparent 65%), #0a0d12'
         }}
       >
-        {/* Subtle Giant Outlined Watermark (Full unclipped "Manzil") */}
+        {/* Subtle Giant Outlined Watermark (Original Top-Right Position) */}
         <div
           aria-hidden="true"
           dir="ltr"
@@ -167,19 +167,20 @@ export default async function AboutPage({
           Manzil
         </div>
 
-        <div className="relative z-10 space-y-10">
-          <div className="max-w-3xl space-y-5">
+        <div className="relative z-10 flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+          {/* Left Copy & CTAs */}
+          <div className="min-w-0 flex-1 space-y-5">
             <p className="font-mono-eyebrow inline-flex items-center gap-2 text-[#38bdf8]">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t('aboutEyebrow')}</span>
             </p>
 
-            <h1 className="font-jakarta text-3xl font-bold leading-[1.1] tracking-tight sm:text-4xl lg:text-5xl">
+            <h1 className="font-jakarta text-3xl font-bold leading-[1.12] tracking-tight sm:text-4xl lg:text-[40px] xl:text-[44px]">
               <span className="block text-white">{t('aboutHeroLine1')}</span>
               <span className="block text-[#7dd3fc]">{t('aboutHeroLine2')}</span>
             </h1>
 
-            <p className="max-w-2xl text-sm leading-relaxed text-white/75 sm:text-base">
+            <p className="max-w-xl text-sm leading-relaxed text-white/75 sm:text-base">
               {t('aboutBody')}
             </p>
 
@@ -204,27 +205,27 @@ export default async function AboutPage({
             </div>
           </div>
 
-          {/* Bottom Live Metrics Strip */}
-          <div className="grid grid-cols-2 gap-3 border-t border-white/10 pt-8 sm:grid-cols-4 sm:gap-4">
-            <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 backdrop-blur-sm">
+          {/* Right 2x2 Metrics Grid (Positioned cleanly below the Manzil watermark) */}
+          <div className="grid w-full shrink-0 grid-cols-2 gap-3 lg:mt-24 lg:w-[320px] xl:w-[340px]">
+            <div className="rounded-2xl border border-white/10 bg-white/5 px-5 py-4 backdrop-blur-sm">
               <div className="font-heading text-2xl font-bold text-[#7dd3fc] sm:text-3xl">
                 {totalRoutes}
               </div>
               <div className="mt-0.5 text-xs text-white/70">{tHome('statsRoutes')}</div>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 backdrop-blur-sm">
+            <div className="rounded-2xl border border-white/10 bg-white/5 px-5 py-4 backdrop-blur-sm">
               <div className="font-heading text-2xl font-bold text-[#7dd3fc] sm:text-3xl">
                 {totalStops}
               </div>
               <div className="mt-0.5 text-xs text-white/70">{tHome('statsStops')}</div>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 backdrop-blur-sm">
+            <div className="rounded-2xl border border-white/10 bg-white/5 px-5 py-4 backdrop-blur-sm">
               <div className="font-heading text-2xl font-bold text-[#7dd3fc] sm:text-3xl">
                 {totalFleets}
               </div>
               <div className="mt-0.5 text-xs text-white/70">{tHome('statsCategories')}</div>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 backdrop-blur-sm">
+            <div className="rounded-2xl border border-white/10 bg-white/5 px-5 py-4 backdrop-blur-sm">
               <div className="font-heading text-2xl font-bold text-white sm:text-3xl">100%</div>
               <div className="mt-0.5 text-xs text-white/70">{t('aboutStatFree')}</div>
             </div>

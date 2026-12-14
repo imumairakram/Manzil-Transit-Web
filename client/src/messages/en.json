@@ -8,6 +8,8 @@
     "home": "Home",
     "plan": "Plan Trip",
     "routes": "Routes",
+    "map": "Transit Map",
+    "mapShort": "Map",
     "areas": "Areas",
     "fares": "Fares",
     "about": "About",
@@ -138,6 +140,7 @@
   "pages": {
     "plan": "Plan Trip",
     "routes": "Bus Routes",
+    "map": "Transit Map",
     "areas": "Areas & Stops",
     "saved": "Saved Routes",
     "fares": "Fares Guide",
@@ -184,7 +187,19 @@
     "stopsCountRich": "<numTag></numTag> stops",
     "boardHereBadge": "Start · Board here",
     "getOffHereBadge": "Destination · Get off here",
-    "showFullRoute": "Show full route (all <numTag></numTag> stops)"
+    "showFullRoute": "Show full route (all <numTag></numTag> stops)",
+    "heroLine1": "Explore Karachi's",
+    "heroLine2": "complete bus network.",
+    "quickFilterPlaceholder": "Filter by route code, origin, or destination...",
+    "viewGrid": "Grid",
+    "viewList": "List",
+    "showingCount": "Showing {shown} of {total} routes",
+    "fareAny": "Any fare",
+    "fareUpTo": "Up to Rs {fare}",
+    "bidirectionalBadge": "2-way",
+    "noQuickMatches": "No routes on this page match \"{query}\". Try clearing the filter or searching above.",
+    "planTripShort": "Plan",
+    "activeFiltersLabel": "Active:"
   },
   "planner": {
     "eyebrow": "KARACHI TRANSIT PLANNER",
@@ -289,6 +304,8 @@
   },
   "areas": {
     "eyebrow": "KARACHI STOPS & AREAS",
+    "heroLine1": "Explore Karachi's",
+    "heroLine2": "bus stops & transit areas.",
     "title": "Karachi Bus Stops & Areas",
     "subtitle": "Browse every mapped stop across Karachi, discover major transit hubs, and see all buses passing through.",
     "filterPlaceholder": "Search any stop or neighborhood (e.g. NIPA, Saddar, Tower)...",
@@ -417,5 +434,11 @@
     "privacyBody": "Manzil does not require accounts and does not set tracking cookies. Your saved routes and trips are stored only in your browser's localStorage. Your language preference (English or Urdu) is stored in a functional cookie.",
     "disclaimerTitle": "Route Disclaimer",
     "disclaimerBody": "Route details and fares are estimates compiled from public information and community contributions and may change without notice. Please confirm the exact route and fare with the conductor or operator."
+  },
+  "mapPage": {
+    "heroLine1": "Explore Karachi's",
+    "heroLine2": "major bus corridors.",
+    "corridorsStat": "Mapped Corridors",
+    "fleetsStat": "Bus Fleets"
   }
 }

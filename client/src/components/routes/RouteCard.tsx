@@ -3,15 +3,16 @@ import { ArrowRight, MapPin, ShieldCheck } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import type { RouteItem } from '@/types/transit';
 
-interface RouteCardProps {
+export interface RouteCardProps {
   route: RouteItem;
   categoryLabel: string;
   estFareLabel: string;
   stopsLabel: string;
   womenOnlyLabel: string;
+  bidirectionalLabel?: string;
 }
 
-const FLEET_CARD_STYLE: Record<
+export const FLEET_CARD_STYLE: Record<
   string,
   {
     codeBg: string;

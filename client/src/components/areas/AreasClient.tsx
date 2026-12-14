@@ -26,40 +26,22 @@ export function AreasClient({ stops }: { stops: StopSummaryItem[] }) {
 
   const [filter, setFilter] = useState('');
   const [sortMode, setSortMode] = useState<'alpha' | 'popular'>('alpha');
-  const [selectedLetter, setSelectedLetter] = useState<string>('ALL');
 
   // Top 8 busiest Karachi transit hubs (by routeCount)
   const topHubs = useMemo(() => {
     return [...stops].sort((a, b) => b.routeCount - a.routeCount).slice(0, 8);
   }, [stops]);
 
-  // Available starting letters from the full stop list
-  const availableLetters = useMemo(() => {
-    const set = new Set<string>();
-    for (const s of stops) {
-      const ch = (s.name[0] || '#').toUpperCase();
-      set.add(/[A-Z]/.test(ch) ? ch : '#');
-    }
-    return Array.from(set).sort((a, b) => a.localeCompare(b));
-  }, [stops]);
-
-  // Filtered list (search + optional letter filter)
+  // Filtered list by search query
   const filteredStops = useMemo(() => {
     const q = filter.trim().toLowerCase();
+    if (!q) return stops;
     return stops.filter((s) => {
-      if (q) {
-        const matchesName = s.name.toLowerCase().includes(q);
-        const matchesDisplay = s.displayName?.toLowerCase().includes(q) ?? false;
-        if (!matchesName && !matchesDisplay) return false;
-      }
-      if (!q && sortMode === 'alpha' && selectedLetter !== 'ALL') {
-        const ch = (s.name[0] || '#').toUpperCase();
-        const key = /[A-Z]/.test(ch) ? ch : '#';
-        if (key !== selectedLetter) return false;
-      }
-      return true;
+      const matchesName = s.name.toLowerCase().includes(q);
+      const matchesDisplay = s.displayName?.toLowerCase().includes(q) ?? false;
+      return matchesName || matchesDisplay;
     });
-  }, [stops, filter, sortMode, selectedLetter]);
+  }, [stops, filter]);
 
   // Grouped A–Z view OR flat Most-Connected view
   const grouped = useMemo(() => {
@@ -92,7 +74,77 @@ export function AreasClient({ stops }: { stops: StopSummaryItem[] }) {
   return (
     <div className="space-y-10">
       {/* =====================================================================
-          SECTION 1: TOP CONNECTED TRANSIT HUBS (Hidden while actively searching)
+          OVERLAPPING FLOATING SEARCH COMMAND DOCK (Matches Routes Page)
+         ===================================================================== */}
+      <div className="rounded-[28px] border border-[#e0e5eb] bg-white p-5 shadow-[0_24px_60px_-24px_rgba(11,14,20,0.22)] sm:p-7">
+        {/* Prominent Search Input + Sort Segmented Switch */}
+        <div className="flex flex-col gap-3 md:flex-row md:items-end">
+          <div className="flex-1">
+            <label htmlFor="areas-filter" className="mb-1.5 flex items-center gap-2">
+              <span
+                className="h-2.5 w-2.5 rounded-full bg-[#0476af] ring-4 ring-sky-100"
+                aria-hidden="true"
+              />
+              <span className="text-xs font-bold uppercase tracking-wider text-[#5a6272]">
+                {t('allStopsTitle')}
+              </span>
+            </label>
+            <div className="relative">
+              <Search
+                className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0476af]"
+                aria-hidden="true"
+              />
+              <input
+                id="areas-filter"
+                type="text"
+                value={filter}
+                onChange={(e) => setFilter(e.target.value)}
+                placeholder={t('filterPlaceholder')}
+                className="min-h-[48px] w-full rounded-[14px] border border-[#e0e5eb] bg-[#f8fafc] pe-10 ps-10 py-2.5 text-sm font-medium text-[#0f131a] placeholder:font-normal placeholder:text-[#94a3b8] transition-all focus:border-[#0476af] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0476af]/10"
+              />
+              {filter && (
+                <button
+                  type="button"
+                  onClick={() => setFilter('')}
+                  aria-label={t('clearSearch')}
+                  className="absolute end-2 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-[#94a3b8] hover:bg-slate-100 hover:text-[#0f131a]"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Sort Segmented Pills */}
+          <div className="inline-flex shrink-0 items-center rounded-full border border-[#e0e5eb] bg-[#f8fafc] p-1">
+            <button
+              type="button"
+              onClick={() => setSortMode('alpha')}
+              className={`min-h-[38px] flex-1 cursor-pointer rounded-full px-4 text-xs font-semibold transition-all md:flex-none ${
+                sortMode === 'alpha'
+                  ? 'bg-[#0476af] text-white shadow-xs'
+                  : 'text-[#5a6272] hover:text-[#0f131a]'
+              }`}
+            >
+              {t('sortAlpha')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setSortMode('popular')}
+              className={`min-h-[38px] flex-1 cursor-pointer rounded-full px-4 text-xs font-semibold transition-all md:flex-none ${
+                sortMode === 'popular'
+                  ? 'bg-[#0476af] text-white shadow-xs'
+                  : 'text-[#5a6272] hover:text-[#0f131a]'
+              }`}
+            >
+              {t('sortPopular')}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* =====================================================================
+          SECTION 1: TOP CONNECTED TRANSIT HUBS (Hidden while searching)
          ===================================================================== */}
       {!isSearching && topHubs.length > 0 && (
         <section className="space-y-5">
@@ -138,7 +190,7 @@ export function AreasClient({ stops }: { stops: StopSummaryItem[] }) {
       )}
 
       {/* =====================================================================
-          SECTION 2: SEARCH, SORT & A–Z QUICK-JUMP TOOLBAR
+          SECTION 2: FULL STOP CARDS DIRECTORY
          ===================================================================== */}
       <section className="space-y-5">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
@@ -154,97 +206,6 @@ export function AreasClient({ stops }: { stops: StopSummaryItem[] }) {
           </span>
         </div>
 
-        {/* Clean Control Card */}
-        <div className="space-y-4 rounded-[24px] border border-[#e0e5eb] bg-white p-4 shadow-xs sm:p-5">
-          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            {/* Search Pill Input */}
-            <div className="relative flex-1 md:max-w-md">
-              <Search
-                className="pointer-events-none absolute start-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0476af]"
-                aria-hidden="true"
-              />
-              <input
-                id="areas-filter"
-                type="text"
-                value={filter}
-                onChange={(e) => setFilter(e.target.value)}
-                placeholder={t('filterPlaceholder')}
-                className="min-h-[44px] w-full rounded-full border border-[#e0e5eb] bg-[#f8fafc] pe-10 ps-11 text-sm text-[#0f131a] placeholder:text-[#5a6272] transition-colors focus:border-[#0476af] focus:bg-white focus:outline-none"
-              />
-              {filter && (
-                <button
-                  type="button"
-                  onClick={() => setFilter('')}
-                  aria-label={t('clearSearch')}
-                  className="absolute end-3 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#5a6272] hover:bg-slate-200/70 hover:text-[#0f131a]"
-                >
-                  <X className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              )}
-            </div>
-
-            {/* Sort Segmented Pills */}
-            <div className="inline-flex rounded-full border border-[#e0e5eb] bg-[#f8fafc] p-1">
-              <button
-                type="button"
-                onClick={() => setSortMode('alpha')}
-                className={`min-h-[36px] cursor-pointer rounded-full px-4 text-xs font-semibold transition-all ${
-                  sortMode === 'alpha'
-                    ? 'bg-[#0476af] text-white shadow-xs'
-                    : 'text-[#5a6272] hover:text-[#0f131a]'
-                }`}
-              >
-                {t('sortAlpha')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setSortMode('popular')}
-                className={`min-h-[36px] cursor-pointer rounded-full px-4 text-xs font-semibold transition-all ${
-                  sortMode === 'popular'
-                    ? 'bg-[#0476af] text-white shadow-xs'
-                    : 'text-[#5a6272] hover:text-[#0f131a]'
-                }`}
-              >
-                {t('sortPopular')}
-              </button>
-            </div>
-          </div>
-
-          {/* Interactive A–Z Quick-Filter Pill Strip (shown in A–Z mode when not searching) */}
-          {sortMode === 'alpha' && !isSearching && availableLetters.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5 border-t border-[#e0e5eb]/80 pt-3.5">
-              <button
-                type="button"
-                onClick={() => setSelectedLetter('ALL')}
-                className={`inline-flex h-8 cursor-pointer items-center justify-center rounded-full px-3 text-xs font-semibold transition-colors ${
-                  selectedLetter === 'ALL'
-                    ? 'bg-[#0f131a] text-white'
-                    : 'bg-[#f8fafc] text-[#5a6272] hover:bg-sky-50 hover:text-[#0476af]'
-                }`}
-              >
-                {t('allLetters')}
-              </button>
-              {availableLetters.map((letter) => (
-                <button
-                  key={letter}
-                  type="button"
-                  onClick={() => setSelectedLetter(letter)}
-                  className={`inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-xs font-semibold transition-colors ${
-                    selectedLetter === letter
-                      ? 'bg-[#0476af] text-white shadow-xs'
-                      : 'bg-[#f8fafc] text-[#5a6272] hover:bg-sky-50 hover:text-[#0476af]'
-                  }`}
-                >
-                  {letter}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* =====================================================================
-            SECTION 3: STOP CARDS DIRECTORY
-           ===================================================================== */}
         {filteredStops.length === 0 ? (
           <div className="card-clean space-y-4 p-10 text-center">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-50 text-[#0476af]">
@@ -254,10 +215,7 @@ export function AreasClient({ stops }: { stops: StopSummaryItem[] }) {
             <div>
               <button
                 type="button"
-                onClick={() => {
-                  setFilter('');
-                  setSelectedLetter('ALL');
-                }}
+                onClick={() => setFilter('')}
                 className="inline-flex min-h-[42px] cursor-pointer items-center justify-center rounded-full bg-[#0476af] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#03608f]"
               >
                 {t('clearSearch')}

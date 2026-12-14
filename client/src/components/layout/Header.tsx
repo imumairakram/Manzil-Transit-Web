@@ -46,6 +46,7 @@ export function Header() {
     { href: '/', label: t('home') },
     { href: '/plan', label: t('plan') },
     { href: '/routes', label: t('routes') },
+    { href: '/map', label: t('map') },
     { href: '/areas', label: t('areas') },
     { href: '/about', label: t('about') },
     { href: '/contact', label: t('contact') }

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Home, Navigation, Bus, Bookmark } from 'lucide-react';
+import { Home, Navigation, Bus, Map, Bookmark } from 'lucide-react';
 import { Link, usePathname } from '@/i18n/routing';
 import { getSavedItems, subscribeSaved } from '@/lib/saved';
 
@@ -25,6 +25,7 @@ export function MobileNav() {
     { href: '/', label: t('home'), icon: Home },
     { href: '/plan', label: t('plan'), icon: Navigation },
     { href: '/routes', label: t('routes'), icon: Bus },
+    { href: '/map', label: t('mapShort'), icon: Map },
     { href: '/saved', label: t('saved'), icon: Bookmark }
   ];
 
@@ -33,7 +34,7 @@ export function MobileNav() {
       aria-label="Mobile"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--color-border)] bg-[var(--color-surface)] md:hidden"
     >
-      <div className="grid grid-cols-4">
+      <div className="grid grid-cols-5">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const active = pathname === tab.href;
