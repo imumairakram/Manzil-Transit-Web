@@ -106,6 +106,45 @@ function minDistToPathDeg(pt: [number, number], path: [number, number][]): numbe
   return minD;
 }
 
+// Balanced zero-overlap badge placement:
+// Prefers 1st stop (START), then last stop (END), then open corridor spots if both ends are crowded.
+function pickBalancedBadgeCoord(
+  latlngs: [number, number][],
+  placed: [number, number][]
+): [number, number] {
+  const n = latlngs.length;
+  const fractions = [0, 1, 0.9, 0.1, 0.78, 0.22, 0.65, 0.35, 0.5];
+  const candidates = fractions.map((f) => {
+    const idx = Math.min(n - 1, Math.max(0, Math.round((n - 1) * f)));
+    return latlngs[idx];
+  });
+
+  const collides = (a: [number, number], b: [number, number]) =>
+    Math.abs(a[0] - b[0]) < 0.017 && Math.abs(a[1] - b[1]) < 0.05;
+
+  for (const cand of candidates) {
+    if (!placed.some((p) => collides(cand, p))) {
+      placed.push(cand);
+      return cand;
+    }
+  }
+
+  // Fallback: pick candidate furthest from any already-placed badge
+  let best = candidates[0];
+  let bestDist = -1;
+  for (const cand of candidates) {
+    const minD = Math.min(
+      ...placed.map((p) => Math.hypot((cand[0] - p[0]) * 2.8, cand[1] - p[1]))
+    );
+    if (minD > bestDist) {
+      bestDist = minD;
+      best = cand;
+    }
+  }
+  placed.push(best);
+  return best;
+}
+
 function loadGoogleMapsScript(apiKey: string): Promise<void> {
   return new Promise((resolve, reject) => {
     const win = window as GoogleMapsWindow;
@@ -290,6 +329,7 @@ export function KarachiBusMap() {
 
       const catCounter: Record<string, number> = {};
       const allBounds = new gm.LatLngBounds();
+      const placedBadgeCoords: [number, number][] = [];
 
       for (const route of visibleRoutes) {
         const idx = catCounter[route.category] || 0;
@@ -322,17 +362,13 @@ export function KarachiBusMap() {
         });
         gOverlaysRef.current.push(poly);
 
-        // Route code pill marker
-        const anchorRatio = route.category === 'pink_bus' ? 0.34 : 0.52;
-        const midIdx = Math.min(
-          gPath.length - 1,
-          Math.max(0, Math.floor(gPath.length * anchorRatio))
-        );
+        // Balanced zero-overlap pill placement: prefers 1st stop, falls back to last stop if crowded
+        const badgePos = pickBalancedBadgeCoord(latlngs, placedBadgeCoords);
         const badgeLabel =
           route.category === 'pink_bus' ? `Pink ${route.code}` : route.code;
 
         const marker = new gm.Marker({
-          position: gPath[midIdx],
+          position: { lat: badgePos[0], lng: badgePos[1] },
           map,
           label: {
             text: badgeLabel,
@@ -423,6 +459,7 @@ export function KarachiBusMap() {
 
     const catCounter: Record<string, number> = {};
     const boundsPoints: [number, number][] = [];
+    const placedBadgeCoords: [number, number][] = [];
 
     for (const route of visibleRoutes) {
       const idx = catCounter[route.category] || 0;
@@ -472,12 +509,9 @@ export function KarachiBusMap() {
       polyline.addTo(group);
       if (isSelected) polyline.bringToFront();
 
-      const anchorRatio = route.category === 'pink_bus' ? 0.34 : 0.52;
-      const midIdx = Math.min(
-        latlngs.length - 1,
-        Math.max(0, Math.floor(latlngs.length * anchorRatio))
-      );
-      const midCoord = latlngs[midIdx];
+      // Balanced zero-overlap placement: prefers 1st stop, moves to last stop if crowded
+      const badgeCoord = pickBalancedBadgeCoord(latlngs, placedBadgeCoords);
+
       const badgeLabel =
         route.category === 'pink_bus' ? `Pink ${route.code}` : route.code;
 
@@ -501,7 +535,7 @@ export function KarachiBusMap() {
         ">${badgeLabel}</div>
       `;
 
-      const badgeMarker = L.marker(midCoord, {
+      const badgeMarker = L.marker(badgeCoord, {
         icon: L.divIcon({
           className: 'bus-route-badge-marker',
           html: iconHtml,
