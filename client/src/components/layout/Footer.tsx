@@ -39,7 +39,7 @@ export function Footer() {
             {/* Circular Outline Social Media Icons (CloudLabWeb Style) */}
             <div className="flex items-center gap-2.5 pt-1">
               <a
-                href={siteConfig.social.x}
+                href={siteConfig.social.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn"

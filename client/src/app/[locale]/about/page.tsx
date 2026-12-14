@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import {
   ArrowRight,
@@ -157,11 +158,11 @@ export default async function AboutPage({
             'radial-gradient(640px 440px at 92% 14%, rgba(4, 118, 175, 0.52), rgba(4, 118, 175, 0.14) 50%, transparent 74%), radial-gradient(460px 320px at 12% 95%, rgba(217, 119, 6, 0.18), transparent 65%), #0a0d12'
         }}
       >
-        {/* Subtle Giant Outlined Watermark */}
+        {/* Subtle Giant Outlined Watermark (Full unclipped "Manzil") */}
         <div
           aria-hidden="true"
           dir="ltr"
-          className="font-heading text-stroke-dark pointer-events-none absolute -end-6 top-6 hidden select-none text-[120px] font-black italic leading-none opacity-45 lg:block"
+          className="font-heading text-stroke-dark pointer-events-none absolute end-10 top-8 hidden select-none pe-4 text-[92px] font-black italic leading-none opacity-45 lg:block xl:text-[110px]"
         >
           Manzil
         </div>
@@ -423,9 +424,9 @@ export default async function AboutPage({
       </section>
 
       {/* =====================================================================
-          SECTION 5: OPEN COMMUNITY CONTRIBUTION CTA + DATA ATTRIBUTION
+          SECTION 5: OPEN COMMUNITY CONTRIBUTION CTA
          ===================================================================== */}
-      <section className="space-y-4">
+      <section>
         <div
           className="relative overflow-hidden rounded-[32px] border border-white/10 px-7 py-10 text-white shadow-[0_24px_70px_-20px_rgba(11,14,20,0.45)] sm:px-12 sm:py-14"
           style={{
@@ -464,8 +465,129 @@ export default async function AboutPage({
             </div>
           </div>
         </div>
+      </section>
 
-        <p className="px-2 text-center text-xs text-[#5a6272]">{t('aboutDataSource')}</p>
+      {/* =====================================================================
+          SECTION 6: FOUNDER SPOTLIGHT (Above Footer)
+         ===================================================================== */}
+      <section className="space-y-6">
+        <div className="max-w-2xl space-y-2">
+          <p className="font-mono-eyebrow text-[#0476af]">{t('aboutFounderEyebrow')}</p>
+          <h2 className="font-heading text-3xl font-bold tracking-tight text-[#0f131a] sm:text-4xl">
+            {t('aboutFounderSectionTitle')}
+          </h2>
+        </div>
+
+        <div
+          className="card-clean overflow-hidden p-6 sm:p-8 lg:p-10"
+          style={{
+            backgroundImage:
+              'radial-gradient(440px 260px at 100% 0%, rgba(4, 118, 175, 0.10), transparent 72%)'
+          }}
+        >
+          <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
+            {/* Left Studio Portrait Card (CloudLabWeb Leadership Style) */}
+            <div className="lg:col-span-4">
+              <div className="group relative aspect-[4/4.4] overflow-hidden rounded-[24px] border border-[#e0e5eb] bg-gradient-to-b from-slate-100 via-slate-50 to-slate-200 shadow-md">
+                <Image
+                  src="/assets/founder-umair.jpg"
+                  alt={t('aboutFounderName')}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 380px"
+                  className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                />
+                {/* Top-left Founder Pill */}
+                <span className="absolute start-4 top-4 z-10 rounded-full border border-white/60 bg-white/85 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-widest text-[#0476af] shadow-xs backdrop-blur-md">
+                  FOUNDER
+                </span>
+
+                {/* CloudLabWeb Signature Dark Bottom Scrim */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#0a0d12]/90 via-[#0a0d12]/45 to-transparent"
+                />
+                <div className="absolute inset-x-0 bottom-0 z-10 space-y-0.5 p-5 text-white">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/80">
+                    {t('aboutFounderLocation')}
+                  </p>
+                  <p className="font-heading text-xl font-bold text-white">
+                    {t('aboutFounderName')}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Founder Details & Story */}
+            <div className="space-y-5 lg:col-span-8">
+              <div className="space-y-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-3.5 py-1 text-xs font-semibold text-[#0476af]">
+                  {t('aboutFounderRole')}
+                </span>
+                <h3 className="font-heading text-2xl font-bold text-[#0f131a] sm:text-3xl">
+                  {t('aboutFounderName')}
+                </h3>
+              </div>
+
+              <blockquote className="border-s-4 border-[#0476af] ps-4 font-heading text-lg font-semibold leading-relaxed text-[#0f131a] sm:text-xl">
+                {t('aboutFounderQuote')}
+              </blockquote>
+
+              <p className="text-sm leading-relaxed text-[#5a6272] sm:text-base">
+                {t('aboutFounderBio')}
+              </p>
+
+              {/* Tags + Social / Contact Links */}
+              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#e0e5eb] pt-5">
+                <div className="flex flex-wrap items-center gap-2">
+                  {[t('aboutFounderTag1'), t('aboutFounderTag2'), t('aboutFounderTag3')].map(
+                    (tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-full border border-[#e0e5eb] bg-[#f8fafc] px-3 py-1 text-xs font-semibold text-[#5a6272]"
+                      >
+                        {tag}
+                      </span>
+                    )
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <a
+                    href="https://linkedin.com/in/imumairakram"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="LinkedIn"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#e0e5eb] bg-white text-[#0f131a] transition-colors hover:border-[#0476af] hover:text-[#0476af]"
+                  >
+                    <svg
+                      className="h-4 w-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+                      <rect width="4" height="12" x="2" y="9" />
+                      <circle cx="4" cy="4" r="2" />
+                    </svg>
+                  </a>
+                  <Link
+                    href="/contact"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#0476af] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#03608f]"
+                  >
+                    <span>{t('aboutContribContact')}</span>
+                    <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p className="px-2 pt-2 text-center text-xs text-[#5a6272]">{t('aboutDataSource')}</p>
       </section>
     </div>
   );
