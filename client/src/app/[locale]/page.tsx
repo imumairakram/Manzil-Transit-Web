@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { getCategories, getRoutesSummary, getStopsSummary } from '@/lib/api';
+import { networkStatsFallback } from '@/lib/site';
 import { HomePlannerTeaser } from '@/components/home/HomePlannerTeaser';
 import { HeroRouteTicker } from '@/components/home/HeroRouteTicker';
 import { AppLaunchBanner } from '@/components/home/AppLaunchBanner';
@@ -123,9 +124,11 @@ export default async function HomePage({
     catRes && categories.length > 0
       ? categories.reduce((sum, c) => sum + (c.routeCount || 0), 0)
       : null;
-  const totalRoutes = routeRes?.total ?? totalRoutesFromCategories ?? '—';
-  const totalStops = stopRes?.count ?? '—';
-  const totalServices = catRes ? categories.length : '—';
+  const totalRoutes =
+    routeRes?.total ?? totalRoutesFromCategories ?? networkStatsFallback.activeRoutes;
+  const totalStops = stopRes?.count ?? networkStatsFallback.mappedStops;
+  const totalServices =
+    catRes && categories.length > 0 ? categories.length : networkStatsFallback.busServices;
 
   const grouped = new Map<CategoryGroup, Category[]>();
   for (const g of GROUP_ORDER) grouped.set(g, []);
@@ -392,7 +395,7 @@ export default async function HomePage({
                 dir="ltr"
                 className="font-heading text-stroke-light text-6xl font-black italic leading-none sm:text-7xl"
               >
-                {totalStops !== '—' ? `${totalStops}+` : '500+'}
+                {`${totalStops}+`}
               </span>
               <span className="font-mono-eyebrow text-[11px] text-[#5a6272]">
                 {t('coverageWatermark')}

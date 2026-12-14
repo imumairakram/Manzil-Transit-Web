@@ -24,7 +24,7 @@ function HighlightMatch({ text, query }: { text: string; query: string }) {
   return (
     <>
       {text.slice(0, idx)}
-      <mark className="rounded bg-teal-100 px-0.5 text-[var(--color-primary)]">
+      <mark className="rounded bg-sky-100 px-0.5 text-[#0476af]">
         {text.slice(idx, idx + q.length)}
       </mark>
       {text.slice(idx + q.length)}
@@ -135,9 +135,11 @@ export function StopCombobox({
 
   return (
     <div ref={containerRef} className="relative flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium text-[var(--color-text)] text-start">
-        {label}
-      </label>
+      {label && (
+        <label htmlFor={id} className="text-sm font-medium text-[var(--color-text)] text-start">
+          {label}
+        </label>
+      )}
       <div className="relative">
         <input
           id={id}
@@ -163,7 +165,7 @@ export function StopCombobox({
             if (value.trim().length >= 2) setOpen(true);
           }}
           onKeyDown={handleKeyDown}
-          className="min-h-[44px] w-full rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] pe-10 ps-3.5 py-2.5 text-[var(--color-text)] placeholder:text-[var(--color-muted)] text-start"
+          className="min-h-[46px] w-full rounded-[14px] border border-[#e0e5eb] bg-[#f8fafc] pe-10 ps-3.5 py-2.5 text-sm font-medium text-[#0f131a] placeholder:font-normal placeholder:text-[#94a3b8] text-start transition-all focus:border-[#0476af] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0476af]/10"
         />
         {value && (
           <button

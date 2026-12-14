@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ArrowRight, MapPin } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { getStopsSummary } from '@/lib/api';
+import { networkStatsFallback } from '@/lib/site';
 import { AreasClient } from '@/components/areas/AreasClient';
 
 export const revalidate = 60;
@@ -45,7 +46,11 @@ export default async function AreasPage({
   ]);
 
   const stops = stopRes?.stops ?? [];
-  const majorHubsCount = stops.filter((s) => s.routeCount >= 5).length;
+  const totalStops = stopRes?.count ?? (stops.length || networkStatsFallback.mappedStops);
+  const majorHubsCount =
+    stops.length > 0
+      ? stops.filter((s) => s.routeCount >= 5).length
+      : networkStatsFallback.majorHubs;
 
   return (
     <div className="mx-auto max-w-[1280px] space-y-10 px-4 py-8 sm:px-6 lg:px-8">
@@ -91,13 +96,13 @@ export default async function AreasPage({
           <div className="grid shrink-0 grid-cols-2 gap-3 sm:gap-4 lg:w-[270px]">
             <div className="rounded-2xl border border-white/15 bg-white/10 px-5 py-4 text-center backdrop-blur-md">
               <div className="font-heading text-3xl font-bold text-[#7dd3fc]">
-                {stops.length || '—'}
+                {totalStops}
               </div>
               <div className="mt-1 text-xs font-medium text-white/70">{t('totalStopsStat')}</div>
             </div>
             <div className="rounded-2xl border border-white/15 bg-white/10 px-5 py-4 text-center backdrop-blur-md">
               <div className="font-heading text-3xl font-bold text-[#7dd3fc]">
-                {majorHubsCount || '—'}
+                {majorHubsCount}
               </div>
               <div className="mt-1 text-xs font-medium text-white/70">{t('majorHubsStat')}</div>
             </div>

@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ArrowLeft, ArrowRight, Bus, Compass } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { getCategories, getRoutes } from '@/lib/api';
+import { networkStatsFallback } from '@/lib/site';
 import { RouteCard } from '@/components/routes/RouteCard';
 import { RouteFilters } from '@/components/routes/RouteFilters';
 import { GlobalSearch } from '@/components/search/GlobalSearch';
@@ -82,8 +83,16 @@ export default async function RoutesPage({
           a.code.localeCompare(b.code, 'en', { numeric: true, sensitivity: 'base' })
         )
       : rawRoutes;
+  const isUnfiltered = !category && maxFare === undefined && !womenOnly;
+  const routesFromCategories = categories.reduce((sum, c) => sum + (c.routeCount || 0), 0);
   const totalRoutes =
-    routesRes?.total ?? categories.reduce((sum, c) => sum + (c.routeCount || 0), 0);
+    routesRes?.total ??
+    (routesFromCategories > 0
+      ? routesFromCategories
+      : isUnfiltered
+        ? networkStatsFallback.activeRoutes
+        : 0);
+  const totalFleets = categories.length || networkStatsFallback.busServices;
   const totalPages = routesRes?.totalPages ?? 1;
 
   function buildPageHref(targetPage: number) {
@@ -150,7 +159,7 @@ export default async function RoutesPage({
             </div>
             <div className="rounded-2xl border border-white/15 bg-white/10 px-5 py-4 text-center backdrop-blur-md">
               <div className="font-heading text-3xl font-bold text-[#7dd3fc]">
-                {categories.length || '—'}
+                {totalFleets}
               </div>
               <div className="mt-1 text-xs font-medium text-white/70">{t('fleetsCount')}</div>
             </div>

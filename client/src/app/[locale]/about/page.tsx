@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { getCategories, getRoutesSummary, getStopsSummary } from '@/lib/api';
-import { siteConfig } from '@/lib/site';
+import { networkStatsFallback, siteConfig } from '@/lib/site';
 
 export const revalidate = 60;
 
@@ -65,9 +65,9 @@ export default async function AboutPage({
     catRes && categories.length > 0
       ? categories.reduce((sum, c) => sum + (c.routeCount || 0), 0)
       : null;
-  const totalRoutes = routeRes?.total ?? routesFromCats ?? '77';
-  const totalStops = stopRes?.count ?? '624';
-  const totalFleets = categories.length || '9';
+  const totalRoutes = routeRes?.total ?? routesFromCats ?? networkStatsFallback.activeRoutes;
+  const totalStops = stopRes?.count ?? networkStatsFallback.mappedStops;
+  const totalFleets = categories.length || networkStatsFallback.busServices;
 
   const intentCards = [
     {

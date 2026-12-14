@@ -3,35 +3,140 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { ArrowLeftRight, ArrowRight, AlertTriangle, Bus, Footprints, MapPin } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowLeftRight,
+  ArrowRight,
+  Bus,
+  Clock,
+  Compass,
+  Footprints,
+  GitBranch,
+  Loader2,
+  MapPin,
+  RotateCcw,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  Ticket
+} from 'lucide-react';
 import { Link, useRouter } from '@/i18n/routing';
 import { StopCombobox } from '@/components/search/StopCombobox';
-import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { SaveButton } from '@/components/saved/SaveButton';
 import { toStopSlug } from '@/utils/routeSlice';
 import type { JourneyOption, PlanResponse, PlanResultEntry } from '@/types/transit';
 
-const CODE_BADGE_STYLE: Record<string, string> = {
-  red_bus: 'bg-red-700 text-white',
-  ev_bus: 'bg-emerald-700 text-white',
-  pink_bus: 'bg-pink-700 text-white',
-  brt: 'bg-sky-700 text-white',
-  double_decker: 'bg-violet-700 text-white',
-  mini_bus: 'bg-amber-700 text-white',
-  coach: 'bg-indigo-700 text-white',
-  named_route: 'bg-slate-700 text-white',
-  other: 'bg-slate-700 text-white'
+const FLEET_VISUAL: Record<
+  string,
+  { codeBg: string; lineHex: string; wash: string; borderHover: string }
+> = {
+  red_bus: {
+    codeBg: 'bg-red-600 text-white',
+    lineHex: '#dc2626',
+    wash: 'radial-gradient(260px 180px at 100% 0%, rgba(220, 38, 38, 0.11), transparent 72%)',
+    borderHover: 'hover:border-red-300/80'
+  },
+  ev_bus: {
+    codeBg: 'bg-emerald-600 text-white',
+    lineHex: '#059669',
+    wash: 'radial-gradient(260px 180px at 100% 0%, rgba(5, 150, 105, 0.11), transparent 72%)',
+    borderHover: 'hover:border-emerald-300/80'
+  },
+  pink_bus: {
+    codeBg: 'bg-pink-600 text-white',
+    lineHex: '#db2777',
+    wash: 'radial-gradient(260px 180px at 100% 0%, rgba(219, 39, 119, 0.12), transparent 72%)',
+    borderHover: 'hover:border-pink-300/80'
+  },
+  brt: {
+    codeBg: 'bg-[#0476af] text-white',
+    lineHex: '#0476af',
+    wash: 'radial-gradient(260px 180px at 100% 0%, rgba(4, 118, 175, 0.13), transparent 72%)',
+    borderHover: 'hover:border-sky-300/80'
+  },
+  double_decker: {
+    codeBg: 'bg-violet-600 text-white',
+    lineHex: '#7c3aed',
+    wash: 'radial-gradient(260px 180px at 100% 0%, rgba(124, 58, 237, 0.11), transparent 72%)',
+    borderHover: 'hover:border-violet-300/80'
+  },
+  mini_bus: {
+    codeBg: 'bg-amber-600 text-white',
+    lineHex: '#d97706',
+    wash: 'radial-gradient(260px 180px at 100% 0%, rgba(217, 119, 6, 0.11), transparent 72%)',
+    borderHover: 'hover:border-amber-300/80'
+  },
+  coach: {
+    codeBg: 'bg-indigo-600 text-white',
+    lineHex: '#4f46e5',
+    wash: 'radial-gradient(260px 180px at 100% 0%, rgba(79, 70, 229, 0.11), transparent 72%)',
+    borderHover: 'hover:border-indigo-300/80'
+  },
+  named_route: {
+    codeBg: 'bg-slate-800 text-white',
+    lineHex: '#334155',
+    wash: 'radial-gradient(260px 180px at 100% 0%, rgba(4, 118, 175, 0.10), transparent 72%)',
+    borderHover: 'hover:border-slate-300'
+  },
+  other: {
+    codeBg: 'bg-slate-700 text-white',
+    lineHex: '#475569',
+    wash: 'radial-gradient(260px 180px at 100% 0%, rgba(4, 118, 175, 0.10), transparent 72%)',
+    borderHover: 'hover:border-slate-300'
+  }
 };
 
+const POPULAR_COMMUTES = [
+  { fromSlug: 'nipa-chorangi', fromName: 'NIPA Chorangi', toSlug: 'tower', toName: 'Tower' },
+  { fromSlug: 'airport', fromName: 'Airport', toSlug: 'nursery', toName: 'Nursery' },
+  { fromSlug: 'veta-chorangi', fromName: 'Veta Chorangi', toSlug: 'quaidabad', toName: 'Quaidabad' },
+  { fromSlug: 'chamra-chorangi', fromName: 'Chamra Chorangi', toSlug: 'nagan-chorangi', toName: 'Nagan Chorangi' },
+  { fromSlug: 'bolton-market', fromName: 'Bolton Market', toSlug: 'numaish', toName: 'Numaish' },
+  { fromSlug: 'malir-halt', fromName: 'Malir Halt', toSlug: 'zainab-market', toName: 'Zainab Market' }
+];
+
+const RECENT_STORAGE_KEY = 'manzil_recent_trips_v1';
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000/api/v1';
 
 interface CandidateStop {
   _id: string;
   slug: string;
   name: string;
+}
+
+interface RecentTrip {
+  fromSlug: string;
+  fromName: string;
+  toSlug: string;
+  toName: string;
+}
+
+function readRecentTrips(): RecentTrip[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(RECENT_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.slice(0, 4) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveRecentTrip(trip: RecentTrip): RecentTrip[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const prev = readRecentTrips().filter(
+      (r) => !(r.fromSlug === trip.fromSlug && r.toSlug === trip.toSlug)
+    );
+    const next = [trip, ...prev].slice(0, 4);
+    window.localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(next));
+    return next;
+  } catch {
+    return [];
+  }
 }
 
 export function PlannerClient() {
@@ -51,53 +156,97 @@ export function PlannerClient() {
   const [toSlug, setToSlug] = useState(urlTo);
   const [womenOnly, setWomenOnly] = useState(urlWomenOnly);
   const [sort, setSort] = useState<'stops' | 'fare'>(urlSort);
+  const [swapSpin, setSwapSpin] = useState(false);
 
+  const [recentTrips, setRecentTrips] = useState<RecentTrip[]>([]);
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<PlanResponse | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [candidates, setCandidates] = useState<{ field: string; list: CandidateStop[] } | null>(null);
 
-  const runPlan = useCallback(async (f: string, toVal: string, w: boolean, s: 'stops' | 'fare') => {
-    if (!f.trim() || !toVal.trim()) return;
-    if (f.trim().toLowerCase() === toVal.trim().toLowerCase()) {
-      setErrorMsg(t('sameStopError'));
-      setData(null);
-      return;
-    }
+  useEffect(() => {
+    setRecentTrips(readRecentTrips());
+  }, []);
 
-    setLoading(true);
-    setErrorMsg(null);
-    setCandidates(null);
-
-    try {
-      const qs = new URLSearchParams({ from: f.trim(), to: toVal.trim(), sort: s });
-      if (w) qs.set('womenOnly', 'true');
-
-      const res = await fetch(`${API_BASE}/plan?${qs.toString()}`);
-      const json = await res.json();
-
-      if (!res.ok) {
-        if (res.status === 400 && json.error?.details?.candidates) {
-          setCandidates({
-            field: json.error.details.field || 'from',
-            list: json.error.details.candidates
-          });
-          setData(null);
-          return;
-        }
-        throw new Error(json.error?.message || t('errorTitle'));
+  const runPlan = useCallback(
+    async (f: string, toVal: string, w: boolean, s: 'stops' | 'fare') => {
+      if (!f.trim() || !toVal.trim()) return;
+      if (f.trim().toLowerCase() === toVal.trim().toLowerCase()) {
+        setErrorMsg(t('sameStopError'));
+        setData(null);
+        return;
       }
 
-      setData(json as PlanResponse);
-    } catch (err) {
-      setErrorMsg((err as Error).message || t('errorTitle'));
-      setData(null);
-    } finally {
-      setLoading(false);
-    }
-  }, [t]);
+      setLoading(true);
+      setErrorMsg(null);
+      setCandidates(null);
+
+      try {
+        const qs = new URLSearchParams({ from: f.trim(), to: toVal.trim(), sort: s });
+        if (w) qs.set('womenOnly', 'true');
+
+        const res = await fetch(`${API_BASE}/plan?${qs.toString()}`);
+        const json = await res.json();
+
+        if (!res.ok) {
+          if (res.status === 400 && json.error?.details?.candidates) {
+            setCandidates({
+              field: json.error.details.field || 'from',
+              list: json.error.details.candidates
+            });
+            setData(null);
+            return;
+          }
+          throw new Error(json.error?.message || t('errorTitle'));
+        }
+
+        const planRes = json as PlanResponse;
+        setData(planRes);
+        if (planRes.from?.name) {
+          setFromInput(planRes.from.name);
+          setFromSlug(planRes.from.slug);
+        }
+        if (planRes.to?.name) {
+          setToInput(planRes.to.name);
+          setToSlug(planRes.to.slug);
+        }
+        if (planRes.from?.slug && planRes.to?.slug) {
+          setRecentTrips(
+            saveRecentTrip({
+              fromSlug: planRes.from.slug,
+              fromName: planRes.from.name,
+              toSlug: planRes.to.slug,
+              toName: planRes.to.name
+            })
+          );
+        }
+      } catch (err) {
+        setErrorMsg((err as Error).message || t('errorTitle'));
+        setData(null);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [t]
+  );
 
   useEffect(() => {
+    setWomenOnly(urlWomenOnly);
+    setSort(urlSort);
+    if (!urlFrom && !urlTo) {
+      setData(null);
+      setErrorMsg(null);
+      setCandidates(null);
+      return;
+    }
+    if (urlFrom) {
+      setFromSlug(urlFrom);
+      setFromInput((prev) => prev || urlFrom);
+    }
+    if (urlTo) {
+      setToSlug(urlTo);
+      setToInput((prev) => prev || urlTo);
+    }
     if (!urlFrom || !urlTo) return;
     const timer = setTimeout(() => {
       runPlan(urlFrom, urlTo, urlWomenOnly, urlSort);
@@ -121,7 +270,18 @@ export function PlannerClient() {
     pushUrl(f, toVal, womenOnly, sort);
   }
 
+  function handleQuickTrip(trip: RecentTrip) {
+    setFromInput(trip.fromName);
+    setToInput(trip.toName);
+    setFromSlug(trip.fromSlug);
+    setToSlug(trip.toSlug);
+    pushUrl(trip.fromSlug, trip.toSlug, womenOnly, sort);
+  }
+
   function handleSwap() {
+    setSwapSpin(true);
+    setTimeout(() => setSwapSpin(false), 320);
+
     const nextFromIn = toInput;
     const nextToIn = fromInput;
     const nextFromSlug = toSlug;
@@ -135,54 +295,131 @@ export function PlannerClient() {
     }
   }
 
-  function renderResultCard(entry: PlanResultEntry, idx: number, planData: PlanResponse, isViaRelated = false) {
+  function handleClearRecent() {
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.removeItem(RECENT_STORAGE_KEY);
+      } catch {
+        // ignore storage errors
+      }
+    }
+    setRecentTrips([]);
+  }
+
+  function renderResultCard(
+    entry: PlanResultEntry,
+    idx: number,
+    planData: PlanResponse,
+    isViaRelated = false
+  ) {
+    const visual = FLEET_VISUAL[entry.route.category] || FLEET_VISUAL.other;
     const fareText =
       entry.fare.min === entry.fare.max ? `${entry.fare.min}` : `${entry.fare.min}–${entry.fare.max}`;
-    const boardSlug = entry.boardAtSlug || (isViaRelated ? toStopSlug(entry.boardAt) : planData.from.slug);
-    const alightSlug = entry.alightAtSlug || (isViaRelated ? toStopSlug(entry.alightAt) : planData.to.slug);
+    const boardSlug =
+      entry.boardAtSlug || (isViaRelated ? toStopSlug(entry.boardAt) : planData.from.slug);
+    const alightSlug =
+      entry.alightAtSlug || (isViaRelated ? toStopSlug(entry.alightAt) : planData.to.slug);
     const viewRouteHref = `/routes/${entry.route.slug}?from=${encodeURIComponent(boardSlug)}&to=${encodeURIComponent(alightSlug)}`;
 
     return (
-      <Card key={`${entry.route._id}-${idx}`} className="flex flex-col justify-between gap-4">
-        <div className="space-y-3">
+      <div
+        key={`${entry.route._id}-${idx}`}
+        className={`group relative flex flex-col justify-between overflow-hidden rounded-[24px] border border-[#e0e5eb] bg-white p-5 shadow-[0_6px_24px_-12px_rgba(15,19,26,0.12)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-18px_rgba(4,118,175,0.22)] sm:p-6 ${visual.borderHover}`}
+        style={{ backgroundImage: visual.wash }}
+      >
+        <div className="space-y-4">
+          {/* Top Row: Route Code + Fleet Badge + Recommended/Via Pill */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex min-h-[28px] items-center rounded-[8px] bg-[var(--color-primary)] px-2.5 py-1 text-xs font-bold text-white">
+              <span
+                className={`inline-flex min-h-[30px] items-center rounded-xl px-3 py-1 text-xs font-extrabold tracking-wide shadow-xs ${visual.codeBg}`}
+              >
                 <bdi dir="ltr">{entry.route.code}</bdi>
               </span>
               <Badge categoryKey={entry.route.category} label={entry.route.categoryName} />
+              {entry.route.womenOnly && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-pink-200 bg-pink-50 px-2.5 py-0.5 text-[11px] font-semibold text-pink-700">
+                  <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+                  <span>{tRoutes('womenOnlyBadge')}</span>
+                </span>
+              )}
             </div>
-            {entry.viaLabel && (
-              <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
+
+            {entry.viaLabel ? (
+              <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
                 {entry.viaLabel}
+              </span>
+            ) : idx === 0 && !isViaRelated ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#0476af]/10 px-2.5 py-1 text-[11px] font-semibold text-[#0476af]">
+                <Sparkles className="h-3 w-3" aria-hidden="true" />
+                <span>{t('bestOptionBadge')}</span>
+              </span>
+            ) : (
+              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-[#5a6272]">
+                {t('directBadge')}
               </span>
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-[var(--color-text)]">
-            <span>{entry.boardAt}</span>
-            <ArrowRight className="h-4 w-4 shrink-0 text-[var(--color-muted)] rtl:rotate-180" aria-hidden="true" />
-            <span>{entry.alightAt}</span>
+          {/* Visual Mini Stop-Track (Origin -> Stops Pill -> Destination) */}
+          <div className="rounded-2xl border border-[#e8edf3] bg-[#f8fafc]/90 p-3.5">
+            <div className="flex items-start gap-3">
+              <div className="flex flex-col items-center pt-1">
+                <span
+                  className="h-2.5 w-2.5 rounded-full ring-4 ring-white"
+                  style={{ backgroundColor: visual.lineHex }}
+                  aria-hidden="true"
+                />
+                <span
+                  className="my-1 h-7 w-0.5 rounded-full opacity-45"
+                  style={{ backgroundColor: visual.lineHex }}
+                  aria-hidden="true"
+                />
+                <span
+                  className="h-2.5 w-2.5 rounded-full border-2 bg-white"
+                  style={{ borderColor: visual.lineHex }}
+                  aria-hidden="true"
+                />
+              </div>
+
+              <div className="min-w-0 flex-1 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="truncate text-sm font-bold text-[#0f131a]">{entry.boardAt}</p>
+                  <span className="shrink-0 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#5a6272] shadow-2xs ring-1 ring-[#e0e5eb]">
+                    {t('stopsShort', { count: entry.stopsBetween })}
+                  </span>
+                </div>
+                <p className="truncate text-sm font-semibold text-[#334155]">{entry.alightAt}</p>
+              </div>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--color-muted)]">
-            <span className="rounded-full bg-slate-100 px-2.5 py-1 font-semibold text-[var(--color-text)]">
-              {tRoutes('estFare', { fare: fareText })}
+          {/* Metadata Pills */}
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e0e5eb] bg-white px-3 py-1 font-semibold text-[#0f131a]">
+              <Ticket className="h-3.5 w-3.5 text-[#0476af]" aria-hidden="true" />
+              <span>{tRoutes('estFare', { fare: fareText })}</span>
             </span>
-            <span className="inline-flex items-center gap-1">
-              <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100/90 px-3 py-1 font-medium text-[#5a6272]">
+              <MapPin className="h-3.5 w-3.5 text-[#0476af]" aria-hidden="true" />
               <span>{t('stopsBetween', { count: entry.stopsBetween })}</span>
             </span>
-            <span>{entry.direction === 'forward' ? t('forward') : t('reverse')}</span>
+            <span className="rounded-full bg-slate-100/90 px-3 py-1 font-medium text-[#5a6272]">
+              {entry.direction === 'forward' ? t('forward') : t('reverse')}
+            </span>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Link href={viewRouteHref}>
-            <Button variant="secondary" type="button">
-              {t('viewRoute')}
-            </Button>
+        {/* Footer Actions */}
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#e0e5eb]/80 pt-4">
+          <Link
+            href={viewRouteHref}
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[#0476af] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-all hover:bg-[#03608f] sm:text-sm"
+          >
+            <span>{t('viewRoute')}</span>
+            <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
           </Link>
+
           <SaveButton
             item={{
               id: `trip:${entry.boardAt}:${entry.alightAt}:${entry.route.slug}`,
@@ -194,7 +431,7 @@ export function PlannerClient() {
             }}
           />
         </div>
-      </Card>
+      </div>
     );
   }
 
@@ -218,128 +455,186 @@ export function PlannerClient() {
     let transferIdx = 0;
 
     return (
-      <Card key={`journey-${idx}-${routeSlugsKey}`} className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border)] pb-3">
-          <p className="text-sm font-bold text-[var(--color-text)]">
-            {t('journeySummary', {
-              buses: journey.buses,
-              transfers: journey.transfers,
-              stops: journey.totalStops,
-              fare: fareText
-            })}
-          </p>
-        </div>
-
-        <ol className="space-y-4">
-          {journey.legs.map((leg, legIdx) => {
-            if (leg.type === 'walk') {
+      <div
+        key={`journey-${idx}-${routeSlugsKey}`}
+        className="overflow-hidden rounded-[24px] border border-[#e0e5eb] bg-white shadow-[0_6px_24px_-12px_rgba(15,19,26,0.12)]"
+      >
+        {/* Top Multi-Bus Summary Strip */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e0e5eb] bg-[#f8fafc] px-5 py-4 sm:px-6">
+          <div className="flex flex-wrap items-center gap-2">
+            {busLegs.map((leg, bIdx) => {
+              const v = FLEET_VISUAL[leg.route.category] || FLEET_VISUAL.other;
               return (
-                <li key={`walk-${legIdx}`} className="flex items-start gap-3 ps-2">
-                  <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-900">
-                    <Footprints className="h-4 w-4" aria-hidden="true" />
+                <React.Fragment key={`${leg.route.slug}-${bIdx}`}>
+                  {bIdx > 0 && (
+                    <ArrowRight
+                      className="h-3.5 w-3.5 text-[#94a3b8] rtl:rotate-180"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span
+                    className={`inline-flex items-center rounded-lg px-2.5 py-1 text-xs font-extrabold ${v.codeBg}`}
+                  >
+                    <bdi dir="ltr">{leg.route.code}</bdi>
                   </span>
-                  <div className="space-y-1 text-sm">
-                    <p className="font-semibold text-[var(--color-text)]">
-                      {t('walkLeg', { from: leg.from.name, to: leg.to.name })}
-                    </p>
-                    <p className="text-xs text-[var(--color-muted)]">{t('walkNearbyNote')}</p>
-                  </div>
-                </li>
+                </React.Fragment>
               );
-            }
+            })}
+            <span className="ms-1 inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700">
+              <GitBranch className="h-3 w-3" aria-hidden="true" />
+              <span>
+                {journey.transfers === 1
+                  ? t('transfersShort', { count: journey.transfers })
+                  : t('transfersShortPlural', { count: journey.transfers })}
+              </span>
+            </span>
+          </div>
 
-            const codeBadgeClass = CODE_BADGE_STYLE[leg.route.category] || CODE_BADGE_STYLE.other;
-            const isWomenOnly = Boolean(leg.womenOnly || leg.route.womenOnly);
-            const nextLeg = journey.legs[legIdx + 1];
-            const showTransferHere = Boolean(nextLeg);
-            const tp = showTransferHere ? journey.transferPoints[transferIdx++] : undefined;
-
-            return (
-              <React.Fragment key={`bus-${legIdx}-${leg.route.slug}`}>
-                <li className="flex items-start gap-3 ps-2">
-                  <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-50 text-[var(--color-primary)]">
-                    <Bus className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <div className="flex-1 space-y-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={`inline-flex min-h-[28px] items-center rounded-[8px] px-2.5 py-1 text-xs font-bold ${codeBadgeClass}`}
-                      >
-                        <bdi dir="ltr">{leg.route.code}</bdi>
-                      </span>
-                      <Badge
-                        categoryKey={leg.route.category}
-                        label={leg.route.categoryName || leg.route.category}
-                      />
-                      {isWomenOnly && (
-                        <span className="rounded-full border border-pink-200 bg-pink-50 px-2.5 py-0.5 text-xs font-semibold text-pink-900">
-                          {tRoutes('womenOnlyBadge')}
-                        </span>
-                      )}
-                    </div>
-
-                    <p className="text-sm font-medium text-[var(--color-text)]">
-                      {t.rich('takeBusLeg', {
-                        codeTag: () => (
-                          <bdi dir="ltr" className="font-bold">
-                            {leg.route.code}
-                          </bdi>
-                        ),
-                        from: leg.boardAt.name,
-                        to: leg.alightAt.name,
-                        stops: leg.stopsBetween
-                      })}
-                    </p>
-                  </div>
-                </li>
-
-                {showTransferHere && nextLeg?.type === 'bus' && (
-                  <li className="ms-5 border-s-2 border-dashed border-[var(--color-border)] ps-5 py-1">
-                    <p className="text-xs font-semibold text-[var(--color-text)]">
-                      {t('changeAtStop', { stop: leg.alightAt.name })}
-                    </p>
-                    {tp?.verifyLocation && (
-                      <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-amber-800">
-                        <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        <span>{t('verifyLocationNote')}</span>
-                      </p>
-                    )}
-                  </li>
-                )}
-              </React.Fragment>
-            );
-          })}
-        </ol>
-
-        <div className="flex flex-wrap items-center gap-2 border-t border-[var(--color-border)] pt-3">
-          <Link href={journeyDetailHref}>
-            <Button variant="secondary" type="button">
-              {t('viewRoute')}
-            </Button>
-          </Link>
-          <SaveButton
-            item={{
-              id: `trip:${planData.from.slug}:${planData.to.slug}:${routeSlugsKey}`,
-              type: 'trip',
-              from: planData.from.slug,
-              to: planData.to.slug,
-              label: `${planData.from.name} → ${planData.to.name} (${routeCodes})`
-            }}
-          />
+          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+            <span className="rounded-full border border-[#e0e5eb] bg-white px-3 py-1 text-[#0f131a]">
+              {tRoutes('estFare', { fare: fareText })}
+            </span>
+            <span className="rounded-full bg-slate-200/70 px-3 py-1 text-[#334155]">
+              {t('stopsShort', { count: journey.totalStops })}
+            </span>
+          </div>
         </div>
-      </Card>
+
+        {/* Vertical Thread Timeline */}
+        <div className="p-5 sm:p-6">
+          <ol className="space-y-4">
+            {journey.legs.map((leg, legIdx) => {
+              if (leg.type === 'walk') {
+                return (
+                  <li key={`walk-${legIdx}`} className="flex items-start gap-3.5">
+                    <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-amber-200 bg-amber-50 text-amber-700">
+                      <Footprints className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <div className="flex-1 rounded-2xl border border-dashed border-amber-200 bg-amber-50/50 px-4 py-3 text-sm">
+                      <p className="font-semibold text-[#0f131a]">
+                        {t('walkLeg', { from: leg.from.name, to: leg.to.name })}
+                      </p>
+                      <p className="mt-0.5 text-xs text-amber-800/80">{t('walkNearbyNote')}</p>
+                    </div>
+                  </li>
+                );
+              }
+
+              const visual = FLEET_VISUAL[leg.route.category] || FLEET_VISUAL.other;
+              const isWomenOnly = Boolean(leg.womenOnly || leg.route.womenOnly);
+              const nextLeg = journey.legs[legIdx + 1];
+              const showTransferHere = Boolean(nextLeg);
+              const tp = showTransferHere ? journey.transferPoints[transferIdx++] : undefined;
+
+              return (
+                <React.Fragment key={`bus-${legIdx}-${leg.route.slug}`}>
+                  <li className="flex items-start gap-3.5">
+                    <span
+                      className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white shadow-xs"
+                      style={{ backgroundColor: visual.lineHex }}
+                    >
+                      <Bus className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <div className="flex-1 space-y-2 rounded-2xl border border-[#e8edf3] bg-[#f8fafc]/70 p-4">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={`inline-flex min-h-[26px] items-center rounded-lg px-2.5 py-0.5 text-xs font-extrabold ${visual.codeBg}`}
+                        >
+                          <bdi dir="ltr">{leg.route.code}</bdi>
+                        </span>
+                        <Badge
+                          categoryKey={leg.route.category}
+                          label={leg.route.categoryName || leg.route.category}
+                        />
+                        {isWomenOnly && (
+                          <span className="inline-flex items-center gap-1 rounded-full border border-pink-200 bg-pink-50 px-2.5 py-0.5 text-[11px] font-semibold text-pink-800">
+                            <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+                            <span>{tRoutes('womenOnlyBadge')}</span>
+                          </span>
+                        )}
+                      </div>
+
+                      <p className="text-sm font-medium leading-relaxed text-[#0f131a]">
+                        {t.rich('takeBusLeg', {
+                          codeTag: () => (
+                            <bdi dir="ltr" className="font-bold text-[#0476af]">
+                              {leg.route.code}
+                            </bdi>
+                          ),
+                          from: leg.boardAt.name,
+                          to: leg.alightAt.name,
+                          stops: leg.stopsBetween
+                        })}
+                      </p>
+                    </div>
+                  </li>
+
+                  {showTransferHere && nextLeg?.type === 'bus' && (
+                    <li className="ms-4 border-s-2 border-dashed border-[#0476af]/40 ps-6 py-1">
+                      <div className="rounded-xl border border-sky-200/80 bg-sky-50/70 px-3.5 py-2.5">
+                        <p className="text-xs font-semibold text-[#0f131a]">
+                          {t('changeAtStop', { stop: leg.alightAt.name })}
+                        </p>
+                        {tp?.verifyLocation && (
+                          <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-amber-800">
+                            <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            <span>{t('verifyLocationNote')}</span>
+                          </p>
+                        )}
+                      </div>
+                    </li>
+                  )}
+                </React.Fragment>
+              );
+            })}
+          </ol>
+
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#e0e5eb]/80 pt-4">
+            <Link
+              href={journeyDetailHref}
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[#0476af] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-all hover:bg-[#03608f] sm:text-sm"
+            >
+              <span>{t('journeyDetailTitle')}</span>
+              <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+            </Link>
+
+            <SaveButton
+              item={{
+                id: `trip:${planData.from.slug}:${planData.to.slug}:${routeSlugsKey}`,
+                type: 'trip',
+                from: planData.from.slug,
+                to: planData.to.slug,
+                label: `${planData.from.name} → ${planData.to.name} (${routeCodes})`
+              }}
+            />
+          </div>
+        </div>
+      </div>
     );
   }
 
   return (
     <div className="space-y-8">
-      <Card>
-        <form onSubmit={handleSubmit} className="space-y-4">
+      {/* =====================================================================
+          FLOATING TRIP COMMAND DOCK (Citymapper / Transit App Inspired)
+         ===================================================================== */}
+      <div className="rounded-[28px] border border-[#e0e5eb] bg-white p-5 shadow-[0_24px_60px_-24px_rgba(11,14,20,0.22)] sm:p-7">
+        <form onSubmit={handleSubmit} className="space-y-5">
+          {/* Origin -> Animated Swap -> Destination Row */}
           <div className="grid gap-3 md:grid-cols-11 md:items-end">
-            <div className="md:col-span-5">
+            <div className="relative md:col-span-5">
+              <label htmlFor="plan-from" className="mb-1.5 flex items-center gap-2">
+                <span
+                  className="h-2.5 w-2.5 rounded-full bg-[#0476af] ring-4 ring-sky-100"
+                  aria-hidden="true"
+                />
+                <span className="text-xs font-bold uppercase tracking-wider text-[#5a6272]">
+                  {t('fromLabel')}
+                </span>
+              </label>
               <StopCombobox
                 id="plan-from"
-                label={t('fromLabel')}
+                label=""
                 placeholder={t('fromPlaceholder')}
                 value={fromInput}
                 onChange={(val) => {
@@ -355,16 +650,30 @@ export function PlannerClient() {
                 type="button"
                 aria-label={t('swapLabel')}
                 onClick={handleSwap}
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-primary)] hover:bg-teal-50"
+                className="group inline-flex h-[46px] w-[46px] items-center justify-center rounded-full border border-[#e0e5eb] bg-[#f8fafc] text-[#0476af] shadow-2xs transition-all hover:border-[#0476af]/50 hover:bg-[#0476af] hover:text-white hover:shadow-md hover:shadow-[#0476af]/25"
               >
-                <ArrowLeftRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                <ArrowLeftRight
+                  className={`h-4 w-4 transition-transform duration-300 rtl:rotate-180 ${
+                    swapSpin ? 'rotate-180' : ''
+                  }`}
+                  aria-hidden="true"
+                />
               </button>
             </div>
 
-            <div className="md:col-span-5">
+            <div className="relative md:col-span-5">
+              <label htmlFor="plan-to" className="mb-1.5 flex items-center gap-2">
+                <span
+                  className="h-2.5 w-2.5 rounded-full border-2 border-[#0476af] bg-white ring-4 ring-sky-50"
+                  aria-hidden="true"
+                />
+                <span className="text-xs font-bold uppercase tracking-wider text-[#5a6272]">
+                  {t('toLabel')}
+                </span>
+              </label>
               <StopCombobox
                 id="plan-to"
-                label={t('toLabel')}
+                label=""
                 placeholder={t('toPlaceholder')}
                 value={toInput}
                 onChange={(val) => {
@@ -376,65 +685,190 @@ export function PlannerClient() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-4">
-              <label className="flex min-h-[44px] cursor-pointer items-center gap-2 text-sm font-medium text-[var(--color-text)]">
-                <input
-                  type="checkbox"
-                  checked={womenOnly}
-                  onChange={(e) => {
-                    const nextW = e.target.checked;
-                    setWomenOnly(nextW);
-                    if (urlFrom && urlTo) pushUrl(urlFrom, urlTo, nextW, sort);
+          {/* Controls Bar: Segmented Sort Pill + Pink Bus Toggle Pill + Primary Submit CTA */}
+          <div className="flex flex-col gap-3 border-t border-[#e8edf3] pt-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-wrap items-center gap-3">
+              {/* Segmented Sort Control */}
+              <div
+                role="group"
+                aria-label={t('sortBy')}
+                className="inline-flex items-center rounded-full border border-[#e0e5eb] bg-[#f8fafc] p-1"
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSort('stops');
+                    if (urlFrom && urlTo) pushUrl(urlFrom, urlTo, womenOnly, 'stops');
                   }}
-                  className="h-5 w-5 accent-pink-600"
-                />
-                <span>{t('womenOnly')}</span>
-              </label>
-
-              <div className="flex items-center gap-2">
-                <label htmlFor="plan-sort" className="text-sm font-medium text-[var(--color-text)]">
-                  {t('sortBy')}
-                </label>
-                <select
-                  id="plan-sort"
-                  value={sort}
-                  onChange={(e) => {
-                    const nextS = e.target.value === 'fare' ? 'fare' : 'stops';
-                    setSort(nextS);
-                    if (urlFrom && urlTo) pushUrl(urlFrom, urlTo, womenOnly, nextS);
-                  }}
-                  className="min-h-[44px] rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm"
+                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all sm:text-sm ${
+                    sort === 'stops'
+                      ? 'bg-white text-[#0476af] shadow-xs ring-1 ring-[#e0e5eb]'
+                      : 'text-[#5a6272] hover:text-[#0f131a]'
+                  }`}
                 >
-                  <option value="stops">{t('sortStops')}</option>
-                  <option value="fare">{t('sortFare')}</option>
-                </select>
+                  <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{t('sortStops')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSort('fare');
+                    if (urlFrom && urlTo) pushUrl(urlFrom, urlTo, womenOnly, 'fare');
+                  }}
+                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all sm:text-sm ${
+                    sort === 'fare'
+                      ? 'bg-white text-[#0476af] shadow-xs ring-1 ring-[#e0e5eb]'
+                      : 'text-[#5a6272] hover:text-[#0f131a]'
+                  }`}
+                >
+                  <Ticket className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{t('sortFare')}</span>
+                </button>
               </div>
+
+              {/* Pink Bus Women-Only Toggle Pill */}
+              <button
+                type="button"
+                role="switch"
+                aria-checked={womenOnly}
+                onClick={() => {
+                  const nextW = !womenOnly;
+                  setWomenOnly(nextW);
+                  if (urlFrom && urlTo) pushUrl(urlFrom, urlTo, nextW, sort);
+                }}
+                className={`inline-flex min-h-[44px] items-center gap-2.5 rounded-full border px-4 py-2 text-xs font-semibold transition-all sm:text-sm ${
+                  womenOnly
+                    ? 'border-pink-500 bg-pink-600 text-white shadow-sm shadow-pink-600/25'
+                    : 'border-[#e0e5eb] bg-white text-[#0f131a] hover:border-pink-300 hover:bg-pink-50/70 hover:text-pink-700'
+                }`}
+              >
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                <span>{t('womenOnly')}</span>
+                <span
+                  className={`inline-flex h-5 w-9 items-center rounded-full p-0.5 transition-colors ${
+                    womenOnly ? 'bg-white/25' : 'bg-slate-200'
+                  }`}
+                >
+                  <span
+                    className={`h-4 w-4 rounded-full bg-white shadow-xs transition-transform ${
+                      womenOnly ? 'translate-x-4 rtl:-translate-x-4' : 'translate-x-0'
+                    }`}
+                  />
+                </span>
+              </button>
             </div>
 
-            <Button type="submit">{t('findBuses')}</Button>
+            {/* Primary Pill CTA */}
+            <button
+              type="submit"
+              disabled={loading}
+              className="inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full bg-[#0476af] py-2 pe-2.5 ps-6 text-sm font-semibold text-white shadow-lg shadow-[#0476af]/25 transition-all hover:bg-[#03608f] disabled:opacity-60"
+            >
+              {loading ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Search className="h-4 w-4" aria-hidden="true" />
+              )}
+              <span>{loading ? t('loading') : t('findBuses')}</span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#0476af]">
+                <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+              </span>
+            </button>
           </div>
         </form>
-      </Card>
 
-      {/* Loading Skeletons */}
+        {/* One-Tap Popular Karachi Commutes & Recent Searches Strip */}
+        <div className="mt-5 space-y-3 border-t border-[#e8edf3] pt-4">
+          {recentTrips.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5a6272]">
+                <Clock className="h-3.5 w-3.5 text-[#0476af]" aria-hidden="true" />
+                <span>{t('recentTripsLabel')}:</span>
+              </span>
+              {recentTrips.map((trip) => (
+                <button
+                  key={`recent-${trip.fromSlug}-${trip.toSlug}`}
+                  type="button"
+                  onClick={() => handleQuickTrip(trip)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-sky-200/80 bg-sky-50/60 px-3 py-1 text-xs font-medium text-[#0476af] transition-colors hover:border-[#0476af] hover:bg-[#0476af] hover:text-white"
+                >
+                  <span>{trip.fromName}</span>
+                  <ArrowRight className="h-3 w-3 opacity-70 rtl:rotate-180" aria-hidden="true" />
+                  <span>{trip.toName}</span>
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={handleClearRecent}
+                className="text-xs font-medium text-[#94a3b8] underline-offset-2 hover:text-[#5a6272] hover:underline"
+              >
+                {t('clearRecent')}
+              </button>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5a6272]">
+              <Sparkles className="h-3.5 w-3.5 text-[#0476af]" aria-hidden="true" />
+              <span>{t('popularTripsLabel')}:</span>
+            </span>
+            {POPULAR_COMMUTES.map((trip) => (
+              <button
+                key={`pop-${trip.fromSlug}-${trip.toSlug}`}
+                type="button"
+                onClick={() => handleQuickTrip(trip)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#e0e5eb] bg-[#f8fafc] px-3 py-1 text-xs font-medium text-[#334155] transition-all hover:border-[#0476af]/50 hover:bg-sky-50 hover:text-[#0476af]"
+              >
+                <span>{trip.fromName}</span>
+                <ArrowRight className="h-3 w-3 opacity-60 rtl:rotate-180" aria-hidden="true" />
+                <span>{trip.toName}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* =====================================================================
+          LOADING SKELETONS
+         ===================================================================== */}
       {loading && (
-        <div className="grid gap-4 md:grid-cols-2">
-          <Skeleton className="h-40 w-full" />
-          <Skeleton className="h-40 w-full" />
+        <div className="grid gap-5 md:grid-cols-2">
+          <div className="space-y-4 rounded-[24px] border border-[#e0e5eb] bg-white p-6">
+            <div className="flex items-center gap-2">
+              <Skeleton className="h-7 w-16 rounded-xl" />
+              <Skeleton className="h-6 w-28 rounded-full" />
+            </div>
+            <Skeleton className="h-20 w-full rounded-2xl" />
+            <div className="flex gap-2">
+              <Skeleton className="h-6 w-24 rounded-full" />
+              <Skeleton className="h-6 w-28 rounded-full" />
+            </div>
+          </div>
+          <div className="space-y-4 rounded-[24px] border border-[#e0e5eb] bg-white p-6">
+            <div className="flex items-center gap-2">
+              <Skeleton className="h-7 w-16 rounded-xl" />
+              <Skeleton className="h-6 w-28 rounded-full" />
+            </div>
+            <Skeleton className="h-20 w-full rounded-2xl" />
+            <div className="flex gap-2">
+              <Skeleton className="h-6 w-24 rounded-full" />
+              <Skeleton className="h-6 w-28 rounded-full" />
+            </div>
+          </div>
         </div>
       )}
 
-      {/* Ambiguous Candidates */}
+      {/* =====================================================================
+          AMBIGUOUS STOP DISAMBIGUATION
+         ===================================================================== */}
       {!loading && candidates && (
-        <Card className="space-y-3">
-          <p className="text-sm font-medium text-[var(--color-text)]">{t('ambiguousTitle')}</p>
+        <div className="rounded-[24px] border border-amber-200 bg-amber-50/60 p-6 space-y-3">
+          <p className="text-sm font-semibold text-amber-950">{t('ambiguousTitle')}</p>
           <div className="flex flex-wrap gap-2">
             {candidates.list.map((c) => (
-              <Button
+              <button
                 key={c._id}
                 type="button"
-                variant="secondary"
                 onClick={() => {
                   if (candidates.field === 'to') {
                     pushUrl(fromSlug || fromInput, c.slug, womenOnly, sort);
@@ -442,116 +876,155 @@ export function PlannerClient() {
                     pushUrl(c.slug, toSlug || toInput, womenOnly, sort);
                   }
                 }}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-amber-300 bg-white px-4 py-1.5 text-sm font-semibold text-[#0f131a] shadow-2xs transition-colors hover:border-[#0476af] hover:bg-[#0476af] hover:text-white"
               >
-                {c.name}
-              </Button>
+                <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{c.name}</span>
+              </button>
             ))}
           </div>
-        </Card>
+        </div>
       )}
 
-      {/* Error State */}
+      {/* =====================================================================
+          ERROR STATE
+         ===================================================================== */}
       {!loading && errorMsg && (
-        <Card className="space-y-3">
-          <p className="text-sm font-medium text-[var(--color-danger)]">{errorMsg}</p>
-          <Button
+        <div className="flex flex-col items-start justify-between gap-4 rounded-[24px] border border-red-200 bg-red-50/70 p-6 sm:flex-row sm:items-center">
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" aria-hidden="true" />
+            <p className="text-sm font-semibold text-red-900">{errorMsg}</p>
+          </div>
+          <button
             type="button"
-            variant="secondary"
             onClick={() => runPlan(fromSlug || fromInput, toSlug || toInput, womenOnly, sort)}
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-red-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-red-700"
           >
-            {t('retry')}
-          </Button>
-        </Card>
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{t('retry')}</span>
+          </button>
+        </div>
       )}
 
-      {/* Results */}
+      {/* =====================================================================
+          ACTIVE JOURNEY RESULTS
+         ===================================================================== */}
       {!loading && data && (
         <div className="space-y-8">
-          <div aria-live="polite" className="text-lg font-bold text-[var(--color-text)]">
-            {t('directCount', { count: data.count })}
+          {/* Active Trip Summary Banner with One-Tap Reverse Trip */}
+          <div className="flex flex-col justify-between gap-4 rounded-[24px] border border-[#e0e5eb] bg-[#f8fafc] px-5 py-4 sm:flex-row sm:items-center sm:px-6">
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2 text-base font-bold text-[#0f131a] sm:text-lg">
+                <span>{data.from.name}</span>
+                <ArrowRight
+                  className="h-4 w-4 text-[#0476af] rtl:rotate-180"
+                  aria-hidden="true"
+                />
+                <span>{data.to.name}</span>
+              </div>
+              <p aria-live="polite" className="text-xs font-medium text-[#5a6272] sm:text-sm">
+                {t('directCount', { count: data.count })}
+                {data.journeys && data.journeys.length > 0
+                  ? ` · ${t('journeysCount', { count: data.journeys.length })}`
+                  : ''}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleSwap}
+              className="inline-flex min-h-[40px] w-fit items-center gap-2 rounded-full border border-[#e0e5eb] bg-white px-4 py-2 text-xs font-semibold text-[#0f131a] shadow-2xs transition-all hover:border-[#0476af]/50 hover:text-[#0476af]"
+            >
+              <ArrowLeftRight className="h-3.5 w-3.5 text-[#0476af]" aria-hidden="true" />
+              <span>{t('reverseTrip')}</span>
+            </button>
           </div>
 
+          {/* Direct Results or Empty State */}
           {data.results.length === 0 ? (
-            data.reason === 'no_connection_found' && (!data.journeys || data.journeys.length === 0) ? (
-              <Card className="space-y-4">
-                <p className="text-sm font-medium text-[var(--color-text)]">{t('noConnectionFound')}</p>
-                {data.suggestions && data.suggestions.length > 0 && (
-                  <div className="space-y-2">
-                    <p className="text-xs font-semibold text-[var(--color-text)]">{t('suggestionsTitle')}</p>
-                    <div className="flex flex-wrap gap-2">
-                      {data.suggestions.map((s) => (
-                        <Link key={s._id} href={`/plan?from=${encodeURIComponent(s.slug)}`}>
-                          <Button variant="secondary" type="button">
-                            {s.name}
-                          </Button>
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                <div className="flex flex-wrap gap-3">
-                  <Link href="/areas" className="inline-block">
-                    <Button variant="secondary" type="button">
-                      {t('browseAreas')}
-                    </Button>
-                  </Link>
-                  <Link href="/routes" className="inline-block">
-                    <Button variant="secondary" type="button">
-                      {t('browseRoutes')}
-                    </Button>
-                  </Link>
+            <div className="rounded-[24px] border border-[#e0e5eb] bg-white p-6 sm:p-8 space-y-5">
+              <div className="flex items-start gap-3">
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-[#0476af]">
+                  <Compass className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div className="space-y-1">
+                  <p className="text-sm font-bold text-[#0f131a] sm:text-base">
+                    {data.reason === 'no_connection_found' &&
+                    (!data.journeys || data.journeys.length === 0)
+                      ? t('noConnectionFound')
+                      : t('noDirectTitle')}
+                  </p>
                 </div>
-              </Card>
-            ) : (
-              <Card className="space-y-4">
-                <p className="text-sm text-[var(--color-muted)]">{t('noDirectTitle')}</p>
-                {data.suggestions && data.suggestions.length > 0 && (
-                  <div className="space-y-2">
-                    <p className="text-xs font-semibold text-[var(--color-text)]">{t('suggestionsTitle')}</p>
-                    <div className="flex flex-wrap gap-2">
-                      {data.suggestions.map((s) => (
-                        <Link key={s._id} href={`/plan?from=${encodeURIComponent(s.slug)}`}>
-                          <Button variant="secondary" type="button">
-                            {s.name}
-                          </Button>
-                        </Link>
-                      ))}
-                    </div>
+              </div>
+
+              {data.suggestions && data.suggestions.length > 0 && (
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#5a6272]">
+                    {t('suggestionsTitle')}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {data.suggestions.map((s) => (
+                      <Link
+                        key={s._id}
+                        href={`/plan?from=${encodeURIComponent(s.slug)}`}
+                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#e0e5eb] bg-[#f8fafc] px-3.5 py-1.5 text-xs font-semibold text-[#0f131a] transition-colors hover:border-[#0476af] hover:text-[#0476af]"
+                      >
+                        <MapPin className="h-3.5 w-3.5 text-[#0476af]" aria-hidden="true" />
+                        <span>{s.name}</span>
+                      </Link>
+                    ))}
                   </div>
-                )}
-                <Link href="/routes" className="inline-block">
-                  <Button variant="secondary" type="button">
-                    {t('browseRoutes')}
-                  </Button>
+                </div>
+              )}
+
+              <div className="flex flex-wrap gap-2.5 pt-1">
+                <Link
+                  href="/routes"
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#0476af] px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#03608f] sm:text-sm"
+                >
+                  <span>{t('browseRoutes')}</span>
+                  <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
                 </Link>
-              </Card>
-            )
+                <Link
+                  href="/areas"
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#e0e5eb] bg-white px-5 py-2 text-xs font-semibold text-[#0f131a] transition-colors hover:border-[#0476af]/50 hover:text-[#0476af] sm:text-sm"
+                >
+                  <span>{t('browseAreas')}</span>
+                </Link>
+              </div>
+            </div>
           ) : (
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-5 md:grid-cols-2">
               {data.results.map((entry, idx) => renderResultCard(entry, idx, data, false))}
             </div>
           )}
 
+          {/* Via Related Stops */}
           {data.viaRelatedStops && data.viaRelatedStops.length > 0 && (
-            <section className="space-y-4 border-t border-[var(--color-border)] pt-6">
-              <h2 className="text-lg font-bold text-[var(--color-text)]">{t('viaRelatedTitle')}</h2>
-              <div className="grid gap-4 md:grid-cols-2">
-                {data.viaRelatedStops.map((entry, idx) => renderResultCard(entry, idx, data, true))}
+            <section className="space-y-4 border-t border-[#e0e5eb] pt-6">
+              <h2 className="font-heading text-lg font-bold text-[#0f131a] sm:text-xl">
+                {t('viaRelatedTitle')}
+              </h2>
+              <div className="grid gap-5 md:grid-cols-2">
+                {data.viaRelatedStops.map((entry, idx) =>
+                  renderResultCard(entry, idx, data, true)
+                )}
               </div>
             </section>
           )}
 
+          {/* Multi-Bus Transfer Journeys */}
           {data.journeys && data.journeys.length > 0 && (
-            <section className="space-y-4 border-t border-[var(--color-border)] pt-6">
+            <section className="space-y-4 border-t border-[#e0e5eb] pt-6">
               <div className="space-y-1">
-                <h2 className="text-lg font-bold text-[var(--color-text)]">
+                <h2 className="font-heading text-lg font-bold text-[#0f131a] sm:text-xl">
                   {data.results.length === 0 ? t('journeysTitle') : t('journeysAltTitle')}
                 </h2>
-                <p aria-live="polite" className="text-sm text-[var(--color-muted)]">
+                <p aria-live="polite" className="text-sm text-[#5a6272]">
                   {t('journeysCount', { count: data.journeys.length })}
                 </p>
               </div>
-              <div className="space-y-4">
+              <div className="space-y-5">
                 {data.journeys.map((journey, idx) => renderJourneyCard(journey, idx, data))}
               </div>
             </section>
