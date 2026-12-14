@@ -271,17 +271,7 @@
     "tip2Title": "Alias-Aware Stop Search",
     "tip2Desc": "Search local Karachi nicknames like NIPA, Shan Chorangi, Crossing, or Federal Urdu University in English or اردو.",
     "tip3Title": "Women-Only Pink Bus Mode",
-    "tip3Desc": "Toggle Pink Bus anytime to filter exclusively for dedicated women-only routes across Karachi.",
-    "journeyEyebrow": "STEP-BY-STEP ITINERARY",
-    "journeyLegLabel": "Bus Leg {num}",
-    "journeyOverview": "Journey Summary",
-    "journeyOtherOptions": "Other Journey Options",
-    "journeyOptionLabel": "Option {num}",
-    "journeyFullRoute": "Full route",
-    "statBuses": "Buses",
-    "statTransfers": "Transfers",
-    "statTotalStops": "Total Stops",
-    "statEstFare": "Est. Fare (PKR)"
+    "tip3Desc": "Toggle Pink Bus anytime to filter exclusively for dedicated women-only routes across Karachi."
   },
   "saved": {
     "title": "Saved Buses & Trips",
