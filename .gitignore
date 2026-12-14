@@ -6,7 +6,7 @@ node_modules/
 .env.local
 
 # Backups & caches
-server/backups/*.json
+server/backups/
 server/scripts/data/.geocode-cache.json
 server/scripts/data/coordinate-review.html
 
