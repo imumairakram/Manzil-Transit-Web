@@ -75,7 +75,13 @@ export default async function RoutesPage({
     ? Math.max(...categories.map((c) => c.fareRange?.max ?? 150))
     : 150;
 
-  const routes = routesRes?.routes ?? [];
+  const rawRoutes = routesRes?.routes ?? [];
+  const routes =
+    sort === 'code'
+      ? [...rawRoutes].sort((a, b) =>
+          a.code.localeCompare(b.code, 'en', { numeric: true, sensitivity: 'base' })
+        )
+      : rawRoutes;
   const totalRoutes =
     routesRes?.total ?? categories.reduce((sum, c) => sum + (c.routeCount || 0), 0);
   const totalPages = routesRes?.totalPages ?? 1;

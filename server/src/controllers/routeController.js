@@ -40,7 +40,12 @@ async function listRoutes(req, res, next) {
     const skip = (page - 1) * limit;
     const [total, routes] = await Promise.all([
       Route.countDocuments(filter),
-      Route.find(filter).sort(sortObj).skip(skip).limit(limit).lean()
+      Route.find(filter)
+        .collation({ locale: 'en', numericOrdering: true })
+        .sort(sortObj)
+        .skip(skip)
+        .limit(limit)
+        .lean()
     ]);
 
     const payload = {

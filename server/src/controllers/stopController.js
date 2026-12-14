@@ -99,6 +99,7 @@ async function getStopBySlug(req, res, next) {
     }
 
     const routes = await Route.find({ _id: { $in: stop.routeIds || [] }, isActive: true })
+      .collation({ locale: 'en', numericOrdering: true })
       .select('code slug category categoryName categoryShort fare origin destination stopCount womenOnly')
       .sort({ code: 1 })
       .lean();
