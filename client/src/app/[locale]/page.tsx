@@ -196,29 +196,36 @@ export default async function HomePage({
       />
 
       {/* =====================================================================
-          SECTION 1: FULL-BLEED ATMOSPHERIC HERO (CloudLabWeb Hero Style)
+          SECTION 1: FULL-BLEED VIDEO HERO BANNER (CloudLabWeb Hero Style)
          ===================================================================== */}
       <section className="hero-atmosphere relative overflow-hidden pb-28 pt-28 text-white sm:pb-36 sm:pt-36 lg:pt-40">
-        {/* Subtle decorative transit grid lines */}
+        {/* Background Hero Video */}
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+        >
+          <source src="/assets/hero-banner-video.mp4" type="video/mp4" />
+        </video>
+
+        {/* Cinematic Dark Readability Scrim (LTR/RTL aware) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-20"
-          style={{
-            backgroundImage:
-              'radial-gradient(circle at 1px 1px, rgba(255,255,255,0.22) 1px, transparent 0)',
-            backgroundSize: '36px 36px',
-            backgroundPosition: '0 18px'
-          }}
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#07131e]/80 via-[#07131e]/55 to-[#07131e]/30 rtl:bg-gradient-to-l"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#07131e]/50 via-transparent to-[#07131e]/45"
         />
 
         {/* Ambient bokeh glow accents */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -end-24 top-20 h-[420px] w-[420px] rounded-full bg-[#0476af]/30 blur-[110px]"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-16 start-1/3 h-[300px] w-[300px] rounded-full bg-amber-400/20 blur-[100px]"
+          className="pointer-events-none absolute -end-24 top-20 h-[420px] w-[420px] rounded-full bg-[#0476af]/25 blur-[110px]"
         />
 
         <div className="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
