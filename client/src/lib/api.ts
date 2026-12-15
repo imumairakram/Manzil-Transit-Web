@@ -42,6 +42,8 @@ export interface RouteQueryParams {
   maxFare?: number;
   womenOnly?: boolean;
   sort?: 'code' | 'fare' | 'stops';
+  q?: string;
+  stop?: string;
   page?: number;
   limit?: number;
 }
@@ -53,6 +55,8 @@ export async function getRoutes(params: RouteQueryParams = {}): Promise<RoutesRe
   if (params.maxFare !== undefined) qs.set('maxFare', String(params.maxFare));
   if (params.womenOnly) qs.set('womenOnly', 'true');
   if (params.sort) qs.set('sort', params.sort);
+  if (params.q) qs.set('q', params.q);
+  if (params.stop) qs.set('stop', params.stop);
   if (params.page) qs.set('page', String(params.page));
   qs.set('limit', String(params.limit ?? 24));
   return apiFetch<RoutesResponse>(`/routes?${qs.toString()}`, 60);

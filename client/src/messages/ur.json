@@ -190,16 +190,18 @@
     "showFullRoute": "مکمل روٹ دیکھیں (کل <numTag></numTag> اسٹاپس)",
     "heroLine1": "کراچی کا مکمل",
     "heroLine2": "بس روٹ نیٹ ورک دیکھیں۔",
-    "quickFilterPlaceholder": "روٹ کوڈ، آغاز یا منزل سے فلٹر کریں...",
+    "quickFilterPlaceholder": "کوئی بھی اسٹاپ یا بس کوڈ لکھیں (مثلاً نیپا، ویٹا چورنگی، ائیرپورٹ، R-1)...",
     "viewGrid": "گرڈ",
     "viewList": "فہرست",
     "showingCount": "کل {total} میں سے {shown} روٹس",
     "fareAny": "کوئی بھی کرایہ",
     "fareUpTo": "{fare} روپے تک",
     "bidirectionalBadge": "دوطرفہ",
-    "noQuickMatches": "\"{query}\" سے کوئی روٹ نہیں ملا۔ فلٹر صاف کریں یا اوپر سرچ کریں۔",
+    "noQuickMatches": "\"{query}\" سے گزرنے والی کوئی بس نہیں ملی۔ دوسرا اسٹاپ آزمائیں یا فلٹر صاف کریں۔",
     "planTripShort": "پلان",
-    "activeFiltersLabel": "فعال فلٹرز:"
+    "activeFiltersLabel": "فعال فلٹرز:",
+    "passingThroughBadge": "اسٹاپ: {stop}",
+    "matchingStopsHeader": "ملتے جلتے اسٹاپس — تمام بسیں دیکھنے کے لیے کلک کریں"
   },
   "planner": {
     "eyebrow": "کراچی ٹرانزٹ پلانر",

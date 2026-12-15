@@ -1,5 +1,7 @@
 const { z } = require('zod');
 const Route = require('../models/Route');
+const Stop = require('../models/Stop');
+const { normalize } = require('../utils/normalize');
 const { createError } = require('../middleware/errorHandler');
 const { getCached, setCached } = require('../middleware/cache');
 
@@ -9,19 +11,37 @@ const listRoutesSchema = z.object({
   maxFare: z.coerce.number().min(0).optional(),
   womenOnly: z.enum(['true', 'false']).optional(),
   sort: z.enum(['code', 'fare', 'stops']).optional(),
+  q: z.string().trim().max(100).optional(),
+  stop: z.string().trim().max(120).optional(),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20)
 });
+
+function escapeRegex(str) {
+  return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
 
 async function listRoutes(req, res, next) {
   try {
     const parsed = listRoutesSchema.safeParse(req.query);
     if (!parsed.success) {
-      return next(createError(400, 'VALIDATION_ERROR', 'Invalid query parameters', parsed.error.flatten()));
+      return next(
+        createError(400, 'VALIDATION_ERROR', 'Invalid query parameters', parsed.error.flatten())
+      );
     }
 
-    const { category, minFare, maxFare, womenOnly, sort, page, limit } = parsed.data;
-    const cacheKey = `routes:${JSON.stringify({ category, minFare, maxFare, womenOnly, sort, page, limit })}`;
+    const { category, minFare, maxFare, womenOnly, sort, q, stop, page, limit } = parsed.data;
+    const cacheKey = `routes:${JSON.stringify({
+      category,
+      minFare,
+      maxFare,
+      womenOnly,
+      sort,
+      q: q || '',
+      stop: stop || '',
+      page,
+      limit
+    })}`;
     const cached = getCached(cacheKey);
     if (cached) return res.json(cached);
 
@@ -32,6 +52,51 @@ async function listRoutes(req, res, next) {
     if (womenOnly === 'false') filter.womenOnly = false;
     if (minFare !== undefined) filter['fare.min'] = { $gte: minFare };
     if (maxFare !== undefined) filter['fare.max'] = { $lte: maxFare };
+
+    // Exact stop slug filter (returns every route passing through that stop)
+    if (stop) {
+      const stopDoc = await Stop.findOne({ slug: stop.toLowerCase(), isActive: true })
+        .select('_id')
+        .lean();
+      if (!stopDoc) {
+        const emptyPayload = { total: 0, page, limit, totalPages: 0, routes: [] };
+        setCached(cacheKey, emptyPayload, 60 * 1000);
+        return res.json(emptyPayload);
+      }
+      filter.stopIds = stopDoc._id;
+    } else if (q && q.length > 0) {
+      // Full stop-aware & alias-aware search across all stops + route metadata
+      const normQ = normalize(q);
+      const rawRegex = new RegExp(escapeRegex(q), 'i');
+      const normRegex = normQ ? new RegExp(escapeRegex(normQ), 'i') : rawRegex;
+
+      const matchedStops = await Stop.find({
+        isActive: true,
+        $or: [
+          { normalized: normRegex },
+          { searchTerms: normRegex },
+          { name: rawRegex },
+          { aliases: rawRegex },
+          { nameUr: rawRegex }
+        ]
+      })
+        .select('_id')
+        .limit(100)
+        .lean();
+
+      const matchedStopIds = matchedStops.map((s) => s._id);
+      const orClauses = [
+        { code: rawRegex },
+        { 'origin.name': rawRegex },
+        { 'destination.name': rawRegex },
+        { 'stops.name': rawRegex },
+        { categoryName: rawRegex }
+      ];
+      if (matchedStopIds.length > 0) {
+        orClauses.unshift({ stopIds: { $in: matchedStopIds } });
+      }
+      filter.$or = orClauses;
+    }
 
     let sortObj = { code: 1 };
     if (sort === 'fare') sortObj = { 'fare.min': 1, code: 1 };

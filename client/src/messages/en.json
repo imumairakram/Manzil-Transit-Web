@@ -190,16 +190,18 @@
     "showFullRoute": "Show full route (all <numTag></numTag> stops)",
     "heroLine1": "Explore Karachi's",
     "heroLine2": "complete bus network.",
-    "quickFilterPlaceholder": "Filter by route code, origin, or destination...",
+    "quickFilterPlaceholder": "Search any stop name or bus code (e.g. NIPA, Veta Chorangi, Airport, R-1)...",
     "viewGrid": "Grid",
     "viewList": "List",
     "showingCount": "Showing {shown} of {total} routes",
     "fareAny": "Any fare",
     "fareUpTo": "Up to Rs {fare}",
     "bidirectionalBadge": "2-way",
-    "noQuickMatches": "No routes on this page match \"{query}\". Try clearing the filter or searching above.",
+    "noQuickMatches": "No buses found passing through or matching \"{query}\". Try another stop name or clear filters.",
     "planTripShort": "Plan",
-    "activeFiltersLabel": "Active:"
+    "activeFiltersLabel": "Active:",
+    "passingThroughBadge": "Stop: {stop}",
+    "matchingStopsHeader": "Matching Stops — click to show all buses"
   },
   "planner": {
     "eyebrow": "KARACHI TRANSIT PLANNER",

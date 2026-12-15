@@ -59,9 +59,10 @@ export default async function RoutesPage({
   const sort = sp.sort === 'fare' || sp.sort === 'stops' ? sp.sort : 'code';
   const page = typeof sp.page === 'string' && Number(sp.page) > 0 ? Number(sp.page) : 1;
 
-  const [catRes, routesRes, stopRes] = await Promise.all([
+  const [catRes, routesRes, allRoutesRes, stopRes] = await Promise.all([
     getCategories(lang),
     getRoutes({ category, maxFare, womenOnly: womenOnly || undefined, sort, page, limit: 24 }),
+    getRoutes({ category, maxFare, womenOnly: womenOnly || undefined, sort, page: 1, limit: 100 }),
     getStopsSummary(lang)
   ]);
 
@@ -74,13 +75,16 @@ export default async function RoutesPage({
     ? Math.max(...categories.map((c) => c.fareRange?.max ?? 150))
     : 150;
 
-  const rawRoutes = routesRes?.routes ?? [];
-  const routes =
+  const sortRoutes = (list: typeof rawRoutes) =>
     sort === 'code'
-      ? [...rawRoutes].sort((a, b) =>
+      ? [...list].sort((a, b) =>
           a.code.localeCompare(b.code, 'en', { numeric: true, sensitivity: 'base' })
         )
-      : rawRoutes;
+      : list;
+
+  const rawRoutes = routesRes?.routes ?? [];
+  const routes = sortRoutes(rawRoutes);
+  const allMatchingRoutes = sortRoutes(allRoutesRes?.routes ?? rawRoutes);
 
   const isUnfiltered = !category && maxFare === undefined && !womenOnly;
   const routesFromCategories = categories.reduce((sum, c) => sum + (c.routeCount || 0), 0);
@@ -179,6 +183,7 @@ export default async function RoutesPage({
         <div className="relative z-20 mx-auto -mt-12 px-2 sm:px-6 lg:px-8">
           <RoutesExplorer
             routes={routes}
+            allRoutes={allMatchingRoutes}
             hasError={!routesRes}
             totalRoutes={totalRoutes}
             categories={categories}

@@ -1,12 +1,13 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState, useTransition } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   Bus,
   ChevronDown,
   Compass,
   Loader2,
+  MapPin,
   RotateCcw,
   Search,
   ShieldCheck,
@@ -15,10 +16,13 @@ import {
 } from 'lucide-react';
 import { Link, usePathname, useRouter } from '@/i18n/routing';
 import { RouteCard } from '@/components/routes/RouteCard';
-import type { Category, RouteItem } from '@/types/transit';
+import type { AutocompleteStop, Category, RouteItem } from '@/types/transit';
+
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000/api/v1';
 
 interface RoutesExplorerProps {
   routes: RouteItem[];
+  allRoutes?: RouteItem[];
   hasError: boolean;
   totalRoutes: number;
   categories: Category[];
@@ -42,8 +46,19 @@ const CATEGORY_DOT: Record<string, string> = {
   other: '#0476af'
 };
 
+function normalizeSearch(str: string): string {
+  return str
+    .toLowerCase()
+    .replace(/[.\-'/]/g, ' ')
+    .replace(/\b(chowrangi|chaurangi|chorangi)\b/g, 'chorangi')
+    .replace(/\b(bhains|bhens)\b/g, 'bhains')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export function RoutesExplorer({
   routes,
+  allRoutes,
   hasError,
   totalRoutes,
   categories,
@@ -55,15 +70,24 @@ export function RoutesExplorer({
   currentSort = 'code'
 }: RoutesExplorerProps) {
   const t = useTranslations('routes');
+  const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
   const [isPending, startTransition] = useTransition();
 
   const [optimisticCategory, setOptimisticCategory] = useState(currentCategory);
   const [quickQuery, setQuickQuery] = useState('');
+  const [selectedStop, setSelectedStop] = useState<AutocompleteStop | null>(null);
+  const [stopSuggestions, setStopSuggestions] = useState<AutocompleteStop[]>([]);
+  const [stopsLoading, setStopsLoading] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [sliderFare, setSliderFare] = useState(currentMaxFare ?? maxFareBound);
+
   const filterPopoverRef = useRef<HTMLDivElement>(null);
+  const searchBoxRef = useRef<HTMLDivElement>(null);
+
+  const searchPool = allRoutes && allRoutes.length > 0 ? allRoutes : routes;
 
   useEffect(() => {
     setOptimisticCategory(currentCategory);
@@ -73,7 +97,7 @@ export function RoutesExplorer({
     setSliderFare(currentMaxFare ?? maxFareBound);
   }, [currentMaxFare, maxFareBound]);
 
-  // Close desktop popover on outside click or Escape
+  // Close desktop filter popover on outside click or Escape
   useEffect(() => {
     if (!filtersOpen) return;
     function onPointerDown(e: MouseEvent) {
@@ -92,6 +116,61 @@ export function RoutesExplorer({
     };
   }, [filtersOpen]);
 
+  // Close stop autocomplete dropdown on outside click or Escape
+  useEffect(() => {
+    if (!dropdownOpen) return;
+    function onPointerDown(e: MouseEvent) {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false);
+      }
+    }
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') setDropdownOpen(false);
+    }
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [dropdownOpen]);
+
+  // Debounced live stop autocomplete (resolves canonical stops, aliases like Shan Chorangi, and Urdu names)
+  useEffect(() => {
+    const trimmed = quickQuery.trim();
+    if (selectedStop || trimmed.length < 2) {
+      setStopSuggestions([]);
+      setStopsLoading(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setStopsLoading(true);
+      try {
+        const lang = locale === 'ur' ? 'ur' : 'en';
+        const res = await fetch(
+          `${API_BASE}/stops/autocomplete?q=${encodeURIComponent(trimmed)}&limit=8&lang=${lang}`,
+          { signal: controller.signal }
+        );
+        if (!res.ok) throw new Error('Autocomplete failed');
+        const json = await res.json();
+        setStopSuggestions(Array.isArray(json.stops) ? json.stops : []);
+      } catch (err) {
+        if ((err as Error).name !== 'AbortError') {
+          setStopSuggestions([]);
+        }
+      } finally {
+        setStopsLoading(false);
+      }
+    }, 180);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [quickQuery, selectedStop, locale]);
+
   const catMap = useMemo(
     () => new Map(categories.map((c) => [c.key, c.displayName || c.name])),
     [categories]
@@ -104,27 +183,88 @@ export function RoutesExplorer({
     return [80, 100, 120].filter((v) => v >= minFareBound && v < maxFareBound);
   }, [minFareBound, maxFareBound]);
 
-  // Count active panel filters (Sort, Max Fare, Women-only) for the Filter button badge
   const activePanelFilterCount =
     (currentSort !== 'code' ? 1 : 0) +
     (currentMaxFare !== undefined && currentMaxFare < maxFareBound ? 1 : 0) +
     (currentWomenOnly ? 1 : 0);
 
+  const isSearching = Boolean(selectedStop || quickQuery.trim().length > 0);
   const hasServerFilters = Boolean(currentCategory || activePanelFilterCount > 0);
 
+  // Stop-aware & alias-aware filtering across ALL active routes when searching
   const filteredRoutes = useMemo(() => {
-    const q = quickQuery.trim().toLowerCase();
-    if (!q) return routes;
-    return routes.filter((r) => {
+    // 1. Exact stop selected from autocomplete dropdown -> every route passing through that stop
+    if (selectedStop) {
+      const targetId = String(selectedStop._id);
+      const targetNorm = normalizeSearch(selectedStop.name);
+      return searchPool.filter((r) => {
+        if (Array.isArray(r.stops) && r.stops.length > 0) {
+          return r.stops.some(
+            (st) => String(st.stopId) === targetId || normalizeSearch(st.name) === targetNorm
+          );
+        }
+        return (
+          String(r.origin.stopId) === targetId ||
+          String(r.destination.stopId) === targetId ||
+          normalizeSearch(r.origin.name) === targetNorm ||
+          normalizeSearch(r.destination.name) === targetNorm
+        );
+      });
+    }
+
+    const rawQ = quickQuery.trim();
+    if (!rawQ) return routes;
+
+    const qLower = rawQ.toLowerCase();
+    const qNorm = normalizeSearch(rawQ);
+    // Prefer exact stop/alias match when the user typed a full stop name (e.g. "Shan Chorangi" shouldn't pull in "Gulshan Chorangi")
+    const exactStopMatches = stopSuggestions.filter(
+      (s) =>
+        normalizeSearch(s.name) === qNorm ||
+        (Array.isArray(s.aliases) && s.aliases.some((a) => normalizeSearch(a) === qNorm))
+    );
+    const activeStopMatches = exactStopMatches.length > 0 ? exactStopMatches : stopSuggestions;
+    const matchedStopIdSet = new Set(activeStopMatches.map((s) => String(s._id)));
+
+    return searchPool.filter((r) => {
+      // Match any resolved stop ID (covers aliases like Shan Chorangi, NIPA, Crossing, Urdu names)
+      if (matchedStopIdSet.size > 0) {
+        if (
+          Array.isArray(r.stops) &&
+          r.stops.some((st) => matchedStopIdSet.has(String(st.stopId)))
+        ) {
+          return true;
+        }
+        if (
+          matchedStopIdSet.has(String(r.origin.stopId)) ||
+          matchedStopIdSet.has(String(r.destination.stopId))
+        ) {
+          return true;
+        }
+        // If an exact stop matched, avoid noisy substring collisions (e.g. "shan chorangi" inside "gulshan chorangi")
+        if (exactStopMatches.length > 0) {
+          return r.code.toLowerCase().includes(qLower);
+        }
+      }
+
+      // Direct text match across route code, category, origin, destination, and EVERY intermediate stop
       const catLabel = (catMap.get(r.category) || r.categoryName || '').toLowerCase();
-      return (
-        r.code.toLowerCase().includes(q) ||
-        r.origin.name.toLowerCase().includes(q) ||
-        r.destination.name.toLowerCase().includes(q) ||
-        catLabel.includes(q)
-      );
+      if (
+        r.code.toLowerCase().includes(qLower) ||
+        catLabel.includes(qLower) ||
+        normalizeSearch(r.origin.name).includes(qNorm) ||
+        normalizeSearch(r.destination.name).includes(qNorm)
+      ) {
+        return true;
+      }
+
+      if (Array.isArray(r.stops) && r.stops.length > 0) {
+        return r.stops.some((st) => normalizeSearch(st.name).includes(qNorm));
+      }
+
+      return false;
     });
-  }, [routes, quickQuery, catMap]);
+  }, [routes, searchPool, quickQuery, selectedStop, stopSuggestions, catMap]);
 
   function updateParams(updates: Record<string, string | undefined>) {
     const params = new URLSearchParams();
@@ -155,17 +295,32 @@ export function RoutesExplorer({
     });
   }
 
+  function clearSearch() {
+    setQuickQuery('');
+    setSelectedStop(null);
+    setStopSuggestions([]);
+    setDropdownOpen(false);
+  }
+
   function clearAll() {
     setOptimisticCategory('');
     setSliderFare(maxFareBound);
-    setQuickQuery('');
+    clearSearch();
     setFiltersOpen(false);
     startTransition(() => {
       router.push(pathname);
     });
   }
 
+  function handleSelectStop(stop: AutocompleteStop) {
+    setSelectedStop(stop);
+    setQuickQuery(stop.displayName || stop.name);
+    setDropdownOpen(false);
+  }
+
   const activeCategoryLabel = currentCategory ? catMap.get(currentCategory) || currentCategory : '';
+  const showStopDropdown =
+    dropdownOpen && !selectedStop && quickQuery.trim().length >= 2 && (stopsLoading || stopSuggestions.length > 0);
 
   const filterControlsBody = (
     <div className="space-y-5">
@@ -324,13 +479,13 @@ export function RoutesExplorer({
   return (
     <div className="space-y-6">
       {/* =====================================================================
-          FLOATING ROUTE SEARCH & FILTER COMMAND DOCK
+          FLOATING ROUTE & STOP SEARCH COMMAND DOCK
          ===================================================================== */}
       <div className="rounded-[28px] border border-[#e0e5eb] bg-white p-5 shadow-[0_24px_60px_-24px_rgba(11,14,20,0.22)] sm:p-7">
         <div className="space-y-5">
-          {/* Row 1: Prominent Search Bar + Compact Filters Dropdown Button */}
+          {/* Row 1: Stop-Aware Search Bar + Compact Filters Dropdown Button */}
           <div className="flex flex-col gap-3 md:flex-row md:items-end">
-            <div className="flex-1">
+            <div ref={searchBoxRef} className="relative flex-1">
               <label htmlFor="routes-quick-filter" className="mb-1.5 flex items-center gap-2">
                 <span
                   className="h-2.5 w-2.5 rounded-full bg-[#0476af] ring-4 ring-sky-100"
@@ -348,15 +503,25 @@ export function RoutesExplorer({
                 <input
                   id="routes-quick-filter"
                   type="text"
+                  autoComplete="off"
                   value={quickQuery}
-                  onChange={(e) => setQuickQuery(e.target.value)}
+                  onChange={(e) => {
+                    setQuickQuery(e.target.value);
+                    if (selectedStop) setSelectedStop(null);
+                    setDropdownOpen(true);
+                  }}
+                  onFocus={() => {
+                    if (!selectedStop && quickQuery.trim().length >= 2) {
+                      setDropdownOpen(true);
+                    }
+                  }}
                   placeholder={t('quickFilterPlaceholder')}
                   className="min-h-[48px] w-full rounded-[14px] border border-[#e0e5eb] bg-[#f8fafc] pe-10 ps-10 py-2.5 text-sm font-medium text-[#0f131a] placeholder:font-normal placeholder:text-[#94a3b8] transition-all focus:border-[#0476af] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0476af]/10"
                 />
-                {quickQuery && (
+                {(quickQuery || selectedStop) && (
                   <button
                     type="button"
-                    onClick={() => setQuickQuery('')}
+                    onClick={clearSearch}
                     aria-label="Clear filter"
                     className="absolute end-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-[#94a3b8] hover:bg-slate-100 hover:text-[#0f131a]"
                   >
@@ -364,19 +529,58 @@ export function RoutesExplorer({
                   </button>
                 )}
               </div>
+
+              {/* Stop Autocomplete Suggestions Dropdown */}
+              {showStopDropdown && (
+                <div className="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-2xl border border-[#e0e5eb] bg-white shadow-[0_20px_50px_-15px_rgba(11,14,20,0.24)]">
+                  <div className="flex items-center justify-between border-b border-[#e8edf3] bg-[#f8fafc] px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-[#5a6272]">
+                    <span>{t('matchingStopsHeader')}</span>
+                    {stopsLoading && <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0476af]" />}
+                  </div>
+                  <ul className="max-h-64 divide-y divide-[#f1f5f9] overflow-auto py-1">
+                    {stopSuggestions.map((stop) => (
+                      <li key={stop._id}>
+                        <button
+                          type="button"
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            handleSelectStop(stop);
+                          }}
+                          className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-2.5 text-start transition-colors hover:bg-sky-50/70"
+                        >
+                          <div className="flex min-w-0 items-center gap-2.5">
+                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-[#0476af]">
+                              <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                            </span>
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-semibold text-[#0f131a]">
+                                {stop.displayName || stop.name}
+                              </p>
+                              {stop.aliases && stop.aliases.length > 0 && (
+                                <p className="truncate text-[11px] text-[#5a6272]">
+                                  {stop.aliases.slice(0, 3).join(' · ')}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                          <span className="shrink-0 rounded-full bg-[#f8fafc] px-2.5 py-0.5 text-xs font-semibold text-[#0476af] ring-1 ring-[#e0e5eb]">
+                            {t('routesCount', { count: stop.routeCount })}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
 
-            {/* Filters Popover Trigger Button (Right beside Search Bar) */}
+            {/* Filters Popover Trigger Button */}
             <div ref={filterPopoverRef} className="relative shrink-0">
               <button
                 type="button"
                 aria-expanded={filtersOpen}
                 onClick={() => setFiltersOpen((prev) => !prev)}
-                className={`inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2.5 rounded-full py-2 pe-3.5 ps-5 text-sm font-semibold shadow-lg transition-all md:w-auto ${
-                  filtersOpen || activePanelFilterCount > 0
-                    ? 'bg-[#0476af] text-white shadow-[#0476af]/25 hover:bg-[#03608f]'
-                    : 'bg-[#0476af] text-white shadow-[#0476af]/25 hover:bg-[#03608f]'
-                }`}
+                className="inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#0476af] py-2 pe-3.5 ps-5 text-sm font-semibold text-white shadow-lg shadow-[#0476af]/25 transition-all hover:bg-[#03608f] md:w-auto"
               >
                 <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
                 <span>{t('filters')}</span>
@@ -467,12 +671,31 @@ export function RoutesExplorer({
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold text-[#5a6272] sm:text-sm">
-              {t('showingCount', { shown: filteredRoutes.length, total: totalRoutes })}
+              {t('showingCount', {
+                shown: filteredRoutes.length,
+                total: isSearching ? filteredRoutes.length : totalRoutes
+              })}
             </span>
 
-            {(hasServerFilters || quickQuery) && (
+            {(hasServerFilters || isSearching) && (
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="text-xs text-[#94a3b8]">{t('activeFiltersLabel')}</span>
+
+                {selectedStop && (
+                  <button
+                    type="button"
+                    onClick={clearSearch}
+                    className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+                  >
+                    <MapPin className="h-3 w-3" aria-hidden="true" />
+                    <span>
+                      {t('passingThroughBadge', {
+                        stop: selectedStop.displayName || selectedStop.name
+                      })}
+                    </span>
+                    <X className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                )}
 
                 {currentCategory && (
                   <button
@@ -573,7 +796,7 @@ export function RoutesExplorer({
           </p>
           <button
             type="button"
-            onClick={() => setQuickQuery('')}
+            onClick={clearSearch}
             className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-[#e0e5eb] bg-white px-5 text-xs font-semibold text-[#0476af] hover:border-[#0476af]"
           >
             {t('clearFilters')}
