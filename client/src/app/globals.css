@@ -316,6 +316,70 @@ html[lang="ur"] p {
   border: none !important;
 }
 
+/* Custom Range Slider for Fares Commute Calculator */
+.fare-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 9999px;
+  outline: none;
+}
+
+.fare-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 3px solid #0476af;
+  box-shadow: 0 4px 14px rgba(4, 118, 175, 0.35);
+  cursor: pointer;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.fare-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  box-shadow: 0 6px 18px rgba(4, 118, 175, 0.48);
+}
+
+.fare-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 3px solid #0476af;
+  box-shadow: 0 4px 14px rgba(4, 118, 175, 0.35);
+  cursor: pointer;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+/* Boarding-Pass Ticket Side Notches */
+.ticket-tear-line {
+  position: relative;
+}
+
+.ticket-tear-line::before,
+.ticket-tear-line::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #f8fafc;
+  border: 1px solid #e0e5eb;
+  transform: translateY(-50%);
+}
+
+.ticket-tear-line::before {
+  left: -10px;
+}
+
+.ticket-tear-line::after {
+  right: -10px;
+}
+
 *:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
