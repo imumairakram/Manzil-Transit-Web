@@ -26,8 +26,7 @@ const CATEGORY_META = {
   double_decker: { name: 'Double Decker Bus', nameUr: 'ڈبل ڈیکر بس', shortName: 'Double Decker', group: 'double_decker', sortOrder: 5, womenOnly: false },
   mini_bus: { name: 'Mini Bus', nameUr: 'منی بس', shortName: 'Mini', group: 'local', sortOrder: 6, womenOnly: false },
   coach: { name: 'Coach Bus', nameUr: 'کوچ بس', shortName: 'Coach', group: 'local', sortOrder: 7, womenOnly: false },
-  named_route: { name: 'Named Fleet', nameUr: 'نامزد بس', shortName: 'Named', group: 'other', sortOrder: 8, womenOnly: false },
-  other: { name: 'Other Bus', nameUr: 'دیگر بس', shortName: 'Other', group: 'other', sortOrder: 9, womenOnly: false }
+  other: { name: 'Other Bus', nameUr: 'دیگر بس', shortName: 'Other', group: 'other', sortOrder: 8, womenOnly: false }
 };
 
 function parseFare(fareStr) {
@@ -293,7 +292,8 @@ async function runMigration() {
         }
       }
 
-      const catKey = r.category;
+      const catKey = r.category === 'named_route' ? 'coach' : r.category;
+      const catMeta = CATEGORY_META[catKey];
       if (!categoryStats.has(catKey)) {
         categoryStats.set(catKey, { count: 0, minFare: Infinity, maxFare: -Infinity });
       }
@@ -307,9 +307,9 @@ async function runMigration() {
         routeId: r.routeId,
         code: r.code,
         slug: r.slug,
-        category: r.category,
-        categoryName: r.categoryName,
-        categoryShort: r.categoryShort || null,
+        category: catKey,
+        categoryName: r.category === 'named_route' && catMeta ? catMeta.name : r.categoryName,
+        categoryShort: r.category === 'named_route' && catMeta ? catMeta.shortName : (r.categoryShort || null),
         fare,
         origin: { stopId: firstStop.stopId, name: firstStop.name },
         destination: { stopId: lastStop.stopId, name: lastStop.name },

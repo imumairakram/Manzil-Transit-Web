@@ -58,8 +58,8 @@ const GROUP_DESCRIPTIONS: Record<CategoryGroup, { en: string; ur: string }> = {
     ur: 'کراچی کے اندرونی محلوں اور علاقوں تک رسائی دینے والا منی بس اور کوچ نیٹ ورک۔'
   },
   other: {
-    en: 'Named express routes and specialized commuter services across Karachi.',
-    ur: 'کراچی بھر میں چلنے والے نامزد ایکسپریس اور دیگر مسافر روٹس۔'
+    en: 'Express routes and specialized commuter services across Karachi.',
+    ur: 'کراچی بھر میں چلنے والے ایکسپریس اور دیگر مسافر روٹس۔'
   }
 };
 

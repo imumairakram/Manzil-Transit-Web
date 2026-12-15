@@ -1,7 +1,7 @@
 export const networkStatsFallback = {
   activeRoutes: 77,
   mappedStops: 616,
-  busServices: 9,
+  busServices: 8,
   majorHubs: 104
 } as const;
 

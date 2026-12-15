@@ -113,7 +113,7 @@
     "brt": "BRT Line",
     "double_decker": "Double Decker",
     "local": "Mini Bus & Coach",
-    "other": "Named & Other Fleets"
+    "other": "Other Bus Fleets"
   },
   "footer": {
     "mission": "Karachi's bilingual public transport directory — mapping bus routes, stops, transfers, and estimated PKR fares for everyday commuters.",
