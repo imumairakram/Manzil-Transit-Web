@@ -113,9 +113,9 @@ const GROUP_VISUAL: Record<CategoryGroup, FleetVisualMeta> = {
 
 const POPULAR_CORRIDORS = [
   { from: 'NIPA Chorangi', fromSlug: 'nipa-chorangi', to: 'Tower', toSlug: 'tower' },
-  { from: 'Sohrab Goth', fromSlug: 'sohrab-goth', to: 'Saddar', toSlug: 'saddar' },
-  { from: 'Malir Halt', fromSlug: 'malir-halt', to: 'Clifton', toSlug: 'clifton' },
-  { from: 'Model Colony', fromSlug: 'model-colony', to: 'Numaish', toSlug: 'numaish' }
+  { from: 'Airport', fromSlug: 'airport', to: 'Nursery', toSlug: 'nursery' },
+  { from: 'Veta Chorangi', fromSlug: 'veta-chorangi', to: 'Quaidabad', toSlug: 'quaidabad' },
+  { from: 'Sohrab Goth', fromSlug: 'sohrab-goth', to: 'Saddar', toSlug: 'saddar' }
 ];
 
 function formatNumber(n: number): string {
@@ -204,7 +204,9 @@ export function FaresExperience({ categories }: FaresExperienceProps) {
     return Math.round((min + max) / 2);
   }, [selectedFleet, distanceTier]);
 
-  const transferExtra = hasTransfer ? 50 : 0;
+  const transferExtra = hasTransfer
+    ? Math.max(50, selectedFleet?.fareRange?.min ?? 50)
+    : 0;
   const farePerJourney = singleLegFare + transferExtra;
   const dailyCost = farePerJourney * tripsPerDay;
   const weeklyCost = dailyCost * daysPerWeek;
@@ -283,10 +285,17 @@ export function FaresExperience({ categories }: FaresExperienceProps) {
   }
 
   function handleSwapStops() {
-    setFromQuery(toQuery);
-    setFromSlug(toSlug);
-    setToQuery(fromQuery);
-    setToSlug(fromSlug);
+    const nextFromQ = toQuery;
+    const nextFromS = toSlug;
+    const nextToQ = fromQuery;
+    const nextToS = fromSlug;
+    setFromQuery(nextFromQ);
+    setFromSlug(nextFromS);
+    setToQuery(nextToQ);
+    setToSlug(nextToS);
+    if (hasSearched && (nextFromS || nextFromQ) && (nextToS || nextToQ)) {
+      runFareLookup(nextFromS || nextFromQ, nextToS || nextToQ, estimatorPinkOnly);
+    }
   }
 
   function handlePresetCorridor(corridor: (typeof POPULAR_CORRIDORS)[number]) {
