@@ -1,7 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { ArrowLeft, ArrowRight, Bus, Layers, MapPin, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Bus, Layers, MapPin, ShieldCheck } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { getCategories, getRoutes, getStopsSummary } from '@/lib/api';
 import { networkStatsFallback } from '@/lib/site';
@@ -59,12 +59,43 @@ export default async function RoutesPage({
   const sort = sp.sort === 'fare' || sp.sort === 'stops' ? sp.sort : 'code';
   const page = typeof sp.page === 'string' && Number(sp.page) > 0 ? Number(sp.page) : 1;
 
-  const [catRes, routesRes, allRoutesRes, stopRes] = await Promise.all([
+  const PAGE_SIZE = 24;
+
+  const [catRes, routesRes, stopRes] = await Promise.all([
     getCategories(lang),
-    getRoutes({ category, maxFare, womenOnly: womenOnly || undefined, sort, page, limit: 24 }),
-    getRoutes({ category, maxFare, womenOnly: womenOnly || undefined, sort, page: 1, limit: 100 }),
+    getRoutes({ category, maxFare, womenOnly: womenOnly || undefined, sort, page, limit: PAGE_SIZE }),
     getStopsSummary(lang)
   ]);
+
+  // Fetch all pages using the same safe PAGE_SIZE (24) so all 77 routes are always loaded for cross-page search & sorting
+  let combinedAllRoutes = routesRes?.routes ?? [];
+  const apiTotalPages = routesRes?.totalPages ?? 1;
+  if (routesRes && apiTotalPages > 1) {
+    const otherPages = Array.from({ length: apiTotalPages }, (_, i) => i + 1).filter(
+      (p) => p !== page
+    );
+    const otherResults = await Promise.all(
+      otherPages.map((p) =>
+        getRoutes({
+          category,
+          maxFare,
+          womenOnly: womenOnly || undefined,
+          sort,
+          page: p,
+          limit: PAGE_SIZE
+        })
+      )
+    );
+    const seenIds = new Set(combinedAllRoutes.map((r) => r._id));
+    for (const res of otherResults) {
+      for (const r of res?.routes ?? []) {
+        if (!seenIds.has(r._id)) {
+          seenIds.add(r._id);
+          combinedAllRoutes = [...combinedAllRoutes, r];
+        }
+      }
+    }
+  }
 
   const categories = (catRes?.categories ?? []).filter((c) => (c.routeCount || 0) > 0);
 
@@ -96,10 +127,11 @@ export default async function RoutesPage({
   const sortRoutes = (list: typeof rawRoutes) =>
     sort === 'code' ? [...list].sort(compareRouteCodes) : list;
 
-  const allMatchingRoutes = sortRoutes(allRoutesRes?.routes ?? rawRoutes);
-  const PAGE_SIZE = 24;
+  const allMatchingRoutes = sortRoutes(
+    combinedAllRoutes.length > 0 ? combinedAllRoutes : rawRoutes
+  );
   const routes =
-    sort === 'code' && allRoutesRes?.routes && allRoutesRes.routes.length > 0
+    sort === 'code' && allMatchingRoutes.length >= (routesRes?.total ?? 0)
       ? allMatchingRoutes.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
       : sortRoutes(rawRoutes);
 
@@ -114,7 +146,7 @@ export default async function RoutesPage({
         : 0);
   const totalFleets = categories.length || networkStatsFallback.busServices;
   const totalStops = stopRes?.count ?? networkStatsFallback.mappedStops;
-  const totalPages = routesRes?.totalPages ?? 1;
+  const totalPages = routesRes?.totalPages ?? Math.max(1, Math.ceil(totalRoutes / PAGE_SIZE));
 
   function buildPageHref(targetPage: number) {
     const qs = new URLSearchParams({
@@ -222,59 +254,12 @@ export default async function RoutesPage({
             currentMaxFare={maxFare}
             currentWomenOnly={womenOnly}
             currentSort={sort}
+            currentPage={page}
+            totalPages={totalPages}
+            pageHrefs={pageNumbers.map((num) => ({ page: num, href: buildPageHref(num) }))}
           />
         </div>
       </div>
-
-      {/* =====================================================================
-          NUMBERED PILL PAGINATION + AREAS SHORTCUT BAR
-         ===================================================================== */}
-      {routesRes && routes.length > 0 && totalPages > 1 && (
-        <div className="flex flex-col items-center justify-between gap-4 border-t border-[#e0e5eb] pt-6 sm:flex-row">
-          <span className="font-mono-eyebrow text-[11px] text-[#5a6272]">
-            {t('pageOf', { page, total: totalPages })}
-          </span>
-
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            {page > 1 && (
-              <Link
-                href={buildPageHref(page - 1)}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#e0e5eb] bg-white px-4 py-1.5 text-xs font-semibold text-[#0f131a] transition-colors hover:border-[#0476af] hover:text-[#0476af] sm:text-sm"
-              >
-                <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
-                <span>{t('prevPage')}</span>
-              </Link>
-            )}
-
-            <div className="flex items-center gap-1.5">
-              {pageNumbers.map((num) => (
-                <Link
-                  key={num}
-                  href={buildPageHref(num)}
-                  aria-current={num === page ? 'page' : undefined}
-                  className={`inline-flex h-10 w-10 items-center justify-center rounded-full text-xs font-bold transition-all sm:text-sm ${
-                    num === page
-                      ? 'bg-[#0476af] text-white shadow-sm shadow-[#0476af]/30'
-                      : 'border border-[#e0e5eb] bg-white text-[#5a6272] hover:border-[#0476af]/50 hover:text-[#0476af]'
-                  }`}
-                >
-                  {num}
-                </Link>
-              ))}
-            </div>
-
-            {page < totalPages && (
-              <Link
-                href={buildPageHref(page + 1)}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#0476af] px-4 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#03608f] sm:text-sm"
-              >
-                <span>{t('nextPage')}</span>
-                <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
-              </Link>
-            )}
-          </div>
-        </div>
-      )}
 
       {/* Subtle Bottom Cross-Navigation Banner to Areas & Stops */}
       <div className="flex flex-col items-start justify-between gap-4 rounded-[24px] border border-[#e0e5eb] bg-[#f8fafc] px-6 py-5 sm:flex-row sm:items-center">

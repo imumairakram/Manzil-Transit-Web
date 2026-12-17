@@ -3,8 +3,9 @@
 import React, { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
+  ArrowLeft,
+  ArrowRight,
   Bus,
-  ChevronDown,
   Compass,
   Loader2,
   MapPin,
@@ -32,6 +33,9 @@ interface RoutesExplorerProps {
   currentMaxFare?: number;
   currentWomenOnly?: boolean;
   currentSort?: 'code' | 'fare' | 'stops';
+  currentPage?: number;
+  totalPages?: number;
+  pageHrefs?: { page: number; href: string }[];
 }
 
 const CATEGORY_DOT: Record<string, string> = {
@@ -56,6 +60,10 @@ function normalizeSearch(str: string): string {
     .trim();
 }
 
+function compactCode(str: string): string {
+  return str.toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
 export function RoutesExplorer({
   routes,
   allRoutes,
@@ -67,7 +75,10 @@ export function RoutesExplorer({
   currentCategory = '',
   currentMaxFare,
   currentWomenOnly = false,
-  currentSort = 'code'
+  currentSort = 'code',
+  currentPage = 1,
+  totalPages = 1,
+  pageHrefs = []
 }: RoutesExplorerProps) {
   const t = useTranslations('routes');
   const locale = useLocale();
@@ -85,6 +96,7 @@ export function RoutesExplorer({
   const [sliderFare, setSliderFare] = useState(currentMaxFare ?? maxFareBound);
 
   const filterPopoverRef = useRef<HTMLDivElement>(null);
+  const mobileSheetRef = useRef<HTMLDivElement>(null);
   const searchBoxRef = useRef<HTMLDivElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
 
@@ -98,11 +110,14 @@ export function RoutesExplorer({
     setSliderFare(currentMaxFare ?? maxFareBound);
   }, [currentMaxFare, maxFareBound]);
 
-  // Close desktop filter popover on outside click or Escape
+  // Close filter popover on outside click or Escape (never when clicking inside mobile sheet)
   useEffect(() => {
     if (!filtersOpen) return;
     function onPointerDown(e: MouseEvent) {
-      if (filterPopoverRef.current && !filterPopoverRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      const inPopover = filterPopoverRef.current?.contains(target) ?? false;
+      const inMobileSheet = mobileSheetRef.current?.contains(target) ?? false;
+      if (!inPopover && !inMobileSheet) {
         setFiltersOpen(false);
       }
     }
@@ -184,16 +199,16 @@ export function RoutesExplorer({
     return [80, 100, 120].filter((v) => v >= minFareBound && v < maxFareBound);
   }, [minFareBound, maxFareBound]);
 
-  const activePanelFilterCount =
+  const activeFilterCount =
+    (currentCategory ? 1 : 0) +
     (currentSort !== 'code' ? 1 : 0) +
     (currentMaxFare !== undefined && currentMaxFare < maxFareBound ? 1 : 0) +
     (currentWomenOnly ? 1 : 0);
-  const activeMobileFilterCount = activePanelFilterCount + (currentCategory ? 1 : 0);
 
   const isSearching = Boolean(selectedStop || quickQuery.trim().length > 0);
-  const hasServerFilters = Boolean(currentCategory || activePanelFilterCount > 0);
+  const hasServerFilters = activeFilterCount > 0;
 
-  // Stop-aware & alias-aware filtering across ALL active routes when searching
+  // Stop-aware, code-aware & alias-aware search across ALL 77 routes (pages 1..4) with relevance ranking to top
   const filteredRoutes = useMemo(() => {
     // 1. Exact stop selected from autocomplete dropdown -> every route passing through that stop
     if (selectedStop) {
@@ -219,6 +234,8 @@ export function RoutesExplorer({
 
     const qLower = rawQ.toLowerCase();
     const qNorm = normalizeSearch(rawQ);
+    const qCompact = compactCode(rawQ);
+
     // Prefer exact stop/alias match when the user typed a full stop name (e.g. "Shan Chorangi" shouldn't pull in "Gulshan Chorangi")
     const exactStopMatches = stopSuggestions.filter(
       (s) =>
@@ -228,44 +245,84 @@ export function RoutesExplorer({
     const activeStopMatches = exactStopMatches.length > 0 ? exactStopMatches : stopSuggestions;
     const matchedStopIdSet = new Set(activeStopMatches.map((s) => String(s._id)));
 
-    return searchPool.filter((r) => {
-      // Match any resolved stop ID (covers aliases like Shan Chorangi, NIPA, Crossing, Urdu names)
+    const scored: { route: RouteItem; rank: number; idx: number }[] = [];
+
+    searchPool.forEach((r, idx) => {
+      const codeLower = r.code.toLowerCase();
+      const codeCompact = compactCode(r.code);
+      const originNorm = normalizeSearch(r.origin.name);
+      const destNorm = normalizeSearch(r.destination.name);
+      const catLabel = (catMap.get(r.category) || r.categoryName || '').toLowerCase();
+      const catNorm = normalizeSearch(catLabel);
+
+      // Rank 0: Exact bus code match (handles "R-1", "r1", "R 1", "w11", "4l", "marwat")
+      if (codeLower === qLower || (qCompact.length > 0 && codeCompact === qCompact)) {
+        scored.push({ route: r, rank: 0, idx });
+        return;
+      }
+
+      // Rank 1: Bus code starts with query (e.g. "R-1" -> R-10, R-11; "EV" -> EV-1..EV-5)
+      if (
+        codeLower.startsWith(qLower) ||
+        (qCompact.length > 0 && codeCompact.startsWith(qCompact))
+      ) {
+        scored.push({ route: r, rank: 1, idx });
+        return;
+      }
+
+      // Rank 2: Exact stop / alias match resolved via autocomplete API (e.g. "Shan Chorangi", "NIPA")
       if (matchedStopIdSet.size > 0) {
-        if (
-          Array.isArray(r.stops) &&
-          r.stops.some((st) => matchedStopIdSet.has(String(st.stopId)))
-        ) {
-          return true;
-        }
-        if (
+        const hasStopId =
+          (Array.isArray(r.stops) &&
+            r.stops.some((st) => matchedStopIdSet.has(String(st.stopId)))) ||
           matchedStopIdSet.has(String(r.origin.stopId)) ||
-          matchedStopIdSet.has(String(r.destination.stopId))
-        ) {
-          return true;
+          matchedStopIdSet.has(String(r.destination.stopId));
+
+        if (hasStopId) {
+          const isEndpoint =
+            matchedStopIdSet.has(String(r.origin.stopId)) ||
+            matchedStopIdSet.has(String(r.destination.stopId));
+          scored.push({ route: r, rank: isEndpoint ? 2 : 3, idx });
+          return;
         }
         // If an exact stop matched, avoid noisy substring collisions (e.g. "shan chorangi" inside "gulshan chorangi")
         if (exactStopMatches.length > 0) {
-          return r.code.toLowerCase().includes(qLower);
+          if (codeLower.includes(qLower) || (qCompact.length > 1 && codeCompact.includes(qCompact))) {
+            scored.push({ route: r, rank: 2, idx });
+          }
+          return;
         }
       }
 
-      // Direct text match across route code, category, origin, destination, and EVERY intermediate stop
-      const catLabel = (catMap.get(r.category) || r.categoryName || '').toLowerCase();
+      // Rank 2-3: Route code contains query, or origin/destination/fleet matches
+      if (codeLower.includes(qLower) || (qCompact.length > 1 && codeCompact.includes(qCompact))) {
+        scored.push({ route: r, rank: 2, idx });
+        return;
+      }
+
+      if (originNorm.includes(qNorm) || destNorm.includes(qNorm)) {
+        const exactEndpoint = originNorm === qNorm || destNorm === qNorm;
+        scored.push({ route: r, rank: exactEndpoint ? 2 : 3, idx });
+        return;
+      }
+
+      if (catLabel.includes(qLower) || catNorm.includes(qNorm)) {
+        scored.push({ route: r, rank: 4, idx });
+        return;
+      }
+
+      // Rank 5: Any intermediate stop name along the route matches
       if (
-        r.code.toLowerCase().includes(qLower) ||
-        catLabel.includes(qLower) ||
-        normalizeSearch(r.origin.name).includes(qNorm) ||
-        normalizeSearch(r.destination.name).includes(qNorm)
+        Array.isArray(r.stops) &&
+        r.stops.length > 0 &&
+        r.stops.some((st) => normalizeSearch(st.name).includes(qNorm))
       ) {
-        return true;
+        scored.push({ route: r, rank: 5, idx });
       }
-
-      if (Array.isArray(r.stops) && r.stops.length > 0) {
-        return r.stops.some((st) => normalizeSearch(st.name).includes(qNorm));
-      }
-
-      return false;
     });
+
+    scored.sort((a, b) => a.rank - b.rank || a.idx - b.idx);
+    return scored.map((item) => item.route);
   }, [routes, searchPool, quickQuery, selectedStop, stopSuggestions, catMap]);
 
   function updateParams(updates: Record<string, string | undefined>) {
@@ -347,6 +404,60 @@ export function RoutesExplorer({
 
   const filterControlsBody = (
     <div className="space-y-5">
+      {/* Bus Fleets (All Fleets + Individual Fleets) */}
+      <div className="space-y-2.5 border-b border-[#e8edf3] pb-4">
+        <div className="flex items-center justify-between">
+          <span className="block text-xs font-bold uppercase tracking-wider text-[#5a6272]">
+            {t('allCategories')}
+          </span>
+          {isPending && <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0476af]" aria-hidden="true" />}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => updateParams({ category: '' })}
+            aria-pressed={!optimisticCategory}
+            className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-all ${
+              !optimisticCategory
+                ? 'border-[#0476af] bg-[#0476af] text-white shadow-xs'
+                : 'border-[#e0e5eb] bg-[#f8fafc] text-[#334155] hover:border-[#0476af]/50 hover:bg-sky-50 hover:text-[#0476af]'
+            }`}
+          >
+            <span>{t('allCategories')}</span>
+            {totalCategoryRoutes > 0 && (
+              <span className={!optimisticCategory ? 'text-white/80' : 'text-[#5a6272]'}>
+                ({totalCategoryRoutes})
+              </span>
+            )}
+          </button>
+          {categories.map((cat) => {
+            const active = optimisticCategory === cat.key;
+            const dotColor = CATEGORY_DOT[cat.key] || CATEGORY_DOT.other;
+            return (
+              <button
+                key={cat.key}
+                type="button"
+                onClick={() => updateParams({ category: cat.key })}
+                aria-pressed={active}
+                className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-all ${
+                  active
+                    ? 'border-[#0476af] bg-[#0476af]/10 font-semibold text-[#0476af]'
+                    : 'border-[#e0e5eb] bg-[#f8fafc] text-[#334155] hover:border-[#0476af]/50 hover:bg-white'
+                }`}
+              >
+                <span
+                  className="h-2 w-2 shrink-0 rounded-full"
+                  style={{ backgroundColor: dotColor }}
+                  aria-hidden="true"
+                />
+                <span>{cat.displayName || cat.name}</span>
+                <span className="opacity-70">({cat.routeCount})</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Sort By */}
       <div className="space-y-2">
         <span className="block text-xs font-bold uppercase tracking-wider text-[#5a6272]">
@@ -505,217 +616,138 @@ export function RoutesExplorer({
           FLOATING ROUTE & STOP SEARCH COMMAND DOCK
          ===================================================================== */}
       <div className="rounded-[22px] border border-[#e0e5eb] bg-white p-4 shadow-[0_24px_60px_-24px_rgba(11,14,20,0.22)] sm:rounded-[28px] sm:p-7">
-        <div className="space-y-4 sm:space-y-5">
-          {/* Row 1: Stop-Aware Search Bar + Filters Button (Mobile: icon beside input + full Search button below; Desktop: Search + Filters pill) */}
-          <form onSubmit={handleSearchSubmit} className="flex flex-col gap-3 md:flex-row md:items-end">
-            <div ref={searchBoxRef} className="relative flex-1">
-              <label htmlFor="routes-quick-filter" className="mb-1.5 flex items-center gap-2">
-                <span
-                  className="h-2.5 w-2.5 rounded-full bg-[#0476af] ring-4 ring-sky-100"
+        {/* Stop-Aware Search Bar + Filter Button (Right of Input) + Primary Search Button */}
+        <form onSubmit={handleSearchSubmit} className="flex flex-col gap-3 md:flex-row md:items-end">
+          <div ref={searchBoxRef} className="relative flex-1">
+            <label htmlFor="routes-quick-filter" className="mb-1.5 flex items-center gap-2">
+              <span
+                className="h-2.5 w-2.5 rounded-full bg-[#0476af] ring-4 ring-sky-100"
+                aria-hidden="true"
+              />
+              <span className="text-xs font-bold uppercase tracking-wider text-[#5a6272]">
+                {t('title')}
+              </span>
+            </label>
+            <div className="flex items-center gap-2">
+              <div className="relative flex-1">
+                <Search
+                  className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0476af]"
                   aria-hidden="true"
                 />
-                <span className="text-xs font-bold uppercase tracking-wider text-[#5a6272]">
-                  {t('title')}
-                </span>
-              </label>
-              <div className="flex items-center gap-2">
-                <div className="relative flex-1">
-                  <Search
-                    className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0476af]"
-                    aria-hidden="true"
-                  />
-                  <input
-                    id="routes-quick-filter"
-                    type="text"
-                    autoComplete="off"
-                    value={quickQuery}
-                    onChange={(e) => {
-                      setQuickQuery(e.target.value);
-                      if (selectedStop) setSelectedStop(null);
+                <input
+                  id="routes-quick-filter"
+                  type="text"
+                  autoComplete="off"
+                  value={quickQuery}
+                  onChange={(e) => {
+                    setQuickQuery(e.target.value);
+                    if (selectedStop) setSelectedStop(null);
+                    setDropdownOpen(true);
+                  }}
+                  onFocus={() => {
+                    if (!selectedStop && quickQuery.trim().length >= 2) {
                       setDropdownOpen(true);
-                    }}
-                    onFocus={() => {
-                      if (!selectedStop && quickQuery.trim().length >= 2) {
-                        setDropdownOpen(true);
-                      }
-                    }}
-                    placeholder={t('quickFilterPlaceholder')}
-                    className="min-h-[48px] w-full rounded-[14px] border border-[#e0e5eb] bg-[#f8fafc] pe-10 ps-10 py-2.5 text-sm font-medium text-[#0f131a] placeholder:font-normal placeholder:text-[#94a3b8] transition-all focus:border-[#0476af] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0476af]/10"
-                  />
-                  {(quickQuery || selectedStop) && (
-                    <button
-                      type="button"
-                      onClick={clearSearch}
-                      aria-label="Clear filter"
-                      className="absolute end-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-[#94a3b8] hover:bg-slate-100 hover:text-[#0f131a]"
-                    >
-                      <X className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                  )}
-                </div>
+                    }
+                  }}
+                  placeholder={t('quickFilterPlaceholder')}
+                  className="min-h-[48px] w-full rounded-[14px] border border-[#e0e5eb] bg-[#f8fafc] pe-10 ps-10 py-2.5 text-sm font-medium text-[#0f131a] placeholder:font-normal placeholder:text-[#94a3b8] transition-all focus:border-[#0476af] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0476af]/10"
+                />
+                {(quickQuery || selectedStop) && (
+                  <button
+                    type="button"
+                    onClick={clearSearch}
+                    aria-label="Clear filter"
+                    className="absolute end-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-[#94a3b8] hover:bg-slate-100 hover:text-[#0f131a]"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
 
-                {/* Mobile Filter Button right beside the Search Bar */}
+              {/* Unified Filter Icon Button right beside the Search Bar (Mobile & Desktop) */}
+              <div ref={filterPopoverRef} className="relative shrink-0">
                 <button
                   type="button"
                   aria-expanded={filtersOpen}
                   aria-label={t('filters')}
+                  title={t('filters')}
                   onClick={() => setFiltersOpen((prev) => !prev)}
-                  className={`relative inline-flex h-[48px] w-[48px] shrink-0 cursor-pointer items-center justify-center rounded-[14px] border transition-all md:hidden ${
-                    activeMobileFilterCount > 0 || filtersOpen
+                  className={`relative inline-flex h-[48px] w-[48px] shrink-0 cursor-pointer items-center justify-center rounded-[14px] border transition-all ${
+                    activeFilterCount > 0 || filtersOpen
                       ? 'border-[#0476af] bg-[#0476af]/10 text-[#0476af]'
-                      : 'border-[#e0e5eb] bg-[#f8fafc] text-[#0f131a] hover:border-[#0476af]/50 hover:text-[#0476af]'
+                      : 'border-[#e0e5eb] bg-[#f8fafc] text-[#0f131a] hover:border-[#0476af]/50 hover:bg-white hover:text-[#0476af]'
                   }`}
                 >
                   <SlidersHorizontal className="h-4.5 w-4.5" aria-hidden="true" />
-                  {activeMobileFilterCount > 0 && (
+                  {activeFilterCount > 0 && (
                     <span className="absolute -end-1.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#0476af] px-1 text-[11px] font-extrabold text-white shadow-xs">
-                      {activeMobileFilterCount}
+                      {activeFilterCount}
                     </span>
                   )}
                 </button>
-              </div>
 
-              {/* Stop Autocomplete Suggestions Dropdown */}
-              {showStopDropdown && (
-                <div className="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-2xl border border-[#e0e5eb] bg-white shadow-[0_20px_50px_-15px_rgba(11,14,20,0.24)]">
-                  <div className="flex items-center justify-between border-b border-[#e8edf3] bg-[#f8fafc] px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-[#5a6272]">
-                    <span>{t('matchingStopsHeader')}</span>
-                    {stopsLoading && <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0476af]" />}
+                {/* Desktop Popover Panel (All Fleets + Sort + Max Fare + Women-Only) */}
+                {filtersOpen && (
+                  <div className="absolute end-0 top-full z-40 mt-2.5 hidden max-h-[80vh] w-[420px] overflow-y-auto rounded-[24px] border border-[#e0e5eb] bg-white p-5 shadow-[0_24px_60px_-16px_rgba(11,14,20,0.28)] md:block">
+                    {filterControlsBody}
                   </div>
-                  <ul className="max-h-64 divide-y divide-[#f1f5f9] overflow-auto py-1">
-                    {stopSuggestions.map((stop) => (
-                      <li key={stop._id}>
-                        <button
-                          type="button"
-                          onMouseDown={(e) => {
-                            e.preventDefault();
-                            handleSelectStop(stop);
-                          }}
-                          className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-2.5 text-start transition-colors hover:bg-sky-50/70"
-                        >
-                          <div className="flex min-w-0 items-center gap-2.5">
-                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-[#0476af]">
-                              <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-                            </span>
-                            <div className="min-w-0">
-                              <p className="truncate text-sm font-semibold text-[#0f131a]">
-                                {stop.displayName || stop.name}
-                              </p>
-                              {stop.aliases && stop.aliases.length > 0 && (
-                                <p className="truncate text-[11px] text-[#5a6272]">
-                                  {stop.aliases.slice(0, 3).join(' · ')}
-                                </p>
-                              )}
-                            </div>
-                          </div>
-                          <span className="shrink-0 rounded-full bg-[#f8fafc] px-2.5 py-0.5 text-xs font-semibold text-[#0476af] ring-1 ring-[#e0e5eb]">
-                            {t('routesCount', { count: stop.routeCount })}
-                          </span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-
-            {/* Mobile Primary Search Button (where Filters button used to sit) */}
-            <button
-              type="submit"
-              className="inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0476af] px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#0476af]/25 transition-all hover:bg-[#03608f] md:hidden"
-            >
-              <Search className="h-4 w-4" aria-hidden="true" />
-              <span>{locale === 'ur' ? 'تلاش کریں' : 'Search'}</span>
-            </button>
-
-            {/* Desktop Filters Popover Trigger Button */}
-            <div ref={filterPopoverRef} className="relative hidden shrink-0 md:block">
-              <button
-                type="button"
-                aria-expanded={filtersOpen}
-                onClick={() => setFiltersOpen((prev) => !prev)}
-                className="inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#0476af] py-2 pe-3.5 ps-5 text-sm font-semibold text-white shadow-lg shadow-[#0476af]/25 transition-all hover:bg-[#03608f]"
-              >
-                <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-                <span>{t('filters')}</span>
-                {activePanelFilterCount > 0 ? (
-                  <span className="flex h-6 min-w-[24px] items-center justify-center rounded-full bg-white px-1.5 text-xs font-extrabold text-[#0476af]">
-                    {activePanelFilterCount}
-                  </span>
-                ) : (
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20 text-white">
-                    <ChevronDown
-                      className={`h-4 w-4 transition-transform duration-200 ${
-                        filtersOpen ? 'rotate-180' : ''
-                      }`}
-                      aria-hidden="true"
-                    />
-                  </span>
                 )}
-              </button>
-
-              {/* Desktop Popover Panel */}
-              {filtersOpen && (
-                <div className="absolute end-0 top-full z-40 mt-2.5 w-[360px] rounded-[24px] border border-[#e0e5eb] bg-white p-5 shadow-[0_24px_60px_-16px_rgba(11,14,20,0.28)]">
-                  {filterControlsBody}
-                </div>
-              )}
+              </div>
             </div>
-          </form>
 
-          {/* Row 2: Color-Coded Fleet Filter Pills Strip (Desktop/Tablet only; tucked inside Filters sheet on mobile) */}
-          <div className="hidden flex-wrap items-center gap-2 border-t border-[#e8edf3] pt-4 md:flex">
-            <button
-              type="button"
-              onClick={() => updateParams({ category: '' })}
-              aria-pressed={!optimisticCategory}
-              className={`inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1 text-xs font-semibold transition-all ${
-                !optimisticCategory
-                  ? 'border-[#0476af] bg-[#0476af] text-white shadow-xs'
-                  : 'border-[#e0e5eb] bg-[#f8fafc] text-[#334155] hover:border-[#0476af]/50 hover:bg-sky-50 hover:text-[#0476af]'
-              }`}
-            >
-              <span>{t('allCategories')}</span>
-              {totalCategoryRoutes > 0 && (
-                <span className={!optimisticCategory ? 'text-white/80' : 'text-[#5a6272]'}>
-                  ({totalCategoryRoutes})
-                </span>
-              )}
-            </button>
-
-            {categories.map((cat) => {
-              const active = optimisticCategory === cat.key;
-              const dotColor = CATEGORY_DOT[cat.key] || CATEGORY_DOT.other;
-              return (
-                <button
-                  key={cat.key}
-                  type="button"
-                  onClick={() => updateParams({ category: cat.key })}
-                  aria-pressed={active}
-                  className={`inline-flex min-h-[36px] cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1 text-xs font-medium transition-all ${
-                    active
-                      ? 'border-[#0476af] bg-[#0476af]/10 font-semibold text-[#0476af] shadow-2xs'
-                      : 'border-[#e0e5eb] bg-[#f8fafc] text-[#334155] hover:border-[#0476af]/50 hover:bg-white'
-                  }`}
-                >
-                  <span
-                    className="h-2 w-2 shrink-0 rounded-full"
-                    style={{ backgroundColor: dotColor }}
-                    aria-hidden="true"
-                  />
-                  <span>{cat.displayName || cat.name}</span>
-                  <span className="opacity-70">({cat.routeCount})</span>
-                </button>
-              );
-            })}
-
-            {isPending && (
-              <span className="inline-flex items-center px-2 text-[#0476af]">
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              </span>
+            {/* Stop Autocomplete Suggestions Dropdown */}
+            {showStopDropdown && (
+              <div className="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-2xl border border-[#e0e5eb] bg-white shadow-[0_20px_50px_-15px_rgba(11,14,20,0.24)]">
+                <div className="flex items-center justify-between border-b border-[#e8edf3] bg-[#f8fafc] px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-[#5a6272]">
+                  <span>{t('matchingStopsHeader')}</span>
+                  {stopsLoading && <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0476af]" />}
+                </div>
+                <ul className="max-h-64 divide-y divide-[#f1f5f9] overflow-auto py-1">
+                  {stopSuggestions.map((stop) => (
+                    <li key={stop._id}>
+                      <button
+                        type="button"
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          handleSelectStop(stop);
+                        }}
+                        className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-2.5 text-start transition-colors hover:bg-sky-50/70"
+                      >
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-[#0476af]">
+                            <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                          </span>
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold text-[#0f131a]">
+                              {stop.displayName || stop.name}
+                            </p>
+                            {stop.aliases && stop.aliases.length > 0 && (
+                              <p className="truncate text-[11px] text-[#5a6272]">
+                                {stop.aliases.slice(0, 3).join(' · ')}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                        <span className="shrink-0 rounded-full bg-[#f8fafc] px-2.5 py-0.5 text-xs font-semibold text-[#0476af] ring-1 ring-[#e0e5eb]">
+                          {t('routesCount', { count: stop.routeCount })}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
           </div>
-        </div>
+
+          {/* Unified Primary Search Button (Mobile & Desktop) */}
+          <button
+            type="submit"
+            className="inline-flex min-h-[48px] w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0476af] px-7 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#0476af]/25 transition-all hover:bg-[#03608f] md:w-auto"
+          >
+            <Search className="h-4 w-4" aria-hidden="true" />
+            <span>{locale === 'ur' ? 'تلاش کریں' : 'Search'}</span>
+          </button>
+        </form>
       </div>
 
       {/* =====================================================================
@@ -880,7 +912,57 @@ export function RoutesExplorer({
       )}
 
       {/* =====================================================================
-          MOBILE FILTER BOTTOM SHEET (Includes Bus Fleet selector cleanly inside)
+          NUMBERED PILL PAGINATION (Hidden while searching across all 77 routes)
+         ===================================================================== */}
+      {!hasError && !isSearching && routes.length > 0 && totalPages > 1 && pageHrefs.length > 0 && (
+        <div className="flex flex-col items-center justify-between gap-4 border-t border-[#e0e5eb] pt-6 sm:flex-row">
+          <span className="font-mono-eyebrow text-[11px] text-[#5a6272]">
+            {t('pageOf', { page: currentPage, total: totalPages })}
+          </span>
+
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            {currentPage > 1 && pageHrefs[currentPage - 2] && (
+              <Link
+                href={pageHrefs[currentPage - 2].href}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#e0e5eb] bg-white px-4 py-1.5 text-xs font-semibold text-[#0f131a] transition-colors hover:border-[#0476af] hover:text-[#0476af] sm:text-sm"
+              >
+                <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+                <span>{t('prevPage')}</span>
+              </Link>
+            )}
+
+            <div className="flex items-center gap-1.5">
+              {pageHrefs.map((item) => (
+                <Link
+                  key={item.page}
+                  href={item.href}
+                  aria-current={item.page === currentPage ? 'page' : undefined}
+                  className={`inline-flex h-10 w-10 items-center justify-center rounded-full text-xs font-bold transition-all sm:text-sm ${
+                    item.page === currentPage
+                      ? 'bg-[#0476af] text-white shadow-sm shadow-[#0476af]/30'
+                      : 'border border-[#e0e5eb] bg-white text-[#5a6272] hover:border-[#0476af]/50 hover:text-[#0476af]'
+                  }`}
+                >
+                  {item.page}
+                </Link>
+              ))}
+            </div>
+
+            {currentPage < totalPages && pageHrefs[currentPage] && (
+              <Link
+                href={pageHrefs[currentPage].href}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#0476af] px-4 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#03608f] sm:text-sm"
+              >
+                <span>{t('nextPage')}</span>
+                <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* =====================================================================
+          MOBILE FILTER BOTTOM SHEET
          ===================================================================== */}
       {filtersOpen && (
         <div
@@ -889,7 +971,10 @@ export function RoutesExplorer({
             if (e.target === e.currentTarget) setFiltersOpen(false);
           }}
         >
-          <div className="max-h-[86vh] w-full space-y-5 overflow-y-auto rounded-t-[28px] bg-white p-5 pb-7 shadow-2xl">
+          <div
+            ref={mobileSheetRef}
+            className="max-h-[86vh] w-full space-y-5 overflow-y-auto rounded-t-[28px] bg-white p-5 pb-7 shadow-2xl"
+          >
             <div className="flex items-center justify-between">
               <h2 className="font-heading text-lg font-bold text-[#0f131a]">{t('filters')}</h2>
               <button
@@ -900,57 +985,6 @@ export function RoutesExplorer({
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
-            </div>
-
-            {/* Mobile-Only Bus Fleet Selector (Keeps main Routes page clean and uncluttered) */}
-            <div className="space-y-2.5 border-b border-[#e8edf3] pb-4">
-              <span className="block text-xs font-bold uppercase tracking-wider text-[#5a6272]">
-                {t('allCategories')}
-              </span>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => updateParams({ category: '' })}
-                  aria-pressed={!optimisticCategory}
-                  className={`inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-all ${
-                    !optimisticCategory
-                      ? 'border-[#0476af] bg-[#0476af] text-white shadow-xs'
-                      : 'border-[#e0e5eb] bg-[#f8fafc] text-[#334155]'
-                  }`}
-                >
-                  <span>{t('allCategories')}</span>
-                  {totalCategoryRoutes > 0 && (
-                    <span className={!optimisticCategory ? 'text-white/80' : 'text-[#5a6272]'}>
-                      ({totalCategoryRoutes})
-                    </span>
-                  )}
-                </button>
-                {categories.map((cat) => {
-                  const active = optimisticCategory === cat.key;
-                  const dotColor = CATEGORY_DOT[cat.key] || CATEGORY_DOT.other;
-                  return (
-                    <button
-                      key={cat.key}
-                      type="button"
-                      onClick={() => updateParams({ category: cat.key })}
-                      aria-pressed={active}
-                      className={`inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-all ${
-                        active
-                          ? 'border-[#0476af] bg-[#0476af]/10 font-semibold text-[#0476af]'
-                          : 'border-[#e0e5eb] bg-[#f8fafc] text-[#334155]'
-                      }`}
-                    >
-                      <span
-                        className="h-2 w-2 shrink-0 rounded-full"
-                        style={{ backgroundColor: dotColor }}
-                        aria-hidden="true"
-                      />
-                      <span>{cat.displayName || cat.name}</span>
-                      <span className="opacity-70">({cat.routeCount})</span>
-                    </button>
-                  );
-                })}
-              </div>
             </div>
 
             {filterControlsBody}
