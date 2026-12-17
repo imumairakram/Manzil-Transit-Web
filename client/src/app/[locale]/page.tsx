@@ -219,21 +219,21 @@ export default async function HomePage({
         />
 
         <div className="relative z-10 mx-auto w-full max-w-[80rem] px-4 text-start sm:px-6 lg:px-8">
-          <div className="max-w-3xl space-y-2.5 sm:space-y-4">
-            {/* Single Primary Display Headline (Balanced fluid scale) */}
+          <div className="max-w-xl space-y-4 sm:space-y-5">
+            {/* Single Primary Display Headline — cleanly contained on left side */}
             <h1
-              className="font-jakarta text-[clamp(1.75rem,4.2vw,2.875rem)] font-bold leading-[1.1] tracking-[-0.02em] text-white"
-              style={{ textShadow: '0 2px 24px rgba(0,0,0,0.45)' }}
+              className="font-jakarta text-[clamp(1.75rem,3.8vw,2.875rem)] font-bold leading-[1.1] tracking-[-0.02em] text-white"
+              style={{ textShadow: '0 2px 20px rgba(0,0,0,0.65), 0 1px 4px rgba(0,0,0,0.55)' }}
             >
               <span className="block text-white">{t('heroTitleLine1')}</span>
-              <span className="block text-[#e0f2fe]">{t('heroTitleLine2')}</span>
+              <span className="block text-[#7dd3fc]">{t('heroTitleLine2')}</span>
             </h1>
 
             {/* Compact Featured Corridor Card (Badge + 16px Route Line) */}
             <HeroRouteTicker label={t('heroSpotlightLabel')} />
 
             {/* Dual Pill CTAs — Stack full-width below 420px, min-h 48px, visually distinct */}
-            <div className="flex flex-col gap-2 pt-0.5 min-[420px]:flex-row min-[420px]:flex-wrap min-[420px]:items-center min-[420px]:gap-3">
+            <div className="flex flex-col gap-2.5 pt-1 min-[420px]:flex-row min-[420px]:flex-wrap min-[420px]:items-center min-[420px]:gap-3">
               <Link
                 href="/plan"
                 className="inline-flex min-h-[3rem] w-full items-center justify-center gap-3 rounded-full bg-[#0476af] py-2.5 pe-3 ps-6 text-[0.9375rem] font-semibold text-white shadow-lg shadow-black/30 transition-all hover:bg-[#03608f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white min-[420px]:w-auto"
@@ -246,7 +246,7 @@ export default async function HomePage({
 
               <Link
                 href="/routes"
-                className="inline-flex min-h-[3rem] w-full items-center justify-center gap-2 rounded-full border border-white/65 bg-black/40 px-6 py-2.5 text-[0.9375rem] font-semibold text-white backdrop-blur-sm transition-all hover:border-white hover:bg-black/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white min-[420px]:w-auto"
+                className="inline-flex min-h-[3rem] w-full items-center justify-center gap-2 rounded-full border border-white/65 bg-black/45 px-6 py-2.5 text-[0.9375rem] font-semibold text-white backdrop-blur-sm transition-all hover:border-white hover:bg-black/65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white min-[420px]:w-auto"
               >
                 <Compass className="h-4 w-4 shrink-0 text-white" aria-hidden="true" />
                 <span>{t('heroCtaSecondary')}</span>
@@ -255,8 +255,8 @@ export default async function HomePage({
 
             {/* Micro-Trust Footnote */}
             <p
-              className="text-[0.8125rem] leading-snug text-white/95"
-              style={{ textShadow: '0 1px 12px rgba(0,0,0,0.55)' }}
+              className="text-[0.8125rem] font-medium leading-snug text-white"
+              style={{ textShadow: '0 1px 10px rgba(0,0,0,0.8), 0 1px 3px rgba(0,0,0,0.7)' }}
             >
               {t('heroFootnote')}
             </p>

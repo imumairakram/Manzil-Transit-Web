@@ -166,9 +166,9 @@ export default async function PlanPage({
       </div>
 
       {/* =====================================================================
-          SECTION 2: SMART TRIP FEATURES BENTO STRIP
+          SECTION 2: SMART TRIP FEATURES BENTO STRIP (Hidden on mobile)
          ===================================================================== */}
-      <section className="space-y-5 border-t border-[#e0e5eb] pt-10">
+      <section className="hidden space-y-5 border-t border-[#e0e5eb] pt-10 md:block">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <h2 className="font-heading text-xl font-bold tracking-tight text-[#0f131a] sm:text-2xl">
             {t('quickTipsTitle')}
