@@ -29,7 +29,7 @@ export function FooterNewsletter() {
           <span>{t('newsletterSuccess')}</span>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="flex max-w-md flex-wrap items-center gap-2.5 sm:flex-nowrap">
+        <form onSubmit={handleSubmit} className="flex max-w-md items-center gap-2.5">
           <input
             type="email"
             required
@@ -37,7 +37,7 @@ export function FooterNewsletter() {
             onChange={(e) => setEmail(e.target.value)}
             placeholder={t('newsletterPlaceholder')}
             aria-label={t('newsletterTitle')}
-            className="min-h-[46px] min-w-0 flex-1 rounded-full border border-[#e0e5eb] bg-white px-5 py-2.5 text-sm text-[#0f131a] placeholder:text-[#94a3b8] transition-colors focus:border-[#0476af] focus:outline-none"
+            className="min-h-[46px] flex-1 rounded-full border border-[#e0e5eb] bg-white px-5 py-2.5 text-sm text-[#0f131a] placeholder:text-[#94a3b8] transition-colors focus:border-[#0476af] focus:outline-none"
           />
           <button
             type="submit"

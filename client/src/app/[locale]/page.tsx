@@ -1,6 +1,4 @@
 import React from 'react';
-import fs from 'node:fs';
-import path from 'node:path';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import {
@@ -14,7 +12,7 @@ import { getCategories, getRoutesSummary, getStopsSummary } from '@/lib/api';
 import { networkStatsFallback } from '@/lib/site';
 import { HomePlannerTeaser } from '@/components/home/HomePlannerTeaser';
 import { HeroRouteTicker } from '@/components/home/HeroRouteTicker';
-import { HeroVideo } from '@/components/home/HeroVideo';
+import { HeroBackgroundVideo } from '@/components/home/HeroBackgroundVideo';
 import { AppLaunchBanner } from '@/components/home/AppLaunchBanner';
 import {
   ServicesCarousel,
@@ -191,10 +189,6 @@ export default async function HomePage({
     }
   };
 
-  const videosDir = path.join(process.cwd(), 'public', 'videos');
-  const hasMobileVideo = fs.existsSync(path.join(videosDir, 'hero-mobile.mp4'));
-  const hasDesktopVideo = fs.existsSync(path.join(videosDir, 'hero-desktop.mp4'));
-
   return (
     <div className="bg-white">
       <script
@@ -203,111 +197,109 @@ export default async function HomePage({
       />
 
       {/* =====================================================================
-          SECTION 1: FULL-BLEED VIDEO HERO BANNER (Poster LCP + Dark Scrim)
+          SECTION 1: FULL-BLEED VIDEO HERO BANNER
          ===================================================================== */}
-      <section className="relative flex min-h-[min(100svh,52rem)] flex-col justify-start overflow-hidden bg-[#0a0d12] pb-[18.5rem] pt-[5.25rem] text-white sm:pb-[16rem] sm:pt-[6.5rem] lg:pb-[12.5rem] lg:pt-[7.5rem]">
-        {/* LCP Poster + Deferred Responsive Looping Video */}
-        <HeroVideo
-          mobileSrc={
-            hasMobileVideo ? '/videos/hero-mobile.mp4' : '/assets/hero-banner-video.mp4'
-          }
-          desktopSrc={
-            hasDesktopVideo ? '/videos/hero-desktop.mp4' : '/assets/hero-banner-video.mp4'
-          }
-          fallbackSrc="/assets/hero-banner-video.mp4"
-          posterSrc="/videos/hero-mobile-poster.jpg"
-        />
+      <section className="relative overflow-hidden bg-black pb-20 pt-24 text-white sm:pb-36 sm:pt-36 lg:pt-40">
+        {/* Background Hero Video */}
+        <HeroBackgroundVideo />
 
-        {/* WCAG AA Dark Scrim (black/70 -> black/75 -> black/82, no muddy white fade) */}
+        {/* Subtle Readability Dimming Only (Keeps Video Bright & Clear) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-black/70 via-black/75 to-black/82"
+          className="pointer-events-none absolute inset-0 bg-black/25"
         />
 
-        <div className="relative z-10 mx-auto w-full max-w-[80rem] px-4 text-start sm:px-6 lg:px-8">
-          <div className="max-w-3xl space-y-2.5 sm:space-y-4">
-            {/* Single Primary Display Headline (Fluid clamp in rem + vw) */}
-            <h1 className="font-jakarta text-[clamp(1.5rem,5.4vw,3.375rem)] font-bold leading-[1.1] tracking-[-0.02em] text-white">
+        <div className="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl space-y-6">
+            {/* Hero H1 (Plus Jakarta Sans Bold, 2-tone white + sky-300) */}
+            <h1
+              className="font-jakarta text-[32px] font-bold leading-[1.08] tracking-[-0.025em] sm:text-5xl lg:text-[56px]"
+              style={{ textShadow: '0 2px 24px rgba(0,0,0,0.35)' }}
+            >
               <span className="block text-white">{t('heroTitleLine1')}</span>
-              <span className="block text-[#e0f2fe]">{t('heroTitleLine2')}</span>
+              <span className="block text-[#7dd3fc]">{t('heroTitleLine2')}</span>
             </h1>
 
-            {/* Compact Featured Corridor Card (Badge + 16px Route Line) */}
+            {/* Rotating Live Corridor Spotlight (CloudLabWeb Hero Ticker Style) */}
             <HeroRouteTicker label={t('heroSpotlightLabel')} />
 
-            {/* Dual Pill CTAs — Stack full-width below 420px, min-h 48px, visually distinct */}
-            <div className="flex flex-col gap-2 pt-0.5 min-[420px]:flex-row min-[420px]:flex-wrap min-[420px]:items-center min-[420px]:gap-3">
+            {/* Dual Pill CTAs */}
+            <div className="flex flex-wrap items-center gap-3.5 pt-2">
               <Link
                 href="/plan"
-                className="inline-flex min-h-[3rem] w-full items-center justify-center gap-3 rounded-full bg-[#0476af] py-2.5 pe-3 ps-6 text-[0.9375rem] font-semibold text-white shadow-lg shadow-black/30 transition-all hover:bg-[#03608f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white min-[420px]:w-auto"
+                className="inline-flex items-center gap-3 rounded-full bg-[#0476af] py-3 pe-3 ps-6 text-sm font-semibold text-white shadow-lg shadow-[#0476af]/30 transition-all hover:bg-[#03608f] hover:brightness-110"
               >
                 <span>{t('heroCtaPrimary')}</span>
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/20">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20">
                   <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
                 </span>
               </Link>
 
               <Link
                 href="/routes"
-                className="inline-flex min-h-[3rem] w-full items-center justify-center gap-2 rounded-full border border-white/65 bg-black/40 px-6 py-2.5 text-[0.9375rem] font-semibold text-white backdrop-blur-sm transition-all hover:border-white hover:bg-black/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white min-[420px]:w-auto"
+                className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 py-3.5 text-sm font-medium text-white backdrop-blur-sm transition-all hover:bg-white/20"
               >
-                <Compass className="h-4 w-4 shrink-0 text-white" aria-hidden="true" />
+                <Compass className="h-4 w-4 text-[#7dd3fc]" aria-hidden="true" />
                 <span>{t('heroCtaSecondary')}</span>
               </Link>
             </div>
 
-            {/* Micro-Trust Footnote — cleanly inside dark scrim */}
-            <p className="text-[0.8125rem] leading-snug text-white/90">{t('heroFootnote')}</p>
+            {/* Micro-Trust Footnote */}
+            <p className="text-xs text-white/60">{t('heroFootnote')}</p>
           </div>
         </div>
+
+        {/* CloudLabWeb Signature Smooth Mist Fade to White Canvas */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-white via-white/70 to-transparent"
+        />
       </section>
 
-      {/* =====================================================================
-          SECTION 2: OVERLAPPING ROUNDED-TOP PLANNER SHEET (Visible on First Screen)
-         ===================================================================== */}
-      <section className="relative z-20 -mt-[17.5rem] rounded-t-[1.75rem] bg-white shadow-[0_-16px_40px_-16px_rgba(0,0,0,0.38)] sm:-mt-[15rem] sm:rounded-t-[2rem] lg:-mt-[11rem]">
-        <div className="mx-auto max-w-[80rem] px-4 pb-10 pt-4 sm:px-6 sm:pb-14 sm:pt-7 lg:px-8">
-          {/* Interactive From/To Trip Planner Card — visible within first screen on 360x740 */}
+      {/* API Fallback Notice (if backend offline) */}
+      {apiDown && (
+        <div className="mx-auto max-w-[1280px] px-4 pt-4 sm:px-6 lg:px-8">
           <div
-            className="card-clean p-3.5 sm:p-7"
-            style={{
-              backgroundImage:
-                'radial-gradient(480px 240px at 100% 0%, rgba(4, 118, 175, 0.08), transparent 70%)'
-            }}
+            role="status"
+            className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-3.5 text-sm text-amber-900"
           >
-            <HomePlannerTeaser />
+            {t('apiFallback')}
+          </div>
+        </div>
+      )}
+
+      {/* =====================================================================
+          SECTION 2: "START HERE" — TRIP PLANNER + INTENT ROUTING GRID
+         ===================================================================== */}
+      <section className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
+        {/* Split 2-Column Editorial Header */}
+        <div className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div className="max-w-2xl space-y-3">
+            <p className="font-mono-eyebrow text-[#0476af]">{t('startHereEyebrow')}</p>
+            <h2 className="font-heading text-3xl font-bold tracking-tight text-[#0f131a] sm:text-4xl lg:text-5xl">
+              {t('startHereTitle')}
+            </h2>
+            <p className="text-base text-[#5a6272]">{t('startHereSubtitle')}</p>
           </div>
 
-          {/* API Fallback Notice (if backend offline) */}
-          {apiDown && (
-            <div className="pt-4">
-              <div
-                role="status"
-                className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-3.5 text-sm text-amber-900"
-              >
-                {t('apiFallback')}
-              </div>
-            </div>
-          )}
+          <Link
+            href="/plan"
+            className="inline-flex w-fit items-center gap-2.5 rounded-full bg-[#0476af] py-3 pe-4 ps-6 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#03608f]"
+          >
+            <span>{t('startHereCta')}</span>
+            <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+          </Link>
+        </div>
 
-          {/* Split 2-Column Editorial Header */}
-          <div className="mt-8 flex flex-col justify-between gap-5 sm:mt-12 sm:gap-6 md:flex-row md:items-end">
-            <div className="max-w-2xl space-y-2.5 text-start sm:space-y-3">
-              <p className="font-mono-eyebrow text-[#0476af]">{t('startHereEyebrow')}</p>
-              <h2 className="font-heading text-2xl font-bold tracking-tight text-[#0f131a] sm:text-4xl lg:text-5xl">
-                {t('startHereTitle')}
-              </h2>
-              <p className="text-sm text-[#5a6272] sm:text-base">{t('startHereSubtitle')}</p>
-            </div>
-
-            <Link
-              href="/plan"
-              className="inline-flex min-h-[3rem] w-fit items-center gap-2.5 rounded-full bg-[#0476af] py-2.5 pe-4 ps-6 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#03608f]"
-            >
-              <span>{t('startHereCta')}</span>
-              <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-            </Link>
-          </div>
+        {/* Interactive From/To Trip Planner Card */}
+        <div
+          className="card-clean p-4 sm:p-8"
+          style={{
+            backgroundImage:
+              'radial-gradient(480px 240px at 100% 0%, rgba(4, 118, 175, 0.08), transparent 70%)'
+          }}
+        >
+          <HomePlannerTeaser />
         </div>
       </section>
 

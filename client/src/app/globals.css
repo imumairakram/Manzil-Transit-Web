@@ -31,9 +31,6 @@
   --radius-card: 24px;
   --radius-control: 12px;
   --radius-pill: 9999px;
-
-  /* Configurable Hero Video Focal Point */
-  --hero-video-position: 50% 40%;
 }
 
 @theme inline {
@@ -53,7 +50,6 @@ html {
   background-color: var(--color-bg);
   color: var(--color-text);
   scroll-behavior: smooth;
-  overflow-x: clip;
 }
 
 body {
