@@ -203,9 +203,9 @@ export default async function HomePage({
       />
 
       {/* =====================================================================
-          SECTION 1: FULL-BLEED VIDEO HERO BANNER (Poster LCP + Dark Scrim)
+          SECTION 1: FULL-BLEED VIDEO HERO BANNER (Exact Viewport Fit)
          ===================================================================== */}
-      <section className="relative flex min-h-[min(100svh,54rem)] flex-col justify-start overflow-hidden bg-[#0a0d12] pb-[8.5rem] pt-[5.25rem] text-white sm:pb-[9.5rem] sm:pt-[6.5rem] lg:pb-[10.5rem] lg:pt-[7.5rem]">
+      <section className="relative flex min-h-[520px] flex-col justify-center overflow-hidden bg-[#0a0d12] pb-10 pt-[5.5rem] text-white sm:h-[100svh] sm:max-h-[820px] sm:pb-12 sm:pt-[6rem]">
         {/* LCP Poster + Deferred Responsive Looping Video */}
         <HeroVideo
           mobileSrc={
@@ -220,9 +220,9 @@ export default async function HomePage({
 
         <div className="relative z-10 mx-auto w-full max-w-[80rem] px-4 text-start sm:px-6 lg:px-8">
           <div className="max-w-3xl space-y-2.5 sm:space-y-4">
-            {/* Single Primary Display Headline (Fluid clamp in rem + vw) */}
+            {/* Single Primary Display Headline (Balanced fluid scale) */}
             <h1
-              className="font-jakarta text-[clamp(1.5rem,5.4vw,3.375rem)] font-bold leading-[1.1] tracking-[-0.02em] text-white"
+              className="font-jakarta text-[clamp(1.75rem,4.2vw,2.875rem)] font-bold leading-[1.1] tracking-[-0.02em] text-white"
               style={{ textShadow: '0 2px 24px rgba(0,0,0,0.45)' }}
             >
               <span className="block text-white">{t('heroTitleLine1')}</span>
@@ -265,24 +265,13 @@ export default async function HomePage({
       </section>
 
       {/* =====================================================================
-          SECTION 2: OVERLAPPING ROUNDED-TOP PLANNER SHEET
+          SECTION 2: "START HERE" — TRIP PLANNER SECTION
          ===================================================================== */}
-      <section className="relative z-20 -mt-[3.5rem] rounded-t-[1.75rem] bg-white shadow-[0_-16px_40px_-16px_rgba(0,0,0,0.38)] sm:rounded-t-[2rem]">
-        <div className="mx-auto max-w-[80rem] px-4 pb-10 pt-4 sm:px-6 sm:pb-14 sm:pt-7 lg:px-8">
-          {/* Interactive From/To Trip Planner Card — visible within first screen on 360x740 */}
-          <div
-            className="card-clean p-3.5 sm:p-7"
-            style={{
-              backgroundImage:
-                'radial-gradient(480px 240px at 100% 0%, rgba(4, 118, 175, 0.08), transparent 70%)'
-            }}
-          >
-            <HomePlannerTeaser />
-          </div>
-
+      <section className="relative z-20 bg-white">
+        <div className="mx-auto max-w-[80rem] px-4 pb-10 pt-10 sm:px-6 sm:pb-14 sm:pt-14 lg:px-8">
           {/* API Fallback Notice (if backend offline) */}
           {apiDown && (
-            <div className="pt-4">
+            <div className="mb-6">
               <div
                 role="status"
                 className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-3.5 text-sm text-amber-900"
@@ -293,13 +282,13 @@ export default async function HomePage({
           )}
 
           {/* Split 2-Column Editorial Header */}
-          <div className="mt-8 flex flex-col justify-between gap-5 sm:mt-12 sm:gap-6 md:flex-row md:items-end">
-            <div className="max-w-2xl space-y-2.5 text-start sm:space-y-3">
+          <div className="mb-8 flex flex-col justify-between gap-5 sm:mb-10 sm:gap-6 md:flex-row md:items-end">
+            <div className="max-w-2xl space-y-2 text-start sm:space-y-2.5">
               <p className="font-mono-eyebrow text-[#0476af]">{t('startHereEyebrow')}</p>
-              <h2 className="font-heading text-2xl font-bold tracking-tight text-[#0f131a] sm:text-4xl lg:text-5xl">
+              <h2 className="font-heading text-2xl font-bold tracking-tight text-[#0f131a] sm:text-3xl lg:text-[34px]">
                 {t('startHereTitle')}
               </h2>
-              <p className="text-sm text-[#5a6272] sm:text-base">{t('startHereSubtitle')}</p>
+              <p className="text-sm leading-relaxed text-[#5a6272] sm:text-[15px]">{t('startHereSubtitle')}</p>
             </div>
 
             <Link
@@ -309,6 +298,17 @@ export default async function HomePage({
               <span>{t('startHereCta')}</span>
               <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
             </Link>
+          </div>
+
+          {/* Interactive From/To Trip Planner Card */}
+          <div
+            className="card-clean p-4 sm:p-8"
+            style={{
+              backgroundImage:
+                'radial-gradient(480px 240px at 100% 0%, rgba(4, 118, 175, 0.08), transparent 70%)'
+            }}
+          >
+            <HomePlannerTeaser />
           </div>
         </div>
       </section>
@@ -326,7 +326,7 @@ export default async function HomePage({
         >
           <div className="relative z-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
             <div className="space-y-2">
-              <h3 className="font-heading text-xl font-bold text-white sm:text-2xl lg:text-[28px]">
+              <h3 className="font-heading text-lg font-bold text-white sm:text-xl lg:text-[22px]">
                 {t('recognitionTitle')}
               </h3>
               <p className="max-w-2xl text-sm leading-relaxed text-white/70">
@@ -380,18 +380,18 @@ export default async function HomePage({
       <section className="overflow-hidden py-12 sm:py-20">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
           <div className="mb-8 flex flex-col justify-between gap-6 sm:mb-12 md:flex-row md:items-end">
-            <div className="max-w-xl space-y-3">
+            <div className="max-w-xl space-y-2.5">
               <p className="font-mono-eyebrow text-[#0476af]">✦ {t('coverageEyebrow')}</p>
-              <h2 className="font-heading text-3xl font-bold tracking-tight text-[#0f131a] sm:text-4xl lg:text-5xl">
+              <h2 className="font-heading text-2xl font-bold tracking-tight text-[#0f131a] sm:text-3xl lg:text-[34px]">
                 {t('coverageTitle')}
               </h2>
-              <p className="text-base text-[#5a6272]">{t('coverageSubtitle')}</p>
+              <p className="text-sm leading-relaxed text-[#5a6272] sm:text-[15px]">{t('coverageSubtitle')}</p>
             </div>
 
             <div className="flex items-baseline gap-3 select-none" aria-hidden="true">
               <span
                 dir="ltr"
-                className="font-heading text-stroke-light text-5xl font-black italic leading-none sm:text-7xl"
+                className="font-heading text-stroke-light text-4xl font-black italic leading-none sm:text-6xl"
               >
                 {`${totalStops}+`}
               </span>

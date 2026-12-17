@@ -138,12 +138,12 @@ export function ServicesCarousel({
     <section className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
       {/* Split Header Row with Circular Carousel Controls */}
       <div className="mb-8 flex flex-col justify-between gap-5 sm:mb-10 sm:gap-6 md:flex-row md:items-end">
-        <div className="max-w-2xl space-y-3">
+        <div className="max-w-2xl space-y-2.5">
           <p className="font-mono-eyebrow text-[#0476af]">{eyebrow}</p>
-          <h2 className="font-heading text-3xl font-bold tracking-tight text-[#0f131a] sm:text-4xl lg:text-5xl">
+          <h2 className="font-heading text-2xl font-bold tracking-tight text-[#0f131a] sm:text-3xl lg:text-[34px]">
             {title}
           </h2>
-          <p className="text-base text-[#5a6272]">{subtitle}</p>
+          <p className="text-sm leading-relaxed text-[#5a6272] sm:text-[15px]">{subtitle}</p>
         </div>
 
         <div className="flex items-center gap-2.5">
@@ -217,7 +217,7 @@ export function ServicesCarousel({
                 {/* Bottom Editorial Content + Plain Route Count + Hover Dark Arrow Circle */}
                 <div className="mt-4 flex flex-1 flex-col justify-between space-y-4">
                   <div className="space-y-2">
-                    <h3 className="font-heading text-xl font-bold text-[#0f131a]">
+                    <h3 className="font-heading text-lg font-bold text-[#0f131a]">
                       {item.title}
                     </h3>
                     <p className="line-clamp-2 text-sm leading-relaxed text-[#5a6272]">

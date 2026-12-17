@@ -33,11 +33,11 @@ export function AppLaunchBanner() {
               <span>{t('appEyebrow')}</span>
             </p>
 
-            <h2 className="font-heading text-3xl font-bold leading-[1.08] tracking-tight text-white sm:text-4xl lg:text-[46px]">
+            <h2 className="font-heading text-2xl font-bold leading-[1.12] tracking-tight text-white sm:text-3xl lg:text-[34px]">
               {t('appTitle')}
             </h2>
 
-            <p className="max-w-lg text-sm leading-relaxed text-white/70 sm:text-base">
+            <p className="max-w-lg text-sm leading-relaxed text-white/70 sm:text-[15px]">
               {t('appDesc')}
             </p>
           </div>

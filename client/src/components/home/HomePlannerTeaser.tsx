@@ -28,10 +28,10 @@ export function HomePlannerTeaser() {
     <form onSubmit={handleSubmit} className="space-y-2.5 text-start sm:space-y-4">
       <div className="flex flex-col justify-between gap-0.5 sm:flex-row sm:items-center">
         <div>
-          <h2 className="font-heading text-[1.0625rem] font-bold leading-snug text-[#0f131a] sm:text-2xl">
+          <h3 className="font-heading text-lg font-bold leading-snug text-[#0f131a] sm:text-xl">
             {t('plannerTitle')}
-          </h2>
-          <p className="text-[0.75rem] leading-snug text-[#5a6272] sm:text-sm">
+          </h3>
+          <p className="text-xs leading-snug text-[#5a6272] sm:text-sm">
             {t('plannerSubtitle')}
           </p>
         </div>
