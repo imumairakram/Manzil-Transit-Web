@@ -89,11 +89,23 @@ export default async function PlanPage({
   return (
     <div className="mx-auto max-w-[1280px] space-y-10 px-4 py-5 sm:space-y-12 sm:px-6 sm:py-8 lg:px-8">
       {/* =====================================================================
-          SECTION 1: DARK ATMOSPHERIC TRANSIT COMMAND HERO
+          SECTION 1: MOBILE-ONLY COMPACT TITLE + DESKTOP DARK HERO BANNER
          ===================================================================== */}
       <div className="relative">
+        {/* Clean Mobile-Only Header Above Search Dock */}
+        <div className="mb-4 space-y-1 px-1 md:hidden">
+          <p className="font-mono-eyebrow inline-flex items-center gap-1.5 text-[11px] text-[#0476af]">
+            <Navigation className="h-3 w-3" aria-hidden="true" />
+            <span>{t('eyebrow')}</span>
+          </p>
+          <h2 className="font-jakarta text-2xl font-bold tracking-tight text-[#0f131a]">
+            {t('title')}
+          </h2>
+        </div>
+
+        {/* Desktop & Tablet Dark Atmospheric Hero Banner */}
         <section
-          className="relative overflow-hidden rounded-[24px] border border-white/10 px-5 pb-16 pt-8 text-white shadow-[0_24px_70px_-20px_rgba(11,14,20,0.45)] sm:rounded-[32px] sm:px-10 sm:pb-24 sm:pt-12 lg:px-14"
+          className="relative hidden overflow-hidden rounded-[32px] border border-white/10 px-10 pb-24 pt-12 text-white shadow-[0_24px_70px_-20px_rgba(11,14,20,0.45)] md:block lg:px-14"
           style={{
             background:
               'radial-gradient(640px 440px at 92% 14%, rgba(4, 118, 175, 0.52), rgba(4, 118, 175, 0.14) 50%, transparent 74%), radial-gradient(460px 320px at 12% 95%, rgba(14, 165, 233, 0.16), transparent 65%), #0a0d12'
@@ -151,8 +163,8 @@ export default async function PlanPage({
           </div>
         </section>
 
-        {/* Overlapping Floating Trip Command Dock + Dynamic Results */}
-        <div className="relative z-20 mx-auto -mt-10 px-1 sm:-mt-12 sm:px-6 lg:px-8">
+        {/* Floating Trip Command Dock + Dynamic Results (Overlaps dark hero on md+ only) */}
+        <div className="relative z-20 mx-auto md:-mt-12 md:px-6 lg:px-8">
           <Suspense
             fallback={
               <div className="rounded-[28px] border border-[#e0e5eb] bg-white p-6 shadow-xl">

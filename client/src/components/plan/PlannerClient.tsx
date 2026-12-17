@@ -779,8 +779,12 @@ export function PlannerClient() {
           </div>
         </form>
 
-        {/* One-Tap Popular Karachi Commutes & Recent Searches Strip (Single-row scroll on mobile) */}
-        <div className="mt-4 space-y-2.5 border-t border-[#e8edf3] pt-4 sm:mt-5 sm:space-y-3">
+        {/* One-Tap Popular Karachi Commutes (Desktop/Tablet only) & Recent Searches Strip */}
+        <div
+          className={`mt-4 space-y-2.5 border-t border-[#e8edf3] pt-4 sm:mt-5 sm:space-y-3 ${
+            recentTrips.length === 0 ? 'hidden md:block' : ''
+          }`}
+        >
           {recentTrips.length > 0 && (
             <div className="flex flex-nowrap items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar sm:flex-wrap sm:overflow-visible sm:pb-0">
               <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-[#5a6272]">
@@ -809,7 +813,7 @@ export function PlannerClient() {
             </div>
           )}
 
-          <div className="flex flex-nowrap items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar sm:flex-wrap sm:overflow-visible sm:pb-0">
+          <div className="hidden flex-wrap items-center gap-2 md:flex">
             <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-[#5a6272]">
               <Sparkles className="h-3.5 w-3.5 text-[#0476af]" aria-hidden="true" />
               <span>{t('popularTripsLabel')}:</span>
