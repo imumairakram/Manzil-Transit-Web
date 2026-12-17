@@ -199,7 +199,7 @@ export default async function HomePage({
       {/* =====================================================================
           SECTION 1: FULL-BLEED VIDEO HERO BANNER
          ===================================================================== */}
-      <section className="relative overflow-hidden bg-black pb-28 pt-28 text-white sm:pb-36 sm:pt-36 lg:pt-40">
+      <section className="relative overflow-hidden bg-black pb-20 pt-24 text-white sm:pb-36 sm:pt-36 lg:pt-40">
         {/* Background Hero Video */}
         <HeroBackgroundVideo />
 
@@ -213,7 +213,7 @@ export default async function HomePage({
           <div className="max-w-3xl space-y-6">
             {/* Hero H1 (Plus Jakarta Sans Bold, 2-tone white + sky-300) */}
             <h1
-              className="font-jakarta text-4xl font-bold leading-[1.06] tracking-[-0.025em] sm:text-5xl lg:text-[56px]"
+              className="font-jakarta text-[32px] font-bold leading-[1.08] tracking-[-0.025em] sm:text-5xl lg:text-[56px]"
               style={{ textShadow: '0 2px 24px rgba(0,0,0,0.35)' }}
             >
               <span className="block text-white">{t('heroTitleLine1')}</span>
@@ -271,7 +271,7 @@ export default async function HomePage({
       {/* =====================================================================
           SECTION 2: "START HERE" — TRIP PLANNER + INTENT ROUTING GRID
          ===================================================================== */}
-      <section className="mx-auto max-w-[1280px] px-4 py-16 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
         {/* Split 2-Column Editorial Header */}
         <div className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl space-y-3">
@@ -293,7 +293,7 @@ export default async function HomePage({
 
         {/* Interactive From/To Trip Planner Card */}
         <div
-          className="card-clean p-6 sm:p-8"
+          className="card-clean p-4 sm:p-8"
           style={{
             backgroundImage:
               'radial-gradient(480px 240px at 100% 0%, rgba(4, 118, 175, 0.08), transparent 70%)'
@@ -308,7 +308,7 @@ export default async function HomePage({
          ===================================================================== */}
       <section className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">
         <div
-          className="relative overflow-hidden rounded-[32px] border border-white/10 p-6 text-white shadow-[0_24px_70px_-20px_rgba(11,14,20,0.45)] sm:p-8 lg:px-12 lg:py-10"
+          className="relative overflow-hidden rounded-[24px] border border-white/10 p-5 text-white shadow-[0_24px_70px_-20px_rgba(11,14,20,0.45)] sm:rounded-[32px] sm:p-8 lg:px-12 lg:py-10"
           style={{
             background:
               'radial-gradient(620px 440px at 94% 12%, rgba(4, 118, 175, 0.48), rgba(4, 118, 175, 0.14) 48%, transparent 74%), radial-gradient(460px 320px at 100% 100%, rgba(14, 165, 233, 0.16), transparent 65%), #0a0d12'
@@ -325,24 +325,24 @@ export default async function HomePage({
             </div>
 
             {/* Live Transit Metrics Dark Glass Pills */}
-            <div className="grid shrink-0 grid-cols-3 gap-3 sm:gap-4">
-              <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-center backdrop-blur-md">
-                <div className="font-heading text-2xl font-bold text-[#7dd3fc]">
+            <div className="grid shrink-0 grid-cols-3 gap-2 sm:gap-4">
+              <div className="rounded-2xl border border-white/15 bg-white/10 px-2.5 py-2.5 text-center backdrop-blur-md sm:px-4 sm:py-3">
+                <div className="font-heading text-xl font-bold text-[#7dd3fc] sm:text-2xl">
                   {totalRoutes}
                 </div>
-                <div className="text-[11px] font-medium text-white/70">{t('statsRoutes')}</div>
+                <div className="text-[10px] font-medium text-white/70 sm:text-[11px]">{t('statsRoutes')}</div>
               </div>
-              <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-center backdrop-blur-md">
-                <div className="font-heading text-2xl font-bold text-[#7dd3fc]">
+              <div className="rounded-2xl border border-white/15 bg-white/10 px-2.5 py-2.5 text-center backdrop-blur-md sm:px-4 sm:py-3">
+                <div className="font-heading text-xl font-bold text-[#7dd3fc] sm:text-2xl">
                   {totalStops}
                 </div>
-                <div className="text-[11px] font-medium text-white/70">{t('statsStops')}</div>
+                <div className="text-[10px] font-medium text-white/70 sm:text-[11px]">{t('statsStops')}</div>
               </div>
-              <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-center backdrop-blur-md">
-                <div className="font-heading text-2xl font-bold text-[#7dd3fc]">
+              <div className="rounded-2xl border border-white/15 bg-white/10 px-2.5 py-2.5 text-center backdrop-blur-md sm:px-4 sm:py-3">
+                <div className="font-heading text-xl font-bold text-[#7dd3fc] sm:text-2xl">
                   {totalServices}
                 </div>
-                <div className="text-[11px] font-medium text-white/70">
+                <div className="text-[10px] font-medium text-white/70 sm:text-[11px]">
                   {t('statsCategories')}
                 </div>
               </div>
@@ -367,9 +367,9 @@ export default async function HomePage({
       {/* =====================================================================
           SECTION 5: CITYWIDE STOPS DUAL-ROW MARQUEE ("Client Brands" Style)
          ===================================================================== */}
-      <section className="overflow-hidden py-20">
+      <section className="overflow-hidden py-12 sm:py-20">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
-          <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div className="mb-8 flex flex-col justify-between gap-6 sm:mb-12 md:flex-row md:items-end">
             <div className="max-w-xl space-y-3">
               <p className="font-mono-eyebrow text-[#0476af]">✦ {t('coverageEyebrow')}</p>
               <h2 className="font-heading text-3xl font-bold tracking-tight text-[#0f131a] sm:text-4xl lg:text-5xl">
@@ -381,7 +381,7 @@ export default async function HomePage({
             <div className="flex items-baseline gap-3 select-none" aria-hidden="true">
               <span
                 dir="ltr"
-                className="font-heading text-stroke-light text-6xl font-black italic leading-none sm:text-7xl"
+                className="font-heading text-stroke-light text-5xl font-black italic leading-none sm:text-7xl"
               >
                 {`${totalStops}+`}
               </span>

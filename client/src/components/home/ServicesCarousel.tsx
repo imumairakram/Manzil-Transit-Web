@@ -135,9 +135,9 @@ export function ServicesCarousel({
   const loopedItems = items.length > 1 ? [...items, ...items] : items;
 
   return (
-    <section className="mx-auto max-w-[1280px] px-4 py-16 sm:px-6 lg:px-8">
+    <section className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
       {/* Split Header Row with Circular Carousel Controls */}
-      <div className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+      <div className="mb-8 flex flex-col justify-between gap-5 sm:mb-10 sm:gap-6 md:flex-row md:items-end">
         <div className="max-w-2xl space-y-3">
           <p className="font-mono-eyebrow text-[#0476af]">{eyebrow}</p>
           <h2 className="font-heading text-3xl font-bold tracking-tight text-[#0f131a] sm:text-4xl lg:text-5xl">
@@ -195,10 +195,10 @@ export function ServicesCarousel({
                 key={`${item.groupKey}-${idx}`}
                 href={item.href}
                 style={{ '--card-glow': visual.glowRgb } as React.CSSProperties}
-                className="card-clean card-glow group relative flex w-[285px] shrink-0 flex-col justify-between overflow-hidden p-5 sm:w-[305px]"
+                className="card-clean card-glow group relative flex w-[260px] shrink-0 flex-col justify-between overflow-hidden p-4 sm:w-[305px] sm:p-5"
               >
                 {/* Top Bus Illustration Showcase */}
-                <div className="relative h-48 w-full overflow-hidden rounded-2xl bg-white">
+                <div className="relative h-40 w-full overflow-hidden rounded-2xl bg-white sm:h-48">
                   <Image
                     src={visual.imageSrc}
                     alt={visual.imageAlt}

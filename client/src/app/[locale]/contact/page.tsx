@@ -46,12 +46,12 @@ export default async function ContactPage({
   const hasLinkedin = Boolean(siteConfig.social.linkedin?.trim());
 
   return (
-    <div className="mx-auto max-w-[1280px] space-y-14 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1280px] space-y-10 px-4 py-5 sm:space-y-14 sm:px-6 sm:py-8 lg:px-8">
       {/* =====================================================================
           SECTION 1: DARK ATMOSPHERIC CONTACT HERO BANNER
          ===================================================================== */}
       <section
-        className="relative overflow-hidden rounded-[32px] border border-white/10 px-6 py-12 text-white shadow-[0_24px_70px_-20px_rgba(11,14,20,0.45)] sm:px-12 sm:py-16 lg:px-16"
+        className="relative overflow-hidden rounded-[24px] border border-white/10 px-5 py-9 text-white shadow-[0_24px_70px_-20px_rgba(11,14,20,0.45)] sm:rounded-[32px] sm:px-12 sm:py-16 lg:px-16"
         style={{
           background:
             'radial-gradient(640px 440px at 92% 14%, rgba(4, 118, 175, 0.52), rgba(4, 118, 175, 0.14) 50%, transparent 74%), radial-gradient(460px 320px at 12% 95%, rgba(16, 185, 129, 0.16), transparent 65%), #0a0d12'

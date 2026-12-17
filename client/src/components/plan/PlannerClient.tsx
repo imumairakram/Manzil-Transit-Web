@@ -618,8 +618,8 @@ export function PlannerClient() {
       {/* =====================================================================
           FLOATING TRIP COMMAND DOCK (Citymapper / Transit App Inspired)
          ===================================================================== */}
-      <div className="rounded-[28px] border border-[#e0e5eb] bg-white p-5 shadow-[0_24px_60px_-24px_rgba(11,14,20,0.22)] sm:p-7">
-        <form onSubmit={handleSubmit} className="space-y-5">
+      <div className="rounded-[22px] border border-[#e0e5eb] bg-white p-4 shadow-[0_24px_60px_-24px_rgba(11,14,20,0.22)] sm:rounded-[28px] sm:p-7">
+        <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
           {/* Origin -> Animated Swap -> Destination Row */}
           <div className="grid gap-3 md:grid-cols-11 md:items-end">
             <div className="relative md:col-span-5">
@@ -687,12 +687,12 @@ export function PlannerClient() {
 
           {/* Controls Bar: Segmented Sort Pill + Pink Bus Toggle Pill + Primary Submit CTA */}
           <div className="flex flex-col gap-3 border-t border-[#e8edf3] pt-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
               {/* Segmented Sort Control */}
               <div
                 role="group"
                 aria-label={t('sortBy')}
-                className="inline-flex items-center rounded-full border border-[#e0e5eb] bg-[#f8fafc] p-1"
+                className="inline-flex flex-1 items-center rounded-full border border-[#e0e5eb] bg-[#f8fafc] p-1 sm:flex-initial"
               >
                 <button
                   type="button"
@@ -700,7 +700,7 @@ export function PlannerClient() {
                     setSort('stops');
                     if (urlFrom && urlTo) pushUrl(urlFrom, urlTo, womenOnly, 'stops');
                   }}
-                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all sm:text-sm ${
+                  className={`inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all sm:flex-initial sm:px-3.5 sm:text-sm ${
                     sort === 'stops'
                       ? 'bg-white text-[#0476af] shadow-xs ring-1 ring-[#e0e5eb]'
                       : 'text-[#5a6272] hover:text-[#0f131a]'
@@ -715,7 +715,7 @@ export function PlannerClient() {
                     setSort('fare');
                     if (urlFrom && urlTo) pushUrl(urlFrom, urlTo, womenOnly, 'fare');
                   }}
-                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all sm:text-sm ${
+                  className={`inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all sm:flex-initial sm:px-3.5 sm:text-sm ${
                     sort === 'fare'
                       ? 'bg-white text-[#0476af] shadow-xs ring-1 ring-[#e0e5eb]'
                       : 'text-[#5a6272] hover:text-[#0f131a]'
@@ -736,14 +736,16 @@ export function PlannerClient() {
                   setWomenOnly(nextW);
                   if (urlFrom && urlTo) pushUrl(urlFrom, urlTo, nextW, sort);
                 }}
-                className={`inline-flex min-h-[44px] items-center gap-2.5 rounded-full border px-4 py-2 text-xs font-semibold transition-all sm:text-sm ${
+                className={`inline-flex min-h-[44px] w-full items-center justify-between gap-2.5 rounded-full border px-4 py-2 text-xs font-semibold transition-all sm:w-auto sm:justify-start sm:text-sm ${
                   womenOnly
                     ? 'border-pink-500 bg-pink-600 text-white shadow-sm shadow-pink-600/25'
                     : 'border-[#e0e5eb] bg-white text-[#0f131a] hover:border-pink-300 hover:bg-pink-50/70 hover:text-pink-700'
                 }`}
               >
-                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                <span>{t('womenOnly')}</span>
+                <span className="inline-flex items-center gap-2">
+                  <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                  <span>{t('womenOnly')}</span>
+                </span>
                 <span
                   className={`inline-flex h-5 w-9 items-center rounded-full p-0.5 transition-colors ${
                     womenOnly ? 'bg-white/25' : 'bg-slate-200'
@@ -762,7 +764,7 @@ export function PlannerClient() {
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full bg-[#0476af] py-2 pe-2.5 ps-6 text-sm font-semibold text-white shadow-lg shadow-[#0476af]/25 transition-all hover:bg-[#03608f] disabled:opacity-60"
+              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-full bg-[#0476af] py-2 pe-2.5 ps-6 text-sm font-semibold text-white shadow-lg shadow-[#0476af]/25 transition-all hover:bg-[#03608f] disabled:opacity-60 lg:w-auto"
             >
               {loading ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -777,11 +779,11 @@ export function PlannerClient() {
           </div>
         </form>
 
-        {/* One-Tap Popular Karachi Commutes & Recent Searches Strip */}
-        <div className="mt-5 space-y-3 border-t border-[#e8edf3] pt-4">
+        {/* One-Tap Popular Karachi Commutes & Recent Searches Strip (Single-row scroll on mobile) */}
+        <div className="mt-4 space-y-2.5 border-t border-[#e8edf3] pt-4 sm:mt-5 sm:space-y-3">
           {recentTrips.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5a6272]">
+            <div className="flex flex-nowrap items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar sm:flex-wrap sm:overflow-visible sm:pb-0">
+              <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-[#5a6272]">
                 <Clock className="h-3.5 w-3.5 text-[#0476af]" aria-hidden="true" />
                 <span>{t('recentTripsLabel')}:</span>
               </span>
@@ -790,7 +792,7 @@ export function PlannerClient() {
                   key={`recent-${trip.fromSlug}-${trip.toSlug}`}
                   type="button"
                   onClick={() => handleQuickTrip(trip)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-sky-200/80 bg-sky-50/60 px-3 py-1 text-xs font-medium text-[#0476af] transition-colors hover:border-[#0476af] hover:bg-[#0476af] hover:text-white"
+                  className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-sky-200/80 bg-sky-50/60 px-3 py-1 text-xs font-medium text-[#0476af] transition-colors hover:border-[#0476af] hover:bg-[#0476af] hover:text-white"
                 >
                   <span>{trip.fromName}</span>
                   <ArrowRight className="h-3 w-3 opacity-70 rtl:rotate-180" aria-hidden="true" />
@@ -800,15 +802,15 @@ export function PlannerClient() {
               <button
                 type="button"
                 onClick={handleClearRecent}
-                className="text-xs font-medium text-[#94a3b8] underline-offset-2 hover:text-[#5a6272] hover:underline"
+                className="shrink-0 whitespace-nowrap text-xs font-medium text-[#94a3b8] underline-offset-2 hover:text-[#5a6272] hover:underline"
               >
                 {t('clearRecent')}
               </button>
             </div>
           )}
 
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5a6272]">
+          <div className="flex flex-nowrap items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar sm:flex-wrap sm:overflow-visible sm:pb-0">
+            <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-[#5a6272]">
               <Sparkles className="h-3.5 w-3.5 text-[#0476af]" aria-hidden="true" />
               <span>{t('popularTripsLabel')}:</span>
             </span>
@@ -817,7 +819,7 @@ export function PlannerClient() {
                 key={`pop-${trip.fromSlug}-${trip.toSlug}`}
                 type="button"
                 onClick={() => handleQuickTrip(trip)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#e0e5eb] bg-[#f8fafc] px-3 py-1 text-xs font-medium text-[#334155] transition-all hover:border-[#0476af]/50 hover:bg-sky-50 hover:text-[#0476af]"
+                className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#e0e5eb] bg-[#f8fafc] px-3 py-1 text-xs font-medium text-[#334155] transition-all hover:border-[#0476af]/50 hover:bg-sky-50 hover:text-[#0476af]"
               >
                 <span>{trip.fromName}</span>
                 <ArrowRight className="h-3 w-3 opacity-60 rtl:rotate-180" aria-hidden="true" />

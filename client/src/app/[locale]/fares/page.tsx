@@ -204,12 +204,12 @@ export default async function FaresPage({
     : 'PKR 80–120';
 
   return (
-    <div className="mx-auto max-w-[1280px] space-y-14 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1280px] space-y-10 px-4 py-5 sm:space-y-14 sm:px-6 sm:py-8 lg:px-8">
       {/* =====================================================================
           SECTION 1: DARK ATMOSPHERIC FARES HERO (Matches About & Contact Pages)
          ===================================================================== */}
       <section
-        className="relative overflow-hidden rounded-[32px] border border-white/10 px-6 py-12 text-white shadow-[0_24px_70px_-20px_rgba(11,14,20,0.45)] sm:px-12 sm:py-16 lg:px-16"
+        className="relative overflow-hidden rounded-[24px] border border-white/10 px-5 py-9 text-white shadow-[0_24px_70px_-20px_rgba(11,14,20,0.45)] sm:rounded-[32px] sm:px-12 sm:py-16 lg:px-16"
         style={{
           background:
             'radial-gradient(640px 440px at 92% 14%, rgba(4, 118, 175, 0.52), rgba(4, 118, 175, 0.14) 50%, transparent 74%), radial-gradient(460px 320px at 12% 95%, rgba(217, 119, 6, 0.18), transparent 65%), #0a0d12'
@@ -264,39 +264,39 @@ export default async function FaresPage({
           </div>
 
           {/* Right 2x2 Metrics Grid (Identical to About Hero Banner) */}
-          <div className="grid w-full shrink-0 grid-cols-2 gap-3 lg:mt-24 lg:w-[390px] xl:w-[420px]">
-            <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-4 backdrop-blur-sm">
+          <div className="grid w-full shrink-0 grid-cols-2 gap-2.5 sm:gap-3 lg:mt-24 lg:w-[390px] xl:w-[420px]">
+            <div className="rounded-2xl border border-white/10 bg-white/5 px-3.5 py-3 backdrop-blur-sm sm:px-4 sm:py-4">
               <div
-                className="font-heading whitespace-nowrap text-xl font-bold text-[#7dd3fc] sm:text-2xl"
+                className="font-heading whitespace-nowrap text-lg font-bold text-[#7dd3fc] sm:text-2xl"
                 dir="ltr"
               >
                 PKR {lowestFare}
               </div>
-              <div className="mt-0.5 text-xs text-white/70">{t('metricLowestLabel')}</div>
+              <div className="mt-0.5 text-[11px] text-white/70 sm:text-xs">{t('metricLowestLabel')}</div>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-4 backdrop-blur-sm">
+            <div className="rounded-2xl border border-white/10 bg-white/5 px-3.5 py-3 backdrop-blur-sm sm:px-4 sm:py-4">
               <div
-                className="font-heading whitespace-nowrap text-xl font-bold text-[#7dd3fc] sm:text-2xl"
+                className="font-heading whitespace-nowrap text-lg font-bold text-[#7dd3fc] sm:text-2xl"
                 dir="ltr"
               >
                 PKR {acMin}–{acMax}
               </div>
-              <div className="mt-0.5 text-xs text-white/70">{t('metricAcLabel')}</div>
+              <div className="mt-0.5 text-[11px] text-white/70 sm:text-xs">{t('metricAcLabel')}</div>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-4 backdrop-blur-sm">
-              <div className="font-heading whitespace-nowrap text-xl font-bold text-[#7dd3fc] sm:text-2xl">
+            <div className="rounded-2xl border border-white/10 bg-white/5 px-3.5 py-3 backdrop-blur-sm sm:px-4 sm:py-4">
+              <div className="font-heading whitespace-nowrap text-lg font-bold text-[#7dd3fc] sm:text-2xl">
                 {totalRoutes}
               </div>
-              <div className="mt-0.5 text-xs text-white/70">{t('passActiveRoutes')}</div>
+              <div className="mt-0.5 text-[11px] text-white/70 sm:text-xs">{t('passActiveRoutes')}</div>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-4 backdrop-blur-sm">
+            <div className="rounded-2xl border border-white/10 bg-white/5 px-3.5 py-3 backdrop-blur-sm sm:px-4 sm:py-4">
               <div
-                className="font-heading whitespace-nowrap text-xl font-bold text-white sm:text-2xl"
+                className="font-heading whitespace-nowrap text-lg font-bold text-white sm:text-2xl"
                 dir="ltr"
               >
                 {pinkFareLabel}
               </div>
-              <div className="mt-0.5 text-xs text-white/70">{t('metricPinkLabel')}</div>
+              <div className="mt-0.5 text-[11px] text-white/70 sm:text-xs">{t('metricPinkLabel')}</div>
             </div>
           </div>
         </div>

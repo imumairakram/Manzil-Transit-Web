@@ -612,8 +612,8 @@ export function KarachiBusMap() {
 
   return (
     <section className="space-y-4 pt-2">
-      {/* Interactive Fleet Filter Pills */}
-      <div className="flex flex-wrap items-center gap-2.5">
+      {/* Interactive Fleet Filter Pills (Single-row scroll on mobile, wrap on tablet/desktop) */}
+      <div className="-mx-1 flex flex-nowrap items-center gap-2 overflow-x-auto px-1 pb-1 no-scrollbar sm:mx-0 sm:flex-wrap sm:gap-2.5 sm:overflow-visible sm:px-0 sm:pb-0">
         <button
           type="button"
           onClick={() => {
@@ -626,7 +626,7 @@ export function KarachiBusMap() {
               mapInstanceRef.current.setView(KARACHI_CENTER, KARACHI_ZOOM, { animate: true });
             }
           }}
-          className={`inline-flex min-h-[40px] items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-semibold transition-all ${
+          className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1 text-xs font-semibold transition-all sm:min-h-[40px] sm:gap-2 sm:px-4 sm:py-1.5 sm:text-sm ${
             activeFleet === 'all'
               ? 'border-[#0476af] bg-[#0476af] text-white shadow-xs'
               : 'border-[#e0e5eb] bg-white text-[#0f131a] hover:border-[#0476af]/40 hover:text-[#0476af]'
@@ -648,7 +648,7 @@ export function KarachiBusMap() {
                 setActiveFleet(fleet.key);
                 setSelectedRouteId(null);
               }}
-              className={`inline-flex min-h-[40px] items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-medium transition-all ${
+              className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1 text-xs font-medium transition-all sm:min-h-[40px] sm:gap-2 sm:px-4 sm:py-1.5 sm:text-sm ${
                 isActive
                   ? `${fleet.activeBg} font-semibold shadow-xs`
                   : 'border-[#e0e5eb] bg-white text-[#0f131a] hover:border-[#0476af]/40'
@@ -660,17 +660,17 @@ export function KarachiBusMap() {
                 aria-hidden="true"
               />
               <span>{tGroups(fleet.groupKey)}</span>
-              <span className="text-xs opacity-75">({countsByFleet[fleet.key]})</span>
+              <span className="text-[11px] opacity-75 sm:text-xs">({countsByFleet[fleet.key]})</span>
             </button>
           );
         })}
       </div>
 
       {/* Interactive Map Container */}
-      <div className="karachi-map-container relative overflow-hidden rounded-[24px] border border-[#e0e5eb] bg-[#f8fafc] shadow-sm">
+      <div className="karachi-map-container relative overflow-hidden rounded-[20px] border border-[#e0e5eb] bg-[#f8fafc] shadow-sm sm:rounded-[24px]">
         <div
           ref={mapElRef}
-          className="h-[460px] w-full sm:h-[560px]"
+          className="h-[380px] w-full sm:h-[560px]"
           style={{ zIndex: 1 }}
         />
 
@@ -678,15 +678,15 @@ export function KarachiBusMap() {
         <button
           type="button"
           onClick={handleResetMap}
-          className="absolute end-4 top-4 z-[400] inline-flex items-center gap-2 rounded-full bg-[#0476af] px-4 py-2.5 text-xs font-semibold text-white shadow-lg shadow-[#0476af]/30 transition-all hover:bg-[#03608f] sm:text-sm"
+          className="absolute end-3 top-3 z-[400] inline-flex items-center gap-1.5 rounded-full bg-[#0476af] px-3 py-2 text-xs font-semibold text-white shadow-lg shadow-[#0476af]/30 transition-all hover:bg-[#03608f] sm:end-4 sm:top-4 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm"
         >
-          <RotateCcw className="h-4 w-4" aria-hidden="true" />
+          <RotateCcw className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
           <span>{t('mapReset')}</span>
         </button>
 
         {/* Floating Bottom-Left Clean Icon (Expands on Hover) OR Selected Route Card */}
         {selectedRoute ? (
-          <div className="absolute bottom-4 start-4 z-[400] max-w-sm rounded-2xl border border-white/15 bg-[#0f172a]/95 p-4 text-white shadow-2xl backdrop-blur-md">
+          <div className="absolute inset-x-3 bottom-3 z-[400] rounded-2xl border border-white/15 bg-[#0f172a]/95 p-3.5 text-white shadow-2xl backdrop-blur-md sm:inset-x-auto sm:bottom-4 sm:start-4 sm:max-w-sm sm:p-4">
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">

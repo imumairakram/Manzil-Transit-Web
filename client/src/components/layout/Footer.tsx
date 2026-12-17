@@ -12,8 +12,8 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mt-16 border-t border-[#e0e5eb] bg-white pb-24 md:pb-10">
-      <div className="mx-auto max-w-[1280px] px-4 pt-14 sm:px-6 lg:px-8">
+    <footer className="mt-12 border-t border-[#e0e5eb] bg-white pb-10 sm:mt-16">
+      <div className="mx-auto max-w-[1280px] px-4 pt-10 sm:px-6 sm:pt-14 lg:px-8">
         {/* Upper 4-Column Editorial Grid (CloudLabWeb Footer Style) */}
         <div className="grid gap-10 lg:grid-cols-12">
           {/* Brand & Mission Column */}
@@ -127,12 +127,14 @@ export function Footer() {
             {/* Outlined Typographic Watermark (matching CloudLabWeb "since 2012") */}
             <div
               aria-hidden="true"
-              className="font-heading text-stroke-light select-none pt-2 text-5xl font-black italic tracking-tight sm:text-6xl"
+              className="font-heading text-stroke-light select-none pt-2 text-4xl font-black italic tracking-tight sm:text-6xl"
             >
               Karachi Transit
             </div>
           </div>
 
+          {/* Link Columns (Clean 2-col layout on mobile, 3 columns on sm+, grid-contents on lg+) */}
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:contents">
           {/* Transit Column */}
           <div className="space-y-4 lg:col-span-2">
             <h3 className="font-mono-eyebrow text-[11px] font-semibold tracking-[0.14em] text-[#0f131a]">
@@ -205,7 +207,7 @@ export function Footer() {
           </div>
 
           {/* Company / Info Column */}
-          <div className="space-y-4 lg:col-span-3">
+          <div className="col-span-2 space-y-4 sm:col-span-1 lg:col-span-3">
             <h3 className="font-mono-eyebrow text-[11px] font-semibold tracking-[0.14em] text-[#0f131a]">
               {t('colCompany')}
             </h3>
@@ -241,6 +243,7 @@ export function Footer() {
               </li>
             </ul>
             <p className="pt-2 text-xs leading-relaxed text-[#5a6272]">{t('disclaimer')}</p>
+          </div>
           </div>
         </div>
 

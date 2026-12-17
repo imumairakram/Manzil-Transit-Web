@@ -187,6 +187,7 @@ export function RoutesExplorer({
     (currentSort !== 'code' ? 1 : 0) +
     (currentMaxFare !== undefined && currentMaxFare < maxFareBound ? 1 : 0) +
     (currentWomenOnly ? 1 : 0);
+  const activeMobileFilterCount = activePanelFilterCount + (currentCategory ? 1 : 0);
 
   const isSearching = Boolean(selectedStop || quickQuery.trim().length > 0);
   const hasServerFilters = Boolean(currentCategory || activePanelFilterCount > 0);
@@ -481,8 +482,8 @@ export function RoutesExplorer({
       {/* =====================================================================
           FLOATING ROUTE & STOP SEARCH COMMAND DOCK
          ===================================================================== */}
-      <div className="rounded-[28px] border border-[#e0e5eb] bg-white p-5 shadow-[0_24px_60px_-24px_rgba(11,14,20,0.22)] sm:p-7">
-        <div className="space-y-5">
+      <div className="rounded-[22px] border border-[#e0e5eb] bg-white p-4 shadow-[0_24px_60px_-24px_rgba(11,14,20,0.22)] sm:rounded-[28px] sm:p-7">
+        <div className="space-y-4 sm:space-y-5">
           {/* Row 1: Stop-Aware Search Bar + Compact Filters Dropdown Button */}
           <div className="flex flex-col gap-3 md:flex-row md:items-end">
             <div ref={searchBoxRef} className="relative flex-1">
@@ -584,12 +585,28 @@ export function RoutesExplorer({
               >
                 <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
                 <span>{t('filters')}</span>
+                {/* Desktop badge (excludes fleet pills which are visible in Row 2 on md+) */}
                 {activePanelFilterCount > 0 ? (
-                  <span className="flex h-6 min-w-[24px] items-center justify-center rounded-full bg-white px-1.5 text-xs font-extrabold text-[#0476af]">
+                  <span className="hidden h-6 min-w-[24px] items-center justify-center rounded-full bg-white px-1.5 text-xs font-extrabold text-[#0476af] md:flex">
                     {activePanelFilterCount}
                   </span>
                 ) : (
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20 text-white">
+                  <span className="hidden h-7 w-7 items-center justify-center rounded-full bg-white/20 text-white md:flex">
+                    <ChevronDown
+                      className={`h-4 w-4 transition-transform duration-200 ${
+                        filtersOpen ? 'rotate-180' : ''
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </span>
+                )}
+                {/* Mobile badge (includes active fleet since fleet selector lives inside mobile sheet) */}
+                {activeMobileFilterCount > 0 ? (
+                  <span className="flex h-6 min-w-[24px] items-center justify-center rounded-full bg-white px-1.5 text-xs font-extrabold text-[#0476af] md:hidden">
+                    {activeMobileFilterCount}
+                  </span>
+                ) : (
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20 text-white md:hidden">
                     <ChevronDown
                       className={`h-4 w-4 transition-transform duration-200 ${
                         filtersOpen ? 'rotate-180' : ''
@@ -609,8 +626,8 @@ export function RoutesExplorer({
             </div>
           </div>
 
-          {/* Row 2: Color-Coded Fleet Filter Pills Strip */}
-          <div className="flex flex-wrap items-center gap-2 border-t border-[#e8edf3] pt-4">
+          {/* Row 2: Color-Coded Fleet Filter Pills Strip (Desktop/Tablet only; tucked inside Filters sheet on mobile) */}
+          <div className="hidden flex-wrap items-center gap-2 border-t border-[#e8edf3] pt-4 md:flex">
             <button
               type="button"
               onClick={() => updateParams({ category: '' })}
@@ -826,11 +843,16 @@ export function RoutesExplorer({
       )}
 
       {/* =====================================================================
-          MOBILE FILTER BOTTOM SHEET
+          MOBILE FILTER BOTTOM SHEET (Includes Bus Fleet selector cleanly inside)
          ===================================================================== */}
       {filtersOpen && (
-        <div className="fixed inset-0 z-50 flex items-end bg-black/50 backdrop-blur-xs md:hidden">
-          <div className="w-full space-y-5 rounded-t-[28px] bg-white p-6 shadow-2xl">
+        <div
+          className="fixed inset-0 z-50 flex items-end bg-black/50 backdrop-blur-xs md:hidden"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setFiltersOpen(false);
+          }}
+        >
+          <div className="max-h-[86vh] w-full space-y-5 overflow-y-auto rounded-t-[28px] bg-white p-5 pb-7 shadow-2xl">
             <div className="flex items-center justify-between">
               <h2 className="font-heading text-lg font-bold text-[#0f131a]">{t('filters')}</h2>
               <button
@@ -841,6 +863,57 @@ export function RoutesExplorer({
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
+            </div>
+
+            {/* Mobile-Only Bus Fleet Selector (Keeps main Routes page clean and uncluttered) */}
+            <div className="space-y-2.5 border-b border-[#e8edf3] pb-4">
+              <span className="block text-xs font-bold uppercase tracking-wider text-[#5a6272]">
+                {t('allCategories')}
+              </span>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => updateParams({ category: '' })}
+                  aria-pressed={!optimisticCategory}
+                  className={`inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-all ${
+                    !optimisticCategory
+                      ? 'border-[#0476af] bg-[#0476af] text-white shadow-xs'
+                      : 'border-[#e0e5eb] bg-[#f8fafc] text-[#334155]'
+                  }`}
+                >
+                  <span>{t('allCategories')}</span>
+                  {totalCategoryRoutes > 0 && (
+                    <span className={!optimisticCategory ? 'text-white/80' : 'text-[#5a6272]'}>
+                      ({totalCategoryRoutes})
+                    </span>
+                  )}
+                </button>
+                {categories.map((cat) => {
+                  const active = optimisticCategory === cat.key;
+                  const dotColor = CATEGORY_DOT[cat.key] || CATEGORY_DOT.other;
+                  return (
+                    <button
+                      key={cat.key}
+                      type="button"
+                      onClick={() => updateParams({ category: cat.key })}
+                      aria-pressed={active}
+                      className={`inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-all ${
+                        active
+                          ? 'border-[#0476af] bg-[#0476af]/10 font-semibold text-[#0476af]'
+                          : 'border-[#e0e5eb] bg-[#f8fafc] text-[#334155]'
+                      }`}
+                    >
+                      <span
+                        className="h-2 w-2 shrink-0 rounded-full"
+                        style={{ backgroundColor: dotColor }}
+                        aria-hidden="true"
+                      />
+                      <span>{cat.displayName || cat.name}</span>
+                      <span className="opacity-70">({cat.routeCount})</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {filterControlsBody}

@@ -435,7 +435,7 @@ export function FaresExperience({ categories }: FaresExperienceProps) {
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+              <div className="-mx-1 flex flex-nowrap gap-2.5 overflow-x-auto px-1 pb-1 no-scrollbar sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0">
                 {categories.map((cat) => {
                   const active = cat.key === selectedFleet?.key;
                   const meta = GROUP_VISUAL[cat.group] || GROUP_VISUAL.other;
@@ -444,7 +444,7 @@ export function FaresExperience({ categories }: FaresExperienceProps) {
                       key={cat.key}
                       type="button"
                       onClick={() => setSelectedFleetKey(cat.key)}
-                      className={`group flex cursor-pointer flex-col items-start justify-between rounded-2xl border p-3.5 text-start transition-all ${
+                      className={`group flex w-[152px] shrink-0 cursor-pointer flex-col items-start justify-between rounded-2xl border p-3.5 text-start transition-all sm:w-auto ${
                         active
                           ? 'border-[#0476af] bg-sky-50/70 shadow-sm ring-1 ring-[#0476af]/25'
                           : 'border-[#e0e5eb] bg-[#f8fafc] hover:border-[#0476af]/40 hover:bg-white'
@@ -637,7 +637,7 @@ export function FaresExperience({ categories }: FaresExperienceProps) {
           {/* RIGHT: Sticky Dark Precision Output Receipt Card (Linear + Wise Style) */}
           <div className="lg:sticky lg:top-28 lg:col-span-5">
             <div
-              className="relative overflow-hidden rounded-[28px] border border-white/10 p-6 text-white shadow-[0_28px_70px_-20px_rgba(11,14,20,0.55)] sm:p-8"
+              className="relative overflow-hidden rounded-[24px] border border-white/10 p-5 text-white shadow-[0_28px_70px_-20px_rgba(11,14,20,0.55)] sm:rounded-[28px] sm:p-8"
               style={{
                 background:
                   'radial-gradient(460px 320px at 95% 10%, rgba(4, 118, 175, 0.45), transparent 68%), radial-gradient(360px 260px at 5% 95%, rgba(16, 185, 129, 0.22), transparent 68%), #0b111c'
@@ -657,7 +657,7 @@ export function FaresExperience({ categories }: FaresExperienceProps) {
                   <p className="text-xs font-medium text-slate-400">{t('receiptMonthlyLabel')}</p>
                   <div className="flex items-baseline gap-2" dir="ltr">
                     <span className="font-mono text-lg font-bold text-sky-300">PKR</span>
-                    <span className="font-heading text-5xl font-extrabold tracking-tight text-white sm:text-6xl">
+                    <span className="font-heading text-4xl font-extrabold tracking-tight text-white sm:text-6xl">
                       <AnimatedNumber value={monthlyCost} />
                     </span>
                     <span className="text-sm font-medium text-slate-400">
@@ -682,22 +682,22 @@ export function FaresExperience({ categories }: FaresExperienceProps) {
                 </div>
 
                 {/* Daily / Weekly / Yearly Tri-Metric Row */}
-                <div className="grid grid-cols-3 gap-2.5">
-                  <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
+                <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
+                  <div className="rounded-2xl border border-white/10 bg-white/5 p-2.5 sm:p-3">
                     <p className="text-[11px] text-slate-400">{t('receiptDaily')}</p>
-                    <p className="mt-1 font-mono text-sm font-bold text-white" dir="ltr">
+                    <p className="mt-1 font-mono text-xs font-bold text-white sm:text-sm" dir="ltr">
                       Rs <AnimatedNumber value={dailyCost} />
                     </p>
                   </div>
-                  <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
+                  <div className="rounded-2xl border border-white/10 bg-white/5 p-2.5 sm:p-3">
                     <p className="text-[11px] text-slate-400">{t('receiptWeekly')}</p>
-                    <p className="mt-1 font-mono text-sm font-bold text-white" dir="ltr">
+                    <p className="mt-1 font-mono text-xs font-bold text-white sm:text-sm" dir="ltr">
                       Rs <AnimatedNumber value={weeklyCost} />
                     </p>
                   </div>
-                  <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
+                  <div className="rounded-2xl border border-white/10 bg-white/5 p-2.5 sm:p-3">
                     <p className="text-[11px] text-slate-400">{t('receiptYearly')}</p>
-                    <p className="mt-1 font-mono text-sm font-bold text-white" dir="ltr">
+                    <p className="mt-1 font-mono text-xs font-bold text-white sm:text-sm" dir="ltr">
                       Rs <AnimatedNumber value={yearlyCost} />
                     </p>
                   </div>
@@ -795,7 +795,7 @@ export function FaresExperience({ categories }: FaresExperienceProps) {
          ===================================================================== */}
       <section
         id="route-fare-lookup"
-        className="scroll-mt-24 overflow-hidden rounded-[32px] border border-[#e0e5eb] bg-[#f8fafc] p-6 sm:p-10"
+        className="scroll-mt-24 overflow-hidden rounded-[24px] border border-[#e0e5eb] bg-[#f8fafc] p-4 sm:rounded-[32px] sm:p-10"
         style={{
           backgroundImage:
             'radial-gradient(520px 280px at 100% 0%, rgba(4, 118, 175, 0.08), transparent 70%), radial-gradient(420px 260px at 0% 100%, rgba(217, 119, 6, 0.06), transparent 70%)'
@@ -895,7 +895,7 @@ export function FaresExperience({ categories }: FaresExperienceProps) {
                 <button
                   type="submit"
                   disabled={estimatorLoading || !fromQuery.trim() || !toQuery.trim()}
-                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full bg-[#0476af] px-5 text-sm font-semibold text-white shadow-md shadow-[#0476af]/20 transition-all hover:bg-[#03608f] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0476af] px-5 text-sm font-semibold text-white shadow-md shadow-[#0476af]/20 transition-all hover:bg-[#03608f] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                 >
                   {estimatorLoading ? (
                     <>
@@ -917,13 +917,13 @@ export function FaresExperience({ categories }: FaresExperienceProps) {
               <span className="block text-xs font-semibold text-[#5a6272]">
                 {t('estimatorPopularLabel')}
               </span>
-              <div className="flex flex-wrap gap-2">
+              <div className="-mx-1 flex flex-nowrap gap-2 overflow-x-auto px-1 pb-0.5 no-scrollbar sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
                 {POPULAR_CORRIDORS.map((corridor) => (
                   <button
                     key={`${corridor.fromSlug}-${corridor.toSlug}`}
                     type="button"
                     onClick={() => handlePresetCorridor(corridor)}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#e0e5eb] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0f131a] transition-all hover:border-[#0476af] hover:bg-sky-50 hover:text-[#0476af]"
+                    className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[#e0e5eb] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0f131a] transition-all hover:border-[#0476af] hover:bg-sky-50 hover:text-[#0476af]"
                   >
                     <span>{corridor.from}</span>
                     <ArrowRight className="h-3 w-3 text-[#0476af] rtl:rotate-180" aria-hidden="true" />
@@ -1139,9 +1139,9 @@ export function FaresExperience({ categories }: FaresExperienceProps) {
         </div>
 
         {/* Filter, Sort & View Switcher Toolbar */}
-        <div className="flex flex-col justify-between gap-4 rounded-[24px] border border-[#e0e5eb] bg-[#f8fafc] p-3.5 lg:flex-row lg:items-center">
-          {/* Category Tier Filter Pills */}
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-col justify-between gap-3 rounded-[22px] border border-[#e0e5eb] bg-[#f8fafc] p-3 sm:gap-4 sm:rounded-[24px] sm:p-3.5 lg:flex-row lg:items-center">
+          {/* Category Tier Filter Pills (Single-row scroll on mobile) */}
+          <div className="flex flex-nowrap items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar sm:flex-wrap sm:overflow-visible sm:pb-0">
             {(
               [
                 { key: 'all', label: t('filterAll') },
@@ -1156,7 +1156,7 @@ export function FaresExperience({ categories }: FaresExperienceProps) {
                   key={f.key}
                   type="button"
                   onClick={() => setFleetFilter(f.key)}
-                  className={`inline-flex min-h-[38px] cursor-pointer items-center rounded-full px-4 text-xs font-bold transition-all ${
+                  className={`inline-flex min-h-[36px] shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full px-3.5 text-xs font-bold transition-all sm:min-h-[38px] sm:px-4 ${
                     active
                       ? 'bg-[#0f131a] text-white shadow-xs'
                       : 'border border-[#e0e5eb] bg-white text-[#5a6272] hover:border-[#0476af]/40 hover:text-[#0f131a]'
@@ -1169,7 +1169,7 @@ export function FaresExperience({ categories }: FaresExperienceProps) {
           </div>
 
           {/* Sort + View Toggle */}
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-start sm:gap-2.5">
             <div className="inline-flex items-center rounded-full border border-[#e0e5eb] bg-white p-1">
               {(
                 [

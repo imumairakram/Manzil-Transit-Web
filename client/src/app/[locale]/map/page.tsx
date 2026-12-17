@@ -48,12 +48,12 @@ export default async function TransitMapPage({
   ]);
 
   return (
-    <div className="mx-auto max-w-[1280px] space-y-8 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1280px] space-y-6 px-4 py-5 sm:space-y-8 sm:px-6 sm:py-8 lg:px-8">
       {/* =====================================================================
           DARK ATMOSPHERIC TRANSIT MAP HERO BANNER
          ===================================================================== */}
       <section
-        className="relative overflow-hidden rounded-[32px] border border-white/10 px-6 py-10 text-white shadow-[0_24px_70px_-20px_rgba(11,14,20,0.45)] sm:px-10 sm:py-12 lg:px-14"
+        className="relative overflow-hidden rounded-[24px] border border-white/10 px-5 py-8 text-white shadow-[0_24px_70px_-20px_rgba(11,14,20,0.45)] sm:rounded-[32px] sm:px-10 sm:py-12 lg:px-14"
         style={{
           background:
             'radial-gradient(640px 440px at 92% 14%, rgba(4, 118, 175, 0.52), rgba(4, 118, 175, 0.14) 50%, transparent 74%), radial-gradient(460px 320px at 12% 95%, rgba(16, 185, 129, 0.16), transparent 65%), #0a0d12'
@@ -106,16 +106,16 @@ export default async function TransitMapPage({
           </div>
 
           {/* Right Live Map Coverage Pills */}
-          <div className="grid shrink-0 grid-cols-2 gap-3 sm:gap-4 lg:w-[290px]">
-            <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-4 text-center backdrop-blur-md">
-              <div className="font-heading text-3xl font-bold text-[#7dd3fc]">23</div>
-              <div className="mt-1 text-xs font-medium text-white/70">
+          <div className="grid shrink-0 grid-cols-2 gap-2.5 sm:gap-4 lg:w-[290px]">
+            <div className="rounded-2xl border border-white/15 bg-white/10 px-3.5 py-3 text-center backdrop-blur-md sm:px-4 sm:py-4">
+              <div className="font-heading text-2xl font-bold text-[#7dd3fc] sm:text-3xl">23</div>
+              <div className="mt-0.5 text-[11px] font-medium text-white/70 sm:mt-1 sm:text-xs">
                 {tMap('corridorsStat')}
               </div>
             </div>
-            <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-4 text-center backdrop-blur-md">
-              <div className="font-heading text-3xl font-bold text-[#7dd3fc]">5</div>
-              <div className="mt-1 text-xs font-medium text-white/70">{tMap('fleetsStat')}</div>
+            <div className="rounded-2xl border border-white/15 bg-white/10 px-3.5 py-3 text-center backdrop-blur-md sm:px-4 sm:py-4">
+              <div className="font-heading text-2xl font-bold text-[#7dd3fc] sm:text-3xl">5</div>
+              <div className="mt-0.5 text-[11px] font-medium text-white/70 sm:mt-1 sm:text-xs">{tMap('fleetsStat')}</div>
             </div>
           </div>
         </div>

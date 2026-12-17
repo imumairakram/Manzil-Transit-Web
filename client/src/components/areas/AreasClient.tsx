@@ -76,7 +76,7 @@ export function AreasClient({ stops }: { stops: StopSummaryItem[] }) {
       {/* =====================================================================
           OVERLAPPING FLOATING SEARCH COMMAND DOCK (Matches Routes Page)
          ===================================================================== */}
-      <div className="rounded-[28px] border border-[#e0e5eb] bg-white p-5 shadow-[0_24px_60px_-24px_rgba(11,14,20,0.22)] sm:p-7">
+      <div className="rounded-[22px] border border-[#e0e5eb] bg-white p-4 shadow-[0_24px_60px_-24px_rgba(11,14,20,0.22)] sm:rounded-[28px] sm:p-7">
         {/* Prominent Search Input + Sort Segmented Switch */}
         <div className="flex flex-col gap-3 md:flex-row md:items-end">
           <div className="flex-1">

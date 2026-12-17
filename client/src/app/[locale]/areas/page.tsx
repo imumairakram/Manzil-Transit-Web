@@ -54,13 +54,13 @@ export default async function AreasPage({
   const totalRoutes = routeRes?.total ?? networkStatsFallback.activeRoutes;
 
   return (
-    <div className="mx-auto max-w-[1280px] space-y-10 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1280px] space-y-8 px-4 py-5 sm:space-y-10 sm:px-6 sm:py-8 lg:px-8">
       {/* =====================================================================
           DARK ATMOSPHERIC AREAS HERO + OVERLAPPING SEARCH DOCK (Matches Routes)
          ===================================================================== */}
       <div className="relative">
         <section
-          className="relative overflow-hidden rounded-[32px] border border-white/10 px-6 pb-20 pt-10 text-white shadow-[0_24px_70px_-20px_rgba(11,14,20,0.45)] sm:px-10 sm:pb-24 sm:pt-12 lg:px-14"
+          className="relative overflow-hidden rounded-[24px] border border-white/10 px-5 pb-16 pt-8 text-white shadow-[0_24px_70px_-20px_rgba(11,14,20,0.45)] sm:rounded-[32px] sm:px-10 sm:pb-24 sm:pt-12 lg:px-14"
           style={{
             background:
               'radial-gradient(640px 440px at 92% 14%, rgba(4, 118, 175, 0.52), rgba(4, 118, 175, 0.14) 50%, transparent 74%), radial-gradient(460px 320px at 12% 95%, rgba(14, 165, 233, 0.16), transparent 65%), #0a0d12'
@@ -90,8 +90,8 @@ export default async function AreasPage({
               {t('subtitle')}
             </p>
 
-            {/* Live Network Metric Pills (Matches Routes & Plan Trip Hero) */}
-            <div className="flex flex-wrap items-center gap-2 pt-1">
+            {/* Live Network Metric Pills (Hidden on small phones to keep hero crisp) */}
+            <div className="hidden flex-wrap items-center gap-2 pt-1 sm:flex">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white/90 backdrop-blur-md">
                 <MapPin className="h-3.5 w-3.5 text-[#7dd3fc]" aria-hidden="true" />
                 <span>
@@ -115,7 +115,7 @@ export default async function AreasPage({
         </section>
 
         {/* Overlapping Floating Search Dock + Hubs & Directory */}
-        <div className="relative z-20 mx-auto -mt-12 px-2 sm:px-6 lg:px-8">
+        <div className="relative z-20 mx-auto -mt-10 px-1 sm:-mt-12 sm:px-6 lg:px-8">
           <AreasClient stops={stops} />
         </div>
       </div>

@@ -12,7 +12,6 @@ import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
-import { MobileNav } from '@/components/layout/MobileNav';
 import '../globals.css';
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -78,7 +77,7 @@ export default async function LocaleLayout({
       suppressHydrationWarning
     >
       <body
-        className="flex min-h-screen flex-col antialiased"
+        className="flex min-h-screen flex-col overflow-x-clip antialiased"
         style={{
           fontFamily: isUrdu
             ? 'var(--font-urdu), var(--font-arabic), sans-serif'
@@ -98,7 +97,6 @@ export default async function LocaleLayout({
             {children}
           </main>
           <Footer />
-          <MobileNav />
         </NextIntlClientProvider>
       </body>
     </html>

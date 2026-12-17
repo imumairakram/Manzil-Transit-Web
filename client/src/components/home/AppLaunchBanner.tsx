@@ -17,9 +17,9 @@ export function AppLaunchBanner() {
   }
 
   return (
-    <section className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6 lg:px-8">
+    <section className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
       <div
-        className="relative overflow-hidden rounded-[32px] border border-white/10 px-7 py-12 text-white shadow-[0_24px_70px_-20px_rgba(11,14,20,0.45)] sm:px-12 sm:py-16 lg:px-16"
+        className="relative overflow-hidden rounded-[24px] border border-white/10 px-5 py-9 text-white shadow-[0_24px_70px_-20px_rgba(11,14,20,0.45)] sm:rounded-[32px] sm:px-12 sm:py-16 lg:px-16"
         style={{
           background:
             'radial-gradient(620px 440px at 94% 12%, rgba(4, 118, 175, 0.48), rgba(4, 118, 175, 0.14) 48%, transparent 74%), radial-gradient(460px 320px at 100% 100%, rgba(14, 165, 233, 0.16), transparent 65%), #0a0d12'
