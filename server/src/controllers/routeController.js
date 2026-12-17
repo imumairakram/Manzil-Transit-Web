@@ -21,6 +21,29 @@ function escapeRegex(str) {
   return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+function compareRoutesNumericThenAlpha(a, b) {
+  const codeA = String(a.code || '').trim();
+  const codeB = String(b.code || '').trim();
+  const numA = codeA.match(/^(\d+)/);
+  const numB = codeB.match(/^(\d+)/);
+
+  // 1. Routes starting with a number always come first
+  if (numA && !numB) return -1;
+  if (!numA && numB) return 1;
+
+  // 2. If both start with a number, sort by leading number ascending, then natural code order
+  if (numA && numB) {
+    const diff = Number(numA[1]) - Number(numB[1]);
+    if (diff !== 0) return diff;
+  }
+
+  // 3. Natural A -> Z alphanumeric sort (e.g., A, Abdullah, C-1, D-1, D-11, EV-1, R-1, R-2, R-10)
+  return codeA.localeCompare(codeB, 'en', {
+    numeric: true,
+    sensitivity: 'base'
+  });
+}
+
 async function listRoutes(req, res, next) {
   try {
     const parsed = listRoutesSchema.safeParse(req.query);
@@ -98,20 +121,29 @@ async function listRoutes(req, res, next) {
       filter.$or = orClauses;
     }
 
-    let sortObj = { code: 1 };
-    if (sort === 'fare') sortObj = { 'fare.min': 1, code: 1 };
-    else if (sort === 'stops') sortObj = { stopCount: 1, code: 1 };
-
     const skip = (page - 1) * limit;
-    const [total, routes] = await Promise.all([
-      Route.countDocuments(filter),
-      Route.find(filter)
-        .collation({ locale: 'en', numericOrdering: true })
-        .sort(sortObj)
-        .skip(skip)
-        .limit(limit)
-        .lean()
-    ]);
+    let total = 0;
+    let routes = [];
+
+    if (!sort || sort === 'code') {
+      // Order numeric-leading route codes first (e.g. 4-L, 7 Star, 9-C, 16, 20), then A -> Z naturally
+      const allMatched = await Route.find(filter).lean();
+      allMatched.sort(compareRoutesNumericThenAlpha);
+      total = allMatched.length;
+      routes = allMatched.slice(skip, skip + limit);
+    } else {
+      const sortObj =
+        sort === 'fare' ? { 'fare.min': 1, code: 1 } : { stopCount: 1, code: 1 };
+      [total, routes] = await Promise.all([
+        Route.countDocuments(filter),
+        Route.find(filter)
+          .collation({ locale: 'en', numericOrdering: true })
+          .sort(sortObj)
+          .skip(skip)
+          .limit(limit)
+          .lean()
+      ]);
+    }
 
     const payload = {
       total,

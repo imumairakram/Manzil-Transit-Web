@@ -86,6 +86,7 @@ export function RoutesExplorer({
 
   const filterPopoverRef = useRef<HTMLDivElement>(null);
   const searchBoxRef = useRef<HTMLDivElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
 
   const searchPool = allRoutes && allRoutes.length > 0 ? allRoutes : routes;
 
@@ -319,6 +320,27 @@ export function RoutesExplorer({
     setDropdownOpen(false);
   }
 
+  function handleSearchSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setDropdownOpen(false);
+    const trimmed = quickQuery.trim();
+    if (!selectedStop && trimmed && stopSuggestions.length > 0) {
+      const qNorm = normalizeSearch(trimmed);
+      const exact = stopSuggestions.find(
+        (s) =>
+          normalizeSearch(s.name) === qNorm ||
+          (Array.isArray(s.aliases) && s.aliases.some((a) => normalizeSearch(a) === qNorm))
+      );
+      if (exact) {
+        handleSelectStop(exact);
+      }
+    }
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+    resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
   const activeCategoryLabel = currentCategory ? catMap.get(currentCategory) || currentCategory : '';
   const showStopDropdown =
     dropdownOpen && !selectedStop && quickQuery.trim().length >= 2 && (stopsLoading || stopSuggestions.length > 0);
@@ -484,8 +506,8 @@ export function RoutesExplorer({
          ===================================================================== */}
       <div className="rounded-[22px] border border-[#e0e5eb] bg-white p-4 shadow-[0_24px_60px_-24px_rgba(11,14,20,0.22)] sm:rounded-[28px] sm:p-7">
         <div className="space-y-4 sm:space-y-5">
-          {/* Row 1: Stop-Aware Search Bar + Compact Filters Dropdown Button */}
-          <div className="flex flex-col gap-3 md:flex-row md:items-end">
+          {/* Row 1: Stop-Aware Search Bar + Filters Button (Mobile: icon beside input + full Search button below; Desktop: Search + Filters pill) */}
+          <form onSubmit={handleSearchSubmit} className="flex flex-col gap-3 md:flex-row md:items-end">
             <div ref={searchBoxRef} className="relative flex-1">
               <label htmlFor="routes-quick-filter" className="mb-1.5 flex items-center gap-2">
                 <span
@@ -496,39 +518,61 @@ export function RoutesExplorer({
                   {t('title')}
                 </span>
               </label>
-              <div className="relative">
-                <Search
-                  className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0476af]"
-                  aria-hidden="true"
-                />
-                <input
-                  id="routes-quick-filter"
-                  type="text"
-                  autoComplete="off"
-                  value={quickQuery}
-                  onChange={(e) => {
-                    setQuickQuery(e.target.value);
-                    if (selectedStop) setSelectedStop(null);
-                    setDropdownOpen(true);
-                  }}
-                  onFocus={() => {
-                    if (!selectedStop && quickQuery.trim().length >= 2) {
+              <div className="flex items-center gap-2">
+                <div className="relative flex-1">
+                  <Search
+                    className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0476af]"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="routes-quick-filter"
+                    type="text"
+                    autoComplete="off"
+                    value={quickQuery}
+                    onChange={(e) => {
+                      setQuickQuery(e.target.value);
+                      if (selectedStop) setSelectedStop(null);
                       setDropdownOpen(true);
-                    }
-                  }}
-                  placeholder={t('quickFilterPlaceholder')}
-                  className="min-h-[48px] w-full rounded-[14px] border border-[#e0e5eb] bg-[#f8fafc] pe-10 ps-10 py-2.5 text-sm font-medium text-[#0f131a] placeholder:font-normal placeholder:text-[#94a3b8] transition-all focus:border-[#0476af] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0476af]/10"
-                />
-                {(quickQuery || selectedStop) && (
-                  <button
-                    type="button"
-                    onClick={clearSearch}
-                    aria-label="Clear filter"
-                    className="absolute end-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-[#94a3b8] hover:bg-slate-100 hover:text-[#0f131a]"
-                  >
-                    <X className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                )}
+                    }}
+                    onFocus={() => {
+                      if (!selectedStop && quickQuery.trim().length >= 2) {
+                        setDropdownOpen(true);
+                      }
+                    }}
+                    placeholder={t('quickFilterPlaceholder')}
+                    className="min-h-[48px] w-full rounded-[14px] border border-[#e0e5eb] bg-[#f8fafc] pe-10 ps-10 py-2.5 text-sm font-medium text-[#0f131a] placeholder:font-normal placeholder:text-[#94a3b8] transition-all focus:border-[#0476af] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0476af]/10"
+                  />
+                  {(quickQuery || selectedStop) && (
+                    <button
+                      type="button"
+                      onClick={clearSearch}
+                      aria-label="Clear filter"
+                      className="absolute end-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-[#94a3b8] hover:bg-slate-100 hover:text-[#0f131a]"
+                    >
+                      <X className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+
+                {/* Mobile Filter Button right beside the Search Bar */}
+                <button
+                  type="button"
+                  aria-expanded={filtersOpen}
+                  aria-label={t('filters')}
+                  onClick={() => setFiltersOpen((prev) => !prev)}
+                  className={`relative inline-flex h-[48px] w-[48px] shrink-0 cursor-pointer items-center justify-center rounded-[14px] border transition-all md:hidden ${
+                    activeMobileFilterCount > 0 || filtersOpen
+                      ? 'border-[#0476af] bg-[#0476af]/10 text-[#0476af]'
+                      : 'border-[#e0e5eb] bg-[#f8fafc] text-[#0f131a] hover:border-[#0476af]/50 hover:text-[#0476af]'
+                  }`}
+                >
+                  <SlidersHorizontal className="h-4.5 w-4.5" aria-hidden="true" />
+                  {activeMobileFilterCount > 0 && (
+                    <span className="absolute -end-1.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#0476af] px-1 text-[11px] font-extrabold text-white shadow-xs">
+                      {activeMobileFilterCount}
+                    </span>
+                  )}
+                </button>
               </div>
 
               {/* Stop Autocomplete Suggestions Dropdown */}
@@ -575,38 +619,31 @@ export function RoutesExplorer({
               )}
             </div>
 
-            {/* Filters Popover Trigger Button */}
-            <div ref={filterPopoverRef} className="relative shrink-0">
+            {/* Mobile Primary Search Button (where Filters button used to sit) */}
+            <button
+              type="submit"
+              className="inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0476af] px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#0476af]/25 transition-all hover:bg-[#03608f] md:hidden"
+            >
+              <Search className="h-4 w-4" aria-hidden="true" />
+              <span>{locale === 'ur' ? 'تلاش کریں' : 'Search'}</span>
+            </button>
+
+            {/* Desktop Filters Popover Trigger Button */}
+            <div ref={filterPopoverRef} className="relative hidden shrink-0 md:block">
               <button
                 type="button"
                 aria-expanded={filtersOpen}
                 onClick={() => setFiltersOpen((prev) => !prev)}
-                className="inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#0476af] py-2 pe-3.5 ps-5 text-sm font-semibold text-white shadow-lg shadow-[#0476af]/25 transition-all hover:bg-[#03608f] md:w-auto"
+                className="inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#0476af] py-2 pe-3.5 ps-5 text-sm font-semibold text-white shadow-lg shadow-[#0476af]/25 transition-all hover:bg-[#03608f]"
               >
                 <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
                 <span>{t('filters')}</span>
-                {/* Desktop badge (excludes fleet pills which are visible in Row 2 on md+) */}
                 {activePanelFilterCount > 0 ? (
-                  <span className="hidden h-6 min-w-[24px] items-center justify-center rounded-full bg-white px-1.5 text-xs font-extrabold text-[#0476af] md:flex">
+                  <span className="flex h-6 min-w-[24px] items-center justify-center rounded-full bg-white px-1.5 text-xs font-extrabold text-[#0476af]">
                     {activePanelFilterCount}
                   </span>
                 ) : (
-                  <span className="hidden h-7 w-7 items-center justify-center rounded-full bg-white/20 text-white md:flex">
-                    <ChevronDown
-                      className={`h-4 w-4 transition-transform duration-200 ${
-                        filtersOpen ? 'rotate-180' : ''
-                      }`}
-                      aria-hidden="true"
-                    />
-                  </span>
-                )}
-                {/* Mobile badge (includes active fleet since fleet selector lives inside mobile sheet) */}
-                {activeMobileFilterCount > 0 ? (
-                  <span className="flex h-6 min-w-[24px] items-center justify-center rounded-full bg-white px-1.5 text-xs font-extrabold text-[#0476af] md:hidden">
-                    {activeMobileFilterCount}
-                  </span>
-                ) : (
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20 text-white md:hidden">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20 text-white">
                     <ChevronDown
                       className={`h-4 w-4 transition-transform duration-200 ${
                         filtersOpen ? 'rotate-180' : ''
@@ -619,12 +656,12 @@ export function RoutesExplorer({
 
               {/* Desktop Popover Panel */}
               {filtersOpen && (
-                <div className="absolute end-0 top-full z-40 mt-2.5 hidden w-[360px] rounded-[24px] border border-[#e0e5eb] bg-white p-5 shadow-[0_24px_60px_-16px_rgba(11,14,20,0.28)] md:block">
+                <div className="absolute end-0 top-full z-40 mt-2.5 w-[360px] rounded-[24px] border border-[#e0e5eb] bg-white p-5 shadow-[0_24px_60px_-16px_rgba(11,14,20,0.28)]">
                   {filterControlsBody}
                 </div>
               )}
             </div>
-          </div>
+          </form>
 
           {/* Row 2: Color-Coded Fleet Filter Pills Strip (Desktop/Tablet only; tucked inside Filters sheet on mobile) */}
           <div className="hidden flex-wrap items-center gap-2 border-t border-[#e8edf3] pt-4 md:flex">
@@ -685,7 +722,7 @@ export function RoutesExplorer({
           RESULTS META & DISMISSIBLE ACTIVE FILTER CHIPS BAR
          ===================================================================== */}
       {!hasError && (
-        <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+        <div ref={resultsRef} className="flex flex-wrap items-center justify-between gap-3 px-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold text-[#5a6272] sm:text-sm">
               {t('showingCount', {
