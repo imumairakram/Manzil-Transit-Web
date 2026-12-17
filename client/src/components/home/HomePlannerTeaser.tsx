@@ -25,15 +25,19 @@ export function HomePlannerTeaser() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
-      <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+    <form onSubmit={handleSubmit} className="space-y-2.5 text-start sm:space-y-4">
+      <div className="flex flex-col justify-between gap-0.5 sm:flex-row sm:items-center">
         <div>
-          <h3 className="font-heading text-2xl font-bold text-[#0f131a]">{t('plannerTitle')}</h3>
-          <p className="text-sm text-[#5a6272]">{t('plannerSubtitle')}</p>
+          <h2 className="font-heading text-[1.0625rem] font-bold leading-snug text-[#0f131a] sm:text-2xl">
+            {t('plannerTitle')}
+          </h2>
+          <p className="text-[0.75rem] leading-snug text-[#5a6272] sm:text-sm">
+            {t('plannerSubtitle')}
+          </p>
         </div>
       </div>
-      <div className="grid gap-4 md:grid-cols-12 md:items-end">
-        <div className="md:col-span-5">
+      <div className="grid gap-2 sm:gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
+        <div className="min-w-0">
           <StopCombobox
             id="teaser-from"
             label={t('fromLabel')}
@@ -46,7 +50,7 @@ export function HomePlannerTeaser() {
             onSelect={(s) => setFromSlug(s.slug)}
           />
         </div>
-        <div className="md:col-span-5">
+        <div className="min-w-0">
           <StopCombobox
             id="teaser-to"
             label={t('toLabel')}
@@ -59,11 +63,11 @@ export function HomePlannerTeaser() {
             onSelect={(s) => setToSlug(s.slug)}
           />
         </div>
-        <div className="md:col-span-2">
-          <Button type="submit" className="w-full py-3">
-            <MapPin className="h-4 w-4" aria-hidden="true" />
+        <div className="min-w-0">
+          <Button type="submit" className="min-h-[3rem] w-full py-2.5 md:w-auto md:whitespace-nowrap">
+            <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{t('findBus')}</span>
-            <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+            <ArrowRight className="h-4 w-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
           </Button>
         </div>
       </div>
