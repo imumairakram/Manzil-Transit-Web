@@ -764,7 +764,7 @@ export function PlannerClient() {
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-full bg-[#0476af] py-2 pe-2.5 ps-6 text-sm font-semibold text-white shadow-lg shadow-[#0476af]/25 transition-all hover:bg-[#03608f] disabled:opacity-60 lg:w-auto"
+              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#0476af] px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#0476af]/25 transition-all hover:bg-[#03608f] disabled:opacity-60 lg:w-auto"
             >
               {loading ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -772,9 +772,6 @@ export function PlannerClient() {
                 <Search className="h-4 w-4" aria-hidden="true" />
               )}
               <span>{loading ? t('loading') : t('findBuses')}</span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#0476af]">
-                <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-              </span>
             </button>
           </div>
         </form>
