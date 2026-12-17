@@ -205,7 +205,7 @@ export default async function HomePage({
       {/* =====================================================================
           SECTION 1: FULL-BLEED VIDEO HERO BANNER (Poster LCP + Dark Scrim)
          ===================================================================== */}
-      <section className="relative flex min-h-[min(100svh,52rem)] flex-col justify-start overflow-hidden bg-[#0a0d12] pb-[18.5rem] pt-[5.25rem] text-white sm:pb-[16rem] sm:pt-[6.5rem] lg:pb-[12.5rem] lg:pt-[7.5rem]">
+      <section className="relative flex min-h-[min(100svh,54rem)] flex-col justify-start overflow-hidden bg-[#0a0d12] pb-[8.5rem] pt-[5.25rem] text-white sm:pb-[9.5rem] sm:pt-[6.5rem] lg:pb-[10.5rem] lg:pt-[7.5rem]">
         {/* LCP Poster + Deferred Responsive Looping Video */}
         <HeroVideo
           mobileSrc={
@@ -218,16 +218,13 @@ export default async function HomePage({
           posterSrc="/videos/hero-mobile-poster.jpg"
         />
 
-        {/* WCAG AA Dark Scrim (black/70 -> black/75 -> black/82, no muddy white fade) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-black/70 via-black/75 to-black/82"
-        />
-
         <div className="relative z-10 mx-auto w-full max-w-[80rem] px-4 text-start sm:px-6 lg:px-8">
           <div className="max-w-3xl space-y-2.5 sm:space-y-4">
             {/* Single Primary Display Headline (Fluid clamp in rem + vw) */}
-            <h1 className="font-jakarta text-[clamp(1.5rem,5.4vw,3.375rem)] font-bold leading-[1.1] tracking-[-0.02em] text-white">
+            <h1
+              className="font-jakarta text-[clamp(1.5rem,5.4vw,3.375rem)] font-bold leading-[1.1] tracking-[-0.02em] text-white"
+              style={{ textShadow: '0 2px 24px rgba(0,0,0,0.45)' }}
+            >
               <span className="block text-white">{t('heroTitleLine1')}</span>
               <span className="block text-[#e0f2fe]">{t('heroTitleLine2')}</span>
             </h1>
@@ -256,16 +253,21 @@ export default async function HomePage({
               </Link>
             </div>
 
-            {/* Micro-Trust Footnote — cleanly inside dark scrim */}
-            <p className="text-[0.8125rem] leading-snug text-white/90">{t('heroFootnote')}</p>
+            {/* Micro-Trust Footnote */}
+            <p
+              className="text-[0.8125rem] leading-snug text-white/95"
+              style={{ textShadow: '0 1px 12px rgba(0,0,0,0.55)' }}
+            >
+              {t('heroFootnote')}
+            </p>
           </div>
         </div>
       </section>
 
       {/* =====================================================================
-          SECTION 2: OVERLAPPING ROUNDED-TOP PLANNER SHEET (Visible on First Screen)
+          SECTION 2: OVERLAPPING ROUNDED-TOP PLANNER SHEET
          ===================================================================== */}
-      <section className="relative z-20 -mt-[17.5rem] rounded-t-[1.75rem] bg-white shadow-[0_-16px_40px_-16px_rgba(0,0,0,0.38)] sm:-mt-[15rem] sm:rounded-t-[2rem] lg:-mt-[11rem]">
+      <section className="relative z-20 -mt-[3.5rem] rounded-t-[1.75rem] bg-white shadow-[0_-16px_40px_-16px_rgba(0,0,0,0.38)] sm:rounded-t-[2rem]">
         <div className="mx-auto max-w-[80rem] px-4 pb-10 pt-4 sm:px-6 sm:pb-14 sm:pt-7 lg:px-8">
           {/* Interactive From/To Trip Planner Card — visible within first screen on 360x740 */}
           <div
