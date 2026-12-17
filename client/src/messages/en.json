@@ -201,7 +201,9 @@
     "planTripShort": "Plan",
     "activeFiltersLabel": "Active:",
     "passingThroughBadge": "Stop: {stop}",
-    "matchingStopsHeader": "Matching Stops — click to show all buses"
+    "matchingStopsHeader": "Matching Stops — click to show all buses",
+    "didYouMean": "Do you mean:",
+    "showingAutoCorrect": "Showing results for \"{term}\""
   },
   "planner": {
     "eyebrow": "KARACHI TRANSIT PLANNER",
@@ -288,7 +290,9 @@
     "tip2Title": "Alias-Aware Stop Search",
     "tip2Desc": "Search local Karachi nicknames like NIPA, Shan Chorangi, Crossing, or Federal Urdu University in English or اردو.",
     "tip3Title": "Women-Only Pink Bus Mode",
-    "tip3Desc": "Toggle Pink Bus anytime to filter exclusively for dedicated women-only routes across Karachi."
+    "tip3Desc": "Toggle Pink Bus anytime to filter exclusively for dedicated women-only routes across Karachi.",
+    "didYouMean": "Do you mean:",
+    "autoCorrectedNotice": "Auto-corrected stop spelling:"
   },
   "saved": {
     "title": "Saved Buses & Trips",
@@ -330,7 +334,9 @@
     "clearSearch": "Clear search",
     "stopHubEyebrow": "BUS STOP HUB",
     "connectingRoutesEyebrow": "CONNECTING BUSES",
-    "connectingRoutesTitle": "Routes Passing Through Here"
+    "connectingRoutesTitle": "Routes Passing Through Here",
+    "didYouMean": "Do you mean:",
+    "showingAutoCorrect": "Showing closest stops for \"{term}\""
   },
   "static": {
     "skipToContent": "Skip to main content",

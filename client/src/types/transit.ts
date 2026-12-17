@@ -158,6 +158,10 @@ export interface PlanResponse {
   results: PlanResultEntry[];
   viaRelatedStops: PlanResultEntry[];
   journeys?: JourneyOption[];
+  autoCorrected?: {
+    from?: { original: string; corrected: string };
+    to?: { original: string; corrected: string };
+  };
   suggestions?: { _id: string; slug: string; name: string }[];
   reason?: string;
 }

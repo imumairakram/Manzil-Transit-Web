@@ -2,6 +2,7 @@ const { z } = require('zod');
 const Stop = require('../models/Stop');
 const Route = require('../models/Route');
 const { normalize } = require('../utils/normalize');
+const { computeFuzzyDistance } = require('../utils/fuzzy');
 const { createError } = require('../middleware/errorHandler');
 const { getCached, setCached } = require('../middleware/cache');
 
@@ -82,9 +83,57 @@ async function autocompleteStops(req, res, next) {
     });
 
     scored.sort((a, b) => a._rank - b._rank || b.routeCount - a.routeCount || a.name.localeCompare(b.name));
-    const results = scored.slice(0, limit).map(({ _rank, ...rest }) => rest);
+    let results = scored.slice(0, limit).map(({ _rank, ...rest }) => rest);
+    let fuzzy = false;
+    let didYouMean = null;
 
-    res.json({ query: q, count: results.length, stops: results });
+    // Fuzzy 1-2 character typo fallback ("Do you mean: ...") when exact/prefix/alias returns 0
+    if (results.length === 0 && normQ.length >= 3) {
+      const allCacheKey = 'stops:fuzzy-pool';
+      let allStops = getCached(allCacheKey);
+      if (!allStops) {
+        allStops = await Stop.find({ isActive: true })
+          .select('slug name nameUr aliases routeCount')
+          .lean();
+        setCached(allCacheKey, allStops, 5 * 60 * 1000);
+      }
+
+      const fuzzyMatches = [];
+      for (const s of allStops) {
+        let bestDist = computeFuzzyDistance(q, s.name);
+        if (Array.isArray(s.aliases)) {
+          for (const alias of s.aliases) {
+            const ad = computeFuzzyDistance(q, alias);
+            if (ad !== null && (bestDist === null || ad < bestDist)) {
+              bestDist = ad;
+            }
+          }
+        }
+        if (bestDist !== null) {
+          fuzzyMatches.push({
+            _id: s._id,
+            slug: s.slug,
+            name: s.name,
+            nameUr: s.nameUr,
+            displayName: lang === 'ur' && s.nameUr ? s.nameUr : s.name,
+            aliases: s.aliases,
+            routeCount: s.routeCount,
+            _dist: bestDist
+          });
+        }
+      }
+
+      fuzzyMatches.sort(
+        (a, b) => a._dist - b._dist || b.routeCount - a.routeCount || a.name.localeCompare(b.name)
+      );
+      if (fuzzyMatches.length > 0) {
+        results = fuzzyMatches.slice(0, limit).map(({ _dist, ...rest }) => rest);
+        fuzzy = true;
+        didYouMean = results[0].displayName || results[0].name;
+      }
+    }
+
+    res.json({ query: q, count: results.length, stops: results, ...(fuzzy ? { fuzzy, didYouMean } : {}) });
   } catch (err) {
     next(err);
   }

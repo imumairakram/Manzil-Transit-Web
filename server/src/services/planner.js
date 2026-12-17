@@ -1,6 +1,7 @@
 const Stop = require('../models/Stop');
 const Route = require('../models/Route');
 const { normalize } = require('../utils/normalize');
+const { computeFuzzyDistance } = require('../utils/fuzzy');
 const { createError } = require('../middleware/errorHandler');
 const { getGraph } = require('./graphCache');
 const { findJourneys } = require('./journeyPlanner');
@@ -38,6 +39,35 @@ async function resolveStop(query, fieldName) {
       field: fieldName,
       candidates: byAlias.map((s) => ({ _id: s._id, slug: s.slug, name: s.name }))
     });
+  }
+
+  // 4. Fuzzy 1-2 character typo auto-correction ("Do you mean: ...")
+  if (norm.length >= 3) {
+    const allStops = await Stop.find({ isActive: true }).lean();
+    const fuzzyHits = [];
+    for (const s of allStops) {
+      let bestDist = computeFuzzyDistance(raw, s.name);
+      if (Array.isArray(s.aliases)) {
+        for (const alias of s.aliases) {
+          const ad = computeFuzzyDistance(raw, alias);
+          if (ad !== null && (bestDist === null || ad < bestDist)) {
+            bestDist = ad;
+          }
+        }
+      }
+      if (bestDist !== null) {
+        fuzzyHits.push({ stop: s, dist: bestDist });
+      }
+    }
+    fuzzyHits.sort(
+      (a, b) =>
+        a.dist - b.dist ||
+        (b.stop.routeCount || 0) - (a.stop.routeCount || 0) ||
+        a.stop.name.localeCompare(b.stop.name)
+    );
+    if (fuzzyHits.length > 0) {
+      return { ...fuzzyHits[0].stop, _autoCorrectedFrom: raw };
+    }
   }
 
   throw createError(404, 'NOT_FOUND', `Stop not found for ${fieldName}: ${raw}`);
@@ -237,6 +267,14 @@ async function planJourney({
     journeys = filtered.slice(0, remainingSlots > 0 ? remainingSlots : MAX_OPTIONS);
   }
 
+  const autoCorrected = {};
+  if (fromStop._autoCorrectedFrom) {
+    autoCorrected.from = { original: fromStop._autoCorrectedFrom, corrected: fromStop.name };
+  }
+  if (toStop._autoCorrectedFrom) {
+    autoCorrected.to = { original: toStop._autoCorrectedFrom, corrected: toStop.name };
+  }
+
   return {
     from: { _id: fromStop._id, slug: fromStop.slug, name: fromStop.name },
     to: { _id: toStop._id, slug: toStop.slug, name: toStop.name },
@@ -244,6 +282,7 @@ async function planJourney({
     results: topResults,
     viaRelatedStops: topRelatedStops,
     journeys,
+    ...(Object.keys(autoCorrected).length > 0 ? { autoCorrected } : {}),
     ...(topResults.length === 0 ? { suggestions } : {}),
     ...(topResults.length === 0 && journeys.length === 0 ? { reason: 'no_connection_found' } : {})
   };

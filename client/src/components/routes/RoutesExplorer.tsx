@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { Link, usePathname, useRouter } from '@/i18n/routing';
 import { RouteCard } from '@/components/routes/RouteCard';
+import { findFuzzySuggestions, type FuzzyCandidate } from '@/utils/fuzzy';
 import type { AutocompleteStop, Category, RouteItem } from '@/types/transit';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000/api/v1';
@@ -208,13 +209,143 @@ export function RoutesExplorer({
   const isSearching = Boolean(selectedStop || quickQuery.trim().length > 0);
   const hasServerFilters = activeFilterCount > 0;
 
-  // Stop-aware, code-aware & alias-aware search across ALL 77 routes (pages 1..4) with relevance ranking to top
-  const filteredRoutes = useMemo(() => {
+  // Build searchable dictionary of all bus codes, fleet names, and stops for "Do you mean" spell correction
+  const fuzzyDictionary = useMemo<FuzzyCandidate<{ type: 'code' | 'fleet' | 'stop' }>[]>(() => {
+    const list: FuzzyCandidate<{ type: 'code' | 'fleet' | 'stop' }>[] = [];
+    const stopCountMap = new Map<string, { name: string; count: number }>();
+
+    for (const r of searchPool) {
+      list.push({ label: r.code, weight: 200, meta: { type: 'code' } });
+      const addStop = (name?: string) => {
+        if (!name) return;
+        const key = normalizeSearch(name);
+        const prev = stopCountMap.get(key);
+        if (prev) prev.count += 1;
+        else stopCountMap.set(key, { name, count: 1 });
+      };
+      addStop(r.origin.name);
+      addStop(r.destination.name);
+      if (Array.isArray(r.stops)) {
+        for (const st of r.stops) addStop(st.name);
+      }
+    }
+
+    for (const cat of categories) {
+      list.push({
+        label: cat.displayName || cat.name,
+        weight: 120 + (cat.routeCount || 0),
+        meta: { type: 'fleet' }
+      });
+    }
+
+    for (const entry of stopCountMap.values()) {
+      list.push({ label: entry.name, weight: 20 + entry.count, meta: { type: 'stop' } });
+    }
+
+    return list;
+  }, [searchPool, categories]);
+
+  const filterPoolForTerm = useMemo(() => {
+    return (rawTerm: string, suggestionsForTerm: AutocompleteStop[]) => {
+      const qLower = rawTerm.toLowerCase();
+      const qNorm = normalizeSearch(rawTerm);
+      const qCompact = compactCode(rawTerm);
+
+      const exactStopMatches = suggestionsForTerm.filter(
+        (s) =>
+          normalizeSearch(s.name) === qNorm ||
+          (Array.isArray(s.aliases) && s.aliases.some((a) => normalizeSearch(a) === qNorm))
+      );
+      const activeStopMatches = exactStopMatches.length > 0 ? exactStopMatches : suggestionsForTerm;
+      const matchedStopIdSet = new Set(activeStopMatches.map((s) => String(s._id)));
+
+      const scored: { route: RouteItem; rank: number; idx: number }[] = [];
+
+      searchPool.forEach((r, idx) => {
+        const codeLower = r.code.toLowerCase();
+        const codeCompact = compactCode(r.code);
+        const originNorm = normalizeSearch(r.origin.name);
+        const destNorm = normalizeSearch(r.destination.name);
+        const catLabel = (catMap.get(r.category) || r.categoryName || '').toLowerCase();
+        const catNorm = normalizeSearch(catLabel);
+
+        // Rank 0: Exact bus code match (handles "R-1", "r1", "R 1", "w11", "4l", "marwat")
+        if (codeLower === qLower || (qCompact.length > 0 && codeCompact === qCompact)) {
+          scored.push({ route: r, rank: 0, idx });
+          return;
+        }
+
+        // Rank 1: Bus code starts with query (e.g. "R-1" -> R-10, R-11; "EV" -> EV-1..EV-5)
+        if (
+          codeLower.startsWith(qLower) ||
+          (qCompact.length > 0 && codeCompact.startsWith(qCompact))
+        ) {
+          scored.push({ route: r, rank: 1, idx });
+          return;
+        }
+
+        // Rank 2: Exact stop / alias match resolved via autocomplete API (e.g. "Shan Chorangi", "NIPA")
+        if (matchedStopIdSet.size > 0) {
+          const hasStopId =
+            (Array.isArray(r.stops) &&
+              r.stops.some((st) => matchedStopIdSet.has(String(st.stopId)))) ||
+            matchedStopIdSet.has(String(r.origin.stopId)) ||
+            matchedStopIdSet.has(String(r.destination.stopId));
+
+          if (hasStopId) {
+            const isEndpoint =
+              matchedStopIdSet.has(String(r.origin.stopId)) ||
+              matchedStopIdSet.has(String(r.destination.stopId));
+            scored.push({ route: r, rank: isEndpoint ? 2 : 3, idx });
+            return;
+          }
+          if (exactStopMatches.length > 0) {
+            if (codeLower.includes(qLower) || (qCompact.length > 1 && codeCompact.includes(qCompact))) {
+              scored.push({ route: r, rank: 2, idx });
+            }
+            return;
+          }
+        }
+
+        // Rank 2-3: Route code contains query, or origin/destination/fleet matches
+        if (codeLower.includes(qLower) || (qCompact.length > 1 && codeCompact.includes(qCompact))) {
+          scored.push({ route: r, rank: 2, idx });
+          return;
+        }
+
+        if (originNorm.includes(qNorm) || destNorm.includes(qNorm)) {
+          const exactEndpoint = originNorm === qNorm || destNorm === qNorm;
+          scored.push({ route: r, rank: exactEndpoint ? 2 : 3, idx });
+          return;
+        }
+
+        if (catLabel.includes(qLower) || catNorm.includes(qNorm)) {
+          scored.push({ route: r, rank: 4, idx });
+          return;
+        }
+
+        // Rank 5: Any intermediate stop name along the route matches
+        if (
+          Array.isArray(r.stops) &&
+          r.stops.length > 0 &&
+          r.stops.some((st) => normalizeSearch(st.name).includes(qNorm))
+        ) {
+          scored.push({ route: r, rank: 5, idx });
+        }
+      });
+
+      scored.sort((a, b) => a.rank - b.rank || a.idx - b.idx);
+      return scored.map((item) => item.route);
+    };
+  }, [searchPool, catMap]);
+
+  // Stop-aware, code-aware & fuzzy typo auto-correct across ALL 77 routes (pages 1..4)
+  const { filteredRoutes, didYouMeanList, autoCorrectedTerm } = useMemo(() => {
     // 1. Exact stop selected from autocomplete dropdown -> every route passing through that stop
     if (selectedStop) {
       const targetId = String(selectedStop._id);
       const targetNorm = normalizeSearch(selectedStop.name);
-      return searchPool.filter((r) => {
+      const matched = searchPool.filter((r) => {
         if (Array.isArray(r.stops) && r.stops.length > 0) {
           return r.stops.some(
             (st) => String(st.stopId) === targetId || normalizeSearch(st.name) === targetNorm
@@ -227,103 +358,33 @@ export function RoutesExplorer({
           normalizeSearch(r.destination.name) === targetNorm
         );
       });
+      return { filteredRoutes: matched, didYouMeanList: [] as string[], autoCorrectedTerm: null as string | null };
     }
 
     const rawQ = quickQuery.trim();
-    if (!rawQ) return routes;
+    if (!rawQ) {
+      return { filteredRoutes: routes, didYouMeanList: [] as string[], autoCorrectedTerm: null as string | null };
+    }
 
-    const qLower = rawQ.toLowerCase();
-    const qNorm = normalizeSearch(rawQ);
-    const qCompact = compactCode(rawQ);
+    const directMatches = filterPoolForTerm(rawQ, stopSuggestions);
+    if (directMatches.length > 0) {
+      return { filteredRoutes: directMatches, didYouMeanList: [] as string[], autoCorrectedTerm: null as string | null };
+    }
 
-    // Prefer exact stop/alias match when the user typed a full stop name (e.g. "Shan Chorangi" shouldn't pull in "Gulshan Chorangi")
-    const exactStopMatches = stopSuggestions.filter(
-      (s) =>
-        normalizeSearch(s.name) === qNorm ||
-        (Array.isArray(s.aliases) && s.aliases.some((a) => normalizeSearch(a) === qNorm))
-    );
-    const activeStopMatches = exactStopMatches.length > 0 ? exactStopMatches : stopSuggestions;
-    const matchedStopIdSet = new Set(activeStopMatches.map((s) => String(s._id)));
+    // 2. Zero exact matches -> 1-2 character typo auto-correct ("Do you mean: ...")
+    const fuzzyHits = findFuzzySuggestions(rawQ, fuzzyDictionary, 4);
+    if (fuzzyHits.length === 0) {
+      return { filteredRoutes: [] as RouteItem[], didYouMeanList: [] as string[], autoCorrectedTerm: null as string | null };
+    }
 
-    const scored: { route: RouteItem; rank: number; idx: number }[] = [];
-
-    searchPool.forEach((r, idx) => {
-      const codeLower = r.code.toLowerCase();
-      const codeCompact = compactCode(r.code);
-      const originNorm = normalizeSearch(r.origin.name);
-      const destNorm = normalizeSearch(r.destination.name);
-      const catLabel = (catMap.get(r.category) || r.categoryName || '').toLowerCase();
-      const catNorm = normalizeSearch(catLabel);
-
-      // Rank 0: Exact bus code match (handles "R-1", "r1", "R 1", "w11", "4l", "marwat")
-      if (codeLower === qLower || (qCompact.length > 0 && codeCompact === qCompact)) {
-        scored.push({ route: r, rank: 0, idx });
-        return;
-      }
-
-      // Rank 1: Bus code starts with query (e.g. "R-1" -> R-10, R-11; "EV" -> EV-1..EV-5)
-      if (
-        codeLower.startsWith(qLower) ||
-        (qCompact.length > 0 && codeCompact.startsWith(qCompact))
-      ) {
-        scored.push({ route: r, rank: 1, idx });
-        return;
-      }
-
-      // Rank 2: Exact stop / alias match resolved via autocomplete API (e.g. "Shan Chorangi", "NIPA")
-      if (matchedStopIdSet.size > 0) {
-        const hasStopId =
-          (Array.isArray(r.stops) &&
-            r.stops.some((st) => matchedStopIdSet.has(String(st.stopId)))) ||
-          matchedStopIdSet.has(String(r.origin.stopId)) ||
-          matchedStopIdSet.has(String(r.destination.stopId));
-
-        if (hasStopId) {
-          const isEndpoint =
-            matchedStopIdSet.has(String(r.origin.stopId)) ||
-            matchedStopIdSet.has(String(r.destination.stopId));
-          scored.push({ route: r, rank: isEndpoint ? 2 : 3, idx });
-          return;
-        }
-        // If an exact stop matched, avoid noisy substring collisions (e.g. "shan chorangi" inside "gulshan chorangi")
-        if (exactStopMatches.length > 0) {
-          if (codeLower.includes(qLower) || (qCompact.length > 1 && codeCompact.includes(qCompact))) {
-            scored.push({ route: r, rank: 2, idx });
-          }
-          return;
-        }
-      }
-
-      // Rank 2-3: Route code contains query, or origin/destination/fleet matches
-      if (codeLower.includes(qLower) || (qCompact.length > 1 && codeCompact.includes(qCompact))) {
-        scored.push({ route: r, rank: 2, idx });
-        return;
-      }
-
-      if (originNorm.includes(qNorm) || destNorm.includes(qNorm)) {
-        const exactEndpoint = originNorm === qNorm || destNorm === qNorm;
-        scored.push({ route: r, rank: exactEndpoint ? 2 : 3, idx });
-        return;
-      }
-
-      if (catLabel.includes(qLower) || catNorm.includes(qNorm)) {
-        scored.push({ route: r, rank: 4, idx });
-        return;
-      }
-
-      // Rank 5: Any intermediate stop name along the route matches
-      if (
-        Array.isArray(r.stops) &&
-        r.stops.length > 0 &&
-        r.stops.some((st) => normalizeSearch(st.name).includes(qNorm))
-      ) {
-        scored.push({ route: r, rank: 5, idx });
-      }
-    });
-
-    scored.sort((a, b) => a.rank - b.rank || a.idx - b.idx);
-    return scored.map((item) => item.route);
-  }, [routes, searchPool, quickQuery, selectedStop, stopSuggestions, catMap]);
+    const topTerm = fuzzyHits[0].label;
+    const autoMatches = filterPoolForTerm(topTerm, []);
+    return {
+      filteredRoutes: autoMatches,
+      didYouMeanList: fuzzyHits.map((h) => h.label),
+      autoCorrectedTerm: autoMatches.length > 0 ? topTerm : null
+    };
+  }, [routes, searchPool, quickQuery, selectedStop, stopSuggestions, filterPoolForTerm, fuzzyDictionary]);
 
   function updateParams(updates: Record<string, string | undefined>) {
     const params = new URLSearchParams();
@@ -749,6 +810,43 @@ export function RoutesExplorer({
           </button>
         </form>
       </div>
+
+      {/* =====================================================================
+          DO YOU MEAN — AUTO-CORRECT BANNER (1-2 Character Typo Recovery)
+         ===================================================================== */}
+      {!hasError && didYouMeanList.length > 0 && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center gap-2 rounded-2xl border border-sky-200/80 bg-sky-50/70 px-4 py-3 text-sm text-[#0f131a]"
+        >
+          <span className="font-semibold text-[#5a6272]">{t('didYouMean')}</span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {didYouMeanList.map((suggestion, idx) => (
+              <button
+                key={suggestion}
+                type="button"
+                onClick={() => {
+                  setSelectedStop(null);
+                  setQuickQuery(suggestion);
+                  setDropdownOpen(false);
+                }}
+                className={`cursor-pointer rounded-full px-3 py-1 text-xs font-bold transition-all sm:text-sm ${
+                  idx === 0
+                    ? 'bg-[#0476af] text-white shadow-xs hover:bg-[#03608f]'
+                    : 'border border-sky-200 bg-white text-[#0476af] hover:border-[#0476af] hover:bg-sky-50'
+                }`}
+              >
+                {suggestion}
+              </button>
+            ))}
+          </div>
+          {autoCorrectedTerm && (
+            <span className="ms-auto text-xs font-medium text-[#5a6272]">
+              {t('showingAutoCorrect', { term: autoCorrectedTerm })}
+            </span>
+          )}
+        </div>
+      )}
 
       {/* =====================================================================
           RESULTS META & DISMISSIBLE ACTIVE FILTER CHIPS BAR

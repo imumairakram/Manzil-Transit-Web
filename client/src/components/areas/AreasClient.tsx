@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { ArrowRight, Bus, MapPin, Search, X } from 'lucide-react';
 import { Link } from '@/i18n/routing';
+import { findFuzzySuggestions, normalizeText } from '@/utils/fuzzy';
 
 export interface StopSummaryItem {
   _id: string;
@@ -32,15 +33,47 @@ export function AreasClient({ stops }: { stops: StopSummaryItem[] }) {
     return [...stops].sort((a, b) => b.routeCount - a.routeCount).slice(0, 8);
   }, [stops]);
 
-  // Filtered list by search query
-  const filteredStops = useMemo(() => {
-    const q = filter.trim().toLowerCase();
-    if (!q) return stops;
-    return stops.filter((s) => {
-      const matchesName = s.name.toLowerCase().includes(q);
-      const matchesDisplay = s.displayName?.toLowerCase().includes(q) ?? false;
+  // Filtered list by search query + 1-2 character typo auto-correct ("Do you mean: ...")
+  const { filteredStops, didYouMeanList, autoCorrectedTerm } = useMemo(() => {
+    const q = filter.trim();
+    if (!q) {
+      return { filteredStops: stops, didYouMeanList: [] as string[], autoCorrectedTerm: null as string | null };
+    }
+    const qLower = q.toLowerCase();
+    const qNorm = normalizeText(q);
+    const direct = stops.filter((s) => {
+      const matchesName =
+        s.name.toLowerCase().includes(qLower) || normalizeText(s.name).includes(qNorm);
+      const matchesDisplay =
+        (s.displayName?.toLowerCase().includes(qLower) ?? false) ||
+        (s.displayName ? normalizeText(s.displayName).includes(qNorm) : false);
       return matchesName || matchesDisplay;
     });
+    if (direct.length > 0) {
+      return { filteredStops: direct, didYouMeanList: [] as string[], autoCorrectedTerm: null as string | null };
+    }
+
+    const fuzzyHits = findFuzzySuggestions(
+      q,
+      stops.map((s) => ({
+        label: s.displayName || s.name,
+        weight: s.routeCount || 0,
+        meta: s
+      })),
+      6
+    );
+    if (fuzzyHits.length === 0) {
+      return { filteredStops: [] as StopSummaryItem[], didYouMeanList: [] as string[], autoCorrectedTerm: null as string | null };
+    }
+
+    const matchedStops = fuzzyHits
+      .map((h) => h.meta)
+      .filter((s): s is StopSummaryItem => Boolean(s));
+    return {
+      filteredStops: matchedStops,
+      didYouMeanList: fuzzyHits.slice(0, 3).map((h) => h.label),
+      autoCorrectedTerm: fuzzyHits[0].label
+    };
   }, [stops, filter]);
 
   // Grouped A–Z view OR flat Most-Connected view
@@ -205,6 +238,37 @@ export function AreasClient({ stops }: { stops: StopSummaryItem[] }) {
             {t('showingCount', { count: filteredStops.length })}
           </span>
         </div>
+
+        {/* Do you mean auto-correct banner for 1-2 letter typos */}
+        {didYouMeanList.length > 0 && (
+          <div
+            role="status"
+            className="flex flex-wrap items-center gap-2 rounded-2xl border border-sky-200/80 bg-sky-50/70 px-4 py-3 text-sm text-[#0f131a]"
+          >
+            <span className="font-semibold text-[#5a6272]">{t('didYouMean')}</span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {didYouMeanList.map((suggestion, idx) => (
+                <button
+                  key={suggestion}
+                  type="button"
+                  onClick={() => setFilter(suggestion)}
+                  className={`cursor-pointer rounded-full px-3 py-1 text-xs font-bold transition-all sm:text-sm ${
+                    idx === 0
+                      ? 'bg-[#0476af] text-white shadow-xs hover:bg-[#03608f]'
+                      : 'border border-sky-200 bg-white text-[#0476af] hover:border-[#0476af] hover:bg-sky-50'
+                  }`}
+                >
+                  {suggestion}
+                </button>
+              ))}
+            </div>
+            {autoCorrectedTerm && (
+              <span className="ms-auto text-xs font-medium text-[#5a6272]">
+                {t('showingAutoCorrect', { term: autoCorrectedTerm })}
+              </span>
+            )}
+          </div>
+        )}
 
         {filteredStops.length === 0 ? (
           <div className="card-clean space-y-4 p-10 text-center">

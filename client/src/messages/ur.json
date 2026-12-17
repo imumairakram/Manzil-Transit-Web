@@ -201,7 +201,9 @@
     "planTripShort": "پلان",
     "activeFiltersLabel": "فعال فلٹرز:",
     "passingThroughBadge": "اسٹاپ: {stop}",
-    "matchingStopsHeader": "ملتے جلتے اسٹاپس — تمام بسیں دیکھنے کے لیے کلک کریں"
+    "matchingStopsHeader": "ملتے جلتے اسٹاپس — تمام بسیں دیکھنے کے لیے کلک کریں",
+    "didYouMean": "کیا آپ کا مطلب ہے:",
+    "showingAutoCorrect": "\"{term}\" کے نتائج دکھائے جا رہے ہیں"
   },
   "planner": {
     "eyebrow": "کراچی ٹرانزٹ پلانر",
@@ -288,7 +290,9 @@
     "tip2Title": "مقامی ناموں سے آسان تلاش",
     "tip2Desc": "نیپا، شان چورنگی، کراسنگ یا فیڈرل اردو یونیورسٹی جیسے مقامی نام اردو یا انگریزی میں آسانی سے تلاش کریں۔",
     "tip3Title": "خواتین کے لیے پنک بس فلٹر",
-    "tip3Desc": "کسی بھی وقت پنک بس موڈ آن کریں اور صرف خواتین کے لیے مخصوص محفوظ روٹس دیکھیں۔"
+    "tip3Desc": "کسی بھی وقت پنک بس موڈ آن کریں اور صرف خواتین کے لیے مخصوص محفوظ روٹس دیکھیں۔",
+    "didYouMean": "کیا آپ کا مطلب ہے:",
+    "autoCorrectedNotice": "اسٹاپ کا نام خودکار درست کیا گیا:"
   },
   "saved": {
     "title": "محفوظ بسیں اور سفر",
@@ -330,7 +334,9 @@
     "clearSearch": "تلاش صاف کریں",
     "stopHubEyebrow": "بس اسٹاپ مرکز",
     "connectingRoutesEyebrow": "گزرنے والی بسیں",
-    "connectingRoutesTitle": "یہاں سے گزرنے والے روٹس"
+    "connectingRoutesTitle": "یہاں سے گزرنے والے روٹس",
+    "didYouMean": "کیا آپ کا مطلب ہے:",
+    "showingAutoCorrect": "\"{term}\" کے قریبی اسٹاپس دکھائے جا رہے ہیں"
   },
   "static": {
     "skipToContent": "مرکزی مواد پر جائیں",

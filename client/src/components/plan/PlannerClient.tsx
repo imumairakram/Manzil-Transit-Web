@@ -26,7 +26,8 @@ import { Badge } from '@/components/ui/Badge';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { SaveButton } from '@/components/saved/SaveButton';
 import { toStopSlug } from '@/utils/routeSlice';
-import type { JourneyOption, PlanResponse, PlanResultEntry } from '@/types/transit';
+import { computeFuzzyDistance } from '@/utils/fuzzy';
+import type { AutocompleteStop, JourneyOption, PlanResponse, PlanResultEntry } from '@/types/transit';
 
 const FLEET_VISUAL: Record<
   string,
@@ -162,7 +163,7 @@ export function PlannerClient() {
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<PlanResponse | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [candidates, setCandidates] = useState<{ field: string; list: CandidateStop[] } | null>(null);
+  const [candidates, setCandidates] = useState<{ field: string; list: CandidateStop[]; isDidYouMean?: boolean } | null>(null);
 
   useEffect(() => {
     setRecentTrips(readRecentTrips());
@@ -196,6 +197,55 @@ export function PlannerClient() {
             });
             setData(null);
             return;
+          }
+          // Client-side fuzzy "Do you mean" recovery if a stop was misspelled (works even on older servers)
+          if (res.status === 404) {
+            const msg = String(json.error?.message || '');
+            const missingField = msg.includes('for to:') ? 'to' : 'from';
+            const badQuery = missingField === 'to' ? toVal.trim() : f.trim();
+            if (badQuery.length >= 3) {
+              try {
+                const stopsRes = await fetch(`${API_BASE}/stops?lang=en`);
+                if (stopsRes.ok) {
+                  const stopsJson = await stopsRes.json();
+                  const allStops: AutocompleteStop[] = Array.isArray(stopsJson.stops)
+                    ? stopsJson.stops
+                    : [];
+                  const scored: { stop: AutocompleteStop; dist: number }[] = [];
+                  for (const st of allStops) {
+                    let best = computeFuzzyDistance(badQuery, st.name);
+                    if (Array.isArray(st.aliases)) {
+                      for (const alias of st.aliases) {
+                        const ad = computeFuzzyDistance(badQuery, alias);
+                        if (ad !== null && (best === null || ad < best)) best = ad;
+                      }
+                    }
+                    if (best !== null) scored.push({ stop: st, dist: best });
+                  }
+                  scored.sort(
+                    (a, b) =>
+                      a.dist - b.dist ||
+                      (b.stop.routeCount || 0) - (a.stop.routeCount || 0) ||
+                      a.stop.name.localeCompare(b.stop.name)
+                  );
+                  if (scored.length > 0) {
+                    setCandidates({
+                      field: missingField,
+                      isDidYouMean: true,
+                      list: scored.slice(0, 4).map((x) => ({
+                        _id: x.stop._id,
+                        slug: x.stop.slug,
+                        name: x.stop.displayName || x.stop.name
+                      }))
+                    });
+                    setData(null);
+                    return;
+                  }
+                }
+              } catch {
+                // ignore fallback errors
+              }
+            }
           }
           throw new Error(json.error?.message || t('errorTitle'));
         }
@@ -862,13 +912,25 @@ export function PlannerClient() {
       )}
 
       {/* =====================================================================
-          AMBIGUOUS STOP DISAMBIGUATION
+          AMBIGUOUS / DID-YOU-MEAN STOP DISAMBIGUATION
          ===================================================================== */}
       {!loading && candidates && (
-        <div className="rounded-[24px] border border-amber-200 bg-amber-50/60 p-6 space-y-3">
-          <p className="text-sm font-semibold text-amber-950">{t('ambiguousTitle')}</p>
+        <div
+          className={`rounded-[24px] border p-6 space-y-3 ${
+            candidates.isDidYouMean
+              ? 'border-sky-200 bg-sky-50/70'
+              : 'border-amber-200 bg-amber-50/60'
+          }`}
+        >
+          <p
+            className={`text-sm font-semibold ${
+              candidates.isDidYouMean ? 'text-[#0f131a]' : 'text-amber-950'
+            }`}
+          >
+            {candidates.isDidYouMean ? t('didYouMean') : t('ambiguousTitle')}
+          </p>
           <div className="flex flex-wrap gap-2">
-            {candidates.list.map((c) => (
+            {candidates.list.map((c, idx) => (
               <button
                 key={c._id}
                 type="button"
@@ -879,7 +941,11 @@ export function PlannerClient() {
                     pushUrl(c.slug, toSlug || toInput, womenOnly, sort);
                   }
                 }}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-amber-300 bg-white px-4 py-1.5 text-sm font-semibold text-[#0f131a] shadow-2xs transition-colors hover:border-[#0476af] hover:bg-[#0476af] hover:text-white"
+                className={`inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border px-4 py-1.5 text-sm font-semibold shadow-2xs transition-colors ${
+                  candidates.isDidYouMean && idx === 0
+                    ? 'border-[#0476af] bg-[#0476af] text-white hover:bg-[#03608f]'
+                    : 'border-sky-200 bg-white text-[#0f131a] hover:border-[#0476af] hover:bg-[#0476af] hover:text-white'
+                }`}
               >
                 <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{c.name}</span>
@@ -914,6 +980,30 @@ export function PlannerClient() {
          ===================================================================== */}
       {!loading && data && (
         <div className="space-y-8">
+          {/* Auto-corrected spelling banner when user typed a 1-2 letter typo */}
+          {(data.autoCorrected?.from || data.autoCorrected?.to) && (
+            <div
+              role="status"
+              className="flex flex-wrap items-center gap-2 rounded-2xl border border-sky-200/80 bg-sky-50/70 px-4 py-3 text-sm text-[#0f131a]"
+            >
+              <span className="font-semibold text-[#5a6272]">{t('autoCorrectedNotice')}</span>
+              {data.autoCorrected.from && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-0.5 text-xs font-bold text-[#0476af] ring-1 ring-sky-200">
+                  <span className="line-through opacity-60">{data.autoCorrected.from.original}</span>
+                  <span>→</span>
+                  <span>{data.autoCorrected.from.corrected}</span>
+                </span>
+              )}
+              {data.autoCorrected.to && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-0.5 text-xs font-bold text-[#0476af] ring-1 ring-sky-200">
+                  <span className="line-through opacity-60">{data.autoCorrected.to.original}</span>
+                  <span>→</span>
+                  <span>{data.autoCorrected.to.corrected}</span>
+                </span>
+              )}
+            </div>
+          )}
+
           {/* Active Trip Summary Banner with One-Tap Reverse Trip */}
           <div className="flex flex-col justify-between gap-4 rounded-[24px] border border-[#e0e5eb] bg-[#f8fafc] px-5 py-4 sm:flex-row sm:items-center sm:px-6">
             <div className="space-y-1">

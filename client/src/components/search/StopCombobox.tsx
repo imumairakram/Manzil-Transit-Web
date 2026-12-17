@@ -3,9 +3,24 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { MapPin, X } from 'lucide-react';
+import { computeFuzzyDistance } from '@/utils/fuzzy';
 import type { AutocompleteStop } from '@/types/transit';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000/api/v1';
+
+// Module-level stop directory cache for instant client-side fuzzy "Do you mean" fallback
+const stopsCacheByLang = new Map<string, AutocompleteStop[]>();
+
+async function loadCachedStops(lang: string, signal?: AbortSignal): Promise<AutocompleteStop[]> {
+  const existing = stopsCacheByLang.get(lang);
+  if (existing && existing.length > 0) return existing;
+  const res = await fetch(`${API_BASE}/stops?lang=${lang}`, { signal });
+  if (!res.ok) return [];
+  const json = await res.json();
+  const list: AutocompleteStop[] = Array.isArray(json.stops) ? json.stops : [];
+  if (list.length > 0) stopsCacheByLang.set(lang, list);
+  return list;
+}
 
 interface StopComboboxProps {
   id: string;
@@ -49,6 +64,7 @@ export function StopCombobox({
   const [error, setError] = useState(false);
   const [retryTick, setRetryTick] = useState(0);
   const [items, setItems] = useState<AutocompleteStop[]>([]);
+  const [didYouMean, setDidYouMean] = useState<string | null>(null);
   const [activeIndex, setActiveIndex] = useState(-1);
   const abortRef = useRef<AbortController | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -80,11 +96,49 @@ export function StopCombobox({
         );
         if (!res.ok) throw new Error('Autocomplete failed');
         const data = await res.json();
-        setItems(data.stops || data.suggestions || []);
+        let nextItems: AutocompleteStop[] = data.stops || data.suggestions || [];
+        let nextDidYouMean: string | null =
+          data.fuzzy && (data.didYouMean || nextItems[0])
+            ? data.didYouMean || nextItems[0].displayName || nextItems[0].name
+            : null;
+
+        // Client-side fuzzy "Do you mean" fallback when API returns 0 exact matches (works even on older servers)
+        if (nextItems.length === 0 && q.length >= 3) {
+          const allStops = await loadCachedStops(locale === 'ur' ? 'ur' : 'en', controller.signal);
+          const fuzzyScored: { stop: AutocompleteStop; dist: number }[] = [];
+          for (const stop of allStops) {
+            let best = computeFuzzyDistance(q, stop.displayName || stop.name);
+            if (stop.displayName && stop.displayName !== stop.name) {
+              const d2 = computeFuzzyDistance(q, stop.name);
+              if (d2 !== null && (best === null || d2 < best)) best = d2;
+            }
+            if (Array.isArray(stop.aliases)) {
+              for (const alias of stop.aliases) {
+                const ad = computeFuzzyDistance(q, alias);
+                if (ad !== null && (best === null || ad < best)) best = ad;
+              }
+            }
+            if (best !== null) fuzzyScored.push({ stop, dist: best });
+          }
+          fuzzyScored.sort(
+            (a, b) =>
+              a.dist - b.dist ||
+              (b.stop.routeCount || 0) - (a.stop.routeCount || 0) ||
+              a.stop.name.localeCompare(b.stop.name)
+          );
+          if (fuzzyScored.length > 0) {
+            nextItems = fuzzyScored.slice(0, 6).map((x) => x.stop);
+            nextDidYouMean = nextItems[0].displayName || nextItems[0].name;
+          }
+        }
+
+        setItems(nextItems);
+        setDidYouMean(nextDidYouMean);
         setActiveIndex(-1);
       } catch (err) {
         if ((err as Error).name !== 'AbortError') {
           setItems([]);
+          setDidYouMean(null);
           setError(true);
         }
       } finally {
@@ -157,6 +211,7 @@ export function StopCombobox({
             onChange(nextVal);
             if (nextVal.trim().length < 2) {
               setItems([]);
+              setDidYouMean(null);
               setLoading(false);
             }
             setOpen(true);
@@ -174,6 +229,7 @@ export function StopCombobox({
             onClick={() => {
               onChange('');
               setItems([]);
+              setDidYouMean(null);
               setOpen(false);
             }}
             className="absolute end-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-[8px] text-[var(--color-muted)] hover:bg-slate-100"
@@ -208,7 +264,26 @@ export function StopCombobox({
           ) : items.length === 0 ? (
             <li className="px-4 py-3 text-sm text-[var(--color-muted)]">{t('noStopFound')}</li>
           ) : (
-            items.map((stop, idx) => {
+            <>
+              {didYouMean && (
+                <li
+                  role="presentation"
+                  className="flex flex-wrap items-center gap-1.5 border-b border-sky-100 bg-sky-50/80 px-3.5 py-2 text-xs text-[#0f131a]"
+                >
+                  <span className="font-semibold text-[#5a6272]">{t('didYouMean')}</span>
+                  <button
+                    type="button"
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      if (items[0]) handleSelect(items[0]);
+                    }}
+                    className="cursor-pointer rounded-full bg-[#0476af] px-2.5 py-0.5 text-xs font-bold text-white transition-colors hover:bg-[#03608f]"
+                  >
+                    {didYouMean}
+                  </button>
+                </li>
+              )}
+              {items.map((stop, idx) => {
               const display = stop.displayName || stop.name;
               const isActive = idx === activeIndex;
               const matchedAlias =
@@ -246,7 +321,8 @@ export function StopCombobox({
                   </span>
                 </li>
               );
-            })
+            })}
+            </>
           )}
         </ul>
       )}
