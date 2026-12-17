@@ -69,9 +69,9 @@ export function HeroRouteTicker({ label }: { label: string }) {
   return (
     <Link
       href={current.href}
-      className="group block min-h-[2.75rem] w-full max-w-xl rounded-2xl border border-white/25 bg-black/50 p-3 text-start backdrop-blur-md transition-colors hover:border-white/50 hover:bg-black/65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:p-3.5"
+      className="group block min-h-[2.75rem] w-full max-w-xl rounded-2xl border border-white/25 bg-black/50 p-2.5 text-start backdrop-blur-md transition-colors hover:border-white/50 hover:bg-black/65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:p-3.5"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
         <span className="font-mono-eyebrow text-[0.75rem] font-semibold tracking-[0.1em] text-white/90">
           {label}
         </span>
@@ -81,7 +81,7 @@ export function HeroRouteTicker({ label }: { label: string }) {
         </span>
       </div>
 
-      <div className="mt-1.5 flex items-center justify-between gap-2">
+      <div className="mt-1 flex items-center justify-between gap-2 sm:mt-1.5">
         <span className="inline-flex flex-wrap items-center gap-1.5 text-[1rem] font-semibold leading-snug text-white">
           <span>{current.origin}</span>
           <ArrowRight
@@ -96,7 +96,9 @@ export function HeroRouteTicker({ label }: { label: string }) {
         />
       </div>
 
-      <p className="mt-1 text-[0.875rem] leading-snug text-white/90">{current.summary}</p>
+      <p className="mt-0.5 text-[0.8125rem] leading-snug text-white/90 sm:mt-1 sm:text-[0.875rem]">
+        {current.summary}
+      </p>
     </Link>
   );
 }

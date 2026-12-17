@@ -205,7 +205,7 @@ export default async function HomePage({
       {/* =====================================================================
           SECTION 1: FULL-BLEED VIDEO HERO BANNER (Poster LCP + Dark Scrim)
          ===================================================================== */}
-      <section className="relative flex min-h-[min(100svh,52rem)] flex-col justify-start overflow-hidden bg-[#0a0d12] pb-[18rem] pt-[4.75rem] text-white sm:pb-[16rem] sm:pt-[6.25rem] lg:pb-[12.5rem] lg:pt-[7.5rem]">
+      <section className="relative flex min-h-[min(100svh,52rem)] flex-col justify-start overflow-hidden bg-[#0a0d12] pb-[18.5rem] pt-[5.25rem] text-white sm:pb-[16rem] sm:pt-[6.5rem] lg:pb-[12.5rem] lg:pt-[7.5rem]">
         {/* LCP Poster + Deferred Responsive Looping Video */}
         <HeroVideo
           mobileSrc={
@@ -225,9 +225,9 @@ export default async function HomePage({
         />
 
         <div className="relative z-10 mx-auto w-full max-w-[80rem] px-4 text-start sm:px-6 lg:px-8">
-          <div className="max-w-3xl space-y-3 sm:space-y-4">
+          <div className="max-w-3xl space-y-2.5 sm:space-y-4">
             {/* Single Primary Display Headline (Fluid clamp in rem + vw) */}
-            <h1 className="font-jakarta text-[clamp(1.625rem,5.4vw,3.375rem)] font-bold leading-[1.1] tracking-[-0.02em] text-white">
+            <h1 className="font-jakarta text-[clamp(1.5rem,5.4vw,3.375rem)] font-bold leading-[1.1] tracking-[-0.02em] text-white">
               <span className="block text-white">{t('heroTitleLine1')}</span>
               <span className="block text-[#e0f2fe]">{t('heroTitleLine2')}</span>
             </h1>
@@ -236,7 +236,7 @@ export default async function HomePage({
             <HeroRouteTicker label={t('heroSpotlightLabel')} />
 
             {/* Dual Pill CTAs — Stack full-width below 420px, min-h 48px, visually distinct */}
-            <div className="flex flex-col gap-2.5 pt-1 min-[420px]:flex-row min-[420px]:flex-wrap min-[420px]:items-center min-[420px]:gap-3">
+            <div className="flex flex-col gap-2 pt-0.5 min-[420px]:flex-row min-[420px]:flex-wrap min-[420px]:items-center min-[420px]:gap-3">
               <Link
                 href="/plan"
                 className="inline-flex min-h-[3rem] w-full items-center justify-center gap-3 rounded-full bg-[#0476af] py-2.5 pe-3 ps-6 text-[0.9375rem] font-semibold text-white shadow-lg shadow-black/30 transition-all hover:bg-[#03608f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white min-[420px]:w-auto"
@@ -265,11 +265,11 @@ export default async function HomePage({
       {/* =====================================================================
           SECTION 2: OVERLAPPING ROUNDED-TOP PLANNER SHEET (Visible on First Screen)
          ===================================================================== */}
-      <section className="relative z-20 -mt-[17rem] rounded-t-[1.75rem] bg-white shadow-[0_-16px_40px_-16px_rgba(0,0,0,0.38)] sm:-mt-[15rem] sm:rounded-t-[2rem] lg:-mt-[11rem]">
-        <div className="mx-auto max-w-[80rem] px-4 pb-10 pt-5 sm:px-6 sm:pb-14 sm:pt-8 lg:px-8">
+      <section className="relative z-20 -mt-[17.5rem] rounded-t-[1.75rem] bg-white shadow-[0_-16px_40px_-16px_rgba(0,0,0,0.38)] sm:-mt-[15rem] sm:rounded-t-[2rem] lg:-mt-[11rem]">
+        <div className="mx-auto max-w-[80rem] px-4 pb-10 pt-4 sm:px-6 sm:pb-14 sm:pt-7 lg:px-8">
           {/* Interactive From/To Trip Planner Card — visible within first screen on 360x740 */}
           <div
-            className="card-clean p-4 sm:p-7"
+            className="card-clean p-3.5 sm:p-7"
             style={{
               backgroundImage:
                 'radial-gradient(480px 240px at 100% 0%, rgba(4, 118, 175, 0.08), transparent 70%)'

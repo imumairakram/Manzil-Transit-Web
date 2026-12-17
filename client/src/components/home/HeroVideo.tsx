@@ -15,13 +15,13 @@ interface NavigatorWithConnection extends Navigator {
 }
 
 type IdleCallbackId = number;
-interface WindowWithIdleCallback extends Window {
+type WindowWithOptionalIdle = Omit<Window, 'requestIdleCallback' | 'cancelIdleCallback'> & {
   requestIdleCallback?: (
     callback: (deadline: { didTimeout: boolean; timeRemaining: () => number }) => void,
     options?: { timeout?: number }
   ) => IdleCallbackId;
   cancelIdleCallback?: (id: IdleCallbackId) => void;
-}
+};
 
 export interface HeroVideoProps {
   mobileSrc?: string;
@@ -105,7 +105,7 @@ export function HeroVideo({
         setVideoSrc(resolveResponsiveSrc());
       };
 
-      const win = window as WindowWithIdleCallback;
+      const win = window as WindowWithOptionalIdle;
       if (typeof win.requestIdleCallback === 'function') {
         idleId = win.requestIdleCallback(start, { timeout: 2200 });
       } else {
@@ -122,7 +122,7 @@ export function HeroVideo({
     return () => {
       cancelled = true;
       window.removeEventListener('load', mountWhenIdle);
-      const win = window as WindowWithIdleCallback;
+      const win = window as WindowWithOptionalIdle;
       if (idleId !== null && typeof win.cancelIdleCallback === 'function') {
         win.cancelIdleCallback(idleId);
       }
