@@ -618,8 +618,8 @@ export function PlannerClient() {
       {/* =====================================================================
           FLOATING TRIP COMMAND DOCK (Citymapper / Transit App Inspired)
          ===================================================================== */}
-      <div className="rounded-[22px] border border-[#e0e5eb] bg-white p-4 shadow-[0_24px_60px_-24px_rgba(11,14,20,0.22)] sm:rounded-[28px] sm:p-7">
-        <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
+      <div className="rounded-[22px] border border-[#e0e5eb] bg-white p-5 shadow-[0_24px_60px_-24px_rgba(11,14,20,0.22)] sm:rounded-[28px] sm:p-7">
+        <form onSubmit={handleSubmit} className="space-y-5">
           {/* Origin -> Animated Swap -> Destination Row */}
           <div className="grid gap-3 md:grid-cols-11 md:items-end">
             <div className="relative md:col-span-5">
@@ -686,8 +686,8 @@ export function PlannerClient() {
           </div>
 
           {/* Controls Bar: Segmented Sort Pill + Pink Bus Toggle Pill + Primary Submit CTA */}
-          <div className="flex flex-col gap-3 border-t border-[#e8edf3] pt-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          <div className="flex flex-col gap-4 border-t border-[#e8edf3] pt-5 lg:flex-row lg:items-center lg:justify-between lg:gap-3 lg:pt-4">
+            <div className="flex flex-wrap items-center gap-4 sm:gap-3">
               {/* Segmented Sort Control */}
               <div
                 role="group"
