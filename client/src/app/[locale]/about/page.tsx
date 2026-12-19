@@ -149,20 +149,8 @@ export default async function AboutPage({
   return (
     <div className="mx-auto max-w-[1280px] space-y-6 px-4 py-5 sm:px-6 md:space-y-16 md:py-8 lg:px-8">
       {/* =====================================================================
-          SECTION 1: MOBILE-ONLY COMPACT TITLE + DESKTOP DARK ABOUT HERO
+          SECTION 1: DESKTOP DARK ABOUT HERO (Hidden on mobile)
          ===================================================================== */}
-      {/* Clean Mobile-Only Header */}
-      <div className="space-y-1 px-1 md:hidden">
-        <p className="font-mono-eyebrow inline-flex items-center gap-1.5 text-[11px] text-[#0476af]">
-          <Sparkles className="h-3 w-3" aria-hidden="true" />
-          <span>{t('aboutEyebrow')}</span>
-        </p>
-        <h2 className="font-jakarta text-2xl font-bold tracking-tight text-[#0f131a]">
-          {t('aboutTitle')}
-        </h2>
-      </div>
-
-      {/* Desktop & Tablet Dark Atmospheric Editorial About Hero */}
       <section
         className="relative hidden overflow-hidden rounded-[32px] border border-white/10 px-12 py-16 text-white shadow-[0_24px_70px_-20px_rgba(11,14,20,0.45)] md:block lg:px-16"
         style={{
@@ -390,9 +378,9 @@ export default async function AboutPage({
       </section>
 
       {/* =====================================================================
-          SECTION 4: 5 PASTEL-WASH PLATFORM FEATURE CARDS
+          SECTION 4: 5 PASTEL-WASH PLATFORM FEATURE CARDS (Desktop/Tablet only)
          ===================================================================== */}
-      <section className="space-y-8">
+      <section className="hidden space-y-8 md:block">
         <div className="max-w-2xl space-y-2">
           <p className="font-mono-eyebrow text-[#0476af]">{t('aboutExploreEyebrow')}</p>
           <h2 className="font-heading text-3xl font-bold tracking-tight text-[#0f131a] sm:text-4xl">
