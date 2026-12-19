@@ -8,6 +8,7 @@ import {
   Calendar,
   Compass,
   Info,
+  Mail,
   Map,
   Route,
   Scale,
@@ -15,6 +16,7 @@ import {
   Ticket
 } from 'lucide-react';
 import { Link } from '@/i18n/routing';
+import { siteConfig } from '@/lib/site';
 
 export async function generateMetadata({
   params
@@ -239,13 +241,24 @@ export default async function DisclaimerPage({
             <div className="space-y-3">
               <h3 className="font-heading text-lg font-bold text-white">{t('needHelpTitle')}</h3>
               <p className="text-xs leading-relaxed text-white/75">{t('needHelpDesc')}</p>
-              <Link
-                href="/contact"
-                className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[#0476af] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0588c9]"
-              >
-                <span>{t('contactCta')}</span>
-                <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
-              </Link>
+              {siteConfig.contactEmail && (
+                <a
+                  href={`mailto:${siteConfig.contactEmail}`}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7dd3fc] hover:underline"
+                >
+                  <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{siteConfig.contactEmail}</span>
+                </a>
+              )}
+              <div>
+                <Link
+                  href="/contact"
+                  className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[#0476af] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0588c9]"
+                >
+                  <span>{t('contactCta')}</span>
+                  <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+                </Link>
+              </div>
             </div>
           </div>
         </aside>

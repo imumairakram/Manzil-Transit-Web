@@ -8,10 +8,10 @@ export const networkStatsFallback = {
 export const siteConfig = {
   name: 'Manzil',
   nameUr: 'منزل',
-  contactEmail: '',
+  contactEmail: 'transitmanzil@gmail.com',
   whatsappNumber: '',
   whatsappUrl: '',
-  reportIssueUrl: 'mailto:hello@manzil-transit.example.com?subject=Manzil%20Route%20Correction',
+  reportIssueUrl: 'mailto:transitmanzil@gmail.com?subject=Manzil%20Route%20Correction',
   social: {
     github: '',
     linkedin: 'https://linkedin.com/in/imumairakram',

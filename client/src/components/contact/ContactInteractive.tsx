@@ -12,6 +12,7 @@ import {
   Sparkles,
   Ticket
 } from 'lucide-react';
+import { siteConfig } from '@/lib/site';
 
 type TopicKey = 'route' | 'fare' | 'feature' | 'general';
 
@@ -41,6 +42,18 @@ export function ContactForm() {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim() || !email.trim() || !message.trim()) return;
+    const topicLabel = topics.find((item) => item.key === topic)?.label || topic;
+    const subject = `[Manzil] ${topicLabel}${routeRef.trim() ? ` — ${routeRef.trim()}` : ''}`;
+    const bodyLines = [
+      `Name: ${name.trim()}`,
+      `Email: ${email.trim()}`,
+      ...(routeRef.trim() ? [`Route / Stop: ${routeRef.trim()}`] : []),
+      '',
+      message.trim()
+    ];
+    if (siteConfig.contactEmail) {
+      window.location.href = `mailto:${siteConfig.contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyLines.join('\n'))}`;
+    }
     setSubmitted(true);
   }
 
@@ -70,6 +83,16 @@ export function ContactForm() {
             {t('contactSuccessTitle')}
           </h2>
           <p className="text-sm leading-relaxed text-[#5a6272]">{t('contactSuccessBody')}</p>
+          {siteConfig.contactEmail && (
+            <p className="pt-1 text-xs text-[#5a6272]">
+              <a
+                href={`mailto:${siteConfig.contactEmail}`}
+                className="font-semibold text-[#0476af] hover:underline"
+              >
+                {siteConfig.contactEmail}
+              </a>
+            </p>
+          )}
         </div>
         <button
           type="button"
