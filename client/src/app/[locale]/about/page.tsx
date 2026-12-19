@@ -449,6 +449,8 @@ export default async function AboutPage({
             <div className="flex flex-wrap items-center gap-3">
               <a
                 href={siteConfig.reportIssueUrl}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex min-h-[48px] items-center gap-2.5 rounded-full bg-[#0476af] py-2 pe-2.5 ps-5 text-sm font-semibold text-white shadow-lg shadow-[#0476af]/30 transition-all hover:bg-[#0588c9]"
               >
                 <span>{t('aboutContribCta')}</span>

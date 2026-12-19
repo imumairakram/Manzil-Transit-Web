@@ -235,6 +235,8 @@ export function Footer() {
               <li>
                 <a
                   href={siteConfig.reportIssueUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 font-medium text-[#0476af] hover:underline"
                 >
                   <span>{t('reportIssue')}</span>

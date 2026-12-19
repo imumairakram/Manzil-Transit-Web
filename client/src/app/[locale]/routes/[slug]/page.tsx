@@ -440,6 +440,8 @@ export default async function RouteDetailPage({
             <p>{tFooter('disclaimer')}</p>
             <a
               href={siteConfig.reportIssueUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               className="mt-2 inline-flex items-center gap-1 font-semibold text-[#0476af] hover:underline"
             >
               <span>{tFooter('reportIssue')}</span>

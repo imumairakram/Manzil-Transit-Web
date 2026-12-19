@@ -12,7 +12,7 @@ import {
   Sparkles,
   Ticket
 } from 'lucide-react';
-import { siteConfig } from '@/lib/site';
+import { buildGmailComposeUrl, siteConfig } from '@/lib/site';
 
 type TopicKey = 'route' | 'fare' | 'feature' | 'general';
 
@@ -52,7 +52,11 @@ export function ContactForm() {
       message.trim()
     ];
     if (siteConfig.contactEmail) {
-      window.location.href = `mailto:${siteConfig.contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyLines.join('\n'))}`;
+      window.open(
+        buildGmailComposeUrl(subject, bodyLines.join('\n')),
+        '_blank',
+        'noopener,noreferrer'
+      );
     }
     setSubmitted(true);
   }
@@ -86,7 +90,9 @@ export function ContactForm() {
           {siteConfig.contactEmail && (
             <p className="pt-1 text-xs text-[#5a6272]">
               <a
-                href={`mailto:${siteConfig.contactEmail}`}
+                href={siteConfig.contactGmailUrl}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="font-semibold text-[#0476af] hover:underline"
               >
                 {siteConfig.contactEmail}

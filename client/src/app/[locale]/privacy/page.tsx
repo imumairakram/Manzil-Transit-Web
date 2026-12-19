@@ -215,7 +215,9 @@ export default async function PrivacyPage({
               <p className="text-xs leading-relaxed text-white/75">{t('needHelpDesc')}</p>
               {siteConfig.contactEmail && (
                 <a
-                  href={`mailto:${siteConfig.contactEmail}`}
+                  href={siteConfig.contactGmailUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7dd3fc] hover:underline"
                 >
                   <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

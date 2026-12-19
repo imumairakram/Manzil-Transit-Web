@@ -160,9 +160,11 @@ export default async function ContactPage({
             </a>
           )}
 
-          {/* Quick Route Correction Email Card */}
+          {/* Quick Route Correction Email Card (Opens Gmail Compose directly) */}
           <a
             href={siteConfig.reportIssueUrl}
+            target="_blank"
+            rel="noopener noreferrer"
             style={{
               backgroundImage:
                 'radial-gradient(240px 160px at 100% 0%, rgba(16, 185, 129, 0.14), transparent 72%)'
@@ -193,10 +195,12 @@ export default async function ContactPage({
             </span>
           </a>
 
-          {/* Optional Direct Email / WhatsApp Cards (auto-rendered when configured in site.ts) */}
+          {/* Optional Direct Email / WhatsApp Cards (Opens Gmail Compose directly) */}
           {hasEmail && (
             <a
-              href={`mailto:${siteConfig.contactEmail}`}
+              href={siteConfig.contactGmailUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               className="card-clean flex items-center justify-between gap-3 p-5"
             >
               <div className="flex items-center gap-3">
