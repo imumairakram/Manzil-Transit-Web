@@ -4,6 +4,11 @@ import {
   InMemoryRateLimiter
 } from '@/lib/waitlist/handler';
 import {
+  buildConfirmationEmail,
+  getWaitlistMailer,
+  type WaitlistConfirmationInput
+} from '@/lib/waitlist/mailer';
+import {
   assertWaitlistStoreEnv,
   type WaitlistStore,
   type WaitlistSubscriberDoc
@@ -526,5 +531,107 @@ describe('waitlist POST handler', () => {
         NODE_ENV: 'development'
       })
     ).not.toThrow();
+  });
+
+  it('sends confirmation email only for new subscribers and skips duplicates (11000)', async () => {
+    const seen = new Set<string>();
+    const fake = createStrictInsertOnlyFakeStore((doc) => {
+      if (seen.has(doc.emailNormalized)) {
+        const dup = new Error('Duplicate key') as Error & { code: number };
+        dup.name = 'MongoServerError';
+        dup.code = 11000;
+        throw dup;
+      }
+      seen.add(doc.emailNormalized);
+    });
+
+    const sent: WaitlistConfirmationInput[] = [];
+    const handler = createWaitlistPostHandler({
+      getStore: () => fake.store,
+      getMailer: () => ({
+        async sendConfirmation(input) {
+          sent.push(input);
+        }
+      }),
+      rateLimiter: new InMemoryRateLimiter(),
+      getTurnstileSecret: () => undefined
+    });
+
+    const first = await handler(
+      makeRequest({
+        email: '  New.User@Example.com ',
+        locale: 'ur',
+        hp: '',
+        elapsedMs: 2500
+      })
+    );
+    const second = await handler(
+      makeRequest({
+        email: 'new.user@example.com',
+        locale: 'ur',
+        hp: '',
+        elapsedMs: 2600
+      })
+    );
+
+    expect(first.status).toBe(200);
+    expect(second.status).toBe(200);
+    expect(await first.json()).toEqual({ ok: true });
+    expect(await second.json()).toEqual({ ok: true });
+    expect(sent).toEqual([{ to: 'New.User@Example.com', locale: 'ur' }]);
+  });
+
+  it('still returns 200 if confirmation email fails and logs only safe metadata (no email or SMTP secrets)', async () => {
+    const fake = createStrictInsertOnlyFakeStore();
+    const logs: string[] = [];
+    const handler = createWaitlistPostHandler({
+      getStore: () => fake.store,
+      getMailer: () => ({
+        async sendConfirmation() {
+          const err = new Error(
+            '535 auth failed for secret-smtp-pass to secret.person@example.com'
+          ) as Error & { code: string };
+          err.name = 'SMTPError';
+          err.code = 'EAUTH';
+          throw err;
+        }
+      }),
+      rateLimiter: new InMemoryRateLimiter(),
+      getTurnstileSecret: () => undefined,
+      logger: { error: (msg) => logs.push(msg) }
+    });
+
+    const res = await handler(
+      makeRequest({
+        email: 'secret.person@example.com',
+        locale: 'en',
+        hp: '',
+        elapsedMs: 2500
+      })
+    );
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true });
+    expect(fake.inserted).toHaveLength(1);
+    expect(logs).toHaveLength(1);
+    expect(logs[0]).toContain('Confirmation email error');
+    expect(logs[0]).toContain('code=EAUTH');
+    expect(logs[0]).not.toContain('secret.person@example.com');
+    expect(logs[0]).not.toContain('secret-smtp-pass');
+  });
+
+  it('skips SMTP cleanly when env vars are unset and builds EN/UR confirmation emails', () => {
+    expect(getWaitlistMailer({ NODE_ENV: 'test' })).toBeNull();
+
+    const enMail = buildConfirmationEmail('en', 'https://manzil-transit-web.vercel.app');
+    expect(enMail.subject).toContain('Manzil');
+    expect(enMail.html).toContain('dir="ltr"');
+    expect(enMail.text).toContain('transitmanzil@gmail.com');
+
+    const urMail = buildConfirmationEmail('ur', 'https://manzil-transit-web.vercel.app');
+    expect(urMail.subject).toContain('منزل');
+    expect(urMail.html).toContain('dir="rtl"');
+    expect(urMail.html).toContain('/ur/privacy');
+    expect(urMail.text).toContain('transitmanzil@gmail.com');
   });
 });

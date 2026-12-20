@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
+import type { WaitlistMailer } from './mailer';
 import type { WaitlistStore, WaitlistSubscriberDoc } from './store';
 
 export const MAX_BODY_BYTES = 2048;
@@ -105,6 +106,7 @@ export type TurnstileVerifier = (
 
 export interface WaitlistHandlerDeps {
   getStore: () => WaitlistStore;
+  getMailer?: () => WaitlistMailer | null;
   rateLimiter?: InMemoryRateLimiter;
   getTurnstileSecret?: () => string | undefined;
   verifyTurnstile?: TurnstileVerifier;
@@ -335,11 +337,11 @@ export function createWaitlistPostHandler(deps: WaitlistHandlerDeps) {
     try {
       const store = deps.getStore();
       await store.insert(doc);
-      return successResponse();
     } catch (err) {
       const { name, code } = getErrorInfo(err);
       if (code === 11000) {
-        // Return the exact same success response for duplicate emails.
+        // Return the exact same success response for duplicate emails
+        // without re-sending confirmation email (prevents inbox spam).
         return successResponse();
       }
 
@@ -356,5 +358,21 @@ export function createWaitlistPostHandler(deps: WaitlistHandlerDeps) {
 
       return jsonResponse({ ok: false, code: 'WAITLIST_UNAVAILABLE' }, 500);
     }
+
+    // Best-effort confirmation email for newly registered subscribers only.
+    const mailer = deps.getMailer?.();
+    if (mailer) {
+      try {
+        await mailer.sendConfirmation({ to: email, locale });
+      } catch (mailErr) {
+        const { name, code } = getErrorInfo(mailErr);
+        const emailHash = hashEmailPrefix(emailNormalized);
+        logger.error(
+          `[waitlist] Confirmation email error name=${name} code=${String(code ?? 'UNKNOWN')} emailHash=${emailHash}`
+        );
+      }
+    }
+
+    return successResponse();
   };
 }
