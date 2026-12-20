@@ -48,12 +48,48 @@ export default async function TransitMapPage({
   ]);
 
   return (
-    <div className="mx-auto max-w-[1280px] space-y-6 px-4 py-5 sm:space-y-8 sm:px-6 sm:py-8 lg:px-8">
+    <div className="mx-auto max-w-[1280px] space-y-3.5 px-3 py-3 sm:space-y-8 sm:px-6 sm:py-8 lg:px-8">
       {/* =====================================================================
-          DARK ATMOSPHERIC TRANSIT MAP HERO BANNER
+          MOBILE-ONLY COMPACT HEADER (Keeps interactive map immediately visible)
+         ===================================================================== */}
+      <div className="space-y-2.5 px-1 sm:hidden">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 space-y-1">
+            <p className="font-mono-eyebrow inline-flex items-center gap-1.5 text-[10px] text-[#0476af]">
+              <Map className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <span>{t('mapEyebrow')}</span>
+            </p>
+            <h1 className="font-jakarta text-xl font-bold leading-tight tracking-tight text-[#0f131a]">
+              {t('mapTitle')}
+            </h1>
+          </div>
+
+          <Link
+            href="/plan"
+            className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full bg-[#0476af] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#03608f]"
+          >
+            <Navigation className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{tHome('heroCtaPrimaryShort')}</span>
+          </Link>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-[#5a6272]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e0e5eb] bg-[#f8fafc] px-2.5 py-1">
+            <span className="font-bold text-[#0476af]">23</span>
+            <span>{tMap('corridorsStat')}</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e0e5eb] bg-[#f8fafc] px-2.5 py-1">
+            <span className="font-bold text-[#0476af]">5</span>
+            <span>{tMap('fleetsStat')}</span>
+          </span>
+        </div>
+      </div>
+
+      {/* =====================================================================
+          DARK ATMOSPHERIC TRANSIT MAP HERO BANNER (Tablet & Desktop)
          ===================================================================== */}
       <section
-        className="relative overflow-hidden rounded-[24px] border border-white/10 px-5 py-8 text-white shadow-[0_24px_70px_-20px_rgba(11,14,20,0.45)] sm:rounded-[32px] sm:px-10 sm:py-12 lg:px-14"
+        className="relative hidden overflow-hidden rounded-[24px] border border-white/10 px-5 py-8 text-white shadow-[0_24px_70px_-20px_rgba(11,14,20,0.45)] sm:block sm:rounded-[32px] sm:px-10 sm:py-12 lg:px-14"
         style={{
           background:
             'radial-gradient(640px 440px at 92% 14%, rgba(4, 118, 175, 0.52), rgba(4, 118, 175, 0.14) 50%, transparent 74%), radial-gradient(460px 320px at 12% 95%, rgba(16, 185, 129, 0.16), transparent 65%), #0a0d12'

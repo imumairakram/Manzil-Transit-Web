@@ -611,9 +611,9 @@ export function KarachiBusMap() {
   }
 
   return (
-    <section className="space-y-4 pt-2">
-      {/* Interactive Fleet Filter Pills (Single-row scroll on mobile, wrap on tablet/desktop) */}
-      <div className="-mx-1 flex flex-nowrap items-center gap-2 overflow-x-auto px-1 pb-1 no-scrollbar sm:mx-0 sm:flex-wrap sm:gap-2.5 sm:overflow-visible sm:px-0 sm:pb-0">
+    <section className="space-y-3 pt-0 sm:space-y-4 sm:pt-2">
+      {/* Interactive Fleet Filter Pills (Edge-to-edge single-row scroll on mobile, wrap on tablet/desktop) */}
+      <div className="-mx-3 flex flex-nowrap items-center gap-2 overflow-x-auto px-3 pb-1 no-scrollbar sm:mx-0 sm:flex-wrap sm:gap-2.5 sm:overflow-visible sm:px-0 sm:pb-0">
         <button
           type="button"
           onClick={() => {
@@ -626,7 +626,7 @@ export function KarachiBusMap() {
               mapInstanceRef.current.setView(KARACHI_CENTER, KARACHI_ZOOM, { animate: true });
             }
           }}
-          className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1 text-xs font-semibold transition-all sm:min-h-[40px] sm:gap-2 sm:px-4 sm:py-1.5 sm:text-sm ${
+          className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all sm:gap-2 sm:px-4 sm:text-sm ${
             activeFleet === 'all'
               ? 'border-[#0476af] bg-[#0476af] text-white shadow-xs'
               : 'border-[#e0e5eb] bg-white text-[#0f131a] hover:border-[#0476af]/40 hover:text-[#0476af]'
@@ -648,7 +648,7 @@ export function KarachiBusMap() {
                 setActiveFleet(fleet.key);
                 setSelectedRouteId(null);
               }}
-              className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1 text-xs font-medium transition-all sm:min-h-[40px] sm:gap-2 sm:px-4 sm:py-1.5 sm:text-sm ${
+              className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all sm:gap-2 sm:px-4 sm:text-sm ${
                 isActive
                   ? `${fleet.activeBg} font-semibold shadow-xs`
                   : 'border-[#e0e5eb] bg-white text-[#0f131a] hover:border-[#0476af]/40'
@@ -667,10 +667,10 @@ export function KarachiBusMap() {
       </div>
 
       {/* Interactive Map Container */}
-      <div className="karachi-map-container relative overflow-hidden rounded-[20px] border border-[#e0e5eb] bg-[#f8fafc] shadow-sm sm:rounded-[24px]">
+      <div className="karachi-map-container relative overflow-hidden rounded-[18px] border border-[#e0e5eb] bg-[#f8fafc] shadow-sm sm:rounded-[24px]">
         <div
           ref={mapElRef}
-          className="h-[380px] w-full sm:h-[560px]"
+          className="h-[66dvh] min-h-[440px] max-h-[600px] w-full sm:h-[560px] sm:max-h-none sm:min-h-0"
           style={{ zIndex: 1 }}
         />
 
@@ -678,26 +678,26 @@ export function KarachiBusMap() {
         <button
           type="button"
           onClick={handleResetMap}
-          className="absolute end-3 top-3 z-[400] inline-flex items-center gap-1.5 rounded-full bg-[#0476af] px-3 py-2 text-xs font-semibold text-white shadow-lg shadow-[#0476af]/30 transition-all hover:bg-[#03608f] sm:end-4 sm:top-4 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm"
+          className="absolute end-3 top-3 z-[400] inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#0476af] px-3 py-2 text-xs font-semibold text-white shadow-lg shadow-[#0476af]/30 transition-all hover:bg-[#03608f] sm:end-4 sm:top-4 sm:min-h-0 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm"
         >
           <RotateCcw className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
           <span>{t('mapReset')}</span>
         </button>
 
-        {/* Floating Bottom-Left Clean Icon (Expands on Hover) OR Selected Route Card */}
+        {/* Floating Bottom Sheet (Selected Route) OR Hint Pill */}
         {selectedRoute ? (
-          <div className="absolute inset-x-3 bottom-3 z-[400] rounded-2xl border border-white/15 bg-[#0f172a]/95 p-3.5 text-white shadow-2xl backdrop-blur-md sm:inset-x-auto sm:bottom-4 sm:start-4 sm:max-w-sm sm:p-4">
+          <div className="absolute inset-x-2.5 bottom-2.5 z-[400] rounded-2xl border border-white/15 bg-[#0f172a]/95 p-3.5 text-white shadow-2xl backdrop-blur-md sm:inset-x-auto sm:bottom-4 sm:start-4 sm:max-w-sm sm:p-4">
             <div className="flex items-start justify-between gap-3">
-              <div className="space-y-1">
+              <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-full bg-[#0476af] px-2.5 py-0.5 text-xs font-bold text-white">
                     <bdi dir="ltr">{selectedRoute.code}</bdi>
                   </span>
-                  <span className="text-xs font-medium text-white/75">
+                  <span className="truncate text-xs font-medium text-white/75">
                     {selectedRoute.categoryName}
                   </span>
                 </div>
-                <p className="font-heading text-base font-bold leading-snug text-white">
+                <p className="font-heading text-sm font-bold leading-snug text-white sm:text-base">
                   {selectedRoute.origin} → {selectedRoute.destination}
                 </p>
                 <p className="text-xs text-white/70">
@@ -711,43 +711,54 @@ export function KarachiBusMap() {
                 type="button"
                 onClick={() => setSelectedRouteId(null)}
                 aria-label={t('mapClearSelection')}
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-white/80 transition-colors hover:bg-white/20 hover:text-white"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-white/80 transition-colors hover:bg-white/20 hover:text-white sm:h-8 sm:w-8"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="mt-3 flex flex-wrap items-center gap-2">
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
               <Link
                 href={`/routes/${selectedRoute.slug}`}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#0476af] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#0588c9]"
+                className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full bg-[#0476af] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#0588c9] sm:min-h-0 sm:px-3.5"
               >
-                <span>{t('mapViewRoute')}</span>
-                <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+                <span className="truncate">{t('mapViewRoute')}</span>
+                <ArrowRight className="h-3.5 w-3.5 shrink-0 rtl:rotate-180" aria-hidden="true" />
               </Link>
               <button
                 type="button"
                 onClick={() => setSelectedRouteId(null)}
-                className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-medium text-white/90 transition-colors hover:bg-white/20"
+                className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-medium text-white/90 transition-colors hover:bg-white/20 sm:min-h-0"
               >
-                {t('mapClearSelection')}
+                <span className="truncate">{t('mapClearSelection')}</span>
               </button>
             </div>
           </div>
         ) : (
-          <div
-            tabIndex={0}
-            aria-label={t('mapHint')}
-            className="group absolute bottom-4 start-4 z-[400] hidden h-9 cursor-default items-center overflow-hidden rounded-full border border-transparent bg-transparent px-1.5 text-xs font-medium text-white transition-all duration-300 hover:border-white/15 hover:bg-[#0f172a]/92 hover:px-3.5 hover:shadow-lg hover:backdrop-blur-md focus:border-white/15 focus:bg-[#0f172a]/92 focus:px-3.5 focus:shadow-lg focus:backdrop-blur-md sm:inline-flex"
-          >
-            <Info
-              className="h-5 w-5 shrink-0 text-[#0476af] drop-shadow-[0_1px_2px_rgba(255,255,255,0.95)] transition-colors duration-300 group-hover:h-4 group-hover:w-4 group-hover:text-[#7dd3fc] group-hover:drop-shadow-none group-focus:h-4 group-focus:w-4 group-focus:text-[#7dd3fc] group-focus:drop-shadow-none"
-              aria-hidden="true"
-            />
-            <span className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-all duration-300 group-hover:max-w-[340px] group-hover:ps-2 group-hover:opacity-100 group-focus:max-w-[340px] group-focus:ps-2 group-focus:opacity-100">
-              {t('mapHint')}
-            </span>
-          </div>
+          <>
+            {/* Mobile-only compact tap hint pill */}
+            <div className="pointer-events-none absolute inset-x-3 bottom-3 z-[400] flex justify-center sm:hidden">
+              <div className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/15 bg-[#0f172a]/85 px-3 py-1.5 text-[11px] font-medium text-white/90 shadow-md backdrop-blur-md">
+                <Info className="h-3.5 w-3.5 shrink-0 text-[#7dd3fc]" aria-hidden="true" />
+                <span className="truncate">{t('mapHint')}</span>
+              </div>
+            </div>
+
+            {/* Desktop hover-expanding info hint */}
+            <div
+              tabIndex={0}
+              aria-label={t('mapHint')}
+              className="group absolute bottom-4 start-4 z-[400] hidden h-9 cursor-default items-center overflow-hidden rounded-full border border-transparent bg-transparent px-1.5 text-xs font-medium text-white transition-all duration-300 hover:border-white/15 hover:bg-[#0f172a]/92 hover:px-3.5 hover:shadow-lg hover:backdrop-blur-md focus:border-white/15 focus:bg-[#0f172a]/92 focus:px-3.5 focus:shadow-lg focus:backdrop-blur-md sm:inline-flex"
+            >
+              <Info
+                className="h-5 w-5 shrink-0 text-[#0476af] drop-shadow-[0_1px_2px_rgba(255,255,255,0.95)] transition-colors duration-300 group-hover:h-4 group-hover:w-4 group-hover:text-[#7dd3fc] group-hover:drop-shadow-none group-focus:h-4 group-focus:w-4 group-focus:text-[#7dd3fc] group-focus:drop-shadow-none"
+                aria-hidden="true"
+              />
+              <span className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-all duration-300 group-hover:max-w-[340px] group-hover:ps-2 group-hover:opacity-100 group-focus:max-w-[340px] group-focus:ps-2 group-focus:opacity-100">
+                {t('mapHint')}
+              </span>
+            </div>
+          </>
         )}
       </div>
     </section>
