@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowRight, Info, RotateCcw, X } from 'lucide-react';
+import { ArrowRight, ChevronRight, Info, RotateCcw, X } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import mapDataset from '@/data/karachi-bus-map.json';
 import 'leaflet/dist/leaflet.css';
@@ -180,11 +180,13 @@ export function KarachiBusMap() {
 
   const [activeFleet, setActiveFleet] = useState<FleetFilter>('all');
   const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
+  const [fleetsAtEnd, setFleetsAtEnd] = useState(false);
   const [engine, setEngine] = useState<'google' | 'leaflet'>(
     GOOGLE_MAPS_KEY ? 'google' : 'leaflet'
   );
 
   const mapElRef = useRef<HTMLDivElement>(null);
+  const fleetScrollRef = useRef<HTMLDivElement>(null);
 
   // Leaflet refs
   const mapInstanceRef = useRef<import('leaflet').Map | null>(null);
@@ -599,6 +601,34 @@ export function KarachiBusMap() {
     }
   }, [mapReady, engine, visibleRoutes, selectedRouteId, activeFleet, isUrdu]);
 
+  function handleFleetScroll() {
+    const el = fleetScrollRef.current;
+    if (!el) return;
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    if (maxScroll <= 4) {
+      setFleetsAtEnd(false);
+      return;
+    }
+    setFleetsAtEnd(Math.abs(el.scrollLeft) >= maxScroll - 8);
+  }
+
+  function handleAdvanceFleets() {
+    const el = fleetScrollRef.current;
+    if (!el) return;
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    if (maxScroll <= 4) return;
+    const atEnd = Math.abs(el.scrollLeft) >= maxScroll - 8;
+
+    if (atEnd) {
+      el.scrollTo({ left: 0, behavior: 'smooth' });
+      return;
+    }
+
+    const step = Math.max(180, Math.round(el.clientWidth * 0.65));
+    const direction = isUrdu ? -1 : 1;
+    el.scrollBy({ left: direction * step, behavior: 'smooth' });
+  }
+
   function handleResetMap() {
     setSelectedRouteId(null);
     setActiveFleet('all');
@@ -612,58 +642,81 @@ export function KarachiBusMap() {
 
   return (
     <section className="space-y-3 pt-0 sm:space-y-4 sm:pt-2">
-      {/* Interactive Fleet Filter Pills (Edge-to-edge single-row scroll on mobile, wrap on tablet/desktop) */}
-      <div className="-mx-3 flex flex-nowrap items-center gap-2 overflow-x-auto px-3 pb-1 no-scrollbar sm:mx-0 sm:flex-wrap sm:gap-2.5 sm:overflow-visible sm:px-0 sm:pb-0">
-        <button
-          type="button"
-          onClick={() => {
-            setActiveFleet('all');
-            setSelectedRouteId(null);
-            if (engine === 'google' && gMapRef.current) {
-              gMapRef.current.setCenter({ lat: KARACHI_CENTER[0], lng: KARACHI_CENTER[1] });
-              gMapRef.current.setZoom(KARACHI_ZOOM);
-            } else if (mapInstanceRef.current) {
-              mapInstanceRef.current.setView(KARACHI_CENTER, KARACHI_ZOOM, { animate: true });
-            }
-          }}
-          className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all sm:gap-2 sm:px-4 sm:text-sm ${
-            activeFleet === 'all'
-              ? 'border-[#0476af] bg-[#0476af] text-white shadow-xs'
-              : 'border-[#e0e5eb] bg-white text-[#0f131a] hover:border-[#0476af]/40 hover:text-[#0476af]'
-          }`}
+      {/* Interactive Fleet Filter Pills (Mobile scroll row + pinned arrow button; wrap on tablet/desktop) */}
+      <div className="relative -mx-3 sm:mx-0">
+        <div
+          ref={fleetScrollRef}
+          onScroll={handleFleetScroll}
+          className="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 pe-12 ps-3 sm:flex-wrap sm:gap-2.5 sm:overflow-visible sm:px-0 sm:pb-0"
         >
-          <span>{t('mapAllFleets')}</span>
-          <span className={activeFleet === 'all' ? 'text-white/80' : 'text-[#5a6272]'}>
-            ({countsByFleet.all})
-          </span>
-        </button>
+          <button
+            type="button"
+            onClick={() => {
+              setActiveFleet('all');
+              setSelectedRouteId(null);
+              if (engine === 'google' && gMapRef.current) {
+                gMapRef.current.setCenter({ lat: KARACHI_CENTER[0], lng: KARACHI_CENTER[1] });
+                gMapRef.current.setZoom(KARACHI_ZOOM);
+              } else if (mapInstanceRef.current) {
+                mapInstanceRef.current.setView(KARACHI_CENTER, KARACHI_ZOOM, { animate: true });
+              }
+            }}
+            className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all sm:gap-2 sm:px-4 sm:text-sm ${
+              activeFleet === 'all'
+                ? 'border-[#0476af] bg-[#0476af] text-white shadow-xs'
+                : 'border-[#e0e5eb] bg-white text-[#0f131a] hover:border-[#0476af]/40 hover:text-[#0476af]'
+            }`}
+          >
+            <span>{t('mapAllFleets')}</span>
+            <span className={activeFleet === 'all' ? 'text-white/80' : 'text-[#5a6272]'}>
+              ({countsByFleet.all})
+            </span>
+          </button>
 
-        {FLEET_META.map((fleet) => {
-          const isActive = activeFleet === fleet.key;
-          return (
-            <button
-              key={fleet.key}
-              type="button"
-              onClick={() => {
-                setActiveFleet(fleet.key);
-                setSelectedRouteId(null);
-              }}
-              className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all sm:gap-2 sm:px-4 sm:text-sm ${
-                isActive
-                  ? `${fleet.activeBg} font-semibold shadow-xs`
-                  : 'border-[#e0e5eb] bg-white text-[#0f131a] hover:border-[#0476af]/40'
+          {FLEET_META.map((fleet) => {
+            const isActive = activeFleet === fleet.key;
+            return (
+              <button
+                key={fleet.key}
+                type="button"
+                onClick={() => {
+                  setActiveFleet(fleet.key);
+                  setSelectedRouteId(null);
+                }}
+                className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all sm:gap-2 sm:px-4 sm:text-sm ${
+                  isActive
+                    ? `${fleet.activeBg} font-semibold shadow-xs`
+                    : 'border-[#e0e5eb] bg-white text-[#0f131a] hover:border-[#0476af]/40'
+                }`}
+              >
+                <span
+                  className="h-2.5 w-2.5 shrink-0 rounded-full"
+                  style={{ backgroundColor: fleet.dotColor }}
+                  aria-hidden="true"
+                />
+                <span>{tGroups(fleet.groupKey)}</span>
+                <span className="text-[11px] opacity-75 sm:text-xs">({countsByFleet[fleet.key]})</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Mobile-only right-side arrow button to scroll fleet filters without swiping */}
+        <div className="pointer-events-none absolute inset-y-0 end-0 flex items-center bg-gradient-to-l from-white via-white/95 to-transparent pe-2 ps-5 pb-1 rtl:bg-gradient-to-r sm:hidden">
+          <button
+            type="button"
+            onClick={handleAdvanceFleets}
+            aria-label={fleetsAtEnd ? 'Scroll fleets back to start' : 'Show more fleets'}
+            className="pointer-events-auto inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#dbe3ec] bg-white text-[#0476af] shadow-sm transition-colors hover:border-[#0476af] hover:bg-sky-50 active:scale-95"
+          >
+            <ChevronRight
+              className={`h-4 w-4 transition-transform duration-200 rtl:rotate-180 ${
+                fleetsAtEnd ? 'rotate-180 rtl:rotate-0' : ''
               }`}
-            >
-              <span
-                className="h-2.5 w-2.5 shrink-0 rounded-full"
-                style={{ backgroundColor: fleet.dotColor }}
-                aria-hidden="true"
-              />
-              <span>{tGroups(fleet.groupKey)}</span>
-              <span className="text-[11px] opacity-75 sm:text-xs">({countsByFleet[fleet.key]})</span>
-            </button>
-          );
-        })}
+              aria-hidden="true"
+            />
+          </button>
+        </div>
       </div>
 
       {/* Interactive Map Container — isolate z-0 traps internal Leaflet/overlay z-indexes below Header/Drawer */}
