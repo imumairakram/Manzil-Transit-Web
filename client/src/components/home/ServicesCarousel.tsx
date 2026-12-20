@@ -143,7 +143,7 @@ export function ServicesCarousel({
           <h2 className="font-heading text-2xl font-bold tracking-tight text-[#0f131a] sm:text-3xl lg:text-[34px]">
             {title}
           </h2>
-          <p className="text-sm leading-relaxed text-[#5a6272] sm:text-[15px]">{subtitle}</p>
+          <p className="hidden text-sm leading-relaxed text-[#5a6272] sm:block sm:text-[15px]">{subtitle}</p>
         </div>
 
         <div className="flex items-center gap-2.5">

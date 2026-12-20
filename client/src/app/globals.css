@@ -34,6 +34,7 @@
 
   /* Configurable Hero Video Focal Point */
   --hero-video-position: 50% 58%;
+  --hero-video-position-mobile: 66% 58%;
 }
 
 @theme inline {

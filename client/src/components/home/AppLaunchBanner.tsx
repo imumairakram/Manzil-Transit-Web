@@ -99,9 +99,9 @@ export function AppLaunchBanner() {
             'radial-gradient(620px 440px at 94% 12%, rgba(4, 118, 175, 0.48), rgba(4, 118, 175, 0.14) 48%, transparent 74%), radial-gradient(460px 320px at 100% 100%, rgba(14, 165, 233, 0.16), transparent 65%), #0a0d12'
         }}
       >
-        <div className="relative z-10 flex flex-col justify-between gap-10 lg:flex-row lg:items-center">
+        <div className="relative z-10 flex flex-col justify-between gap-6 sm:gap-10 lg:flex-row lg:items-center">
           {/* Left Side: Android App Coming Soon */}
-          <div className="max-w-xl min-w-0 space-y-4 text-start">
+          <div className="max-w-xl min-w-0 space-y-3 text-start sm:space-y-4">
             <p className="font-mono-eyebrow inline-flex items-center gap-2 text-[#38bdf8]">
               <Smartphone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>{t('appEyebrow')}</span>
@@ -112,7 +112,8 @@ export function AppLaunchBanner() {
             </h2>
 
             <p className="max-w-lg text-sm leading-relaxed text-white/70 sm:text-[15px]">
-              {t('appDesc')}
+              <span className="sm:hidden">{t('appDescShort')}</span>
+              <span className="hidden sm:inline">{t('appDesc')}</span>
             </p>
           </div>
 
@@ -188,12 +189,15 @@ export function AppLaunchBanner() {
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="inline-flex min-h-[52px] w-full shrink-0 items-center justify-center gap-3 rounded-full bg-[#0476af] py-2 pe-2 ps-5 text-sm font-semibold text-white shadow-lg shadow-[#0476af]/30 transition-all hover:bg-[#0588c9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-75 sm:w-auto sm:min-w-[144px]"
+                  className="inline-flex min-h-[52px] w-full shrink-0 items-center justify-center gap-2 rounded-full bg-[#0476af] px-6 py-2 text-sm font-semibold text-white shadow-lg shadow-[#0476af]/30 transition-all hover:bg-[#0588c9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-75 sm:w-auto sm:min-w-[144px] sm:gap-3 sm:pe-2 sm:ps-5"
                 >
+                  {isPending ? (
+                    <Loader2 className="h-4 w-4 animate-spin sm:hidden" aria-hidden="true" />
+                  ) : null}
                   <span className="break-words">
                     {isPending ? t('appSubmittingBtn') : t('appNotifyBtn')}
                   </span>
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[#0476af]">
+                  <span className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[#0476af] sm:flex">
                     {isPending ? (
                       <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                     ) : (

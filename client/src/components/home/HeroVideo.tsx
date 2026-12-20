@@ -214,7 +214,7 @@ export function HeroVideo({
         sizes="100vw"
         quality={60}
         aria-hidden="true"
-        className="pointer-events-none object-cover [object-position:var(--hero-video-position,50%_40%)]"
+        className="pointer-events-none object-cover [object-position:var(--hero-video-position-mobile,66%_58%)] md:[object-position:var(--hero-video-position,50%_58%)]"
       />
 
       {/* Deferred Looping Background Video */}
@@ -244,11 +244,17 @@ export function HeroVideo({
               setVideoReady(false);
             }
           }}
-          className={`pointer-events-none absolute inset-0 h-full w-full object-cover [object-position:var(--hero-video-position,50%_40%)] transition-opacity duration-500 ${
+          className={`pointer-events-none absolute inset-0 h-full w-full object-cover [object-position:var(--hero-video-position-mobile,66%_58%)] transition-opacity duration-500 md:[object-position:var(--hero-video-position,50%_58%)] ${
             videoReady ? 'opacity-100' : 'opacity-0'
           }`}
         />
       )}
+
+      {/* Responsive Readability Scrim — keeps top video clear on mobile and bottom text crisp */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0a0d12]/45 via-[#0a0d12]/20 to-[#0a0d12]/90 sm:bg-gradient-to-r sm:from-[#0a0d12]/70 sm:via-[#0a0d12]/35 sm:to-[#0a0d12]/15"
+      />
     </div>
   );
 }
