@@ -3,8 +3,7 @@ import {
   Plus_Jakarta_Sans,
   Manrope,
   JetBrains_Mono,
-  Noto_Nastaliq_Urdu,
-  Noto_Naskh_Arabic
+  Noto_Sans_Arabic
 } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
@@ -35,18 +34,11 @@ const jetbrainsMono = JetBrains_Mono({
   variable: '--font-mono'
 });
 
-const notoNastaliq = Noto_Nastaliq_Urdu({
+const notoSansArabic = Noto_Sans_Arabic({
   subsets: ['arabic'],
-  weight: ['400', '700'],
+  weight: ['400', '500', '600', '700', '800'],
   display: 'swap',
   variable: '--font-urdu'
-});
-
-const notoNaskh = Noto_Naskh_Arabic({
-  subsets: ['arabic'],
-  weight: ['400', '600'],
-  display: 'swap',
-  variable: '--font-arabic'
 });
 
 export function generateStaticParams() {
@@ -73,15 +65,15 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       dir={isUrdu ? 'rtl' : 'ltr'}
-      className={`${plusJakarta.variable} ${manrope.variable} ${jetbrainsMono.variable} ${notoNastaliq.variable} ${notoNaskh.variable}`}
+      className={`${plusJakarta.variable} ${manrope.variable} ${jetbrainsMono.variable} ${notoSansArabic.variable}`}
       suppressHydrationWarning
     >
       <body
         className="flex min-h-screen flex-col overflow-x-clip antialiased"
         style={{
           fontFamily: isUrdu
-            ? 'var(--font-urdu), var(--font-arabic), sans-serif'
-            : 'var(--font-manrope), var(--font-jakarta), system-ui, sans-serif'
+            ? 'var(--font-urdu), var(--font-manrope), system-ui, sans-serif'
+            : 'var(--font-manrope), var(--font-jakarta), var(--font-urdu), system-ui, sans-serif'
         }}
         suppressHydrationWarning
       >

@@ -14,6 +14,7 @@ import {
   Mail,
   ShieldCheck,
   SlidersHorizontal,
+  Smartphone,
   UserX
 } from 'lucide-react';
 import { Link } from '@/i18n/routing';
@@ -90,9 +91,10 @@ export default async function PrivacyPage({
     { id: 'privacy-commitment', num: '01', title: t('priv1Title') },
     { id: 'local-browser-data', num: '02', title: t('priv2Title') },
     { id: 'never-collected', num: '03', title: t('priv3Title') },
-    { id: 'voluntary-contact', num: '04', title: t('priv4Title') },
-    { id: 'maps-and-hosting', num: '05', title: t('priv5Title') },
-    { id: 'your-control', num: '06', title: t('priv6Title') }
+    { id: 'android-launch-alert', num: '04', title: t('privWaitlistTitle') },
+    { id: 'voluntary-contact', num: '05', title: t('priv4Title') },
+    { id: 'maps-and-hosting', num: '06', title: t('priv5Title') },
+    { id: 'your-control', num: '07', title: t('priv6Title') }
   ];
 
   return (
@@ -349,7 +351,78 @@ export default async function PrivacyPage({
             </div>
           </article>
 
-          {/* 04. Voluntary Contact & App Launch Notifications */}
+          {/* 04. Android App Launch Alert ("Notify me" Form) */}
+          <article id="android-launch-alert" className="card-clean scroll-mt-28 p-5 sm:p-7">
+            <div className="flex items-start gap-4">
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-[#0476af]">
+                <Smartphone className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div className="min-w-0 flex-1 space-y-4">
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-md bg-[#f8fafc] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0476af] ring-1 ring-[#e0e5eb]">
+                      04
+                    </span>
+                    <h2 className="font-heading text-lg font-bold text-[#0f131a] sm:text-xl">
+                      {t('privWaitlistTitle')}
+                    </h2>
+                  </div>
+                  <p className="text-sm leading-relaxed text-[#5a6272] sm:text-[15px]">
+                    {t('privWaitlistIntro')}
+                  </p>
+                </div>
+
+                <dl className="grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-xl border border-[#e0e5eb] bg-[#f8fafc] p-4">
+                    <dt className="text-xs font-bold uppercase tracking-wider text-[#0476af]">
+                      {t('privWaitlistCollectedLabel')}
+                    </dt>
+                    <dd className="mt-1.5 text-sm leading-relaxed text-[#0f131a]">
+                      {t('privWaitlistCollectedBody')}
+                    </dd>
+                  </div>
+                  <div className="rounded-xl border border-[#e0e5eb] bg-[#f8fafc] p-4">
+                    <dt className="text-xs font-bold uppercase tracking-wider text-[#0476af]">
+                      {t('privWaitlistWhyLabel')}
+                    </dt>
+                    <dd className="mt-1.5 text-sm leading-relaxed text-[#0f131a]">
+                      {t('privWaitlistWhyBody')}
+                    </dd>
+                  </div>
+                  <div className="rounded-xl border border-[#e0e5eb] bg-[#f8fafc] p-4">
+                    <dt className="text-xs font-bold uppercase tracking-wider text-[#0476af]">
+                      {t('privWaitlistStorageLabel')}
+                    </dt>
+                    <dd className="mt-1.5 text-sm leading-relaxed text-[#0f131a]">
+                      {t('privWaitlistStorageBody')}
+                    </dd>
+                  </div>
+                  <div className="rounded-xl border border-[#e0e5eb] bg-[#f8fafc] p-4">
+                    <dt className="text-xs font-bold uppercase tracking-wider text-[#0476af]">
+                      {t('privWaitlistRemovalLabel')}
+                    </dt>
+                    <dd className="mt-1.5 text-sm leading-relaxed text-[#0f131a]">
+                      {t.rich('privWaitlistRemovalBody', {
+                        email: () => (
+                          <a
+                            href={`mailto:${siteConfig.contactEmail}`}
+                            dir="ltr"
+                            className="inline-block font-semibold text-[#0476af] underline underline-offset-4 hover:text-[#03608f]"
+                          >
+                            {siteConfig.contactEmail}
+                          </a>
+                        )
+                      })}
+                    </dd>
+                  </div>
+                </dl>
+
+                {/* TODO(waitlist-retention): Add the exact data retention period sentence for launch_subscribers once finalized. Do not invent retention promises. */}
+              </div>
+            </div>
+          </article>
+
+          {/* 05. Voluntary Contact & App Launch Notifications */}
           <article id="voluntary-contact" className="card-clean scroll-mt-28 p-5 sm:p-7">
             <div className="flex items-start gap-4">
               <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
@@ -358,7 +431,7 @@ export default async function PrivacyPage({
               <div className="min-w-0 flex-1 space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-md bg-[#f8fafc] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0476af] ring-1 ring-[#e0e5eb]">
-                    04
+                    05
                   </span>
                   <h2 className="font-heading text-lg font-bold text-[#0f131a] sm:text-xl">
                     {t('priv4Title')}
@@ -371,7 +444,7 @@ export default async function PrivacyPage({
             </div>
           </article>
 
-          {/* 05. Map Tiles, Hosting & Standard Server Logs */}
+          {/* 06. Map Tiles, Hosting & Standard Server Logs */}
           <article id="maps-and-hosting" className="card-clean scroll-mt-28 p-5 sm:p-7">
             <div className="flex items-start gap-4">
               <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-[#0476af]">
@@ -380,7 +453,7 @@ export default async function PrivacyPage({
               <div className="min-w-0 flex-1 space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-md bg-[#f8fafc] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0476af] ring-1 ring-[#e0e5eb]">
-                    05
+                    06
                   </span>
                   <h2 className="font-heading text-lg font-bold text-[#0f131a] sm:text-xl">
                     {t('priv5Title')}
@@ -393,7 +466,7 @@ export default async function PrivacyPage({
             </div>
           </article>
 
-          {/* 06. Your Control & Policy Updates */}
+          {/* 07. Your Control & Policy Updates */}
           <article id="your-control" className="card-clean scroll-mt-28 p-5 sm:p-7">
             <div className="flex items-start gap-4">
               <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
@@ -402,7 +475,7 @@ export default async function PrivacyPage({
               <div className="min-w-0 flex-1 space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-md bg-[#f8fafc] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0476af] ring-1 ring-[#e0e5eb]">
-                    06
+                    07
                   </span>
                   <h2 className="font-heading text-lg font-bold text-[#0f131a] sm:text-xl">
                     {t('priv6Title')}

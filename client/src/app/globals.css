@@ -67,8 +67,8 @@ body {
 }
 
 html[lang="ur"] body {
-  font-size: 17px;
-  line-height: 1.95;
+  font-size: 16px;
+  line-height: 1.65;
 }
 
 /* Typography utilities matching CloudLabWeb */
@@ -92,9 +92,9 @@ html[lang="ur"] body {
 
 html[lang="ur"] .font-heading,
 html[lang="ur"] .font-jakarta {
-  font-family: var(--font-urdu), var(--font-arabic), sans-serif;
+  font-family: var(--font-urdu), var(--font-jakarta), system-ui, sans-serif;
   letter-spacing: 0;
-  line-height: 1.85 !important;
+  line-height: 1.35 !important;
 }
 
 html[lang="ur"] .text-stroke-light,
@@ -104,14 +104,14 @@ html[lang="ur"] .text-stroke-dark {
 }
 
 html[lang="ur"] .font-mono-eyebrow {
-  font-family: var(--font-urdu), var(--font-arabic), sans-serif;
+  font-family: var(--font-urdu), var(--font-manrope), system-ui, sans-serif;
   letter-spacing: 0;
   text-transform: none;
-  line-height: 1.9;
+  line-height: 1.5;
 }
 
 html[lang="ur"] p {
-  line-height: 2;
+  line-height: 1.7;
 }
 
 /* Floating Frosted Glass Navbar */
