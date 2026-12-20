@@ -204,7 +204,7 @@ export function HeroVideo({
   }, [videoSrc, safePlay]);
 
   return (
-    <div ref={containerRef} className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+    <div ref={containerRef} className="pointer-events-none absolute -inset-px z-0 overflow-hidden">
       {/* Priority LCP Poster Image — always rendered first to guarantee CLS 0 */}
       <Image
         src={posterSrc}

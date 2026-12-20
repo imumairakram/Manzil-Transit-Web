@@ -206,7 +206,7 @@ export default async function HomePage({
       {/* =====================================================================
           SECTION 1: FULL-BLEED VIDEO HERO BANNER (Full Screen on Mobile & Desktop)
          ===================================================================== */}
-      <section className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden bg-[#0a0d12] pb-6 pt-[6.25rem] text-white sm:h-[100svh] sm:max-h-[820px] sm:justify-center sm:pb-12 sm:pt-[6rem]">
+      <section className="relative flex min-h-[100vh] min-h-[100dvh] flex-col justify-end overflow-hidden bg-[#0a0d12] pb-6 pt-[6.25rem] text-white sm:h-[100svh] sm:max-h-[840px] sm:min-h-0 sm:pb-10 sm:pt-[8.5rem] lg:pb-12">
         {/* LCP Poster + Deferred Responsive Looping Video */}
         <HeroVideo
           mobileSrc={
@@ -219,7 +219,7 @@ export default async function HomePage({
           posterSrc="/videos/hero-mobile-poster.jpg"
         />
 
-        <div className="relative z-10 mx-auto w-full max-w-[80rem] px-4 text-start sm:my-auto sm:px-6 lg:px-8">
+        <div className="relative z-10 mx-auto w-full max-w-[80rem] px-4 text-start sm:px-6 lg:px-8">
           <div className="max-w-xl space-y-5">
             {/* Single Primary Display Headline — cleanly contained on left side */}
             <h1
