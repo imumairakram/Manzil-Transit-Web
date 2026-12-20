@@ -666,8 +666,8 @@ export function KarachiBusMap() {
         })}
       </div>
 
-      {/* Interactive Map Container */}
-      <div className="karachi-map-container relative overflow-hidden rounded-[18px] border border-[#e0e5eb] bg-[#f8fafc] shadow-sm sm:rounded-[24px]">
+      {/* Interactive Map Container — isolate z-0 traps internal Leaflet/overlay z-indexes below Header/Drawer */}
+      <div className="karachi-map-container relative isolate z-0 overflow-hidden rounded-[18px] border border-[#e0e5eb] bg-[#f8fafc] shadow-sm sm:rounded-[24px]">
         <div
           ref={mapElRef}
           className="h-[66dvh] min-h-[440px] max-h-[600px] w-full sm:h-[560px] sm:max-h-none sm:min-h-0"
@@ -735,30 +735,19 @@ export function KarachiBusMap() {
             </div>
           </div>
         ) : (
-          <>
-            {/* Mobile-only compact tap hint pill */}
-            <div className="pointer-events-none absolute inset-x-3 bottom-3 z-[400] flex justify-center sm:hidden">
-              <div className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/15 bg-[#0f172a]/85 px-3 py-1.5 text-[11px] font-medium text-white/90 shadow-md backdrop-blur-md">
-                <Info className="h-3.5 w-3.5 shrink-0 text-[#7dd3fc]" aria-hidden="true" />
-                <span className="truncate">{t('mapHint')}</span>
-              </div>
-            </div>
-
-            {/* Desktop hover-expanding info hint */}
-            <div
-              tabIndex={0}
-              aria-label={t('mapHint')}
-              className="group absolute bottom-4 start-4 z-[400] hidden h-9 cursor-default items-center overflow-hidden rounded-full border border-transparent bg-transparent px-1.5 text-xs font-medium text-white transition-all duration-300 hover:border-white/15 hover:bg-[#0f172a]/92 hover:px-3.5 hover:shadow-lg hover:backdrop-blur-md focus:border-white/15 focus:bg-[#0f172a]/92 focus:px-3.5 focus:shadow-lg focus:backdrop-blur-md sm:inline-flex"
-            >
-              <Info
-                className="h-5 w-5 shrink-0 text-[#0476af] drop-shadow-[0_1px_2px_rgba(255,255,255,0.95)] transition-colors duration-300 group-hover:h-4 group-hover:w-4 group-hover:text-[#7dd3fc] group-hover:drop-shadow-none group-focus:h-4 group-focus:w-4 group-focus:text-[#7dd3fc] group-focus:drop-shadow-none"
-                aria-hidden="true"
-              />
-              <span className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-all duration-300 group-hover:max-w-[340px] group-hover:ps-2 group-hover:opacity-100 group-focus:max-w-[340px] group-focus:ps-2 group-focus:opacity-100">
-                {t('mapHint')}
-              </span>
-            </div>
-          </>
+          <div
+            tabIndex={0}
+            aria-label={t('mapHint')}
+            className="group absolute bottom-4 start-4 z-[400] hidden h-9 cursor-default items-center overflow-hidden rounded-full border border-transparent bg-transparent px-1.5 text-xs font-medium text-white transition-all duration-300 hover:border-white/15 hover:bg-[#0f172a]/92 hover:px-3.5 hover:shadow-lg hover:backdrop-blur-md focus:border-white/15 focus:bg-[#0f172a]/92 focus:px-3.5 focus:shadow-lg focus:backdrop-blur-md sm:inline-flex"
+          >
+            <Info
+              className="h-5 w-5 shrink-0 text-[#0476af] drop-shadow-[0_1px_2px_rgba(255,255,255,0.95)] transition-colors duration-300 group-hover:h-4 group-hover:w-4 group-hover:text-[#7dd3fc] group-hover:drop-shadow-none group-focus:h-4 group-focus:w-4 group-focus:text-[#7dd3fc] group-focus:drop-shadow-none"
+              aria-hidden="true"
+            />
+            <span className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-all duration-300 group-hover:max-w-[340px] group-hover:ps-2 group-hover:opacity-100 group-focus:max-w-[340px] group-focus:ps-2 group-focus:opacity-100">
+              {t('mapHint')}
+            </span>
+          </div>
         )}
       </div>
     </section>
