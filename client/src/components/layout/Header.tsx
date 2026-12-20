@@ -103,7 +103,7 @@ export function Header() {
   return (
     <header
       className={`sticky top-0 z-40 px-3 pt-3 sm:px-6 ${
-        isHome ? '-mb-[76px]' : 'mb-3'
+        isHome ? '-mb-[72px] sm:-mb-[76px]' : 'mb-3'
       }`}
     >
       {/* Seamless top-edge mask so scrolled content never peeks above the floating pill */}

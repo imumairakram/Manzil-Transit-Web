@@ -206,7 +206,7 @@ export default async function HomePage({
       {/* =====================================================================
           SECTION 1: FULL-BLEED VIDEO HERO BANNER (Full Screen on Mobile & Desktop)
          ===================================================================== */}
-      <section className="relative flex min-h-[100vh] min-h-[100dvh] flex-col justify-end overflow-hidden bg-[#0a0d12] pb-6 pt-[6.25rem] text-white sm:h-[100svh] sm:max-h-[840px] sm:min-h-0 sm:pb-10 sm:pt-[8.5rem] lg:pb-12">
+      <section className="relative flex min-h-[calc(100dvh+12px)] flex-col justify-end overflow-hidden bg-[#0a0d12] pb-8 pt-[6.25rem] text-white sm:h-[100svh] sm:max-h-[840px] sm:min-h-0 sm:pb-10 sm:pt-[8.5rem] lg:pb-12">
         {/* LCP Poster + Deferred Responsive Looping Video */}
         <HeroVideo
           mobileSrc={
