@@ -119,18 +119,18 @@ export default async function RouteDetailPage({
   };
 
   return (
-    <div className="mx-auto max-w-[1200px] space-y-8 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1200px] space-y-5 px-4 py-4 sm:space-y-8 sm:px-6 sm:py-8 lg:px-8">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Back Pill */}
-      <div>
+      {/* Back Pill + Mobile Save Action Row */}
+      <div className="flex items-center justify-between gap-3">
         {isSliced && from && to ? (
           <Link
             href={`/plan?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`}
-            className="inline-flex items-center gap-2 rounded-full border border-[#e0e5eb] bg-white px-4 py-2 text-xs font-semibold text-[#0f131a] transition-colors hover:border-[#0476af]/40 hover:text-[#0476af]"
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#e0e5eb] bg-white px-4 py-2 text-xs font-semibold text-[#0f131a] transition-colors hover:border-[#0476af]/40 hover:text-[#0476af]"
           >
             <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
             <span>{t('backToSearchResults')}</span>
@@ -138,19 +138,84 @@ export default async function RouteDetailPage({
         ) : (
           <Link
             href="/routes"
-            className="inline-flex items-center gap-2 rounded-full border border-[#e0e5eb] bg-white px-4 py-2 text-xs font-semibold text-[#0f131a] transition-colors hover:border-[#0476af]/40 hover:text-[#0476af]"
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#e0e5eb] bg-white px-4 py-2 text-xs font-semibold text-[#0f131a] transition-colors hover:border-[#0476af]/40 hover:text-[#0476af]"
           >
             <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
             <span>{t('backToRoutes')}</span>
           </Link>
         )}
+
+        <div className="sm:hidden">
+          <SaveButton
+            item={{
+              id: `route:${route.slug}`,
+              type: 'route',
+              slug: route.slug,
+              label: `${route.code} (${route.origin.name} → ${route.destination.name})`
+            }}
+          />
+        </div>
       </div>
 
       {/* =====================================================================
-          DARK GLOWING ROUTE HERO CARD
+          MOBILE-ONLY COMPACT ROUTE TITLE HEADER (Replaces dark banner on mobile)
+         ===================================================================== */}
+      <div className="space-y-2.5 sm:hidden">
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={`inline-flex min-h-[28px] items-center rounded-full px-3 py-0.5 font-heading text-xs font-extrabold tracking-wide shadow-2xs ${accent.badgeBg}`}
+          >
+            <bdi dir="ltr">{route.code}</bdi>
+          </span>
+
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e0e5eb] bg-[#f8fafc] px-2.5 py-0.5 text-[11px] font-semibold text-[#5a6272]">
+            <span
+              className="h-2 w-2 rounded-full"
+              style={{ backgroundColor: accent.color }}
+              aria-hidden="true"
+            />
+            <span>{categoryLabel}</span>
+          </span>
+
+          {route.womenOnly && (
+            <span className="inline-flex items-center gap-1 rounded-full border border-pink-200 bg-pink-50 px-2.5 py-0.5 text-[11px] font-semibold text-pink-700">
+              <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+              <span>{t('womenOnlyBadge')}</span>
+            </span>
+          )}
+        </div>
+
+        <h1 className="font-heading flex flex-wrap items-center gap-2 text-2xl font-bold leading-snug tracking-tight text-[#0f131a]">
+          <span>{displayedOrigin}</span>
+          <ArrowRight
+            className="h-5 w-5 shrink-0 text-[#0476af] rtl:rotate-180"
+            aria-hidden="true"
+          />
+          <span>{displayedDestination}</span>
+        </h1>
+
+        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#5a6272]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e0e5eb] bg-[#f8fafc] px-3 py-1">
+            <Ticket className="h-3.5 w-3.5 text-[#0476af]" aria-hidden="true" />
+            <span>{t('estFare', { fare: fareText })}</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e0e5eb] bg-[#f8fafc] px-3 py-1">
+            <MapPin className="h-3.5 w-3.5 text-[#0476af]" aria-hidden="true" />
+            <span>
+              {t.rich('stopsCountRich', {
+                count: displayedStopCount,
+                numTag: () => <bdi dir="ltr">{displayedStopCount}</bdi>
+              })}
+            </span>
+          </span>
+        </div>
+      </div>
+
+      {/* =====================================================================
+          DARK GLOWING ROUTE HERO CARD (Tablet & Desktop)
          ===================================================================== */}
       <section
-        className="relative overflow-hidden rounded-[32px] border border-white/10 p-6 text-white shadow-[0_24px_70px_-20px_rgba(11,14,20,0.45)] sm:p-10"
+        className="relative hidden overflow-hidden rounded-[32px] border border-white/10 p-6 text-white shadow-[0_24px_70px_-20px_rgba(11,14,20,0.45)] sm:block sm:p-10"
         style={{
           background: `radial-gradient(620px 440px at 94% 12%, ${accent.glowRgba}, rgba(4, 118, 175, 0.16) 48%, transparent 74%), #0a0d12`
         }}
