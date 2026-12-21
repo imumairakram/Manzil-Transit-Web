@@ -89,42 +89,51 @@ export default async function AreaDetailPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Back Pill */}
-      <div>
+      {/* Back Pill (+ Mobile route count pill on opposite edge) */}
+      <div className="flex items-center justify-between gap-3">
         <Link
           href="/areas"
-          className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#e0e5eb] bg-white px-4 py-2 text-xs font-semibold text-[#0f131a] transition-colors hover:border-[#0476af]/40 hover:text-[#0476af]"
+          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#e0e5eb] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0f131a] transition-colors hover:border-[#0476af]/40 hover:text-[#0476af] sm:min-h-[40px] sm:gap-2 sm:px-4 sm:py-2"
         >
           <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
           <span>{tAreas('backToAreas')}</span>
         </Link>
+
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#dbe3ec] bg-sky-50/70 px-3 py-1.5 text-xs font-bold text-[#0476af] sm:hidden">
+          <Bus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>{tRoutes('routesCount', { count: (stop.routes || []).length })}</span>
+        </span>
       </div>
 
       {/* =====================================================================
-          MOBILE-ONLY COMPACT AREA TITLE HEADER (Replaces dark banner on mobile)
+          MOBILE-ONLY COMPACT AREA TITLE CARD (Clean, zero duplicate headings)
          ===================================================================== */}
-      <div className="space-y-2 sm:hidden">
+      <div
+        className="rounded-2xl border border-[#e0e5eb] bg-[#f8fafc] px-4 py-3.5 sm:hidden"
+        style={{
+          backgroundImage:
+            'radial-gradient(240px 120px at 100% 0%, rgba(4, 118, 175, 0.1), transparent 72%)'
+        }}
+      >
         <p className="font-mono-eyebrow inline-flex items-center gap-1.5 text-[10px] text-[#0476af]">
           <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
           <span>{tAreas('stopHubEyebrow')}</span>
         </p>
 
-        <h1 className="font-heading text-2xl font-bold leading-tight tracking-tight text-[#0f131a]">
+        <h1 className="mt-1 font-heading text-2xl font-bold leading-tight tracking-tight text-[#0f131a]">
           {displayName}
         </h1>
 
-        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#5a6272]">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e0e5eb] bg-[#f8fafc] px-3 py-1">
-            <Bus className="h-3.5 w-3.5 text-[#0476af]" aria-hidden="true" />
-            <span>{tAreas('routesPassThrough', { count: stop.routeCount })}</span>
-          </span>
+        <p className="mt-1 text-xs font-medium text-[#5a6272]">
+          {tAreas('routesPassThrough', { count: stop.routeCount })}
+        </p>
 
-          {stop.aliases && stop.aliases.length > 0 && (
-            <span className="rounded-full border border-[#e0e5eb] bg-[#f8fafc] px-3 py-1 text-[11px] font-medium text-[#5a6272]">
-              {tAreas('aliases')}: {stop.aliases.join(', ')}
-            </span>
-          )}
-        </div>
+        {stop.aliases && stop.aliases.length > 0 && (
+          <p className="mt-1.5 text-[11px] text-[#5a6272]">
+            <span className="font-semibold text-[#0f131a]">{tAreas('aliases')}:</span>{' '}
+            {stop.aliases.join(', ')}
+          </p>
+        )}
       </div>
 
       {/* =====================================================================
@@ -188,8 +197,8 @@ export default async function AreaDetailPage({
       {/* =====================================================================
           CONNECTING ROUTES GRID (Upgraded RouteCards)
          ===================================================================== */}
-      <section className="space-y-5">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+      <section className="space-y-4 sm:space-y-5">
+        <div className="hidden flex-wrap items-end justify-between gap-3 sm:flex">
           <div className="space-y-1">
             <p className="font-mono-eyebrow text-[#0476af]">
               {tAreas('connectingRoutesEyebrow')}
