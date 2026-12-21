@@ -507,10 +507,10 @@ export function PlannerClient() {
     return (
       <div
         key={`journey-${idx}-${routeSlugsKey}`}
-        className="overflow-hidden rounded-[24px] border border-[#e0e5eb] bg-white shadow-[0_6px_24px_-12px_rgba(15,19,26,0.12)]"
+        className="overflow-hidden rounded-[24px] border border-[#e0e5eb] bg-white shadow-[0_6px_24px_-12px_rgba(15,19,26,0.12)] transition-all duration-300 lg:hover:border-[#0476af]/40 lg:hover:shadow-[0_18px_40px_-18px_rgba(4,118,175,0.2)]"
       >
         {/* Top Multi-Bus Summary Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e0e5eb] bg-[#f8fafc] px-5 py-4 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e0e5eb] bg-[#f8fafc] px-5 py-4 sm:px-6 lg:py-3.5">
           <div className="flex flex-wrap items-center gap-2">
             {busLegs.map((leg, bIdx) => {
               const v = FLEET_VISUAL[leg.route.category] || FLEET_VISUAL.other;
@@ -523,14 +523,14 @@ export function PlannerClient() {
                     />
                   )}
                   <span
-                    className={`inline-flex items-center rounded-lg px-2.5 py-1 text-xs font-extrabold ${v.codeBg}`}
+                    className={`inline-flex items-center rounded-lg px-2.5 py-1 text-xs font-extrabold shadow-2xs ${v.codeBg}`}
                   >
                     <bdi dir="ltr">{leg.route.code}</bdi>
                   </span>
                 </React.Fragment>
               );
             })}
-            <span className="ms-1 inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700">
+            <span className="ms-1 inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 ring-1 ring-indigo-100">
               <GitBranch className="h-3 w-3" aria-hidden="true" />
               <span>
                 {journey.transfers === 1
@@ -538,10 +538,16 @@ export function PlannerClient() {
                   : t('transfersShortPlural', { count: journey.transfers })}
               </span>
             </span>
+            {idx === 0 && (
+              <span className="hidden items-center gap-1 rounded-full bg-[#0476af]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#0476af] lg:inline-flex">
+                <Sparkles className="h-3 w-3" aria-hidden="true" />
+                <span>{t('bestOptionBadge')}</span>
+              </span>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-            <span className="rounded-full border border-[#e0e5eb] bg-white px-3 py-1 text-[#0f131a]">
+            <span className="rounded-full border border-[#e0e5eb] bg-white px-3 py-1 text-[#0f131a] lg:hidden">
               {tRoutes('estFare', { fare: fareText })}
             </span>
             <span className="rounded-full bg-slate-200/70 px-3 py-1 text-[#334155]">
@@ -550,113 +556,197 @@ export function PlannerClient() {
           </div>
         </div>
 
-        {/* Vertical Thread Timeline */}
-        <div className="p-5 sm:p-6">
-          <ol className="space-y-4">
-            {journey.legs.map((leg, legIdx) => {
-              if (leg.type === 'walk') {
-                return (
-                  <li key={`walk-${legIdx}`} className="flex items-start gap-3.5">
-                    <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-amber-200 bg-amber-50 text-amber-700">
-                      <Footprints className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <div className="flex-1 rounded-2xl border border-dashed border-amber-200 bg-amber-50/50 px-4 py-3 text-sm">
-                      <p className="font-semibold text-[#0f131a]">
-                        {t('walkLeg', { from: leg.from.name, to: leg.to.name })}
-                      </p>
-                      <p className="mt-0.5 text-xs text-amber-800/80">{t('walkNearbyNote')}</p>
-                    </div>
-                  </li>
-                );
-              }
-
-              const visual = FLEET_VISUAL[leg.route.category] || FLEET_VISUAL.other;
-              const isWomenOnly = Boolean(leg.womenOnly || leg.route.womenOnly);
-              const nextLeg = journey.legs[legIdx + 1];
-              const showTransferHere = Boolean(nextLeg);
-              const tp = showTransferHere ? journey.transferPoints[transferIdx++] : undefined;
-
-              return (
-                <React.Fragment key={`bus-${legIdx}-${leg.route.slug}`}>
-                  <li className="flex items-start gap-3.5">
-                    <span
-                      className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white shadow-xs"
-                      style={{ backgroundColor: visual.lineHex }}
-                    >
-                      <Bus className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <div className="flex-1 space-y-2 rounded-2xl border border-[#e8edf3] bg-[#f8fafc]/70 p-4">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span
-                          className={`inline-flex min-h-[26px] items-center rounded-lg px-2.5 py-0.5 text-xs font-extrabold ${visual.codeBg}`}
-                        >
-                          <bdi dir="ltr">{leg.route.code}</bdi>
-                        </span>
-                        <Badge
-                          categoryKey={leg.route.category}
-                          label={leg.route.categoryName || leg.route.category}
-                        />
-                        {isWomenOnly && (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-pink-200 bg-pink-50 px-2.5 py-0.5 text-[11px] font-semibold text-pink-800">
-                            <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-                            <span>{tRoutes('womenOnlyBadge')}</span>
-                          </span>
-                        )}
-                      </div>
-
-                      <p className="text-sm font-medium leading-relaxed text-[#0f131a]">
-                        {t.rich('takeBusLeg', {
-                          codeTag: () => (
-                            <bdi dir="ltr" className="font-bold text-[#0476af]">
-                              {leg.route.code}
-                            </bdi>
-                          ),
-                          from: leg.boardAt.name,
-                          to: leg.alightAt.name,
-                          stops: leg.stopsBetween
-                        })}
-                      </p>
-                    </div>
-                  </li>
-
-                  {showTransferHere && nextLeg?.type === 'bus' && (
-                    <li className="ms-4 border-s-2 border-dashed border-[#0476af]/40 ps-6 py-1">
-                      <div className="rounded-xl border border-sky-200/80 bg-sky-50/70 px-3.5 py-2.5">
-                        <p className="text-xs font-semibold text-[#0f131a]">
-                          {t('changeAtStop', { stop: leg.alightAt.name })}
+        {/* Body: Full-width stack on mobile/tablet, 2-column itinerary + action rail on desktop (lg+) */}
+        <div className="lg:grid lg:grid-cols-12">
+          {/* Vertical Thread Timeline */}
+          <div className="p-5 sm:p-6 lg:col-span-9">
+            <ol className="space-y-4 lg:space-y-3">
+              {journey.legs.map((leg, legIdx) => {
+                if (leg.type === 'walk') {
+                  return (
+                    <li key={`walk-${legIdx}`} className="flex items-start gap-3.5">
+                      <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-amber-200 bg-amber-50 text-amber-700">
+                        <Footprints className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <div className="flex-1 rounded-2xl border border-dashed border-amber-200 bg-amber-50/50 px-4 py-3 text-sm lg:w-fit lg:flex-initial">
+                        <p className="font-semibold text-[#0f131a]">
+                          {t('walkLeg', { from: leg.from.name, to: leg.to.name })}
                         </p>
-                        {tp?.verifyLocation && (
-                          <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-amber-800">
-                            <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                            <span>{t('verifyLocationNote')}</span>
-                          </p>
-                        )}
+                        <p className="mt-0.5 text-xs text-amber-800/80">{t('walkNearbyNote')}</p>
                       </div>
                     </li>
-                  )}
-                </React.Fragment>
-              );
-            })}
-          </ol>
+                  );
+                }
 
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#e0e5eb]/80 pt-4">
-            <Link
-              href={journeyDetailHref}
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[#0476af] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-all hover:bg-[#03608f] sm:text-sm"
-            >
-              <span>{t('journeyDetailTitle')}</span>
-              <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
-            </Link>
+                const visual = FLEET_VISUAL[leg.route.category] || FLEET_VISUAL.other;
+                const isWomenOnly = Boolean(leg.womenOnly || leg.route.womenOnly);
+                const nextLeg = journey.legs[legIdx + 1];
+                const showTransferHere = Boolean(nextLeg);
+                const tp = showTransferHere ? journey.transferPoints[transferIdx++] : undefined;
 
-            <SaveButton
-              item={{
-                id: `trip:${planData.from.slug}:${planData.to.slug}:${routeSlugsKey}`,
-                type: 'trip',
-                from: planData.from.slug,
-                to: planData.to.slug,
-                label: `${planData.from.name} → ${planData.to.name} (${routeCodes})`
-              }}
-            />
+                return (
+                  <React.Fragment key={`bus-${legIdx}-${leg.route.slug}`}>
+                    <li className="flex items-start gap-3.5">
+                      <span
+                        className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white shadow-xs lg:mt-1"
+                        style={{ backgroundColor: visual.lineHex }}
+                      >
+                        <Bus className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <div
+                        className="flex-1 space-y-2 rounded-2xl border border-[#e8edf3] bg-[#f8fafc]/70 p-4 lg:flex lg:items-center lg:justify-between lg:gap-6 lg:space-y-0 lg:bg-white lg:px-5 lg:py-3.5"
+                        style={{ backgroundImage: visual.wash }}
+                      >
+                        <div className="flex flex-wrap items-center gap-2 lg:shrink-0">
+                          <span
+                            className={`inline-flex min-h-[26px] items-center rounded-lg px-2.5 py-0.5 text-xs font-extrabold ${visual.codeBg}`}
+                          >
+                            <bdi dir="ltr">{leg.route.code}</bdi>
+                          </span>
+                          <Badge
+                            categoryKey={leg.route.category}
+                            label={leg.route.categoryName || leg.route.category}
+                          />
+                          {isWomenOnly && (
+                            <span className="inline-flex items-center gap-1 rounded-full border border-pink-200 bg-pink-50 px-2.5 py-0.5 text-[11px] font-semibold text-pink-800">
+                              <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+                              <span>{tRoutes('womenOnlyBadge')}</span>
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Mobile/Tablet prose line (unchanged) */}
+                        <p className="text-sm font-medium leading-relaxed text-[#0f131a] lg:hidden">
+                          {t.rich('takeBusLeg', {
+                            codeTag: () => (
+                              <bdi dir="ltr" className="font-bold text-[#0476af]">
+                                {leg.route.code}
+                              </bdi>
+                            ),
+                            from: leg.boardAt.name,
+                            to: leg.alightAt.name,
+                            stops: leg.stopsBetween
+                          })}
+                        </p>
+
+                        {/* Desktop structured Origin -> Stops Pill -> Destination route line */}
+                        <div className="hidden min-w-0 flex-1 items-center gap-3 lg:flex">
+                          <span className="truncate text-sm font-bold text-[#0f131a]">
+                            {leg.boardAt.name}
+                          </span>
+                          <div className="flex min-w-[110px] flex-1 items-center gap-2">
+                            <span
+                              className="h-px flex-1 border-t border-dashed"
+                              style={{ borderColor: visual.lineHex, opacity: 0.45 }}
+                              aria-hidden="true"
+                            />
+                            <span className="shrink-0 rounded-full border border-[#e0e5eb] bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#5a6272]">
+                              {t('stopsShort', { count: leg.stopsBetween })}
+                            </span>
+                            <span
+                              className="h-px flex-1 border-t border-dashed"
+                              style={{ borderColor: visual.lineHex, opacity: 0.45 }}
+                              aria-hidden="true"
+                            />
+                          </div>
+                          <span className="truncate text-sm font-bold text-[#0f131a]">
+                            {leg.alightAt.name}
+                          </span>
+                        </div>
+                      </div>
+                    </li>
+
+                    {showTransferHere && nextLeg?.type === 'bus' && (
+                      <li className="ms-4 border-s-2 border-dashed border-[#0476af]/40 py-1 ps-6">
+                        <div className="rounded-xl border border-sky-200/80 bg-sky-50/70 px-3.5 py-2.5 lg:inline-flex lg:flex-wrap lg:items-center lg:gap-x-3 lg:gap-y-1 lg:py-2">
+                          <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0f131a]">
+                            <GitBranch
+                              className="hidden h-3.5 w-3.5 shrink-0 text-[#0476af] lg:inline"
+                              aria-hidden="true"
+                            />
+                            <span>{t('changeAtStop', { stop: leg.alightAt.name })}</span>
+                          </p>
+                          {tp?.verifyLocation && (
+                            <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-amber-800 lg:mt-0">
+                              <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                              <span>{t('verifyLocationNote')}</span>
+                            </p>
+                          )}
+                        </div>
+                      </li>
+                    )}
+                  </React.Fragment>
+                );
+              })}
+            </ol>
+
+            {/* Mobile/Tablet Footer Actions (unchanged) */}
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#e0e5eb]/80 pt-4 lg:hidden">
+              <Link
+                href={journeyDetailHref}
+                className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[#0476af] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-all hover:bg-[#03608f] sm:text-sm"
+              >
+                <span>{t('journeyDetailTitle')}</span>
+                <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+              </Link>
+
+              <SaveButton
+                item={{
+                  id: `trip:${planData.from.slug}:${planData.to.slug}:${routeSlugsKey}`,
+                  type: 'trip',
+                  from: planData.from.slug,
+                  to: planData.to.slug,
+                  label: `${planData.from.name} → ${planData.to.name} (${routeCodes})`
+                }}
+              />
+            </div>
+          </div>
+
+          {/* Desktop Fare Summary & Actions Rail (lg+) */}
+          <div className="hidden lg:col-span-3 lg:flex lg:flex-col lg:justify-between lg:gap-5 lg:border-s lg:border-[#e8edf3] lg:bg-[#f8fafc]/80 lg:p-6">
+            <div className="space-y-3">
+              <div>
+                <p className="font-mono-eyebrow text-[10px] font-bold text-[#5a6272]">
+                  {tRoutes('estimated')}
+                </p>
+                <p className="mt-1 font-heading text-2xl font-extrabold tracking-tight text-[#0f131a]">
+                  <bdi dir="ltr">Rs {fareText}</bdi>
+                </p>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5 text-[11px] font-semibold text-[#5a6272]">
+                <span className="rounded-full border border-[#e0e5eb] bg-white px-2.5 py-0.5">
+                  {t('busesShort', { count: journey.buses })}
+                </span>
+                <span className="rounded-full border border-[#e0e5eb] bg-white px-2.5 py-0.5">
+                  {journey.transfers === 1
+                    ? t('transfersShort', { count: journey.transfers })
+                    : t('transfersShortPlural', { count: journey.transfers })}
+                </span>
+              </div>
+            </div>
+
+            <div className="space-y-2.5">
+              <Link
+                href={journeyDetailHref}
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#0476af] px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-[#0476af]/20 transition-all hover:bg-[#03608f]"
+              >
+                <span className="truncate">{t('journeyDetailTitle')}</span>
+                <ArrowRight className="h-4 w-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
+              </Link>
+
+              <div className="[&>div]:w-full [&_button]:w-full [&_button]:justify-center [&_button]:rounded-full">
+                <SaveButton
+                  item={{
+                    id: `trip:${planData.from.slug}:${planData.to.slug}:${routeSlugsKey}`,
+                    type: 'trip',
+                    from: planData.from.slug,
+                    to: planData.to.slug,
+                    label: `${planData.from.name} → ${planData.to.name} (${routeCodes})`
+                  }}
+                />
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -671,8 +761,8 @@ export function PlannerClient() {
       <div className="rounded-[22px] border border-[#e0e5eb] bg-white p-5 shadow-[0_24px_60px_-24px_rgba(11,14,20,0.22)] sm:rounded-[28px] sm:p-7">
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* Origin -> Animated Swap -> Destination Row */}
-          <div className="grid gap-3 md:grid-cols-11 md:items-end">
-            <div className="relative md:col-span-5">
+          <div className="grid gap-3 md:grid-cols-[1fr_auto_1fr] md:items-end md:gap-4">
+            <div className="relative min-w-0">
               <label htmlFor="plan-from" className="mb-1.5 flex items-center gap-2">
                 <span
                   className="h-2.5 w-2.5 rounded-full bg-[#0476af] ring-4 ring-sky-100"
@@ -695,7 +785,7 @@ export function PlannerClient() {
               />
             </div>
 
-            <div className="flex justify-center md:col-span-1">
+            <div className="flex justify-center">
               <button
                 type="button"
                 aria-label={t('swapLabel')}
@@ -711,7 +801,7 @@ export function PlannerClient() {
               </button>
             </div>
 
-            <div className="relative md:col-span-5">
+            <div className="relative min-w-0">
               <label htmlFor="plan-to" className="mb-1.5 flex items-center gap-2">
                 <span
                   className="h-2.5 w-2.5 rounded-full border-2 border-[#0476af] bg-white ring-4 ring-sky-50"
@@ -814,7 +904,7 @@ export function PlannerClient() {
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#0476af] px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#0476af]/25 transition-all hover:bg-[#03608f] disabled:opacity-60 lg:w-auto"
+              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#0476af] px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#0476af]/25 transition-all hover:bg-[#03608f] disabled:opacity-60 lg:min-w-[168px] lg:w-auto"
             >
               {loading ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -833,50 +923,55 @@ export function PlannerClient() {
           }`}
         >
           {recentTrips.length > 0 && (
-            <div className="flex flex-nowrap items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar sm:flex-wrap sm:overflow-visible sm:pb-0">
+            <div className="flex flex-nowrap items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar sm:flex-wrap sm:overflow-visible sm:pb-0 lg:flex-nowrap">
               <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-[#5a6272]">
                 <Clock className="h-3.5 w-3.5 text-[#0476af]" aria-hidden="true" />
                 <span>{t('recentTripsLabel')}:</span>
               </span>
-              {recentTrips.map((trip) => (
-                <button
-                  key={`recent-${trip.fromSlug}-${trip.toSlug}`}
-                  type="button"
-                  onClick={() => handleQuickTrip(trip)}
-                  className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-sky-200/80 bg-sky-50/60 px-3 py-1 text-xs font-medium text-[#0476af] transition-colors hover:border-[#0476af] hover:bg-[#0476af] hover:text-white"
-                >
-                  <span>{trip.fromName}</span>
-                  <ArrowRight className="h-3 w-3 opacity-70 rtl:rotate-180" aria-hidden="true" />
-                  <span>{trip.toName}</span>
-                </button>
-              ))}
+              <div className="flex flex-nowrap items-center gap-2 sm:flex-wrap lg:min-w-0 lg:flex-1">
+                {recentTrips.map((trip) => (
+                  <button
+                    key={`recent-${trip.fromSlug}-${trip.toSlug}`}
+                    type="button"
+                    onClick={() => handleQuickTrip(trip)}
+                    className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-sky-200/80 bg-sky-50/60 px-3 py-1 text-xs font-medium text-[#0476af] transition-colors hover:border-[#0476af] hover:bg-[#0476af] hover:text-white"
+                  >
+                    <span>{trip.fromName}</span>
+                    <ArrowRight className="h-3 w-3 opacity-70 rtl:rotate-180" aria-hidden="true" />
+                    <span>{trip.toName}</span>
+                  </button>
+                ))}
+              </div>
               <button
                 type="button"
                 onClick={handleClearRecent}
-                className="shrink-0 whitespace-nowrap text-xs font-medium text-[#94a3b8] underline-offset-2 hover:text-[#5a6272] hover:underline"
+                className="shrink-0 whitespace-nowrap text-xs font-medium text-[#94a3b8] underline-offset-2 hover:text-[#5a6272] hover:underline lg:ms-auto"
               >
                 {t('clearRecent')}
               </button>
             </div>
           )}
 
-          <div className="hidden flex-wrap items-center gap-2 md:flex">
-            <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-[#5a6272]">
+          {/* Balanced 2x3 grid on desktop (eliminates orphan wrapped chip) */}
+          <div className="hidden md:grid md:grid-cols-[auto_1fr] md:items-start md:gap-x-3 md:gap-y-2 lg:items-center">
+            <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap py-1 text-xs font-semibold text-[#5a6272]">
               <Sparkles className="h-3.5 w-3.5 text-[#0476af]" aria-hidden="true" />
               <span>{t('popularTripsLabel')}:</span>
             </span>
-            {POPULAR_COMMUTES.map((trip) => (
-              <button
-                key={`pop-${trip.fromSlug}-${trip.toSlug}`}
-                type="button"
-                onClick={() => handleQuickTrip(trip)}
-                className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#e0e5eb] bg-[#f8fafc] px-3 py-1 text-xs font-medium text-[#334155] transition-all hover:border-[#0476af]/50 hover:bg-sky-50 hover:text-[#0476af]"
-              >
-                <span>{trip.fromName}</span>
-                <ArrowRight className="h-3 w-3 opacity-60 rtl:rotate-180" aria-hidden="true" />
-                <span>{trip.toName}</span>
-              </button>
-            ))}
+            <div className="grid grid-cols-2 gap-2 lg:grid-cols-3">
+              {POPULAR_COMMUTES.map((trip) => (
+                <button
+                  key={`pop-${trip.fromSlug}-${trip.toSlug}`}
+                  type="button"
+                  onClick={() => handleQuickTrip(trip)}
+                  className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-full border border-[#e0e5eb] bg-[#f8fafc] px-3 py-1.5 text-xs font-medium text-[#334155] transition-all hover:border-[#0476af]/50 hover:bg-sky-50 hover:text-[#0476af]"
+                >
+                  <span className="truncate">{trip.fromName}</span>
+                  <ArrowRight className="h-3 w-3 shrink-0 opacity-60 rtl:rotate-180" aria-hidden="true" />
+                  <span className="truncate">{trip.toName}</span>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -1005,9 +1100,16 @@ export function PlannerClient() {
           )}
 
           {/* Active Trip Summary Banner with One-Tap Reverse Trip */}
-          <div className="flex flex-col justify-between gap-4 rounded-[24px] border border-[#e0e5eb] bg-[#f8fafc] px-5 py-4 sm:flex-row sm:items-center sm:px-6">
-            <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-2 text-base font-bold text-[#0f131a] sm:text-lg">
+          <div
+            className="flex flex-col justify-between gap-4 rounded-[24px] border border-[#e0e5eb] bg-[#f8fafc] px-5 py-4 sm:flex-row sm:items-center sm:px-6 lg:bg-white lg:py-4 lg:shadow-xs"
+            style={{
+              backgroundImage:
+                'radial-gradient(360px 140px at 0% 50%, rgba(4, 118, 175, 0.06), transparent 72%)'
+            }}
+          >
+            <div className="space-y-1 lg:space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2 text-base font-bold text-[#0f131a] sm:text-lg lg:text-xl">
+                <span className="hidden h-2.5 w-2.5 rounded-full bg-[#0476af] ring-4 ring-sky-100 lg:inline-block" aria-hidden="true" />
                 <span>{data.from.name}</span>
                 <ArrowRight
                   className="h-4 w-4 text-[#0476af] rtl:rotate-180"
@@ -1015,28 +1117,70 @@ export function PlannerClient() {
                 />
                 <span>{data.to.name}</span>
               </div>
-              <p aria-live="polite" className="text-xs font-medium text-[#5a6272] sm:text-sm">
-                {t('directCount', { count: data.count })}
-                {data.journeys && data.journeys.length > 0
-                  ? ` · ${t('journeysCount', { count: data.journeys.length })}`
-                  : ''}
-              </p>
+              <div
+                aria-live="polite"
+                className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#5a6272] sm:text-sm"
+              >
+                <span className="lg:hidden">
+                  {t('directCount', { count: data.count })}
+                  {data.journeys && data.journeys.length > 0
+                    ? ` · ${t('journeysCount', { count: data.journeys.length })}`
+                    : ''}
+                </span>
+                <span className="hidden rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-[#5a6272] lg:inline-flex">
+                  {t('directCount', { count: data.count })}
+                </span>
+                {data.journeys && data.journeys.length > 0 && (
+                  <span className="hidden items-center gap-1 rounded-full bg-sky-50 px-2.5 py-0.5 text-xs font-semibold text-[#0476af] ring-1 ring-sky-100 lg:inline-flex">
+                    <GitBranch className="h-3 w-3" aria-hidden="true" />
+                    <span>{t('journeysCount', { count: data.journeys.length })}</span>
+                  </span>
+                )}
+              </div>
             </div>
 
-            <button
-              type="button"
-              onClick={handleSwap}
-              className="inline-flex min-h-[40px] w-fit items-center gap-2 rounded-full border border-[#e0e5eb] bg-white px-4 py-2 text-xs font-semibold text-[#0f131a] shadow-2xs transition-all hover:border-[#0476af]/50 hover:text-[#0476af]"
-            >
-              <ArrowLeftRight className="h-3.5 w-3.5 text-[#0476af]" aria-hidden="true" />
-              <span>{t('reverseTrip')}</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {data.results.length === 0 && data.journeys && data.journeys.length > 0 && (
+                <>
+                  <Link
+                    href="/routes"
+                    className="hidden min-h-[40px] items-center gap-1.5 rounded-full border border-[#e0e5eb] bg-white px-4 py-2 text-xs font-semibold text-[#0f131a] transition-colors hover:border-[#0476af]/50 hover:text-[#0476af] lg:inline-flex"
+                  >
+                    <span>{t('browseRoutes')}</span>
+                    <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+                  </Link>
+                  <Link
+                    href="/areas"
+                    className="hidden min-h-[40px] items-center rounded-full border border-[#e0e5eb] bg-white px-4 py-2 text-xs font-semibold text-[#0f131a] transition-colors hover:border-[#0476af]/50 hover:text-[#0476af] lg:inline-flex"
+                  >
+                    <span>{t('browseAreas')}</span>
+                  </Link>
+                </>
+              )}
+
+              <button
+                type="button"
+                onClick={handleSwap}
+                className="inline-flex min-h-[40px] w-fit items-center gap-2 rounded-full border border-[#e0e5eb] bg-white px-4 py-2 text-xs font-semibold text-[#0f131a] shadow-2xs transition-all hover:border-[#0476af]/50 hover:bg-sky-50 hover:text-[#0476af]"
+              >
+                <ArrowLeftRight className="h-3.5 w-3.5 text-[#0476af]" aria-hidden="true" />
+                <span>{t('reverseTrip')}</span>
+              </button>
+            </div>
           </div>
 
           {/* Direct Results or Empty State */}
           {data.results.length === 0 ? (
-            <div className="rounded-[24px] border border-[#e0e5eb] bg-white p-6 sm:p-8 space-y-5">
-              <div className="flex items-start gap-3">
+            <div
+              className={`rounded-[24px] border border-[#e0e5eb] bg-white p-6 sm:p-8 space-y-5 ${
+                data.journeys && data.journeys.length > 0 && (!data.suggestions || data.suggestions.length === 0)
+                  ? 'lg:hidden'
+                  : data.journeys && data.journeys.length > 0
+                    ? 'lg:space-y-3 lg:py-4 lg:px-6 lg:bg-[#f8fafc]/70'
+                    : ''
+              }`}
+            >
+              <div className="flex items-center gap-3">
                 <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-[#0476af]">
                   <Compass className="h-5 w-5" aria-hidden="true" />
                 </span>
@@ -1070,7 +1214,11 @@ export function PlannerClient() {
                 </div>
               )}
 
-              <div className="flex flex-wrap gap-2.5 pt-1">
+              <div
+                className={`flex flex-wrap gap-2.5 pt-1 ${
+                  data.journeys && data.journeys.length > 0 ? 'lg:hidden' : ''
+                }`}
+              >
                 <Link
                   href="/routes"
                   className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#0476af] px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#03608f] sm:text-sm"
@@ -1108,14 +1256,24 @@ export function PlannerClient() {
 
           {/* Multi-Bus Transfer Journeys */}
           {data.journeys && data.journeys.length > 0 && (
-            <section className="space-y-4 border-t border-[#e0e5eb] pt-6">
-              <div className="space-y-1">
-                <h2 className="font-heading text-lg font-bold text-[#0f131a] sm:text-xl">
-                  {data.results.length === 0 ? t('journeysTitle') : t('journeysAltTitle')}
-                </h2>
-                <p aria-live="polite" className="text-sm text-[#5a6272]">
+            <section className="space-y-4 border-t border-[#e0e5eb] pt-6 lg:border-t-0 lg:pt-2">
+              <div className="flex flex-col gap-1 lg:flex-row lg:items-center lg:justify-between">
+                <div className="flex items-center gap-3">
+                  <span className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-[#0476af] ring-1 ring-sky-100 lg:inline-flex">
+                    <GitBranch className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div className="space-y-0.5">
+                    <h2 className="font-heading text-lg font-bold text-[#0f131a] sm:text-xl">
+                      {data.results.length === 0 ? t('journeysTitle') : t('journeysAltTitle')}
+                    </h2>
+                    <p aria-live="polite" className="text-sm text-[#5a6272] lg:hidden">
+                      {t('journeysCount', { count: data.journeys.length })}
+                    </p>
+                  </div>
+                </div>
+                <span className="hidden rounded-full border border-[#e0e5eb] bg-white px-3.5 py-1 text-xs font-semibold text-[#5a6272] lg:inline-flex">
                   {t('journeysCount', { count: data.journeys.length })}
-                </p>
+                </span>
               </div>
               <div className="space-y-5">
                 {data.journeys.map((journey, idx) => renderJourneyCard(journey, idx, data))}

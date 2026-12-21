@@ -105,7 +105,7 @@ export default async function PlanPage({
 
         {/* Desktop & Tablet Dark Atmospheric Hero Banner */}
         <section
-          className="relative hidden overflow-hidden rounded-[32px] border border-white/10 px-10 pb-24 pt-12 text-white shadow-[0_24px_70px_-20px_rgba(11,14,20,0.45)] md:block lg:px-14"
+          className="relative hidden overflow-hidden rounded-[32px] border border-white/10 px-10 pb-20 pt-11 text-white shadow-[0_24px_70px_-20px_rgba(11,14,20,0.45)] md:block lg:px-14"
           style={{
             background:
               'radial-gradient(640px 440px at 92% 14%, rgba(4, 118, 175, 0.52), rgba(4, 118, 175, 0.14) 50%, transparent 74%), radial-gradient(460px 320px at 12% 95%, rgba(14, 165, 233, 0.16), transparent 65%), #0a0d12'
@@ -164,7 +164,7 @@ export default async function PlanPage({
         </section>
 
         {/* Floating Trip Command Dock + Dynamic Results (Overlaps dark hero on md+ only) */}
-        <div className="relative z-20 mx-auto md:-mt-12 md:px-6 lg:px-8">
+        <div className="relative z-20 mx-auto md:-mt-10 md:px-5 lg:px-6">
           <Suspense
             fallback={
               <div className="rounded-[28px] border border-[#e0e5eb] bg-white p-6 shadow-xl">

@@ -14,7 +14,7 @@ const V2_COLLECTION = process.env.ROUTES_COLLECTION || 'bus_routes_v2';
 const BACKUP_DIR = path.resolve(__dirname, '../backups');
 const MARWAT_BACKUP_FILE = path.join(BACKUP_DIR, 'marwat_pre_patch_backup.json');
 
-// Complete ordered road sequence for Marwat Coach (55 stops, Hawksbay Beach -> Shireen Jinnah Colony)
+// Complete ordered road sequence for Marwat Coach (46 stops, Hawksbay Beach -> Qayyumabad)
 // Verified Shahrah-e-Faisal eastbound order:
 //   Drigh Road Stop -> Natha Khan Bridge -> Colony Gate -> Star Gate -> Airport -> Malir Halt -> Kala Board -> Malir 15
 // Verified Korangi Industrial Area / Qayyumabad corridor:
@@ -65,16 +65,7 @@ const MARWAT_STOPS = [
   'Brooks Chorangi',
   'Sadiq Jam Bridge',
   'KPT Interchange',
-  'Qayyumabad',
-  'Akhtar Colony',
-  'Defence Mor',
-  'Khayaban-e-Shahbaz',
-  'Khayaban-e-Badar',
-  '26th Street',
-  'Abdullah Shah Ghazi',
-  'South City Hospital',
-  'Bilawal Chorangi',
-  'Shireen Jinnah Colony'
+  'Qayyumabad'
 ];
 
 async function resolveOrCreateStop(stopsCol, allStops, slugSet, stopName) {
@@ -268,12 +259,15 @@ async function patchMarwatRoute() {
     }
 
     const newlyAddedNames = nextV1StopNames.filter((n) => !prevStopNames.includes(n));
+    const removedNames = prevStopNames.filter((n) => !nextV1StopNames.includes(n));
 
     console.log('\n=== MARWAT ROUTE PATCH SUMMARY ===');
     console.log(`  Route: ${marwatV2.code} (${marwatV2.slug}, category: ${marwatV2.category})`);
+    console.log(`  Origin -> Destination: ${nextOrigin.name} -> ${nextDestination.name}`);
     console.log(`  Stops before -> after: ${prevStopNames.length} -> ${nextV2Stops.length}`);
     console.log(`  New Stop docs created: ${createdStops.length}${createdStops.length ? ' (' + createdStops.join(', ') + ')' : ''}`);
     console.log(`  Stops newly linked to Marwat (${newlyAddedNames.length}): ${newlyAddedNames.join(', ') || 'none (already up to date)'}`);
+    console.log(`  Stops removed from Marwat (${removedNames.length}): ${removedNames.join(', ') || 'none'}`);
     console.log(`  Stop reverse-refs added: ${stopsAddedRef}, removed: ${stopsRemovedRef}`);
     console.log(`  Collections updated: ${V2_COLLECTION}${marwatV1 ? ', ' + V1_COLLECTION : ''}, stops`);
   } catch (err) {
