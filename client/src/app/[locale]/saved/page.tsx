@@ -38,11 +38,11 @@ export default async function SavedPage({
   const t = await getTranslations('saved');
 
   return (
-    <div className="mx-auto max-w-[1280px] space-y-5 px-3 py-3 sm:space-y-8 sm:px-6 sm:py-8 lg:px-8">
+    <div className="mx-auto max-w-[1280px] space-y-5 px-4 py-4 sm:space-y-8 sm:px-6 sm:py-8 lg:px-8">
       {/* =====================================================================
           MOBILE-ONLY COMPACT HEADER (Keeps saved items immediately visible)
          ===================================================================== */}
-      <section className="space-y-2.5 px-1 sm:hidden">
+      <section className="space-y-2.5 sm:hidden">
         <div className="space-y-1">
           <p className="font-mono-eyebrow inline-flex items-center gap-1.5 text-[10px] text-[#0476af]">
             <Bookmark className="h-3 w-3 shrink-0" aria-hidden="true" />

@@ -170,10 +170,10 @@ export function SavedClient() {
           </Link>
         </div>
 
-        <p className="mt-6 inline-flex items-center gap-1.5 text-[11px] text-[#5a6272] sm:text-xs">
-          <HardDrive className="h-3.5 w-3.5 shrink-0 text-[#0476af]" aria-hidden="true" />
+        <div className="mt-6 flex items-start gap-2 rounded-2xl border border-[#e8edf3] bg-[#f8fafc] px-3.5 py-2.5 text-start text-xs leading-relaxed text-[#5a6272] sm:items-center sm:border-0 sm:bg-transparent sm:p-0 sm:text-center">
+          <HardDrive className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0476af] sm:mt-0" aria-hidden="true" />
           <span>{t('privacyNote')}</span>
-        </p>
+        </div>
       </section>
     );
   }
@@ -181,8 +181,8 @@ export function SavedClient() {
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Filter Tabs + Clear All Toolbar */}
-      <div className="flex flex-col gap-2.5 rounded-[20px] border border-[#e0e5eb] bg-[#f8fafc] p-2.5 sm:flex-row sm:items-center sm:justify-between sm:rounded-[24px] sm:p-3">
-        <div className="grid w-full grid-cols-3 gap-1 rounded-full border border-[#e0e5eb] bg-white p-1 sm:inline-flex sm:w-auto">
+      <div className="space-y-3 sm:flex sm:items-center sm:justify-between sm:space-y-0 sm:rounded-[24px] sm:border sm:border-[#e0e5eb] sm:bg-[#f8fafc] sm:p-3">
+        <div className="grid w-full grid-cols-3 gap-1 rounded-full border border-[#e0e5eb] bg-[#f8fafc] p-1 sm:inline-flex sm:w-auto sm:bg-white">
           {(
             [
               { key: 'all', label: t('filterAll'), count: items.length },
@@ -208,7 +208,7 @@ export function SavedClient() {
                 <span className="truncate">{tab.label}</span>
                 <span
                   className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
-                    active ? 'bg-white/20 text-white' : 'bg-[#f1f5f9] text-[#5a6272]'
+                    active ? 'bg-white/20 text-white' : 'bg-white text-[#5a6272] sm:bg-[#f1f5f9]'
                   }`}
                 >
                   {tab.count}
@@ -218,12 +218,15 @@ export function SavedClient() {
           })}
         </div>
 
-        <div className="flex items-center justify-end">
+        <div className="flex items-center justify-between gap-3 px-0.5 sm:justify-end sm:px-0">
+          <span className="text-xs font-medium text-[#5a6272] sm:hidden">
+            {visibleItems.length} / {items.length} {t('saved')}
+          </span>
           <button
             type="button"
             onClick={handleClearAll}
             onBlur={() => setConfirmClear(false)}
-            className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
+            className={`inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors sm:min-h-[38px] ${
               confirmClear
                 ? 'border-rose-300 bg-rose-50 text-rose-700'
                 : 'border-[#e0e5eb] bg-white text-[#5a6272] hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600'
@@ -278,7 +281,7 @@ export function SavedClient() {
                   </span>
 
                   <div className="min-w-0 flex-1 space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex items-center justify-between gap-2">
                       <span
                         className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                           isRoute
@@ -289,7 +292,7 @@ export function SavedClient() {
                         {isRoute ? t('badgeRoute') : t('badgeTrip')}
                       </span>
                       {dateLabel ? (
-                        <span className="text-[11px] font-medium text-[#5a6272]">
+                        <span className="shrink-0 text-[11px] font-medium text-[#5a6272]">
                           {t('savedOn', { date: dateLabel })}
                         </span>
                       ) : null}
@@ -338,10 +341,10 @@ export function SavedClient() {
       )}
 
       {/* Subtle Local Privacy Footnote */}
-      <p className="flex items-center justify-center gap-1.5 pt-2 text-center text-xs text-[#5a6272]">
-        <HardDrive className="h-3.5 w-3.5 shrink-0 text-[#0476af]" aria-hidden="true" />
+      <div className="flex items-start gap-2.5 rounded-2xl border border-[#e8edf3] bg-[#f8fafc] px-4 py-3 text-start text-xs leading-relaxed text-[#5a6272] sm:items-center sm:justify-center sm:border-0 sm:bg-transparent sm:px-0 sm:py-1 sm:text-center">
+        <HardDrive className="mt-0.5 h-4 w-4 shrink-0 text-[#0476af] sm:mt-0 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
         <span>{t('privacyNote')}</span>
-      </p>
+      </div>
     </div>
   );
 }

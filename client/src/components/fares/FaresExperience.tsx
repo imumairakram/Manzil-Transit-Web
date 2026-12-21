@@ -404,7 +404,7 @@ export function FaresExperience({ categories }: FaresExperienceProps) {
   // =========================================================================
   // 4. FAQ STATE
   // =========================================================================
-  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
+  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(null);
   const faqItems = [
     { q: t('faq1Q'), a: t('faq1A') },
     { q: t('faq2Q'), a: t('faq2A') },
@@ -417,7 +417,7 @@ export function FaresExperience({ categories }: FaresExperienceProps) {
     directTickets.length === 0 ? (planResult?.journeys?.slice(0, 3) ?? []) : [];
 
   return (
-    <div className="space-y-10 sm:space-y-16">
+    <div className="min-w-0 space-y-8 sm:space-y-16">
       {/* =====================================================================
           SECTION 2: INTERACTIVE COMMUTE BUDGET & SAVINGS CALCULATOR
           (Stripe + Wise + Linear Inspired Split Layout)
@@ -425,15 +425,15 @@ export function FaresExperience({ categories }: FaresExperienceProps) {
       <section
         id="commute-calculator"
         ref={calcSectionRef}
-        className="scroll-mt-24 space-y-5 sm:space-y-8"
+        className="scroll-mt-24 space-y-4 sm:space-y-8"
       >
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <div className="max-w-2xl space-y-1.5 sm:space-y-2.5">
+          <div className="max-w-2xl space-y-1 sm:space-y-2.5">
             <p className="font-mono-eyebrow inline-flex items-center gap-2 text-[#0476af]">
               <Calculator className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t('calcEyebrow')}</span>
             </p>
-            <h2 className="font-heading text-2xl font-bold tracking-tight text-[#0f131a] sm:text-4xl">
+            <h2 className="font-heading text-xl font-bold tracking-tight text-[#0f131a] sm:text-4xl">
               {t('calcTitle')}
             </h2>
             <p className="hidden text-sm leading-relaxed text-[#5a6272] sm:block sm:text-base">
@@ -442,10 +442,10 @@ export function FaresExperience({ categories }: FaresExperienceProps) {
           </div>
         </div>
 
-        <div className="grid gap-5 sm:gap-6 lg:grid-cols-12 lg:items-start">
-          {/* LEFT: Tactile Calculator Controls */}
+        <div className="grid gap-4 sm:gap-6 lg:grid-cols-12 lg:items-start">
+          {/* LEFT: Tactile Calculator Controls (min-w-0 prevents flex-nowrap children from expanding grid track) */}
           <div
-            className="card-clean space-y-5 p-4 sm:space-y-7 sm:p-8 lg:col-span-7"
+            className="card-clean min-w-0 space-y-5 overflow-hidden p-4 sm:space-y-7 sm:p-8 lg:col-span-7"
             style={{
               backgroundImage:
                 'radial-gradient(420px 240px at 100% 0%, rgba(4, 118, 175, 0.07), transparent 72%)'
@@ -687,7 +687,7 @@ export function FaresExperience({ categories }: FaresExperienceProps) {
           </div>
 
           {/* RIGHT: Sticky Dark Precision Output Receipt Card (Linear + Wise Style) */}
-          <div className="lg:sticky lg:top-28 lg:col-span-5">
+          <div className="min-w-0 lg:sticky lg:top-28 lg:col-span-5">
             <div
               className="relative overflow-hidden rounded-[22px] border border-white/10 p-4 text-white shadow-[0_28px_70px_-20px_rgba(11,14,20,0.55)] sm:rounded-[28px] sm:p-8"
               style={{
@@ -695,32 +695,32 @@ export function FaresExperience({ categories }: FaresExperienceProps) {
                   'radial-gradient(460px 320px at 95% 10%, rgba(4, 118, 175, 0.45), transparent 68%), radial-gradient(360px 260px at 5% 95%, rgba(16, 185, 129, 0.22), transparent 68%), #0b111c'
               }}
             >
-              <div className="relative space-y-5 sm:space-y-6">
+              <div className="relative space-y-4 sm:space-y-6">
                 {/* Header */}
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-mono-eyebrow text-sky-300">{t('receiptEyebrow')}</span>
-                  <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-medium text-slate-300">
+                  <span className="rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 text-[11px] font-medium text-slate-300 sm:px-3 sm:py-1">
                     {t('receiptTripsMonth', { count: monthlyJourneys })}
                   </span>
                 </div>
 
                 {/* Giant Rolling Monthly Hero Metric */}
-                <div className="space-y-1.5 border-b border-white/10 pb-6">
+                <div className="space-y-1.5 border-b border-white/10 pb-4 sm:pb-6">
                   <p className="text-xs font-medium text-slate-400">{t('receiptMonthlyLabel')}</p>
-                  <div className="flex items-baseline gap-2" dir="ltr">
-                    <span className="font-mono text-lg font-bold text-sky-300">PKR</span>
+                  <div className="flex flex-wrap items-baseline gap-1.5 sm:gap-2" dir="ltr">
+                    <span className="font-mono text-base font-bold text-sky-300 sm:text-lg">PKR</span>
                     <span className="font-heading text-4xl font-extrabold tracking-tight text-white sm:text-6xl">
                       <AnimatedNumber value={monthlyCost} />
                     </span>
-                    <span className="text-sm font-medium text-slate-400">
+                    <span className="text-xs font-medium text-slate-400 sm:text-sm">
                       {t('receiptPerMonth')}
                     </span>
                   </div>
 
                   {/* Savings Pill Badge */}
                   {monthlySavings > 0 && (
-                    <div className="pt-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300">
+                    <div className="pt-1.5 sm:pt-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold leading-snug text-emerald-300 sm:text-xs">
                         <TrendingDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span>
                           {t('receiptSavingsBadge', {
@@ -735,28 +735,28 @@ export function FaresExperience({ categories }: FaresExperienceProps) {
 
                 {/* Daily / Weekly / Yearly Tri-Metric Row */}
                 <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
-                  <div className="rounded-2xl border border-white/10 bg-white/5 p-2.5 sm:p-3">
-                    <p className="text-[11px] text-slate-400">{t('receiptDaily')}</p>
-                    <p className="mt-1 font-mono text-xs font-bold text-white sm:text-sm" dir="ltr">
+                  <div className="rounded-xl border border-white/10 bg-white/5 p-2.5 text-center sm:rounded-2xl sm:p-3 sm:text-start">
+                    <p className="text-[10px] text-slate-400 sm:text-[11px]">{t('receiptDaily')}</p>
+                    <p className="mt-0.5 font-mono text-xs font-bold text-white sm:mt-1 sm:text-sm" dir="ltr">
                       Rs <AnimatedNumber value={dailyCost} />
                     </p>
                   </div>
-                  <div className="rounded-2xl border border-white/10 bg-white/5 p-2.5 sm:p-3">
-                    <p className="text-[11px] text-slate-400">{t('receiptWeekly')}</p>
-                    <p className="mt-1 font-mono text-xs font-bold text-white sm:text-sm" dir="ltr">
+                  <div className="rounded-xl border border-white/10 bg-white/5 p-2.5 text-center sm:rounded-2xl sm:p-3 sm:text-start">
+                    <p className="text-[10px] text-slate-400 sm:text-[11px]">{t('receiptWeekly')}</p>
+                    <p className="mt-0.5 font-mono text-xs font-bold text-white sm:mt-1 sm:text-sm" dir="ltr">
                       Rs <AnimatedNumber value={weeklyCost} />
                     </p>
                   </div>
-                  <div className="rounded-2xl border border-white/10 bg-white/5 p-2.5 sm:p-3">
-                    <p className="text-[11px] text-slate-400">{t('receiptYearly')}</p>
-                    <p className="mt-1 font-mono text-xs font-bold text-white sm:text-sm" dir="ltr">
+                  <div className="rounded-xl border border-white/10 bg-white/5 p-2.5 text-center sm:rounded-2xl sm:p-3 sm:text-start">
+                    <p className="text-[10px] text-slate-400 sm:text-[11px]">{t('receiptYearly')}</p>
+                    <p className="mt-0.5 font-mono text-xs font-bold text-white sm:mt-1 sm:text-sm" dir="ltr">
                       Rs <AnimatedNumber value={yearlyCost} />
                     </p>
                   </div>
                 </div>
 
-                {/* Wise-Style Comparative Cost Bars */}
-                <div className="space-y-3 border-t border-white/10 pt-5">
+                {/* Wise-Style Comparative Cost Bars (Hidden on mobile to keep receipt concise) */}
+                <div className="hidden space-y-3 border-t border-white/10 pt-5 sm:block">
                   <p className="text-xs font-semibold text-slate-300">
                     {t('receiptCompareTitle')}
                   </p>
@@ -854,14 +854,14 @@ export function FaresExperience({ categories }: FaresExperienceProps) {
         }}
       >
         <div className="grid gap-5 sm:gap-8 lg:grid-cols-12 lg:items-start">
-          {/* Left: Origin/Destination Timeline Form */}
-          <div className="space-y-4 sm:space-y-6 lg:col-span-5">
-            <div className="space-y-1.5 sm:space-y-2.5">
+          {/* Left: Origin/Destination Timeline Form (min-w-0 prevents corridor chips from expanding grid) */}
+          <div className="min-w-0 space-y-4 sm:space-y-6 lg:col-span-5">
+            <div className="space-y-1 sm:space-y-2.5">
               <p className="font-mono-eyebrow inline-flex items-center gap-2 text-[#0476af]">
                 <Navigation className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{t('estimatorEyebrow')}</span>
               </p>
-              <h2 className="font-heading text-2xl font-bold tracking-tight text-[#0f131a] sm:text-3xl">
+              <h2 className="font-heading text-xl font-bold tracking-tight text-[#0f131a] sm:text-3xl">
                 {t('estimatorTitle')}
               </h2>
               <p className="hidden text-sm leading-relaxed text-[#5a6272] sm:block">
@@ -987,7 +987,7 @@ export function FaresExperience({ categories }: FaresExperienceProps) {
           </div>
 
           {/* Right: Live Digital Boarding-Pass Fare Tickets */}
-          <div className="space-y-4 lg:col-span-7">
+          <div className="min-w-0 space-y-4 lg:col-span-7">
             {estimatorError && (
               <div
                 role="alert"
@@ -1013,11 +1013,11 @@ export function FaresExperience({ categories }: FaresExperienceProps) {
             )}
 
             {!estimatorLoading && !hasSearched && (
-              <div className="flex min-h-[148px] flex-col items-center justify-center rounded-[22px] border border-dashed border-[#cbd5e1] bg-white/75 p-5 text-center sm:min-h-[300px] sm:rounded-[26px] sm:p-8">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-sky-50 text-[#0476af] sm:h-14 sm:w-14">
-                  <Ticket className="h-5 w-5 sm:h-7 sm:w-7" aria-hidden="true" />
+              <div className="hidden min-h-[300px] flex-col items-center justify-center rounded-[26px] border border-dashed border-[#cbd5e1] bg-white/75 p-8 text-center sm:flex">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-sky-50 text-[#0476af]">
+                  <Ticket className="h-7 w-7" aria-hidden="true" />
                 </div>
-                <p className="mt-3 max-w-md text-xs leading-relaxed text-[#5a6272] sm:mt-4 sm:text-sm">
+                <p className="mt-4 max-w-md text-sm leading-relaxed text-[#5a6272]">
                   {t('estimatorEmptyPrompt')}
                 </p>
               </div>
@@ -1181,7 +1181,7 @@ export function FaresExperience({ categories }: FaresExperienceProps) {
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div className="max-w-2xl space-y-1.5 sm:space-y-2">
             <p className="font-mono-eyebrow text-[#0476af]">{t('explorerEyebrow')}</p>
-            <h2 className="font-heading text-2xl font-bold tracking-tight text-[#0f131a] sm:text-4xl">
+            <h2 className="font-heading text-xl font-bold tracking-tight text-[#0f131a] sm:text-4xl">
               {t('explorerTitle')}
             </h2>
             <p className="hidden text-sm leading-relaxed text-[#5a6272] sm:block sm:text-base">
@@ -1274,9 +1274,9 @@ export function FaresExperience({ categories }: FaresExperienceProps) {
           </div>
         </div>
 
-        {/* CARDS VIEW: Boarding-Pass Fleet Bento Grid */}
+        {/* CARDS VIEW: Compact Mobile Rows + Boarding-Pass Fleet Bento Grid on Desktop */}
         {explorerView === 'cards' ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
             {filteredCategories.map((cat) => {
               const meta = GROUP_VISUAL[cat.group] || GROUP_VISUAL.other;
               const { leftPct, widthPct } = getSpectrumPosition(
@@ -1289,10 +1289,10 @@ export function FaresExperience({ categories }: FaresExperienceProps) {
                 <article
                   key={cat._id}
                   style={{ '--card-glow': meta.glowRgb } as React.CSSProperties}
-                  className="card-clean card-glow group flex flex-col justify-between overflow-hidden"
+                  className="card-clean card-glow group flex min-w-0 flex-col justify-between overflow-hidden"
                 >
-                  {/* Visual Bus Photo Header */}
-                  <div className="relative h-32 w-full overflow-hidden bg-slate-100 sm:h-40">
+                  {/* Visual Bus Photo Header (Desktop & Tablet only to keep mobile list compact) */}
+                  <div className="relative hidden h-40 w-full overflow-hidden bg-slate-100 sm:block">
                     <Image
                       src={meta.imageSrc}
                       alt={cat.displayName || cat.name}
@@ -1323,8 +1323,25 @@ export function FaresExperience({ categories }: FaresExperienceProps) {
                   </div>
 
                   {/* Card Body: Price + Visual Fare Range Bar + Trait Chips */}
-                  <div className="flex flex-1 flex-col justify-between space-y-4 p-4 sm:space-y-5 sm:p-5">
-                    <div className="space-y-3.5 sm:space-y-4">
+                  <div className="flex flex-1 flex-col justify-between space-y-3.5 p-4 sm:space-y-5 sm:p-5">
+                    <div className="space-y-3 sm:space-y-4">
+                      {/* Mobile-only Compact Fleet Header */}
+                      <div className="flex items-center justify-between gap-2 sm:hidden">
+                        <div className="flex min-w-0 items-center gap-2">
+                          <span
+                            className="h-2.5 w-2.5 shrink-0 rounded-full"
+                            style={{ backgroundColor: meta.accentHex }}
+                            aria-hidden="true"
+                          />
+                          <h3 className="truncate font-heading text-base font-bold text-[#0f131a]">
+                            {cat.displayName || cat.name}
+                          </h3>
+                        </div>
+                        <span className="shrink-0 rounded-full bg-[#f1f5f9] px-2.5 py-0.5 text-[11px] font-bold text-[#5a6272]">
+                          {t('routesBadge', { count: cat.routeCount })}
+                        </span>
+                      </div>
+
                       {/* Bold PKR Display */}
                       <div className="flex items-baseline justify-between gap-2">
                         <span className="font-heading text-2xl font-extrabold tracking-tight text-[#0f131a] sm:text-3xl">
@@ -1339,13 +1356,13 @@ export function FaresExperience({ categories }: FaresExperienceProps) {
 
                       {/* Citywide Visual Spectrum Bar */}
                       <div className="space-y-1.5">
-                        <div className="flex items-center justify-between text-[11px] font-medium text-[#5a6272]">
+                        <div className="hidden items-center justify-between text-[11px] font-medium text-[#5a6272] sm:flex">
                           <span>{t('spectrumLabel')}</span>
                           <span className="font-mono" dir="ltr">
                             Rs {globalMinFare} – {globalMaxFare}
                           </span>
                         </div>
-                        <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                        <div className="relative h-2 w-full overflow-hidden rounded-full bg-slate-100 sm:h-2.5">
                           <div
                             className={`absolute top-0 bottom-0 rounded-full bg-gradient-to-r ${meta.barClass}`}
                             style={{
@@ -1356,8 +1373,8 @@ export function FaresExperience({ categories }: FaresExperienceProps) {
                         </div>
                       </div>
 
-                      {/* Service Traits */}
-                      <div className="flex flex-wrap gap-1.5">
+                      {/* Service Traits (Desktop & Tablet only to keep mobile lean) */}
+                      <div className="hidden flex-wrap gap-1.5 sm:flex">
                         {meta.traits.map((tr) => {
                           const { label, Icon } = getTraitLabel(tr);
                           return (
@@ -1501,9 +1518,9 @@ export function FaresExperience({ categories }: FaresExperienceProps) {
       </section>
 
       {/* =====================================================================
-          SECTION 5: KARACHI TICKETING & SMART COMMUTER BENTO GRID
+          SECTION 5: KARACHI TICKETING & SMART COMMUTER BENTO GRID (Desktop & Tablet)
          ===================================================================== */}
-      <section className="space-y-4 sm:space-y-6">
+      <section className="hidden space-y-6 sm:block">
         <div className="max-w-2xl space-y-1.5 sm:space-y-2">
           <p className="font-mono-eyebrow text-[#0476af]">{t('guideEyebrow')}</p>
           <h2 className="font-heading text-2xl font-bold tracking-tight text-[#0f131a] sm:text-4xl">
@@ -1607,10 +1624,10 @@ export function FaresExperience({ categories }: FaresExperienceProps) {
       {/* =====================================================================
           SECTION 6: EXPANDABLE FARES FAQ ACCORDION
          ===================================================================== */}
-      <section className="space-y-4 sm:space-y-6">
-        <div className="max-w-2xl space-y-1.5 sm:space-y-2">
+      <section className="space-y-3.5 sm:space-y-6">
+        <div className="max-w-2xl space-y-1 sm:space-y-2">
           <p className="font-mono-eyebrow text-[#0476af]">{t('faqEyebrow')}</p>
-          <h2 className="font-heading text-2xl font-bold tracking-tight text-[#0f131a] sm:text-4xl">
+          <h2 className="font-heading text-xl font-bold tracking-tight text-[#0f131a] sm:text-4xl">
             {t('faqTitle')}
           </h2>
         </div>
