@@ -203,17 +203,18 @@ export async function applyPinkFilterWithReplacements(
     sort
   );
 
-  if (womenOnly || !removedPinkDirect) {
+  const needsMore = filtered.results.length < MAX_PLAN_OPTIONS;
+  const needsNonRedCheck =
+    filtered.results.length === MAX_PLAN_OPTIONS &&
+    filtered.results.every((entry) => entry.route.category === 'red_bus');
+
+  if (womenOnly || (!removedPinkDirect && !needsNonRedCheck)) {
     return filtered;
   }
 
   const hasRedAlready = filtered.results.some(
     (entry) => entry.route.category === 'red_bus'
   );
-  const needsMore = filtered.results.length < MAX_PLAN_OPTIONS;
-  const needsNonRedCheck =
-    filtered.results.length === MAX_PLAN_OPTIONS &&
-    filtered.results.every((entry) => entry.route.category === 'red_bus');
 
   if (!needsMore && !needsNonRedCheck) {
     return filtered;
