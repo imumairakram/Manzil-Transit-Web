@@ -50,6 +50,10 @@ export function removeSavedItem(id: string): boolean {
   return writeSavedItems(current.filter((i) => i.id !== id));
 }
 
+export function clearAllSavedItems(): boolean {
+  return writeSavedItems([]);
+}
+
 export function subscribeSaved(callback: () => void): () => void {
   if (typeof window === 'undefined') return () => {};
   const handler = () => callback();

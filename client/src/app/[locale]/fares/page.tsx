@@ -204,12 +204,74 @@ export default async function FaresPage({
     : 'PKR 80–120';
 
   return (
-    <div className="mx-auto max-w-[1280px] space-y-10 px-4 py-5 sm:space-y-14 sm:px-6 sm:py-8 lg:px-8">
+    <div className="mx-auto max-w-[1280px] space-y-7 px-3 py-3 sm:space-y-14 sm:px-6 sm:py-8 lg:px-8">
       {/* =====================================================================
-          SECTION 1: DARK ATMOSPHERIC FARES HERO (Matches About & Contact Pages)
+          MOBILE-ONLY COMPACT FARES HEADER (Keeps calculator above/near the fold)
+         ===================================================================== */}
+      <section className="space-y-3.5 px-1 sm:hidden">
+        <div className="space-y-1.5">
+          <p className="font-mono-eyebrow inline-flex items-center gap-1.5 text-[10px] text-[#0476af]">
+            <Ticket className="h-3 w-3 shrink-0" aria-hidden="true" />
+            <span>{t('eyebrow')}</span>
+          </p>
+          <h1 className="font-jakarta text-2xl font-bold leading-[1.15] tracking-tight text-[#0f131a]">
+            <span className="block">{t('heroLine1')}</span>
+            <span className="block text-[#0476af]">{t('heroLine2')}</span>
+          </h1>
+        </div>
+
+        {/* 1-row x 2-column quick jump CTAs */}
+        <div className="grid grid-cols-2 gap-2">
+          <a
+            href="#commute-calculator"
+            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full bg-[#0476af] px-3 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#03608f]"
+          >
+            <Calculator className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">{t('heroCtaCalc')}</span>
+          </a>
+          <a
+            href="#route-fare-lookup"
+            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-[#dbe3ec] bg-white px-3 py-2 text-xs font-semibold text-[#0f131a] transition-colors hover:border-[#0476af] hover:text-[#0476af]"
+          >
+            <Navigation className="h-3.5 w-3.5 shrink-0 text-[#0476af]" aria-hidden="true" />
+            <span className="truncate">{t('heroCtaEstimator')}</span>
+          </a>
+        </div>
+
+        {/* Compact 2x2 Quick Fare Snapshot */}
+        <div className="grid grid-cols-2 gap-2 rounded-2xl border border-[#e0e5eb] bg-[#f8fafc] p-2.5">
+          <div className="rounded-xl bg-white px-3 py-2.5 shadow-2xs ring-1 ring-[#e8edf3]">
+            <div className="font-heading text-base font-bold text-[#0476af]" dir="ltr">
+              PKR {lowestFare}
+            </div>
+            <div className="text-[11px] font-medium text-[#5a6272]">{t('metricLowestLabel')}</div>
+          </div>
+          <div className="rounded-xl bg-white px-3 py-2.5 shadow-2xs ring-1 ring-[#e8edf3]">
+            <div className="font-heading text-base font-bold text-[#0476af]" dir="ltr">
+              PKR {acMin}–{acMax}
+            </div>
+            <div className="text-[11px] font-medium text-[#5a6272]">{t('metricAcLabel')}</div>
+          </div>
+          <div className="rounded-xl bg-white px-3 py-2.5 shadow-2xs ring-1 ring-[#e8edf3]">
+            <div className="font-heading text-base font-bold text-[#0f131a]">
+              {totalRoutes}
+            </div>
+            <div className="text-[11px] font-medium text-[#5a6272]">{t('passActiveRoutes')}</div>
+          </div>
+          <div className="rounded-xl bg-white px-3 py-2.5 shadow-2xs ring-1 ring-[#e8edf3]">
+            <div className="font-heading text-base font-bold text-pink-600" dir="ltr">
+              {pinkFareLabel}
+            </div>
+            <div className="text-[11px] font-medium text-[#5a6272]">{t('metricPinkLabel')}</div>
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          SECTION 1: DARK ATMOSPHERIC FARES HERO (Tablet & Desktop)
          ===================================================================== */}
       <section
-        className="relative overflow-hidden rounded-[24px] border border-white/10 px-5 py-9 text-white shadow-[0_24px_70px_-20px_rgba(11,14,20,0.45)] sm:rounded-[32px] sm:px-12 sm:py-16 lg:px-16"
+        className="relative hidden overflow-hidden rounded-[24px] border border-white/10 px-5 py-9 text-white shadow-[0_24px_70px_-20px_rgba(11,14,20,0.45)] sm:block sm:rounded-[32px] sm:px-12 sm:py-16 lg:px-16"
         style={{
           background:
             'radial-gradient(640px 440px at 92% 14%, rgba(4, 118, 175, 0.52), rgba(4, 118, 175, 0.14) 50%, transparent 74%), radial-gradient(460px 320px at 12% 95%, rgba(217, 119, 6, 0.18), transparent 65%), #0a0d12'
