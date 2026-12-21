@@ -27,6 +27,7 @@ import {
 import { Link } from '@/i18n/routing';
 import { Badge } from '@/components/ui/Badge';
 import { StopCombobox } from '@/components/search/StopCombobox';
+import { applyPinkFilterWithReplacements } from '@/lib/planFilter';
 import type {
   AutocompleteStop,
   Category,
@@ -296,7 +297,12 @@ export function FaresExperience({ categories }: FaresExperienceProps) {
 
         const res = await fetch(`${API_BASE}/plan?${qs.toString()}`);
         if (!res.ok) throw new Error('Lookup failed');
-        const data = (await res.json()) as PlanResponse;
+        const rawData = (await res.json()) as PlanResponse;
+        const data = await applyPinkFilterWithReplacements(rawData, {
+          apiBase: API_BASE,
+          womenOnly,
+          sort: 'fare'
+        });
         setPlanResult(data);
       } catch {
         setPlanResult(null);

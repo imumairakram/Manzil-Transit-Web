@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { getPlanWithTransfers, getRouteBySlug } from '@/lib/api';
+import { filterPlanDataByPinkMode } from '@/lib/planFilter';
 import { SaveButton } from '@/components/saved/SaveButton';
 import { sliceJourneySegment, toStopSlug } from '@/utils/routeSlice';
 import { siteConfig } from '@/lib/site';
@@ -80,15 +81,21 @@ export default async function JourneyDetailPage({
   if (sort === 'fare') backQs.set('sort', 'fare');
   const backHref = backQs.toString() ? `/plan?${backQs.toString()}` : '/plan';
 
-  const planData =
+  const isWomenOnlyFilter = womenOnly === 'true';
+  const sortMode = sort === 'fare' ? 'fare' : 'stops';
+  const rawPlanData =
     from && to
       ? await getPlanWithTransfers({
           from,
           to,
-          womenOnly: womenOnly === 'true',
-          sort: sort === 'fare' ? 'fare' : 'stops'
+          womenOnly: isWomenOnlyFilter,
+          sort: sortMode
         })
       : null;
+
+  const planData = rawPlanData
+    ? filterPlanDataByPinkMode(rawPlanData, isWomenOnlyFilter, sortMode).filtered
+    : null;
 
   const optionIndex = Math.max(0, Number.parseInt(option, 10) || 0);
   const journeys = planData?.journeys ?? [];

@@ -1,8 +1,7 @@
 import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { ArrowRight, Bus, GitBranch, Map, MapPin, Navigation, Search, ShieldCheck } from 'lucide-react';
-import { Link } from '@/i18n/routing';
+import { Bus, GitBranch, MapPin, Navigation, ShieldCheck } from 'lucide-react';
 import { getCategories, getRoutesSummary, getStopsSummary } from '@/lib/api';
 import { networkStatsFallback } from '@/lib/site';
 import { PlannerClient } from '@/components/plan/PlannerClient';
@@ -61,30 +60,6 @@ export default async function PlanPage({
       : null;
   const totalRoutes = routeRes?.total ?? routesFromCats ?? networkStatsFallback.activeRoutes;
   const totalStops = stopRes?.count ?? networkStatsFallback.mappedStops;
-
-  const smartTips = [
-    {
-      title: t('tip1Title'),
-      desc: t('tip1Desc'),
-      Icon: GitBranch,
-      iconBg: 'bg-sky-50 text-[#0476af]',
-      wash: 'radial-gradient(240px 160px at 100% 0%, rgba(4, 118, 175, 0.12), transparent 72%)'
-    },
-    {
-      title: t('tip2Title'),
-      desc: t('tip2Desc'),
-      Icon: Search,
-      iconBg: 'bg-emerald-50 text-emerald-600',
-      wash: 'radial-gradient(240px 160px at 100% 0%, rgba(16, 185, 129, 0.12), transparent 72%)'
-    },
-    {
-      title: t('tip3Title'),
-      desc: t('tip3Desc'),
-      Icon: ShieldCheck,
-      iconBg: 'bg-pink-50 text-pink-600',
-      wash: 'radial-gradient(240px 160px at 100% 0%, rgba(219, 39, 119, 0.12), transparent 72%)'
-    }
-  ];
 
   return (
     <div className="mx-auto max-w-[1280px] space-y-10 px-4 py-5 sm:space-y-12 sm:px-6 sm:py-8 lg:px-8">
@@ -176,44 +151,6 @@ export default async function PlanPage({
           </Suspense>
         </div>
       </div>
-
-      {/* =====================================================================
-          SECTION 2: SMART TRIP FEATURES BENTO STRIP (Hidden on mobile)
-         ===================================================================== */}
-      <section className="hidden space-y-5 border-t border-[#e0e5eb] pt-10 md:block">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <h2 className="font-heading text-xl font-bold tracking-tight text-[#0f131a] sm:text-2xl">
-            {t('quickTipsTitle')}
-          </h2>
-
-          <Link
-            href="/map"
-            className="inline-flex min-h-[42px] w-fit items-center gap-2 rounded-full border border-[#e0e5eb] bg-white px-4 py-2 text-xs font-semibold text-[#0476af] shadow-2xs transition-all hover:border-[#0476af] hover:bg-[#0476af] hover:text-white sm:text-sm"
-          >
-            <Map className="h-4 w-4" aria-hidden="true" />
-            <span>{t('mapTitle')}</span>
-            <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
-          </Link>
-        </div>
-
-        <div className="grid gap-5 md:grid-cols-3">
-          {smartTips.map(({ title, desc, Icon, iconBg, wash }) => (
-            <div
-              key={title}
-              className="card-clean flex flex-col gap-3.5 p-6"
-              style={{ backgroundImage: wash }}
-            >
-              <span
-                className={`inline-flex h-11 w-11 items-center justify-center rounded-2xl ${iconBg}`}
-              >
-                <Icon className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <h3 className="font-heading text-base font-bold text-[#0f131a]">{title}</h3>
-              <p className="text-sm leading-relaxed text-[#5a6272]">{desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
     </div>
   );
 }

@@ -25,6 +25,7 @@ import { StopCombobox } from '@/components/search/StopCombobox';
 import { Badge } from '@/components/ui/Badge';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { SaveButton } from '@/components/saved/SaveButton';
+import { applyPinkFilterWithReplacements } from '@/lib/planFilter';
 import { toStopSlug } from '@/utils/routeSlice';
 import { computeFuzzyDistance } from '@/utils/fuzzy';
 import type { AutocompleteStop, JourneyOption, PlanResponse, PlanResultEntry } from '@/types/transit';
@@ -250,7 +251,12 @@ export function PlannerClient() {
           throw new Error(json.error?.message || t('errorTitle'));
         }
 
-        const planRes = json as PlanResponse;
+        const rawPlanRes = json as PlanResponse;
+        const planRes = await applyPinkFilterWithReplacements(rawPlanRes, {
+          apiBase: API_BASE,
+          womenOnly: w,
+          sort: s
+        });
         setData(planRes);
         if (planRes.from?.name) {
           setFromInput(planRes.from.name);
