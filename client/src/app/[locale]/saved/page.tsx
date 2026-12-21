@@ -43,24 +43,14 @@ export default async function SavedPage({
           MOBILE-ONLY COMPACT HEADER (Keeps saved items immediately visible)
          ===================================================================== */}
       <section className="space-y-2.5 px-1 sm:hidden">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0 space-y-1">
-            <p className="font-mono-eyebrow inline-flex items-center gap-1.5 text-[10px] text-[#0476af]">
-              <Bookmark className="h-3 w-3 shrink-0" aria-hidden="true" />
-              <span>{t('eyebrow')}</span>
-            </p>
-            <h1 className="font-jakarta text-2xl font-bold leading-tight tracking-tight text-[#0f131a]">
-              {t('title')}
-            </h1>
-          </div>
-
-          <Link
-            href="/plan"
-            className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full bg-[#0476af] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#03608f]"
-          >
-            <Navigation className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>{t('planTrip')}</span>
-          </Link>
+        <div className="space-y-1">
+          <p className="font-mono-eyebrow inline-flex items-center gap-1.5 text-[10px] text-[#0476af]">
+            <Bookmark className="h-3 w-3 shrink-0" aria-hidden="true" />
+            <span>{t('eyebrow')}</span>
+          </p>
+          <h1 className="font-jakarta text-2xl font-bold leading-tight tracking-tight text-[#0f131a]">
+            {t('title')}
+          </h1>
         </div>
 
         <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e0e5eb] bg-[#f8fafc] px-3 py-1 text-[11px] font-semibold text-[#5a6272]">
