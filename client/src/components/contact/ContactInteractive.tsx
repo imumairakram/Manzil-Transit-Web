@@ -1,30 +1,46 @@
 'use client';
 
-import React, { useState } from 'react';
-import { useTranslations } from 'next-intl';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import {
+  AlertCircle,
   ArrowRight,
   Bus,
   CheckCircle2,
   ChevronDown,
+  Loader2,
   MessageSquare,
   RotateCcw,
   Sparkles,
   Ticket
 } from 'lucide-react';
-import { buildGmailComposeUrl, siteConfig } from '@/lib/site';
+import { siteConfig } from '@/lib/site';
 
 type TopicKey = 'route' | 'fare' | 'feature' | 'general';
+type FormStatus = 'idle' | 'pending' | 'success' | 'error';
+
+const SIMPLE_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function ContactForm() {
   const t = useTranslations('static');
+  const locale = useLocale();
+  const hpId = useId();
+  const errorId = useId();
 
   const [topic, setTopic] = useState<TopicKey>('route');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [routeRef, setRouteRef] = useState('');
   const [message, setMessage] = useState('');
-  const [submitted, setSubmitted] = useState(false);
+  const [hp, setHp] = useState('');
+  const [status, setStatus] = useState<FormStatus>('idle');
+  const [errorMessage, setErrorMessage] = useState('');
+
+  const mountedAtRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    mountedAtRef.current = performance.now();
+  }, []);
 
   const topics: {
     key: TopicKey;
@@ -39,41 +55,113 @@ export function ContactForm() {
 
   const showRouteRefField = topic === 'route' || topic === 'fare';
 
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!name.trim() || !email.trim() || !message.trim()) return;
-    const topicLabel = topics.find((item) => item.key === topic)?.label || topic;
-    const subject = `[Manzil] ${topicLabel}${routeRef.trim() ? ` — ${routeRef.trim()}` : ''}`;
-    const bodyLines = [
-      `Name: ${name.trim()}`,
-      `Email: ${email.trim()}`,
-      ...(routeRef.trim() ? [`Route / Stop: ${routeRef.trim()}`] : []),
-      '',
-      message.trim()
-    ];
-    if (siteConfig.contactEmail) {
-      window.open(
-        buildGmailComposeUrl(subject, bodyLines.join('\n')),
-        '_blank',
-        'noopener,noreferrer'
-      );
+  function clearErrorIfNeeded() {
+    if (status === 'error') {
+      setStatus('idle');
+      setErrorMessage('');
     }
-    setSubmitted(true);
+  }
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (status === 'pending') return;
+
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+    const trimmedMessage = message.trim();
+
+    if (trimmedName.length < 2) {
+      setStatus('error');
+      setErrorMessage(t('contactErrorName'));
+      return;
+    }
+    if (!trimmedEmail || trimmedEmail.length > 254 || !SIMPLE_EMAIL_RE.test(trimmedEmail)) {
+      setStatus('error');
+      setErrorMessage(t('contactErrorEmail'));
+      return;
+    }
+    if (trimmedMessage.length < 10) {
+      setStatus('error');
+      setErrorMessage(t('contactErrorMessage'));
+      return;
+    }
+
+    setStatus('pending');
+    setErrorMessage('');
+
+    const elapsedMs =
+      mountedAtRef.current !== null
+        ? Math.round(performance.now() - mountedAtRef.current)
+        : 0;
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          topic,
+          name: trimmedName,
+          email: trimmedEmail,
+          routeRef: showRouteRefField ? routeRef.trim() : '',
+          message: trimmedMessage,
+          locale: locale === 'ur' ? 'ur' : 'en',
+          hp,
+          elapsedMs
+        })
+      });
+
+      const data = (await response.json().catch(() => null)) as {
+        ok?: boolean;
+        code?: string;
+      } | null;
+
+      if (response.ok && data?.ok === true) {
+        setStatus('success');
+        setErrorMessage('');
+        return;
+      }
+
+      const code = data?.code;
+      if (code === 'INVALID_NAME') {
+        setErrorMessage(t('contactErrorName'));
+      } else if (code === 'INVALID_EMAIL') {
+        setErrorMessage(t('contactErrorEmail'));
+      } else if (code === 'INVALID_MESSAGE') {
+        setErrorMessage(t('contactErrorMessage'));
+      } else if (code === 'RATE_LIMITED' || response.status === 429) {
+        setErrorMessage(t('contactErrorRateLimited'));
+      } else if (code === 'INVALID_SUBMISSION') {
+        setErrorMessage(t('contactErrorTooFast'));
+      } else {
+        setErrorMessage(t('contactErrorServer'));
+      }
+      setStatus('error');
+    } catch {
+      setErrorMessage(t('contactErrorNetwork'));
+      setStatus('error');
+    }
   }
 
   function handleReset() {
-    setSubmitted(false);
+    setStatus('idle');
+    setErrorMessage('');
     setName('');
     setEmail('');
     setRouteRef('');
     setMessage('');
+    setHp('');
+    mountedAtRef.current = performance.now();
   }
 
-  if (submitted) {
+  const isPending = status === 'pending';
+  const isError = status === 'error';
+
+  if (status === 'success') {
     return (
       <div
         role="status"
-        className="card-clean flex flex-col items-center justify-center space-y-5 p-10 text-center"
+        aria-live="polite"
+        className="card-clean flex flex-col items-center justify-center space-y-5 p-8 text-center sm:p-10"
         style={{
           backgroundImage:
             'radial-gradient(360px 220px at 50% 0%, rgba(16, 185, 129, 0.14), transparent 72%)'
@@ -90,9 +178,8 @@ export function ContactForm() {
           {siteConfig.contactEmail && (
             <p className="pt-1 text-xs text-[#5a6272]">
               <a
-                href={siteConfig.contactGmailUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={`mailto:${siteConfig.contactEmail}`}
+                dir="ltr"
                 className="font-semibold text-[#0476af] hover:underline"
               >
                 {siteConfig.contactEmail}
@@ -115,7 +202,8 @@ export function ContactForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="card-clean space-y-6 p-6 sm:p-8"
+      noValidate
+      className="card-clean relative space-y-6 p-5 sm:p-8"
       style={{
         backgroundImage:
           'radial-gradient(380px 200px at 100% 0%, rgba(4, 118, 175, 0.08), transparent 70%)'
@@ -137,8 +225,9 @@ export function ContactForm() {
               <button
                 key={item.key}
                 type="button"
+                disabled={isPending}
                 onClick={() => setTopic(item.key)}
-                className={`inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-semibold transition-all ${
+                className={`inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-60 ${
                   active
                     ? 'border-[#0476af] bg-[#0476af] text-white shadow-xs'
                     : 'border-[#e0e5eb] bg-[#f8fafc] text-[#0f131a] hover:border-[#0476af]/40 hover:bg-white'
@@ -160,12 +249,18 @@ export function ContactForm() {
           </label>
           <input
             id="contact-name"
+            name="name"
             type="text"
+            autoComplete="name"
             required
+            disabled={isPending}
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) => {
+              setName(e.target.value);
+              clearErrorIfNeeded();
+            }}
             placeholder={t('contactNamePlaceholder')}
-            className="min-h-[46px] w-full rounded-2xl border border-[#e0e5eb] bg-[#f8fafc] px-4 text-sm text-[#0f131a] placeholder:text-[#94a3b8] transition-colors focus:border-[#0476af] focus:bg-white focus:outline-none"
+            className="min-h-[46px] w-full rounded-2xl border border-[#e0e5eb] bg-[#f8fafc] px-4 text-sm text-[#0f131a] placeholder:text-[#94a3b8] transition-colors focus:border-[#0476af] focus:bg-white focus:outline-none disabled:opacity-60"
           />
         </div>
 
@@ -175,12 +270,19 @@ export function ContactForm() {
           </label>
           <input
             id="contact-email"
+            name="email"
             type="email"
+            autoComplete="email"
+            inputMode="email"
             required
+            disabled={isPending}
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              clearErrorIfNeeded();
+            }}
             placeholder={t('contactEmailPlaceholder')}
-            className="min-h-[46px] w-full rounded-2xl border border-[#e0e5eb] bg-[#f8fafc] px-4 text-sm text-[#0f131a] placeholder:text-[#94a3b8] transition-colors focus:border-[#0476af] focus:bg-white focus:outline-none"
+            className="min-h-[46px] w-full rounded-2xl border border-[#e0e5eb] bg-[#f8fafc] px-4 text-sm text-[#0f131a] placeholder:text-[#94a3b8] transition-colors focus:border-[#0476af] focus:bg-white focus:outline-none disabled:opacity-60"
           />
         </div>
       </div>
@@ -193,11 +295,16 @@ export function ContactForm() {
           </label>
           <input
             id="contact-route-ref"
+            name="routeRef"
             type="text"
+            disabled={isPending}
             value={routeRef}
-            onChange={(e) => setRouteRef(e.target.value)}
+            onChange={(e) => {
+              setRouteRef(e.target.value);
+              clearErrorIfNeeded();
+            }}
             placeholder={t('contactRouteRefPlaceholder')}
-            className="min-h-[46px] w-full rounded-2xl border border-[#e0e5eb] bg-[#f8fafc] px-4 text-sm text-[#0f131a] placeholder:text-[#94a3b8] transition-colors focus:border-[#0476af] focus:bg-white focus:outline-none"
+            className="min-h-[46px] w-full rounded-2xl border border-[#e0e5eb] bg-[#f8fafc] px-4 text-sm text-[#0f131a] placeholder:text-[#94a3b8] transition-colors focus:border-[#0476af] focus:bg-white focus:outline-none disabled:opacity-60"
           />
         </div>
       )}
@@ -209,23 +316,66 @@ export function ContactForm() {
         </label>
         <textarea
           id="contact-message"
+          name="message"
           rows={4}
           required
+          disabled={isPending}
           value={message}
-          onChange={(e) => setMessage(e.target.value)}
+          onChange={(e) => {
+            setMessage(e.target.value);
+            clearErrorIfNeeded();
+          }}
           placeholder={t('contactMessagePlaceholder')}
-          className="w-full rounded-2xl border border-[#e0e5eb] bg-[#f8fafc] p-4 text-sm text-[#0f131a] placeholder:text-[#94a3b8] transition-colors focus:border-[#0476af] focus:bg-white focus:outline-none"
+          aria-describedby={isError ? errorId : undefined}
+          className="w-full rounded-2xl border border-[#e0e5eb] bg-[#f8fafc] p-4 text-sm text-[#0f131a] placeholder:text-[#94a3b8] transition-colors focus:border-[#0476af] focus:bg-white focus:outline-none disabled:opacity-60"
         />
       </div>
+
+      {/* Hidden honeypot field */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -z-10 h-px w-px overflow-hidden opacity-0"
+      >
+        <label htmlFor={hpId}>Website</label>
+        <input
+          id={hpId}
+          type="text"
+          name="hp"
+          tabIndex={-1}
+          autoComplete="off"
+          value={hp}
+          onChange={(e) => setHp(e.target.value)}
+        />
+      </div>
+
+      {/* Error Alert */}
+      {isError && errorMessage ? (
+        <p
+          id={errorId}
+          role="alert"
+          className="flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold leading-relaxed text-rose-700"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{errorMessage}</span>
+        </p>
+      ) : null}
 
       {/* Signature Pill Submit Button */}
       <button
         type="submit"
-        className="inline-flex min-h-[50px] cursor-pointer items-center gap-3 rounded-full bg-[#0476af] py-2 pe-2.5 ps-6 text-sm font-semibold text-white shadow-lg shadow-[#0476af]/25 transition-all hover:bg-[#03608f]"
+        disabled={isPending}
+        className="inline-flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0476af] px-6 py-2 text-sm font-semibold text-white shadow-lg shadow-[#0476af]/25 transition-all hover:bg-[#03608f] disabled:cursor-not-allowed disabled:opacity-75 sm:w-auto sm:gap-3 sm:pe-2.5 sm:ps-6"
       >
-        <span>{t('contactSubmit')}</span>
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#0476af]">
-          <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+        {isPending ? (
+          <Loader2 className="h-4 w-4 animate-spin sm:hidden" aria-hidden="true" />
+        ) : null}
+        <span>{isPending ? t('contactSubmitting') : t('contactSubmit')}</span>
+        <span className="hidden h-8 w-8 items-center justify-center rounded-full bg-white text-[#0476af] sm:flex">
+          {isPending ? (
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          ) : (
+            <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+          )}
         </span>
       </button>
     </form>
