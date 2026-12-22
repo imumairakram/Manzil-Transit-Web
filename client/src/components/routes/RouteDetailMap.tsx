@@ -1,0 +1,226 @@
+'use client';
+
+import React, { useEffect, useRef } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { ArrowRight, MapPin, RotateCcw } from 'lucide-react';
+import type { SlicedRouteMapData } from '@/lib/routeMapSlice';
+import 'leaflet/dist/leaflet.css';
+
+interface RouteDetailMapProps {
+  data: SlicedRouteMapData;
+  categoryLabel: string;
+  stopsLabel: string;
+}
+
+export function RouteDetailMap({
+  data,
+  categoryLabel,
+  stopsLabel
+}: RouteDetailMapProps) {
+  const t = useTranslations('routes');
+  const locale = useLocale();
+  const isUrdu = locale === 'ur';
+
+  const mapElRef = useRef<HTMLDivElement>(null);
+  const mapInstanceRef = useRef<import('leaflet').Map | null>(null);
+  const boundsRef = useRef<import('leaflet').LatLngBounds | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const container = mapElRef.current;
+    if (!container || data.path.length < 2) return;
+
+    (async () => {
+      const L = (await import('leaflet')).default;
+      if (cancelled || !mapElRef.current) return;
+
+      const bounds = L.latLngBounds(data.path);
+      boundsRef.current = bounds;
+
+      const map = L.map(mapElRef.current, {
+        center: bounds.getCenter(),
+        zoom: 13,
+        minZoom: 10,
+        maxZoom: 18,
+        zoomControl: true,
+        scrollWheelZoom: false
+      });
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: 'Routes: Think Transportation &middot; &copy; OpenStreetMap',
+        maxZoom: 18
+      }).addTo(map);
+
+      // Subtle white halo beneath the searched segment line for sharp map contrast
+      L.polyline(data.path, {
+        color: '#ffffff',
+        weight: 9,
+        opacity: 0.9,
+        lineCap: 'round',
+        lineJoin: 'round'
+      }).addTo(map);
+
+      // Searched Start -> Destination route line ONLY
+      L.polyline(data.path, {
+        color: data.routeColor,
+        weight: 5.5,
+        opacity: 0.96,
+        lineCap: 'round',
+        lineJoin: 'round'
+      }).addTo(map);
+
+      // Render intermediate stop dots first, then Start & End pins on top
+      for (const stop of data.stops) {
+        if (stop.kind !== 'intermediate') continue;
+        const label = isUrdu && stop.nameUr ? stop.nameUr : stop.name;
+        const dot = L.circleMarker(stop.coord, {
+          radius: 4.5,
+          color: data.routeColor,
+          weight: 2,
+          fillColor: '#ffffff',
+          fillOpacity: 1
+        });
+        dot.bindTooltip(label, { direction: 'top', offset: [0, -6] });
+        dot.addTo(map);
+      }
+
+      const makePinTooltip = (prefix: string, label: string) => {
+        const el = document.createElement('div');
+        el.style.fontWeight = '700';
+        el.style.fontSize = '12px';
+        el.textContent = `${prefix}: ${label}`;
+        return el;
+      };
+
+      const startStop = data.stops.find((s) => s.kind === 'start');
+      if (startStop) {
+        const label = isUrdu && startStop.nameUr ? startStop.nameUr : startStop.name;
+        const startPin = L.circleMarker(startStop.coord, {
+          radius: 8,
+          color: '#ffffff',
+          weight: 3,
+          fillColor: '#16a34a',
+          fillOpacity: 1
+        });
+        startPin.bindTooltip(makePinTooltip(t('routeMapStart'), label), {
+          direction: 'top',
+          offset: [0, -8]
+        });
+        startPin.addTo(map);
+      }
+
+      const endStop = data.stops.find((s) => s.kind === 'end');
+      if (endStop) {
+        const label = isUrdu && endStop.nameUr ? endStop.nameUr : endStop.name;
+        const endPin = L.circleMarker(endStop.coord, {
+          radius: 8,
+          color: '#ffffff',
+          weight: 3,
+          fillColor: data.routeColor,
+          fillOpacity: 1
+        });
+        endPin.bindTooltip(makePinTooltip(t('routeMapEnd'), label), {
+          direction: 'top',
+          offset: [0, -8]
+        });
+        endPin.addTo(map);
+      }
+
+      map.fitBounds(bounds, { padding: [46, 46], maxZoom: 14 });
+      mapInstanceRef.current = map;
+    })();
+
+    return () => {
+      cancelled = true;
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.remove();
+        mapInstanceRef.current = null;
+        boundsRef.current = null;
+      }
+    };
+  }, [data, isUrdu, t]);
+
+  function handleRecenter() {
+    if (mapInstanceRef.current && boundsRef.current) {
+      mapInstanceRef.current.fitBounds(boundsRef.current, {
+        padding: [46, 46],
+        maxZoom: 14,
+        animate: true
+      });
+    }
+  }
+
+  return (
+    <section className="card-clean space-y-4 p-4 sm:space-y-5 sm:p-8">
+      {/* Header Row */}
+      <div className="flex flex-col gap-3 border-b border-[#e0e5eb] pb-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1">
+          <p className="font-mono-eyebrow text-[#0476af]">{categoryLabel}</p>
+          <h2 className="font-heading text-xl font-bold text-[#0f131a] sm:text-2xl">
+            {t('routeMapTitle')}
+          </h2>
+          <p className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-[#5a6272] sm:text-sm">
+            <span className="font-semibold text-[#0f131a]">{data.startName}</span>
+            <ArrowRight
+              className="h-3.5 w-3.5 shrink-0 text-[#0476af] rtl:rotate-180"
+              aria-hidden="true"
+            />
+            <span className="font-semibold text-[#0f131a]">{data.endName}</span>
+          </p>
+        </div>
+
+        <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[#e0e5eb] bg-[#f8fafc] px-3.5 py-1 text-xs font-semibold text-[#5a6272]">
+          <MapPin className="h-3.5 w-3.5 text-[#0476af]" aria-hidden="true" />
+          <span>{stopsLabel}</span>
+        </span>
+      </div>
+
+      {/* Isolated Interactive Map Container (stays below floating Header/Drawer) */}
+      <div className="karachi-map-container relative isolate z-0 overflow-hidden rounded-[18px] border border-[#e0e5eb] bg-[#f8fafc] sm:rounded-[22px]">
+        <div
+          ref={mapElRef}
+          className="h-[320px] w-full sm:h-[420px] lg:h-[460px]"
+          style={{ zIndex: 1 }}
+        />
+
+        <button
+          type="button"
+          onClick={handleRecenter}
+          className="absolute end-3 top-3 z-[400] inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full bg-[#0476af] px-3 py-1.5 text-xs font-semibold text-white shadow-lg shadow-[#0476af]/30 transition-all hover:bg-[#03608f] sm:end-4 sm:top-4 sm:px-4 sm:py-2 sm:text-sm"
+        >
+          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{t('routeMapRecenter')}</span>
+        </button>
+      </div>
+
+      {/* Compact Legend */}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5a6272]">
+        <div className="flex flex-wrap items-center gap-4">
+          <span className="inline-flex items-center gap-1.5 font-medium text-[#0f131a]">
+            <span
+              className="h-3 w-3 rounded-full border-2 border-white bg-emerald-600 shadow-xs ring-1 ring-emerald-200"
+              aria-hidden="true"
+            />
+            <span>
+              {t('routeMapStart')}: {data.startName}
+            </span>
+          </span>
+          <span className="inline-flex items-center gap-1.5 font-medium text-[#0f131a]">
+            <span
+              className="h-3 w-3 rounded-full border-2 border-white shadow-xs ring-1 ring-slate-200"
+              style={{ backgroundColor: data.routeColor }}
+              aria-hidden="true"
+            />
+            <span>
+              {t('routeMapEnd')}: {data.endName}
+            </span>
+          </span>
+        </div>
+
+        {data.hasEstimatedEndpoint && (
+          <p className="text-[11px] text-[#5a6272]">{t('routeMapEstimatedNote')}</p>
+        )}
+      </div>
+    </section>
+  );
+}

@@ -14,6 +14,13 @@ import {
 import { Link } from '@/i18n/routing';
 import { getAllRouteSlugs, getCategories, getRouteBySlug } from '@/lib/api';
 import { SaveButton } from '@/components/saved/SaveButton';
+import { RouteDetailMap } from '@/components/routes/RouteDetailMap';
+import mapDataset from '@/data/karachi-bus-map.json';
+import {
+  buildSlicedRouteMap,
+  findMapRouteForDetail,
+  type MapDatasetRoute
+} from '@/lib/routeMapSlice';
 import { siteConfig } from '@/lib/site';
 import { sliceJourneySegment, toStopSlug } from '@/utils/routeSlice';
 
@@ -106,6 +113,19 @@ export default async function RouteDetailPage({
     ? slicedStops[slicedStops.length - 1].name
     : route.destination.name;
   const displayedStopCount = isSliced ? Math.max(0, slicedStops.length - 1) : route.stopCount;
+
+  const matchedMapRoute = findMapRouteForDetail(
+    route,
+    (mapDataset.routes || []) as unknown as MapDatasetRoute[]
+  );
+  const routeMapData = matchedMapRoute
+    ? buildSlicedRouteMap({
+        mapRoute: matchedMapRoute,
+        fullStops: route.stops,
+        slicedStops,
+        isSliced
+      })
+    : null;
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
   const jsonLd = {
@@ -515,6 +535,15 @@ export default async function RouteDetailPage({
           </div>
         </aside>
       </div>
+
+      {/* Interactive Map Section (only for Red Bus, Pink Bus, EV, Double Decker & BRT) */}
+      {routeMapData && (
+        <RouteDetailMap
+          data={routeMapData}
+          categoryLabel={categoryLabel}
+          stopsLabel={t('stopsCount', { count: slicedStops.length })}
+        />
+      )}
     </div>
   );
 }
