@@ -450,7 +450,7 @@ export default async function PrivacyPage({
               <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-[#0476af]">
                 <Globe className="h-5 w-5" aria-hidden="true" />
               </span>
-              <div className="min-w-0 flex-1 space-y-2">
+              <div className="min-w-0 flex-1 space-y-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-md bg-[#f8fafc] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0476af] ring-1 ring-[#e0e5eb]">
                     06
@@ -462,6 +462,14 @@ export default async function PrivacyPage({
                 <p className="text-sm leading-relaxed text-[#5a6272] sm:text-[15px]">
                   {t('priv5Body')}
                 </p>
+                <div className="rounded-xl border border-sky-100 bg-sky-50/60 p-4">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#0476af]">
+                    {t('privLocationTitle')}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#0f131a]">
+                    {t('privLocationBody')}
+                  </p>
+                </div>
               </div>
             </div>
           </article>

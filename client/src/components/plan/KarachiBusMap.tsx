@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowRight, ChevronRight, Info, RotateCcw, X } from 'lucide-react';
 import { Link } from '@/i18n/routing';
@@ -9,6 +9,7 @@ import {
   attachCooperativeGestures,
   type MapGestureHintKind
 } from '@/lib/leafletCooperativeGestures';
+import { LiveLocation, type UserLocationFix } from '@/components/plan/LiveLocation';
 import 'leaflet/dist/leaflet.css';
 
 interface MapPoint {
@@ -187,6 +188,7 @@ export function KarachiBusMap() {
   const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
   const [fleetsAtEnd, setFleetsAtEnd] = useState(false);
   const [gestureHint, setGestureHint] = useState<MapGestureHintKind>(null);
+  const [userLocation, setUserLocation] = useState<UserLocationFix | null>(null);
   const [engine, setEngine] = useState<'google' | 'leaflet'>(
     GOOGLE_MAPS_KEY ? 'google' : 'leaflet'
   );
@@ -202,13 +204,24 @@ export function KarachiBusMap() {
   // Leaflet refs
   const mapInstanceRef = useRef<import('leaflet').Map | null>(null);
   const layersGroupRef = useRef<import('leaflet').LayerGroup | null>(null);
+  const userLocLayerRef = useRef<import('leaflet').LayerGroup | null>(null);
   const leafletRef = useRef<typeof import('leaflet') | null>(null);
+  const hasCenteredOnUserRef = useRef(false);
 
   // Google Maps refs
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const gMapRef = useRef<any>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const gOverlaysRef = useRef<any[]>([]);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const gUserOverlaysRef = useRef<any[]>([]);
+
+  const handleLocationChange = useCallback((fix: UserLocationFix | null) => {
+    if (!fix) {
+      hasCenteredOnUserRef.current = false;
+    }
+    setUserLocation(fix);
+  }, []);
 
   const [mapReady, setMapReady] = useState(false);
 
@@ -281,6 +294,10 @@ export function KarachiBusMap() {
           ov.setMap?.(null);
         }
         gOverlaysRef.current = [];
+        for (const ov of gUserOverlaysRef.current) {
+          ov.setMap?.(null);
+        }
+        gUserOverlaysRef.current = [];
         gMapRef.current = null;
       };
     }
@@ -326,6 +343,7 @@ export function KarachiBusMap() {
         mapInstanceRef.current.remove();
         mapInstanceRef.current = null;
         layersGroupRef.current = null;
+        userLocLayerRef.current = null;
       }
     };
   }, [engine]);
@@ -618,6 +636,102 @@ export function KarachiBusMap() {
     }
   }, [mapReady, engine, visibleRoutes, selectedRouteId, activeFleet, isUrdu]);
 
+  // Draw live user location blue dot & accuracy circle on both map engines.
+  // Centers ONLY on the first fix so the user can pan/zoom freely afterwards.
+  useEffect(() => {
+    // Clear existing user location overlays first
+    for (const ov of gUserOverlaysRef.current) {
+      ov.setMap?.(null);
+    }
+    gUserOverlaysRef.current = [];
+    userLocLayerRef.current?.clearLayers();
+
+    if (!mapReady || !userLocation) return;
+
+    const { lat, lng, accuracy } = userLocation;
+
+    if (engine === 'google' && gMapRef.current) {
+      const win = window as GoogleMapsWindow;
+      const gm = win.google?.maps;
+      const map = gMapRef.current;
+      if (!gm) return;
+
+      const circle = new gm.Circle({
+        center: { lat, lng },
+        radius: Math.max(0, accuracy),
+        strokeColor: '#0476af',
+        strokeOpacity: 0.55,
+        strokeWeight: 1.5,
+        fillColor: '#38bdf8',
+        fillOpacity: 0.18,
+        clickable: false,
+        zIndex: 850,
+        map
+      });
+
+      const dot = new gm.Marker({
+        position: { lat, lng },
+        clickable: false,
+        zIndex: 900,
+        icon: {
+          path: gm.SymbolPath.CIRCLE,
+          scale: 8,
+          fillColor: '#2563eb',
+          fillOpacity: 1,
+          strokeColor: '#ffffff',
+          strokeWeight: 3
+        },
+        map
+      });
+
+      gUserOverlaysRef.current.push(circle, dot);
+
+      if (!hasCenteredOnUserRef.current) {
+        hasCenteredOnUserRef.current = true;
+        map.panTo({ lat, lng });
+        if ((map.getZoom?.() ?? 0) < 15) {
+          map.setZoom(15);
+        }
+      }
+      return;
+    }
+
+    const L = leafletRef.current;
+    const map = mapInstanceRef.current;
+    if (!L || !map) return;
+
+    if (!userLocLayerRef.current) {
+      userLocLayerRef.current = L.layerGroup().addTo(map);
+    }
+
+    const circle = L.circle([lat, lng], {
+      radius: Math.max(0, accuracy),
+      color: '#0476af',
+      weight: 1.5,
+      opacity: 0.55,
+      fillColor: '#38bdf8',
+      fillOpacity: 0.18,
+      interactive: false
+    }).addTo(userLocLayerRef.current);
+
+    const dot = L.circleMarker([lat, lng], {
+      radius: 8,
+      color: '#ffffff',
+      weight: 3,
+      fillColor: '#2563eb',
+      fillOpacity: 1,
+      interactive: false
+    }).addTo(userLocLayerRef.current);
+
+    circle.bringToFront();
+    dot.bringToFront();
+
+    if (!hasCenteredOnUserRef.current) {
+      hasCenteredOnUserRef.current = true;
+      map.setView([lat, lng], Math.max(map.getZoom(), 15), { animate: true });
+    }
+  }, [mapReady, engine, userLocation]);
+
   function handleFleetScroll() {
     const el = fleetScrollRef.current;
     if (!el) return;
@@ -836,6 +950,9 @@ export function KarachiBusMap() {
           </div>
         )}
       </div>
+
+      {/* Opt-in Live Location & 3 Nearest Unique Stops Panel */}
+      <LiveLocation routes={ALL_ROUTES} onLocationChange={handleLocationChange} />
     </section>
   );
 }
