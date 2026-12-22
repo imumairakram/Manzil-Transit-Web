@@ -111,7 +111,8 @@ describe('buildSlicedRouteMap', () => {
 
     expect(result).not.toBeNull();
     expect(result!.isSliced).toBe(true);
-    expect(result!.hasEstimatedEndpoint).toBe(false);
+    // Power House's raw dataset point sits ~1.6km off the R-3 polyline, so it is snapped and flagged
+    expect(result!.hasEstimatedEndpoint).toBe(true);
     expect(result!.startName).toBe('Power House');
     expect(result!.endName).toBe('Civic Centre');
     expect(result!.path.length).toBeGreaterThanOrEqual(2);
@@ -229,5 +230,86 @@ describe('buildSlicedRouteMap', () => {
     expect(colorOf('pink-r3', 'R-3', 'pink_bus')).toBe('#db2777');
     expect(colorOf('ev-1', 'EV-1', 'ev_bus')).toBe('#059669');
     expect(colorOf('dd01', 'DD01', 'double_decker')).toBe('#7c3aed');
+  });
+
+  it('places National Medical Center -> Qayyumabad (R-12) accurately on Korangi Road without off-road spikes', () => {
+    const r12 = findMapRouteForDetail(
+      { slug: 'r-12', code: 'R-12', category: 'red_bus' },
+      datasetRoutes
+    )!;
+    const fullStops = makeStops(r12.points.map((p) => p.name));
+    const nmcIdx = fullStops.findIndex((s) => s.name === 'National Medical Center');
+    const qabIdx = fullStops.findIndex((s) => s.name === 'Qayyumabad');
+    // Reverse order: NMC (15) -> Defence Mor (14) -> Qayyumabad (13)
+    const slicedStops = fullStops.slice(qabIdx, nmcIdx + 1).reverse();
+
+    const result = buildSlicedRouteMap({
+      mapRoute: r12,
+      fullStops,
+      slicedStops,
+      isSliced: true
+    })!;
+
+    expect(result).not.toBeNull();
+    expect(result.startName).toBe('National Medical Center');
+    expect(result.endName).toBe('Qayyumabad');
+    expect(result.hasEstimatedEndpoint).toBe(false);
+
+    // Start pin must sit on Korangi Road near real NMC [24.8466, 67.0558], NOT east in Defence View [24.84445, 67.06202]
+    const [startLat, startLng] = result.path[0];
+    expect(startLat).toBeGreaterThan(24.8455);
+    expect(startLat).toBeLessThan(24.8475);
+    expect(startLng).toBeGreaterThan(67.054);
+    expect(startLng).toBeLessThan(67.0565);
+
+    // No vertex should spike east into West Avenue / Parsi Colony
+    for (const [lat, lng] of result.path) {
+      expect(lat === 24.84445 && lng === 67.06202).toBe(false);
+    }
+
+    // Defence Mor intermediate dot must be present and snapped to the polyline
+    expect(result.stops.map((s) => s.name)).toEqual([
+      'National Medical Center',
+      'Defence Mor',
+      'Qayyumabad'
+    ]);
+  });
+
+  it('snaps off-road dataset points onto the road segment without adding a straight-line spike and flags estimated endpoint', () => {
+    const customRoute: MapDatasetRoute = {
+      id: 'test-route',
+      code: 'T-1',
+      slug: 't-1',
+      category: 'red_bus',
+      categoryName: 'Red Bus',
+      origin: 'A',
+      destination: 'B',
+      stopCount: 2,
+      fare: { min: 50, max: 50, currency: 'PKR' },
+      womenOnly: false,
+      points: [
+        { name: 'Stop A', nameUr: null, slug: 'stop-a', coord: [24.85, 67.06] }, // ~1km east of road at lng 67.05
+        { name: 'Stop B', nameUr: null, slug: 'stop-b', coord: [24.86, 67.05] }
+      ],
+      path: [
+        [24.84, 67.05],
+        [24.865, 67.05]
+      ]
+    };
+    const stops = makeStops(['Stop A', 'Stop B']);
+    const result = buildSlicedRouteMap({
+      mapRoute: customRoute,
+      fullStops: stops,
+      slicedStops: stops,
+      isSliced: true
+    })!;
+
+    expect(result.hasEstimatedEndpoint).toBe(true);
+    // All vertices stay on lng 67.05 (the road) with zero spike to 67.06
+    for (const [, lng] of result.path) {
+      expect(lng).toBeCloseTo(67.05, 5);
+    }
+    expect(result.path[0][0]).toBeCloseTo(24.85, 5);
+    expect(result.path[result.path.length - 1][0]).toBeCloseTo(24.86, 5);
   });
 });

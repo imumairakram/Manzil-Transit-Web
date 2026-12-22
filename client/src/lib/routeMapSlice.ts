@@ -17,6 +17,11 @@ const CATEGORY_COLOR: Record<string, string> = {
   brt: '#0284c7'
 };
 
+// Cosine correction at Karachi's latitude (~24.86 N) for accurate Euclidean degree distances
+const LNG_SCALE = Math.cos((24.86 * Math.PI) / 180);
+const OFF_ROAD_ESTIMATE_THRESHOLD_DEG = 0.003; // ~330m
+const MAX_INTERMEDIATE_STOP_DIST_DEG = 0.012; // ~1.3km
+
 export interface MapDatasetPoint {
   name: string;
   nameUr: string | null;
@@ -57,6 +62,14 @@ export interface SlicedRouteMapData {
   hasEstimatedEndpoint: boolean;
 }
 
+interface PathProjection {
+  segIdx: number;
+  t: number;
+  pos: number;
+  coord: [number, number];
+  distDeg: number;
+}
+
 function normalizeKey(value: string): string {
   return value
     .toLowerCase()
@@ -85,15 +98,13 @@ export function findMapRouteForDetail(
 
   const targetSlug = route.slug.toLowerCase();
   const bySlug = datasetRoutes.find(
-    (r) =>
-      r.category === route.category && r.slug.toLowerCase() === targetSlug
+    (r) => r.category === route.category && r.slug.toLowerCase() === targetSlug
   );
   if (bySlug) return bySlug;
 
   const targetCode = normalizeKey(route.code);
   const byCode = datasetRoutes.find(
-    (r) =>
-      r.category === route.category && normalizeKey(r.code) === targetCode
+    (r) => r.category === route.category && normalizeKey(r.code) === targetCode
   );
   if (byCode) return byCode;
 
@@ -131,98 +142,183 @@ function findMatchingDatasetPoint(
     normalizeKey(s).replace(/(chorangi|station|stop|terminal|chowk|mor)$/, '');
   const stripped = stripStopSuffix(stopName);
   if (stripped.length >= 5) {
-    return (
-      points.find((p) => stripStopSuffix(p.name) === stripped) ?? null
-    );
+    return points.find((p) => stripStopSuffix(p.name) === stripped) ?? null;
   }
   return null;
 }
 
-function nearestPathIndex(
-  coord: [number, number],
-  path: [number, number][]
-): { idx: number; dist: number } {
-  let bestIdx = 0;
-  let bestDist = Infinity;
-  for (let i = 0; i < path.length; i++) {
-    const d = Math.hypot(coord[0] - path[i][0], coord[1] - path[i][1]);
-    if (d < bestDist) {
-      bestDist = d;
-      bestIdx = i;
-    }
-  }
-  return { idx: bestIdx, dist: bestDist };
+function distDegScaled(a: [number, number], b: [number, number]): number {
+  return Math.hypot(a[0] - b[0], (a[1] - b[1]) * LNG_SCALE);
 }
 
-function resolveStopPathIndex(
+/**
+ * Projects a lat/lng coordinate perpendicularly onto the closest road segment
+ * of the polyline so pins stay strictly on the corridor instead of jumping to
+ * distant vertices or creating straight-line spikes through buildings.
+ */
+function projectOntoPath(
+  target: [number, number],
+  path: [number, number][]
+): PathProjection {
+  let best: PathProjection = {
+    segIdx: 0,
+    t: 0,
+    pos: 0,
+    coord: path[0],
+    distDeg: distDegScaled(target, path[0])
+  };
+
+  for (let i = 0; i < path.length - 1; i++) {
+    const a = path[i];
+    const b = path[i + 1];
+    const dLat = b[0] - a[0];
+    const dLngScaled = (b[1] - a[1]) * LNG_SCALE;
+    const lenSq = dLat * dLat + dLngScaled * dLngScaled;
+
+    const t =
+      lenSq === 0
+        ? 0
+        : Math.max(
+            0,
+            Math.min(
+              1,
+              ((target[0] - a[0]) * dLat + (target[1] - a[1]) * LNG_SCALE * dLngScaled) / lenSq
+            )
+          );
+
+    const coord: [number, number] = [
+      Number((a[0] + t * (b[0] - a[0])).toFixed(6)),
+      Number((a[1] + t * (b[1] - a[1])).toFixed(6))
+    ];
+    const d = distDegScaled(target, coord);
+    if (d < best.distDeg) {
+      best = { segIdx: i, t, pos: i + t, coord, distDeg: d };
+    }
+  }
+
+  return best;
+}
+
+function pointAtPos(pos: number, path: [number, number][]): [number, number] {
+  const maxPos = path.length - 1;
+  const clamped = Math.max(0, Math.min(maxPos, pos));
+  const segIdx = Math.min(Math.floor(clamped), maxPos - 1);
+  const t = clamped - segIdx;
+  const a = path[segIdx];
+  const b = path[segIdx + 1];
+  return [
+    Number((a[0] + t * (b[0] - a[0])).toFixed(6)),
+    Number((a[1] + t * (b[1] - a[1])).toFixed(6))
+  ];
+}
+
+function slicePathByPositions(
+  path: [number, number][],
+  startPos: number,
+  endPos: number
+): [number, number][] {
+  const maxPos = path.length - 1;
+  const s = Math.max(0, Math.min(maxPos, startPos));
+  const e = Math.max(0, Math.min(maxPos, endPos));
+  const low = Math.min(s, e);
+  const high = Math.max(s, e);
+
+  const coords: [number, number][] = [pointAtPos(low, path)];
+  const firstInterior = Math.floor(low) + 1;
+  const lastInterior = Math.ceil(high) - 1;
+
+  for (let i = firstInterior; i <= lastInterior; i++) {
+    if (i >= 0 && i < path.length) {
+      coords.push(path[i]);
+    }
+  }
+  coords.push(pointAtPos(high, path));
+
+  // Deduplicate adjacent identical coordinates
+  const deduped: [number, number][] = [];
+  for (const c of coords) {
+    const prev = deduped[deduped.length - 1];
+    if (!prev || prev[0] !== c[0] || prev[1] !== c[1]) {
+      deduped.push(c);
+    }
+  }
+
+  return s <= e ? deduped : deduped.reverse();
+}
+
+function resolveStopPathPos(
   stopIndexInFull: number,
   fullStops: RouteStop[],
   path: [number, number][],
-  matchedIndexByFullIdx: Map<number, { point: MapDatasetPoint; pathIdx: number; dist: number }>
-): { pathIdx: number; exactPoint: MapDatasetPoint | null; estimated: boolean } {
-  const direct = matchedIndexByFullIdx.get(stopIndexInFull);
+  matchedByFullIdx: Map<number, { point: MapDatasetPoint; projection: PathProjection }>
+): { pos: number; exactPoint: MapDatasetPoint | null; estimated: boolean } {
+  const direct = matchedByFullIdx.get(stopIndexInFull);
   if (direct) {
-    return { pathIdx: direct.pathIdx, exactPoint: direct.point, estimated: false };
+    return {
+      pos: direct.projection.pos,
+      exactPoint: direct.point,
+      estimated: direct.projection.distDeg > OFF_ROAD_ESTIMATE_THRESHOLD_DEG
+    };
   }
+
+  const maxPos = path.length - 1;
 
   // Interpolate proportionally along the road polyline using nearest matched anchors in fullStops
   let prevIdx = -1;
   let nextIdx = -1;
   for (let i = stopIndexInFull - 1; i >= 0; i--) {
-    if (matchedIndexByFullIdx.has(i)) {
+    if (matchedByFullIdx.has(i)) {
       prevIdx = i;
       break;
     }
   }
   for (let i = stopIndexInFull + 1; i < fullStops.length; i++) {
-    if (matchedIndexByFullIdx.has(i)) {
+    if (matchedByFullIdx.has(i)) {
       nextIdx = i;
       break;
     }
   }
 
   if (prevIdx !== -1 && nextIdx !== -1) {
-    const prevPath = matchedIndexByFullIdx.get(prevIdx)!.pathIdx;
-    const nextPath = matchedIndexByFullIdx.get(nextIdx)!.pathIdx;
+    const prevPos = matchedByFullIdx.get(prevIdx)!.projection.pos;
+    const nextPos = matchedByFullIdx.get(nextIdx)!.projection.pos;
     const ratio = (stopIndexInFull - prevIdx) / (nextIdx - prevIdx);
-    const interpolated = Math.round(prevPath + (nextPath - prevPath) * ratio);
+    const interpolated = prevPos + (nextPos - prevPos) * ratio;
     return {
-      pathIdx: Math.max(0, Math.min(path.length - 1, interpolated)),
+      pos: Math.max(0, Math.min(maxPos, interpolated)),
       exactPoint: null,
       estimated: true
     };
   }
 
   if (prevIdx !== -1) {
-    const prevMatch = matchedIndexByFullIdx.get(prevIdx)!;
-    const isNearStartOfPath = prevMatch.pathIdx < path.length / 2;
-    const endTarget = isNearStartOfPath ? 0 : path.length - 1;
+    const prevPos = matchedByFullIdx.get(prevIdx)!.projection.pos;
+    const endTarget = prevPos < maxPos / 2 ? 0 : maxPos;
     const remainingStops = Math.max(1, fullStops.length - 1 - prevIdx);
     const ratio = (stopIndexInFull - prevIdx) / remainingStops;
-    const interpolated = Math.round(prevMatch.pathIdx + (endTarget - prevMatch.pathIdx) * ratio);
+    const interpolated = prevPos + (endTarget - prevPos) * ratio;
     return {
-      pathIdx: Math.max(0, Math.min(path.length - 1, interpolated)),
+      pos: Math.max(0, Math.min(maxPos, interpolated)),
       exactPoint: null,
       estimated: true
     };
   }
 
   if (nextIdx !== -1) {
-    const nextMatch = matchedIndexByFullIdx.get(nextIdx)!;
-    const isNearEndOfPath = nextMatch.pathIdx > path.length / 2;
-    const startTarget = isNearEndOfPath ? path.length - 1 : 0;
+    const nextPos = matchedByFullIdx.get(nextIdx)!.projection.pos;
+    const startTarget = nextPos > maxPos / 2 ? maxPos : 0;
     const leadingStops = Math.max(1, nextIdx);
     const ratio = stopIndexInFull / leadingStops;
-    const interpolated = Math.round(startTarget + (nextMatch.pathIdx - startTarget) * ratio);
+    const interpolated = startTarget + (nextPos - startTarget) * ratio;
     return {
-      pathIdx: Math.max(0, Math.min(path.length - 1, interpolated)),
+      pos: Math.max(0, Math.min(maxPos, interpolated)),
       exactPoint: null,
       estimated: true
     };
   }
 
   return {
-    pathIdx: stopIndexInFull === 0 ? 0 : path.length - 1,
+    pos: stopIndexInFull === 0 ? 0 : maxPos,
     exactPoint: null,
     estimated: true
   };
@@ -262,11 +358,12 @@ export function buildSlicedRouteMap(options: {
     }
     for (let i = 1; i < mapRoute.points.length - 1; i++) {
       const pt = mapRoute.points[i];
-      if (nearestPathIndex(pt.coord, rawPath).dist <= 0.012) {
+      const projection = projectOntoPath(pt.coord, rawPath);
+      if (projection.distDeg <= MAX_INTERMEDIATE_STOP_DIST_DEG) {
         markers.push({
           name: pt.name,
           nameUr: pt.nameUr,
-          coord: pt.coord,
+          coord: projection.coord,
           kind: 'intermediate'
         });
       }
@@ -292,20 +389,22 @@ export function buildSlicedRouteMap(options: {
     };
   }
 
-  // Build map from fullStops index -> matched dataset point & nearest path vertex
-  const matchedIndexByFullIdx = new Map<
+  // Build map from fullStops index -> matched dataset point & continuous road projection
+  const matchedByFullIdx = new Map<
     number,
-    { point: MapDatasetPoint; pathIdx: number; dist: number }
+    { point: MapDatasetPoint; projection: PathProjection }
   >();
   fullStops.forEach((stop, idx) => {
     const pt = findMatchingDatasetPoint(stop.name, mapRoute.points);
     if (!pt) return;
-    const { idx: pathIdx, dist } = nearestPathIndex(pt.coord, rawPath);
-    matchedIndexByFullIdx.set(idx, { point: pt, pathIdx, dist });
+    matchedByFullIdx.set(idx, {
+      point: pt,
+      projection: projectOntoPath(pt.coord, rawPath)
+    });
   });
 
   // Need at least 2 matched stops to reliably slice the corridor
-  if (matchedIndexByFullIdx.size < 2) {
+  if (matchedByFullIdx.size < 2) {
     return null;
   }
 
@@ -325,58 +424,30 @@ export function buildSlicedRouteMap(options: {
     return null;
   }
 
-  const startResolved = resolveStopPathIndex(
+  const startResolved = resolveStopPathPos(
     startFullIdx,
     fullStops,
     rawPath,
-    matchedIndexByFullIdx
+    matchedByFullIdx
   );
-  const endResolved = resolveStopPathIndex(
+  const endResolved = resolveStopPathPos(
     endFullIdx,
     fullStops,
     rawPath,
-    matchedIndexByFullIdx
+    matchedByFullIdx
   );
 
-  // Slice ONLY between start and destination (reverse if user travels opposite to polyline order)
-  const low = Math.min(startResolved.pathIdx, endResolved.pathIdx);
-  const high = Math.max(startResolved.pathIdx, endResolved.pathIdx);
-  let segmentPath = rawPath.slice(low, high + 1);
-
-  if (startResolved.pathIdx > endResolved.pathIdx) {
-    segmentPath = [...segmentPath].reverse();
-  }
+  // Slice strictly along the road polyline between start and destination
+  // (reverses automatically when user travels opposite to dataset direction).
+  // Never append/prepend off-road raw coordinates that cut across buildings.
+  const segmentPath = slicePathByPositions(rawPath, startResolved.pos, endResolved.pos);
 
   if (segmentPath.length < 2) {
-    segmentPath = [
-      startResolved.exactPoint?.coord ?? rawPath[startResolved.pathIdx],
-      endResolved.exactPoint?.coord ?? rawPath[endResolved.pathIdx]
-    ];
+    return null;
   }
 
-  // Connect endpoint pin directly if its verified coordinate sits just off the simplified polyline
-  if (startResolved.exactPoint) {
-    const first = segmentPath[0];
-    const d = Math.hypot(
-      startResolved.exactPoint.coord[0] - first[0],
-      startResolved.exactPoint.coord[1] - first[1]
-    );
-    if (d > 0.0008 && d <= 0.015) {
-      segmentPath = [startResolved.exactPoint.coord, ...segmentPath];
-    }
-  }
-  if (endResolved.exactPoint) {
-    const last = segmentPath[segmentPath.length - 1];
-    const d = Math.hypot(
-      endResolved.exactPoint.coord[0] - last[0],
-      endResolved.exactPoint.coord[1] - last[1]
-    );
-    if (d > 0.0008 && d <= 0.015) {
-      segmentPath = [...segmentPath, endResolved.exactPoint.coord];
-    }
-  }
-
-  // Build markers strictly for stops inside the searched start -> destination segment
+  // Build markers strictly for stops inside the searched start -> destination segment,
+  // all snapped cleanly onto the road polyline.
   const markers: RouteMapStopMarker[] = [
     {
       name: startStop.name,
@@ -390,11 +461,12 @@ export function buildSlicedRouteMap(options: {
     const midStop = slicedStops[i];
     const pt = findMatchingDatasetPoint(midStop.name, mapRoute.points);
     if (!pt) continue;
-    if (nearestPathIndex(pt.coord, segmentPath).dist <= 0.012) {
+    const projection = projectOntoPath(pt.coord, segmentPath);
+    if (projection.distDeg <= MAX_INTERMEDIATE_STOP_DIST_DEG) {
       markers.push({
         name: midStop.name,
         nameUr: pt.nameUr,
-        coord: pt.coord,
+        coord: projection.coord,
         kind: 'intermediate'
       });
     }
