@@ -5,6 +5,10 @@ import { useLocale, useTranslations } from 'next-intl';
 import { ArrowRight, ChevronRight, Info, RotateCcw, X } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import mapDataset from '@/data/karachi-bus-map.json';
+import {
+  attachCooperativeGestures,
+  type MapGestureHintKind
+} from '@/lib/leafletCooperativeGestures';
 import 'leaflet/dist/leaflet.css';
 
 interface MapPoint {
@@ -175,15 +179,22 @@ export function KarachiBusMap() {
   const t = useTranslations('planner');
   const tGroups = useTranslations('groups');
   const tRoutes = useTranslations('routes');
+  const tGestures = useTranslations('mapGestures');
   const locale = useLocale();
   const isUrdu = locale === 'ur';
 
   const [activeFleet, setActiveFleet] = useState<FleetFilter>('all');
   const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
   const [fleetsAtEnd, setFleetsAtEnd] = useState(false);
+  const [gestureHint, setGestureHint] = useState<MapGestureHintKind>(null);
   const [engine, setEngine] = useState<'google' | 'leaflet'>(
     GOOGLE_MAPS_KEY ? 'google' : 'leaflet'
   );
+  const wheelHintText =
+    typeof navigator !== 'undefined' &&
+    /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent)
+      ? tGestures('wheelHintMac')
+      : tGestures('wheelHint');
 
   const mapElRef = useRef<HTMLDivElement>(null);
   const fleetScrollRef = useRef<HTMLDivElement>(null);
@@ -251,7 +262,7 @@ export function KarachiBusMap() {
             mapTypeControl: false,
             streetViewControl: false,
             fullscreenControl: false,
-            gestureHandling: 'greedy',
+            gestureHandling: 'cooperative',
             zoomControl: true,
             zoomControlOptions: { position: gm.ControlPosition.TOP_LEFT }
           });
@@ -275,6 +286,7 @@ export function KarachiBusMap() {
     }
 
     // Clean White Canvas Basemap (Esri World Light Gray Base + Crisp Labels Reference)
+    let detachGestures: (() => void) | null = null;
     (async () => {
       const L = (await import('leaflet')).default;
       if (cancelled || !mapElRef.current) return;
@@ -287,8 +299,11 @@ export function KarachiBusMap() {
         minZoom: 10,
         maxZoom: 18,
         zoomControl: true,
-        scrollWheelZoom: true
+        scrollWheelZoom: false,
+        touchZoom: true
       });
+
+      detachGestures = attachCooperativeGestures(map, mapElRef.current, setGestureHint);
 
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: 'Routes: Think Transportation &middot; &copy; OpenStreetMap',
@@ -305,6 +320,8 @@ export function KarachiBusMap() {
 
     return () => {
       cancelled = true;
+      detachGestures?.();
+      detachGestures = null;
       if (mapInstanceRef.current) {
         mapInstanceRef.current.remove();
         mapInstanceRef.current = null;
@@ -736,6 +753,22 @@ export function KarachiBusMap() {
           <RotateCcw className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
           <span>{t('mapReset')}</span>
         </button>
+
+        {/* Cooperative gesture hint overlay (two-finger touch / Ctrl+scroll or pinch) */}
+        <div
+          aria-live="polite"
+          className={`pointer-events-none absolute inset-0 z-[450] flex items-center justify-center bg-slate-950/35 px-6 text-center transition-opacity duration-200 ${
+            gestureHint ? 'opacity-100' : 'opacity-0'
+          }`}
+        >
+          <span className="rounded-full bg-slate-950/80 px-4 py-2 text-xs font-semibold text-white shadow-lg backdrop-blur-xs sm:text-sm">
+            {gestureHint === 'touch'
+              ? tGestures('touchHint')
+              : gestureHint === 'wheel'
+                ? wheelHintText
+                : ''}
+          </span>
+        </div>
 
         {/* Floating Bottom Sheet (Selected Route) OR Hint Pill */}
         {selectedRoute ? (

@@ -1,8 +1,12 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowRight, MapPin, RotateCcw } from 'lucide-react';
+import {
+  attachCooperativeGestures,
+  type MapGestureHintKind
+} from '@/lib/leafletCooperativeGestures';
 import type { SlicedRouteMapData } from '@/lib/routeMapSlice';
 import 'leaflet/dist/leaflet.css';
 
@@ -18,8 +22,16 @@ export function RouteDetailMap({
   stopsLabel
 }: RouteDetailMapProps) {
   const t = useTranslations('routes');
+  const tGestures = useTranslations('mapGestures');
   const locale = useLocale();
   const isUrdu = locale === 'ur';
+
+  const [gestureHint, setGestureHint] = useState<MapGestureHintKind>(null);
+  const wheelHintText =
+    typeof navigator !== 'undefined' &&
+    /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent)
+      ? tGestures('wheelHintMac')
+      : tGestures('wheelHint');
 
   const mapElRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<import('leaflet').Map | null>(null);
@@ -27,6 +39,7 @@ export function RouteDetailMap({
 
   useEffect(() => {
     let cancelled = false;
+    let detachGestures: (() => void) | null = null;
     const container = mapElRef.current;
     if (!container || data.path.length < 2) return;
 
@@ -43,8 +56,11 @@ export function RouteDetailMap({
         minZoom: 10,
         maxZoom: 18,
         zoomControl: true,
-        scrollWheelZoom: false
+        scrollWheelZoom: false,
+        touchZoom: true
       });
+
+      detachGestures = attachCooperativeGestures(map, mapElRef.current, setGestureHint);
 
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: 'Routes: Think Transportation &middot; &copy; OpenStreetMap',
@@ -132,6 +148,8 @@ export function RouteDetailMap({
 
     return () => {
       cancelled = true;
+      detachGestures?.();
+      detachGestures = null;
       if (mapInstanceRef.current) {
         mapInstanceRef.current.remove();
         mapInstanceRef.current = null;
@@ -191,6 +209,22 @@ export function RouteDetailMap({
           <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
           <span>{t('routeMapRecenter')}</span>
         </button>
+
+        {/* Cooperative gesture hint overlay (two-finger touch / Ctrl+scroll or pinch) */}
+        <div
+          aria-live="polite"
+          className={`pointer-events-none absolute inset-0 z-[450] flex items-center justify-center bg-slate-950/35 px-6 text-center transition-opacity duration-200 ${
+            gestureHint ? 'opacity-100' : 'opacity-0'
+          }`}
+        >
+          <span className="rounded-full bg-slate-950/80 px-4 py-2 text-xs font-semibold text-white shadow-lg backdrop-blur-xs sm:text-sm">
+            {gestureHint === 'touch'
+              ? tGestures('touchHint')
+              : gestureHint === 'wheel'
+                ? wheelHintText
+                : ''}
+          </span>
+        </div>
       </div>
 
       {/* Compact Legend */}

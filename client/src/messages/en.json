@@ -221,6 +221,11 @@
     "routeMapRecenter": "Recenter",
     "routeMapEstimatedNote": "Approximate stop position shown along the corridor."
   },
+  "mapGestures": {
+    "touchHint": "Use two fingers to move the map",
+    "wheelHint": "Use Ctrl + scroll (or pinch) to zoom the map",
+    "wheelHintMac": "Use ⌘ + scroll (or pinch) to zoom the map"
+  },
   "planner": {
     "eyebrow": "KARACHI TRANSIT PLANNER",
     "title": "Plan Your Trip",
