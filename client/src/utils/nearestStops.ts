@@ -15,6 +15,14 @@ export interface MapRouteInput {
   points: MapStopPointInput[];
 }
 
+export interface ExtraStopInput {
+  slug: string;
+  name: string;
+  nameUr: string | null;
+  coord: [number, number];
+  routeCodes: string[];
+}
+
 export interface UniqueMapStop {
   slug: string;
   name: string;
@@ -81,8 +89,16 @@ function formatRouteCode(route: MapRouteInput): string {
  * Deduplicates route stop points by `slug`, preserving the first non-empty
  * Urdu label (`nameUr`), all seen coordinates (for closest-point matching),
  * and unique serving route codes.
+ *
+ * Optionally merges verified local bus stops (`extraStops`) so mini-bus and
+ * coach stops like Veta Chorangi are discoverable without changing map lines.
+ * For slugs already present in `routes`, curated map coordinates and Urdu
+ * labels take precedence and only additional unique route codes are appended.
  */
-export function extractUniqueStops(routes: MapRouteInput[]): UniqueMapStop[] {
+export function extractUniqueStops(
+  routes: MapRouteInput[],
+  extraStops: ExtraStopInput[] = []
+): UniqueMapStop[] {
   const bySlug = new Map<
     string,
     {
@@ -92,11 +108,13 @@ export function extractUniqueStops(routes: MapRouteInput[]): UniqueMapStop[] {
       coords: [number, number][];
       coordKeys: Set<string>;
       routeSet: Set<string>;
+      routeKeys: Set<string>;
     }
   >();
 
   for (const route of routes) {
     const codeLabel = formatRouteCode(route);
+    const codeKey = codeLabel.toLowerCase();
     for (const point of route.points) {
       if (!point.slug) continue;
       let entry = bySlug.get(point.slug);
@@ -107,7 +125,8 @@ export function extractUniqueStops(routes: MapRouteInput[]): UniqueMapStop[] {
           nameUr: point.nameUr ?? null,
           coords: [],
           coordKeys: new Set<string>(),
-          routeSet: new Set<string>()
+          routeSet: new Set<string>(),
+          routeKeys: new Set<string>()
         };
         bySlug.set(point.slug, entry);
       }
@@ -122,7 +141,39 @@ export function extractUniqueStops(routes: MapRouteInput[]): UniqueMapStop[] {
         entry.coords.push(point.coord);
       }
 
-      entry.routeSet.add(codeLabel);
+      if (!entry.routeKeys.has(codeKey)) {
+        entry.routeKeys.add(codeKey);
+        entry.routeSet.add(codeLabel);
+      }
+    }
+  }
+
+  for (const extra of extraStops) {
+    if (!extra.slug) continue;
+    let entry = bySlug.get(extra.slug);
+    if (!entry) {
+      entry = {
+        slug: extra.slug,
+        name: extra.name,
+        nameUr: extra.nameUr ?? null,
+        coords: [extra.coord],
+        coordKeys: new Set<string>([`${extra.coord[0]},${extra.coord[1]}`]),
+        routeSet: new Set<string>(),
+        routeKeys: new Set<string>()
+      };
+      bySlug.set(extra.slug, entry);
+    } else if (!entry.nameUr && extra.nameUr) {
+      entry.nameUr = extra.nameUr;
+    }
+
+    for (const code of extra.routeCodes) {
+      const trimmed = code.trim();
+      if (!trimmed) continue;
+      const codeKey = trimmed.toLowerCase();
+      if (!entry.routeKeys.has(codeKey)) {
+        entry.routeKeys.add(codeKey);
+        entry.routeSet.add(trimmed);
+      }
     }
   }
 

@@ -700,6 +700,15 @@ export function KarachiBusMap() {
     const map = mapInstanceRef.current;
     if (!L || !map) return;
 
+    // Ensure the live-location blue dot renders ABOVE route badge markers (markerPane z-index: 600)
+    // while keeping the accuracy circle subtle beneath route badges (overlayPane z-index: 400).
+    let dotPane = map.getPane('userLocationDotPane');
+    if (!dotPane) {
+      dotPane = map.createPane('userLocationDotPane');
+      dotPane.style.zIndex = '650';
+      dotPane.style.pointerEvents = 'none';
+    }
+
     if (!userLocLayerRef.current) {
       userLocLayerRef.current = L.layerGroup().addTo(map);
     }
@@ -714,7 +723,8 @@ export function KarachiBusMap() {
       interactive: false
     }).addTo(userLocLayerRef.current);
 
-    const dot = L.circleMarker([lat, lng], {
+    L.circleMarker([lat, lng], {
+      pane: 'userLocationDotPane',
       radius: 8,
       color: '#ffffff',
       weight: 3,
@@ -724,7 +734,6 @@ export function KarachiBusMap() {
     }).addTo(userLocLayerRef.current);
 
     circle.bringToFront();
-    dot.bringToFront();
 
     if (!hasCenteredOnUserRef.current) {
       hasCenteredOnUserRef.current = true;

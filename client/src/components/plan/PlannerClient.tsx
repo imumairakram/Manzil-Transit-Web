@@ -25,10 +25,15 @@ import { StopCombobox } from '@/components/search/StopCombobox';
 import { Badge } from '@/components/ui/Badge';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { SaveButton } from '@/components/saved/SaveButton';
+import { LiveLocation } from '@/components/plan/LiveLocation';
+import mapDataset from '@/data/karachi-bus-map.json';
 import { applyPinkFilterWithReplacements } from '@/lib/planFilter';
+import type { MapRouteInput } from '@/utils/nearestStops';
 import { toStopSlug } from '@/utils/routeSlice';
 import { computeFuzzyDistance } from '@/utils/fuzzy';
 import type { AutocompleteStop, JourneyOption, PlanResponse, PlanResultEntry } from '@/types/transit';
+
+const PLANNER_MAP_ROUTES = (mapDataset.routes || []) as unknown as MapRouteInput[];
 
 const FLEET_VISUAL: Record<
   string,
@@ -168,6 +173,22 @@ export function PlannerClient() {
 
   useEffect(() => {
     setRecentTrips(readRecentTrips());
+  }, []);
+
+  const handleSelectNearbyStop = useCallback((stop: { slug: string; name: string }) => {
+    setFromInput(stop.name);
+    setFromSlug(stop.slug);
+    setErrorMsg(null);
+    setCandidates(null);
+    if (typeof window !== 'undefined') {
+      const fromEl = document.getElementById('plan-from');
+      if (fromEl) {
+        fromEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      window.setTimeout(() => {
+        document.getElementById('plan-to')?.focus();
+      }, 250);
+    }
   }, []);
 
   const runPlan = useCallback(
@@ -981,6 +1002,9 @@ export function PlannerClient() {
           </div>
         </div>
       </div>
+
+      {/* Live Location & Nearest Stops Finder (Directly fills FROM on click) */}
+      <LiveLocation routes={PLANNER_MAP_ROUTES} onSelectStop={handleSelectNearbyStop} />
 
       {/* =====================================================================
           LOADING SKELETONS

@@ -1,15 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import mapDataset from '@/data/karachi-bus-map.json';
+import nearestStopsDataset from '@/data/nearest-stops.json';
 import {
   extractUniqueStops,
   findNearestStops,
   formatDistanceValue,
   haversineDistanceMeters,
   MAX_NEAREST_STOP_DISTANCE_METERS,
+  type ExtraStopInput,
   type MapRouteInput
 } from '@/utils/nearestStops';
 
 const realRoutes = mapDataset.routes as unknown as MapRouteInput[];
+const realExtraStops = nearestStopsDataset.stops as unknown as ExtraStopInput[];
 
 describe('haversineDistanceMeters', () => {
   it('returns 0 for identical coordinates', () => {
@@ -127,6 +130,29 @@ describe('findNearestStops', () => {
     const result = findNearestStops([24.8733, 67.03612], stops);
     expect(result.stops[0].distanceMeters).toBe(0);
     expect(result.stops[0].routeCodes).toEqual(['A-1', 'B-1']);
+  });
+
+  it('merges verified local stops so Veta Chorangi and Bilal Colony appear near Pakhtoon Chowk while keeping Numaish #1', () => {
+    const merged = extractUniqueStops(realRoutes, realExtraStops);
+
+    const pakhtoonResult = findNearestStops([24.8448, 67.134], merged);
+    expect(pakhtoonResult.isTooFar).toBe(false);
+    const pakhtoonSlugs = pakhtoonResult.stops.map((s) => s.slug);
+    expect(pakhtoonSlugs).toContain('veta-chorangi');
+    expect(pakhtoonSlugs).toContain('bilal-colony');
+
+    const veta = pakhtoonResult.stops.find((s) => s.slug === 'veta-chorangi')!;
+    expect(veta.routeCodes).toEqual(expect.arrayContaining(['C-1', 'X-8']));
+
+    // Numaish keeps curated mapped coord (0 m), Urdu label, and merged local route codes without duplicating R-4 / EV-3
+    const numaishResult = findNearestStops([24.8733, 67.03612], merged);
+    expect(numaishResult.stops[0].slug).toBe('numaish');
+    expect(numaishResult.stops[0].distanceMeters).toBe(0);
+    expect(numaishResult.stops[0].nameUr).toBe('نمائش چورنگی');
+    expect(numaishResult.stops[0].routeCodes.filter((c) => c === 'R-4')).toHaveLength(1);
+    expect(numaishResult.stops[0].routeCodes).toEqual(
+      expect.arrayContaining(['Green Line', 'EV-3', 'R-4', 'W-11'])
+    );
   });
 });
 

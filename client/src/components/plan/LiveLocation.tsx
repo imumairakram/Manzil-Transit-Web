@@ -13,13 +13,18 @@ import {
   Square
 } from 'lucide-react';
 import { Link } from '@/i18n/routing';
+import nearestStopsDataset from '@/data/nearest-stops.json';
 import {
   extractUniqueStops,
   findNearestStops,
   formatDistanceValue,
   POOR_ACCURACY_THRESHOLD_METERS,
+  type ExtraStopInput,
   type MapRouteInput
 } from '@/utils/nearestStops';
+
+const VERIFIED_LOCAL_STOPS = (nearestStopsDataset.stops || []) as unknown as ExtraStopInput[];
+const MAX_VISIBLE_ROUTE_BADGES = 6;
 
 export interface UserLocationFix {
   lat: number;
@@ -37,7 +42,8 @@ type TrackingStatus =
 
 interface LiveLocationProps {
   routes: MapRouteInput[];
-  onLocationChange: (fix: UserLocationFix | null) => void;
+  onLocationChange?: (fix: UserLocationFix | null) => void;
+  onSelectStop?: (stop: { slug: string; name: string }) => void;
 }
 
 const GEOLOCATION_OPTIONS: PositionOptions = {
@@ -46,7 +52,11 @@ const GEOLOCATION_OPTIONS: PositionOptions = {
   timeout: 15_000
 };
 
-export function LiveLocation({ routes, onLocationChange }: LiveLocationProps) {
+export function LiveLocation({
+  routes,
+  onLocationChange,
+  onSelectStop
+}: LiveLocationProps) {
   const t = useTranslations('liveLocation');
   const locale = useLocale();
   const isUrdu = locale === 'ur';
@@ -63,7 +73,10 @@ export function LiveLocation({ routes, onLocationChange }: LiveLocationProps) {
     onLocationChangeRef.current = onLocationChange;
   }, [onLocationChange]);
 
-  const uniqueStops = useMemo(() => extractUniqueStops(routes), [routes]);
+  const uniqueStops = useMemo(
+    () => extractUniqueStops(routes, VERIFIED_LOCAL_STOPS),
+    [routes]
+  );
 
   const nearestResult = useMemo(() => {
     if (!fix) return null;
@@ -87,7 +100,7 @@ export function LiveLocation({ routes, onLocationChange }: LiveLocationProps) {
     setFix(null);
     setTempWarning(false);
     setStatus('idle');
-    onLocationChangeRef.current(null);
+    onLocationChangeRef.current?.(null);
   }
 
   function handleStart() {
@@ -112,7 +125,7 @@ export function LiveLocation({ routes, onLocationChange }: LiveLocationProps) {
         setFix(nextFix);
         setTempWarning(false);
         setStatus('active');
-        onLocationChangeRef.current(nextFix);
+        onLocationChangeRef.current?.(nextFix);
       },
       (error) => {
         if (error.code === error.PERMISSION_DENIED) {
@@ -121,7 +134,7 @@ export function LiveLocation({ routes, onLocationChange }: LiveLocationProps) {
           setFix(null);
           setTempWarning(false);
           setStatus('permission_denied');
-          onLocationChangeRef.current(null);
+          onLocationChangeRef.current?.(null);
           return;
         }
 
@@ -212,9 +225,9 @@ export function LiveLocation({ routes, onLocationChange }: LiveLocationProps) {
               <span>{t('trackingActive')}</span>
             </span>
             <span className="font-medium text-[#5a6272]">
-              <bdi dir="ltr">
-                {t('accuracyMeters', { meters: Math.round(fix.accuracy) })}
-              </bdi>
+              {t.rich('accuracyMeters', {
+                meters: () => <bdi dir="ltr">±{Math.round(fix.accuracy)}</bdi>
+              })}
             </span>
           </div>
         )}
@@ -314,7 +327,7 @@ export function LiveLocation({ routes, onLocationChange }: LiveLocationProps) {
 
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="sr-only">{t('routesServing')}:</span>
-                    {stop.routeCodes.map((code) => (
+                    {stop.routeCodes.slice(0, MAX_VISIBLE_ROUTE_BADGES).map((code) => (
                       <span
                         key={code}
                         className="inline-flex items-center rounded-full border border-[#e0e5eb] bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#0f131a]"
@@ -322,19 +335,40 @@ export function LiveLocation({ routes, onLocationChange }: LiveLocationProps) {
                         <bdi dir="ltr">{code}</bdi>
                       </span>
                     ))}
+                    {stop.routeCodes.length > MAX_VISIBLE_ROUTE_BADGES && (
+                      <span className="inline-flex items-center rounded-full border border-[#e0e5eb] bg-[#eef2f6] px-2.5 py-0.5 text-[11px] font-semibold text-[#5a6272]">
+                        {t('moreRoutes', {
+                          count: stop.routeCodes.length - MAX_VISIBLE_ROUTE_BADGES
+                        })}
+                      </span>
+                    )}
                   </div>
                 </div>
 
-                <Link
-                  href={`/plan?from=${encodeURIComponent(stop.slug)}`}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-full bg-[#0476af] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#03608f] sm:text-sm"
-                >
-                  <span>{t('planFromHere')}</span>
-                  <ArrowRight
-                    className="h-3.5 w-3.5 shrink-0 rtl:rotate-180"
-                    aria-hidden="true"
-                  />
-                </Link>
+                {onSelectStop ? (
+                  <button
+                    type="button"
+                    onClick={() => onSelectStop({ slug: stop.slug, name: stop.name })}
+                    className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#0476af] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#03608f] sm:text-sm"
+                  >
+                    <span>{t('planFromHere')}</span>
+                    <ArrowRight
+                      className="h-3.5 w-3.5 shrink-0 rtl:rotate-180"
+                      aria-hidden="true"
+                    />
+                  </button>
+                ) : (
+                  <Link
+                    href={`/plan?from=${encodeURIComponent(stop.slug)}`}
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-full bg-[#0476af] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#03608f] sm:text-sm"
+                  >
+                    <span>{t('planFromHere')}</span>
+                    <ArrowRight
+                      className="h-3.5 w-3.5 shrink-0 rtl:rotate-180"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                )}
               </li>
             );
           })}
