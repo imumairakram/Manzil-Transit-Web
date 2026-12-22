@@ -10,6 +10,7 @@ import {
   Bus,
   Clock,
   Compass,
+  Crosshair,
   Footprints,
   GitBranch,
   Loader2,
@@ -149,6 +150,7 @@ function saveRecentTrip(trip: RecentTrip): RecentTrip[] {
 export function PlannerClient() {
   const t = useTranslations('planner');
   const tRoutes = useTranslations('routes');
+  const tLiveLocation = useTranslations('liveLocation');
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -164,6 +166,7 @@ export function PlannerClient() {
   const [womenOnly, setWomenOnly] = useState(urlWomenOnly);
   const [sort, setSort] = useState<'stops' | 'fare'>(urlSort);
   const [swapSpin, setSwapSpin] = useState(false);
+  const [locationModalOpen, setLocationModalOpen] = useState(false);
 
   const [recentTrips, setRecentTrips] = useState<RecentTrip[]>([]);
   const [loading, setLoading] = useState(false);
@@ -180,6 +183,7 @@ export function PlannerClient() {
     setFromSlug(stop.slug);
     setErrorMsg(null);
     setCandidates(null);
+    setLocationModalOpen(false);
     if (typeof window !== 'undefined') {
       const fromEl = document.getElementById('plan-from');
       if (fromEl) {
@@ -925,6 +929,16 @@ export function PlannerClient() {
                   />
                 </span>
               </button>
+
+              {/* Show My Location Trigger (Opens Nearest Stops Popup) */}
+              <button
+                type="button"
+                onClick={() => setLocationModalOpen(true)}
+                className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#0476af] px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0476af]/25 transition-all hover:bg-[#03608f] sm:w-auto sm:text-sm"
+              >
+                <Crosshair className="h-4 w-4 shrink-0 text-white" aria-hidden="true" />
+                <span>{tLiveLocation('showLocation')}</span>
+              </button>
             </div>
 
             {/* Primary Pill CTA */}
@@ -1003,8 +1017,15 @@ export function PlannerClient() {
         </div>
       </div>
 
-      {/* Live Location & Nearest Stops Finder (Directly fills FROM on click) */}
-      <LiveLocation routes={PLANNER_MAP_ROUTES} onSelectStop={handleSelectNearbyStop} />
+      {/* Live Location Popup Modal (Opened from "Show my location" next to Women-only) */}
+      {locationModalOpen && (
+        <LiveLocation
+          routes={PLANNER_MAP_ROUTES}
+          onSelectStop={handleSelectNearbyStop}
+          variant="modal"
+          onClose={() => setLocationModalOpen(false)}
+        />
+      )}
 
       {/* =====================================================================
           LOADING SKELETONS

@@ -231,6 +231,7 @@
     "title": "Find Stops Near You",
     "showLocation": "Show my location",
     "stopSharing": "Stop sharing location",
+    "stopShort": "Stop",
     "locating": "Getting your location…",
     "trackingActive": "Live location active",
     "accuracyMeters": "Accuracy: <meters></meters> m",
@@ -247,6 +248,7 @@
     "distanceMeters": "{value} m",
     "distanceKm": "{value} km",
     "disclaimerNote": "Distances are straight-line estimates across mapped corridors and verified local bus stops. Your location stays strictly in your browser and is never sent to any server.",
+    "disclaimerShort": "Straight-line estimates · Stays in your browser",
     "privacyInline": "Not stored or uploaded"
   },
   "planner": {
