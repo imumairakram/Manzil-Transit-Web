@@ -293,6 +293,12 @@
     "goSaved": "Open Saved Routes",
     "goHome": "Back to Home"
   },
+  "share": {
+    "whatsapp": "WhatsApp",
+    "whatsappAria": "Share this journey on WhatsApp",
+    "copy": "Copy",
+    "copied": "Copied"
+  },
   "planner": {
     "eyebrow": "KARACHI TRANSIT PLANNER",
     "title": "Plan Your Trip",

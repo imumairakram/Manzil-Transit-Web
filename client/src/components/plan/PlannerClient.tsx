@@ -27,9 +27,15 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { SaveButton } from '@/components/saved/SaveButton';
 import { LiveLocation } from '@/components/plan/LiveLocation';
 import { NaturalSearchBar } from '@/components/plan/NaturalSearchBar';
+import { ShareJourneyActions } from '@/components/plan/ShareJourneyActions';
 import type { Landmark } from '@/data/landmarks';
 import mapDataset from '@/data/karachi-bus-map.json';
 import { applyPinkFilterWithReplacements } from '@/lib/planFilter';
+import {
+  buildDirectJourneyShareMessage,
+  buildPlanShareUrl,
+  buildTransferJourneyShareMessage
+} from '@/utils/shareJourney';
 import type { MapRouteInput } from '@/utils/nearestStops';
 import type { MatchableStop } from '@/utils/naturalQueryParser';
 import { toStopSlug } from '@/utils/routeSlice';
@@ -554,6 +560,23 @@ export function PlannerClient() {
     const alightSlug =
       entry.alightAtSlug || (isViaRelated ? toStopSlug(entry.alightAt) : planData.to.slug);
     const viewRouteHref = `/routes/${entry.route.slug}?from=${encodeURIComponent(boardSlug)}&to=${encodeURIComponent(alightSlug)}`;
+    const shareBaseUrl =
+      process.env.NEXT_PUBLIC_SITE_URL || 'https://manzil-transit-web.vercel.app';
+    const directShareUrl = buildPlanShareUrl({
+      fromSlug: boardSlug,
+      toSlug: alightSlug,
+      womenOnly,
+      sort,
+      locale: isUrdu ? 'ur' : 'en',
+      baseUrl: shareBaseUrl
+    });
+    const directShareMsg = buildDirectJourneyShareMessage({
+      entry,
+      fromName: planData.from.name,
+      toName: planData.to.name,
+      shareUrl: directShareUrl,
+      locale: isUrdu ? 'ur' : 'en'
+    });
 
     return (
       <div
@@ -645,25 +668,29 @@ export function PlannerClient() {
         </div>
 
         {/* Footer Actions */}
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#e0e5eb]/80 pt-4">
-          <Link
-            href={viewRouteHref}
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[#0476af] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-all hover:bg-[#03608f] sm:text-sm"
-          >
-            <span>{t('viewRoute')}</span>
-            <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
-          </Link>
+        <div className="mt-5 space-y-2.5 border-t border-[#e0e5eb]/80 pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Link
+              href={viewRouteHref}
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[#0476af] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-all hover:bg-[#03608f] sm:text-sm"
+            >
+              <span>{t('viewRoute')}</span>
+              <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+            </Link>
 
-          <SaveButton
-            item={{
-              id: `trip:${entry.boardAt}:${entry.alightAt}:${entry.route.slug}`,
-              type: 'trip',
-              from: entry.boardAt,
-              to: entry.alightAt,
-              routeSlug: entry.route.slug,
-              label: `${entry.route.code}: ${entry.boardAt} → ${entry.alightAt}`
-            }}
-          />
+            <SaveButton
+              item={{
+                id: `trip:${entry.boardAt}:${entry.alightAt}:${entry.route.slug}`,
+                type: 'trip',
+                from: entry.boardAt,
+                to: entry.alightAt,
+                routeSlug: entry.route.slug,
+                label: `${entry.route.code}: ${entry.boardAt} → ${entry.alightAt}`
+              }}
+            />
+          </div>
+
+          <ShareJourneyActions message={directShareMsg} />
         </div>
       </div>
     );
@@ -685,6 +712,23 @@ export function PlannerClient() {
     if (womenOnly) journeyQs.set('womenOnly', 'true');
     if (sort !== 'stops') journeyQs.set('sort', sort);
     const journeyDetailHref = `/plan/journey?${journeyQs.toString()}`;
+    const shareBaseUrl =
+      process.env.NEXT_PUBLIC_SITE_URL || 'https://manzil-transit-web.vercel.app';
+    const transferShareUrl = buildPlanShareUrl({
+      fromSlug: planData.from.slug,
+      toSlug: planData.to.slug,
+      womenOnly,
+      sort,
+      locale: isUrdu ? 'ur' : 'en',
+      baseUrl: shareBaseUrl
+    });
+    const transferShareMsg = buildTransferJourneyShareMessage({
+      journey,
+      fromName: planData.from.name,
+      toName: planData.to.name,
+      shareUrl: transferShareUrl,
+      locale: isUrdu ? 'ur' : 'en'
+    });
 
     let transferIdx = 0;
 
@@ -864,25 +908,29 @@ export function PlannerClient() {
               })}
             </ol>
 
-            {/* Mobile/Tablet Footer Actions (unchanged) */}
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#e0e5eb]/80 pt-4 lg:hidden">
-              <Link
-                href={journeyDetailHref}
-                className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[#0476af] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-all hover:bg-[#03608f] sm:text-sm"
-              >
-                <span>{t('journeyDetailTitle')}</span>
-                <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
-              </Link>
+            {/* Mobile/Tablet Footer Actions */}
+            <div className="mt-5 space-y-2.5 border-t border-[#e0e5eb]/80 pt-4 lg:hidden">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <Link
+                  href={journeyDetailHref}
+                  className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[#0476af] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-all hover:bg-[#03608f] sm:text-sm"
+                >
+                  <span>{t('journeyDetailTitle')}</span>
+                  <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+                </Link>
 
-              <SaveButton
-                item={{
-                  id: `trip:${planData.from.slug}:${planData.to.slug}:${routeSlugsKey}`,
-                  type: 'trip',
-                  from: planData.from.slug,
-                  to: planData.to.slug,
-                  label: `${planData.from.name} → ${planData.to.name} (${routeCodes})`
-                }}
-              />
+                <SaveButton
+                  item={{
+                    id: `trip:${planData.from.slug}:${planData.to.slug}:${routeSlugsKey}`,
+                    type: 'trip',
+                    from: planData.from.slug,
+                    to: planData.to.slug,
+                    label: `${planData.from.name} → ${planData.to.name} (${routeCodes})`
+                  }}
+                />
+              </div>
+
+              <ShareJourneyActions message={transferShareMsg} />
             </div>
           </div>
 
@@ -930,6 +978,8 @@ export function PlannerClient() {
                   }}
                 />
               </div>
+
+              <ShareJourneyActions message={transferShareMsg} stacked />
             </div>
           </div>
         </div>

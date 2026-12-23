@@ -19,6 +19,11 @@ import { Link } from '@/i18n/routing';
 import { getPlanWithTransfers, getRouteBySlug } from '@/lib/api';
 import { filterPlanDataByPinkMode } from '@/lib/planFilter';
 import { SaveButton } from '@/components/saved/SaveButton';
+import { ShareJourneyActions } from '@/components/plan/ShareJourneyActions';
+import {
+  buildPlanShareUrl,
+  buildTransferJourneyShareMessage
+} from '@/utils/shareJourney';
 import { sliceJourneySegment, toStopSlug } from '@/utils/routeSlice';
 import { siteConfig } from '@/lib/site';
 import type { JourneyBusLeg, JourneyWalkLeg, RouteItem, RouteStop } from '@/types/transit';
@@ -179,6 +184,24 @@ export default async function JourneyDetailPage({
   if (womenOnly === 'true') reverseQs.set('womenOnly', 'true');
   if (sort === 'fare') reverseQs.set('sort', 'fare');
   const reverseHref = `/plan?${reverseQs.toString()}`;
+  const shareBaseUrl =
+    process.env.NEXT_PUBLIC_SITE_URL || 'https://manzil-transit-web.vercel.app';
+  const shareLocale = locale === 'ur' ? 'ur' : 'en';
+  const shareUrl = buildPlanShareUrl({
+    fromSlug: planData.from.slug,
+    toSlug: planData.to.slug,
+    womenOnly: isWomenOnlyFilter,
+    sort: sortMode,
+    locale: shareLocale,
+    baseUrl: shareBaseUrl
+  });
+  const shareMessage = buildTransferJourneyShareMessage({
+    journey,
+    fromName: planData.from.name,
+    toName: planData.to.name,
+    shareUrl,
+    locale: shareLocale
+  });
 
   let busCounter = 0;
   let transferIdx = 0;
@@ -326,6 +349,8 @@ export default async function JourneyDetailPage({
                   label: `${planData.from.name} → ${planData.to.name} (${routeCodes})`
                 }}
               />
+
+              <ShareJourneyActions message={shareMessage} tone="dark" />
             </div>
           </div>
         </div>
