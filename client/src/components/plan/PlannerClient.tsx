@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import {
   AlertTriangle,
   ArrowLeftRight,
@@ -26,25 +26,17 @@ import { StopCombobox } from '@/components/search/StopCombobox';
 import { Badge } from '@/components/ui/Badge';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { SaveButton } from '@/components/saved/SaveButton';
+import { LiveLocation } from '@/components/plan/LiveLocation';
 import { NaturalSearchBar } from '@/components/plan/NaturalSearchBar';
 import mapDataset from '@/data/karachi-bus-map.json';
-import nearestStopsDataset from '@/data/nearest-stops.json';
 import { applyPinkFilterWithReplacements } from '@/lib/planFilter';
-import {
-  extractUniqueStops,
-  findNearestStops,
-  formatDistanceValue,
-  type ExtraStopInput,
-  type MapRouteInput
-} from '@/utils/nearestStops';
+import type { MapRouteInput } from '@/utils/nearestStops';
 import type { MatchableStop } from '@/utils/naturalQueryParser';
 import { toStopSlug } from '@/utils/routeSlice';
 import { computeFuzzyDistance } from '@/utils/fuzzy';
 import type { AutocompleteStop, JourneyOption, PlanResponse, PlanResultEntry } from '@/types/transit';
 
 const PLANNER_MAP_ROUTES = (mapDataset.routes || []) as unknown as MapRouteInput[];
-const PLANNER_EXTRA_STOPS = (nearestStopsDataset.stops || []) as unknown as ExtraStopInput[];
-const FROM_LOC_MAX_DISTANCE_METERS = 2000;
 
 const FLEET_VISUAL: Record<
   string,
@@ -161,9 +153,6 @@ export function PlannerClient() {
   const t = useTranslations('planner');
   const tRoutes = useTranslations('routes');
   const tLiveLocation = useTranslations('liveLocation');
-  const tVoice = useTranslations('voiceSearch');
-  const locale = useLocale();
-  const isUrdu = locale === 'ur';
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -179,16 +168,7 @@ export function PlannerClient() {
   const [womenOnly, setWomenOnly] = useState(urlWomenOnly);
   const [sort, setSort] = useState<'stops' | 'fare'>(urlSort);
   const [swapSpin, setSwapSpin] = useState(false);
-  const [locatingFrom, setLocatingFrom] = useState(false);
-  const [fromLocationNote, setFromLocationNote] = useState<{
-    kind: 'info' | 'error';
-    text: string;
-  } | null>(null);
-
-  const uniqueStopsForGps = useMemo(
-    () => extractUniqueStops(PLANNER_MAP_ROUTES, PLANNER_EXTRA_STOPS),
-    []
-  );
+  const [locationModalOpen, setLocationModalOpen] = useState(false);
 
   const [recentTrips, setRecentTrips] = useState<RecentTrip[]>([]);
   const [loading, setLoading] = useState(false);
@@ -200,66 +180,22 @@ export function PlannerClient() {
     setRecentTrips(readRecentTrips());
   }, []);
 
-  const handleUseCurrentLocationForFrom = useCallback(() => {
-    if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      setFromInput('');
-      setFromSlug('');
-      setFromLocationNote({ kind: 'error', text: tVoice('locationUnsupportedShort') });
-      return;
-    }
-
-    setLocatingFrom(true);
-    setFromLocationNote(null);
+  const handleSelectNearbyStop = useCallback((stop: { slug: string; name: string }) => {
+    setFromInput(stop.name);
+    setFromSlug(stop.slug);
     setErrorMsg(null);
     setCandidates(null);
-
-    // One-shot fix only — do NOT watch position on the Plan Trip page.
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setLocatingFrom(false);
-        const result = findNearestStops(
-          [position.coords.latitude, position.coords.longitude],
-          uniqueStopsForGps,
-          { limit: 1, maxDistanceMeters: FROM_LOC_MAX_DISTANCE_METERS }
-        );
-
-        if (result.stops.length === 0 || result.isTooFar) {
-          setFromInput('');
-          setFromSlug('');
-          setFromLocationNote({ kind: 'info', text: tVoice('locationNoStopWithin2km') });
-          return;
-        }
-
-        const closest = result.stops[0];
-        const label = isUrdu && closest.nameUr ? closest.nameUr : closest.name;
-        const dist = formatDistanceValue(closest.distanceMeters);
-        const distText =
-          dist.unit === 'm'
-            ? tLiveLocation('distanceMeters', { value: dist.value })
-            : tLiveLocation('distanceKm', { value: dist.value });
-
-        setFromInput(label);
-        setFromSlug(closest.slug);
-        setFromLocationNote({
-          kind: 'info',
-          text: tVoice('nearestStopDistance', { distance: distText })
-        });
-      },
-      (err) => {
-        setLocatingFrom(false);
-        setFromInput('');
-        setFromSlug('');
-        setFromLocationNote({
-          kind: 'error',
-          text:
-            err.code === err.PERMISSION_DENIED
-              ? tVoice('locationDeniedShort')
-              : tVoice('locationUnavailableShort')
-        });
-      },
-      { enableHighAccuracy: true, timeout: 10_000, maximumAge: 30_000 }
-    );
-  }, [isUrdu, tLiveLocation, tVoice, uniqueStopsForGps]);
+    setLocationModalOpen(false);
+    if (typeof window !== 'undefined') {
+      const fromEl = document.getElementById('plan-from');
+      if (fromEl) {
+        fromEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      window.setTimeout(() => {
+        document.getElementById('plan-to')?.focus();
+      }, 250);
+    }
+  }, []);
 
   const handleNaturalBoth = useCallback(
     (fromStop: MatchableStop, toStop: MatchableStop) => {
@@ -901,16 +837,9 @@ export function PlannerClient() {
           onResolveOriginOnly={handleNaturalOriginOnly}
         />
 
-        {/* Subtle divider separating natural search from From / To pickers */}
-        <div className="my-4 flex items-center gap-3" aria-hidden="true">
-          <span className="h-px flex-1 bg-[#e8edf3]" />
-          <span className="text-xs font-medium text-[#94a3b8]">{tVoice('orChooseStops')}</span>
-          <span className="h-px flex-1 bg-[#e8edf3]" />
-        </div>
-
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* Origin -> Animated Swap -> Destination Row */}
-          <div className="grid gap-3 md:grid-cols-[1fr_auto_1fr] md:items-start md:gap-4">
+          <div className="grid gap-3 md:grid-cols-[1fr_auto_1fr] md:items-end md:gap-4">
             <div className="relative min-w-0">
               <label htmlFor="plan-from" className="mb-1.5 flex items-center gap-2">
                 <span
@@ -929,42 +858,12 @@ export function PlannerClient() {
                 onChange={(val) => {
                   setFromInput(val);
                   setFromSlug('');
-                  if (fromLocationNote) setFromLocationNote(null);
                 }}
-                onSelect={(stop) => {
-                  setFromSlug(stop.slug);
-                  setFromLocationNote(null);
-                }}
-                endAction={
-                  <button
-                    type="button"
-                    onClick={handleUseCurrentLocationForFrom}
-                    disabled={locatingFrom}
-                    aria-label={tVoice('useMyLocation')}
-                    title={tVoice('useMyLocation')}
-                    className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#0476af] transition-colors hover:bg-sky-50 disabled:cursor-wait disabled:opacity-60"
-                  >
-                    {locatingFrom ? (
-                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                    ) : (
-                      <Crosshair className="h-4 w-4" aria-hidden="true" />
-                    )}
-                  </button>
-                }
+                onSelect={(stop) => setFromSlug(stop.slug)}
               />
-              {fromLocationNote && (
-                <p
-                  role={fromLocationNote.kind === 'error' ? 'alert' : 'status'}
-                  className={`mt-1.5 text-xs font-medium ${
-                    fromLocationNote.kind === 'error' ? 'text-red-700' : 'text-[#0476af]'
-                  }`}
-                >
-                  {fromLocationNote.text}
-                </p>
-              )}
             </div>
 
-            <div className="flex justify-center md:pt-[22px]">
+            <div className="flex justify-center">
               <button
                 type="button"
                 aria-label={t('swapLabel')}
@@ -1077,6 +976,16 @@ export function PlannerClient() {
                   />
                 </span>
               </button>
+
+              {/* Show My Location Trigger (Opens Nearest Stops Popup) */}
+              <button
+                type="button"
+                onClick={() => setLocationModalOpen(true)}
+                className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#0476af] px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0476af]/25 transition-all hover:bg-[#03608f] sm:w-auto sm:text-sm"
+              >
+                <Crosshair className="h-4 w-4 shrink-0 text-white" aria-hidden="true" />
+                <span>{tLiveLocation('showLocation')}</span>
+              </button>
             </div>
 
             {/* Primary Pill CTA */}
@@ -1154,6 +1063,16 @@ export function PlannerClient() {
           </div>
         </div>
       </div>
+
+      {/* Live Location Popup Modal (Opened from "Show my location" next to Women-only) */}
+      {locationModalOpen && (
+        <LiveLocation
+          routes={PLANNER_MAP_ROUTES}
+          onSelectStop={handleSelectNearbyStop}
+          variant="modal"
+          onClose={() => setLocationModalOpen(false)}
+        />
+      )}
 
       {/* =====================================================================
           LOADING SKELETONS
