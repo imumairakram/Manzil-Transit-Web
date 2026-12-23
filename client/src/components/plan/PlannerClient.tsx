@@ -841,12 +841,9 @@ export function PlannerClient() {
           {/* Origin -> Animated Swap -> Destination Row */}
           <div className="grid gap-3 md:grid-cols-[1fr_auto_1fr] md:items-end md:gap-4">
             <div className="relative min-w-0">
-              <label htmlFor="plan-from" className="mb-1.5 flex items-center gap-2">
-                <span
-                  className="h-2.5 w-2.5 rounded-full bg-[#0476af] ring-4 ring-sky-100"
-                  aria-hidden="true"
-                />
-                <span className="text-xs font-bold uppercase tracking-wider text-[#5a6272]">
+              <label htmlFor="plan-from" className="mb-1.5 flex items-center gap-1.5">
+                <MapPin className="h-3.5 w-3.5 text-[#4a7b91]" aria-hidden="true" />
+                <span className="text-xs font-bold uppercase tracking-wider text-[#1e293b]">
                   {t('fromLabel')}
                 </span>
               </label>
@@ -868,7 +865,7 @@ export function PlannerClient() {
                 type="button"
                 aria-label={t('swapLabel')}
                 onClick={handleSwap}
-                className="group inline-flex h-[46px] w-[46px] items-center justify-center rounded-full border border-[#e0e5eb] bg-[#f8fafc] text-[#0476af] shadow-2xs transition-all hover:border-[#0476af]/50 hover:bg-[#0476af] hover:text-white hover:shadow-md hover:shadow-[#0476af]/25"
+                className="group inline-flex h-[46px] w-[46px] cursor-pointer items-center justify-center rounded-full border border-[#dce4ec] bg-white text-[#0476af] shadow-2xs transition-all hover:border-[#0476af]/50 hover:bg-[#0476af] hover:text-white hover:shadow-md hover:shadow-[#0476af]/25"
               >
                 <ArrowLeftRight
                   className={`h-4 w-4 transition-transform duration-300 rtl:rotate-180 ${
@@ -880,12 +877,9 @@ export function PlannerClient() {
             </div>
 
             <div className="relative min-w-0">
-              <label htmlFor="plan-to" className="mb-1.5 flex items-center gap-2">
-                <span
-                  className="h-2.5 w-2.5 rounded-full border-2 border-[#0476af] bg-white ring-4 ring-sky-50"
-                  aria-hidden="true"
-                />
-                <span className="text-xs font-bold uppercase tracking-wider text-[#5a6272]">
+              <label htmlFor="plan-to" className="mb-1.5 flex items-center gap-1.5">
+                <MapPin className="h-3.5 w-3.5 text-[#4a7b91]" aria-hidden="true" />
+                <span className="text-xs font-bold uppercase tracking-wider text-[#1e293b]">
                   {t('toLabel')}
                 </span>
               </label>
@@ -903,46 +897,18 @@ export function PlannerClient() {
             </div>
           </div>
 
-          {/* Controls Bar: Segmented Sort Pill + Pink Bus Toggle Pill + Primary Submit CTA */}
-          <div className="flex flex-col gap-4 border-t border-[#e8edf3] pt-5 lg:flex-row lg:items-center lg:justify-between lg:gap-3 lg:pt-4">
-            <div className="flex flex-wrap items-center gap-4 sm:gap-3">
-              {/* Segmented Sort Control */}
-              <div
-                role="group"
-                aria-label={t('sortBy')}
-                className="inline-flex flex-1 items-center rounded-full border border-[#e0e5eb] bg-[#f8fafc] p-1 sm:flex-initial"
+          {/* Controls Bar: Current Location Pill + Pink Bus Toggle Pill + Primary Find Buses CTA */}
+          <div className="flex flex-col gap-3 border-t border-[#e8edf3] pt-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+              {/* Current Location Trigger (Opens Nearest Stops Popup) */}
+              <button
+                type="button"
+                onClick={() => setLocationModalOpen(true)}
+                className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#b4d9ec] bg-[#edf6fb] px-5 py-2 text-xs font-semibold text-[#0f293a] transition-all hover:border-[#0476af] hover:bg-[#dff0f9] sm:w-auto sm:text-sm"
               >
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSort('stops');
-                    if (urlFrom && urlTo) pushUrl(urlFrom, urlTo, womenOnly, 'stops');
-                  }}
-                  className={`inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all sm:flex-initial sm:px-3.5 sm:text-sm ${
-                    sort === 'stops'
-                      ? 'bg-white text-[#0476af] shadow-xs ring-1 ring-[#e0e5eb]'
-                      : 'text-[#5a6272] hover:text-[#0f131a]'
-                  }`}
-                >
-                  <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{t('sortStops')}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSort('fare');
-                    if (urlFrom && urlTo) pushUrl(urlFrom, urlTo, womenOnly, 'fare');
-                  }}
-                  className={`inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all sm:flex-initial sm:px-3.5 sm:text-sm ${
-                    sort === 'fare'
-                      ? 'bg-white text-[#0476af] shadow-xs ring-1 ring-[#e0e5eb]'
-                      : 'text-[#5a6272] hover:text-[#0f131a]'
-                  }`}
-                >
-                  <Ticket className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{t('sortFare')}</span>
-                </button>
-              </div>
+                <Crosshair className="h-4 w-4 shrink-0 text-[#0f3d56]" aria-hidden="true" />
+                <span>{tLiveLocation('currentLocation')}</span>
+              </button>
 
               {/* Pink Bus Women-Only Toggle Pill */}
               <button
@@ -954,19 +920,19 @@ export function PlannerClient() {
                   setWomenOnly(nextW);
                   if (urlFrom && urlTo) pushUrl(urlFrom, urlTo, nextW, sort);
                 }}
-                className={`inline-flex min-h-[44px] w-full items-center justify-between gap-2.5 rounded-full border px-4 py-2 text-xs font-semibold transition-all sm:w-auto sm:justify-start sm:text-sm ${
+                className={`inline-flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2.5 rounded-full border px-4 py-2 text-xs font-semibold transition-all sm:w-auto sm:justify-start sm:text-sm ${
                   womenOnly
-                    ? 'border-pink-500 bg-pink-600 text-white shadow-sm shadow-pink-600/25'
-                    : 'border-[#e0e5eb] bg-white text-[#0f131a] hover:border-pink-300 hover:bg-pink-50/70 hover:text-pink-700'
+                    ? 'border-pink-600 bg-pink-600 text-white shadow-sm shadow-pink-600/25'
+                    : 'border-pink-200 bg-[#fdf2f6] text-pink-900 hover:border-pink-300 hover:bg-pink-100/70'
                 }`}
               >
                 <span className="inline-flex items-center gap-2">
-                  <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                  <Bus className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{t('womenOnly')}</span>
                 </span>
                 <span
                   className={`inline-flex h-5 w-9 items-center rounded-full p-0.5 transition-colors ${
-                    womenOnly ? 'bg-white/25' : 'bg-slate-200'
+                    womenOnly ? 'bg-white/30' : 'bg-pink-300/80'
                   }`}
                 >
                   <span
@@ -976,44 +942,40 @@ export function PlannerClient() {
                   />
                 </span>
               </button>
-
-              {/* Show My Location Trigger (Opens Nearest Stops Popup) */}
-              <button
-                type="button"
-                onClick={() => setLocationModalOpen(true)}
-                className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#0476af] px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0476af]/25 transition-all hover:bg-[#03608f] sm:w-auto sm:text-sm"
-              >
-                <Crosshair className="h-4 w-4 shrink-0 text-white" aria-hidden="true" />
-                <span>{tLiveLocation('showLocation')}</span>
-              </button>
             </div>
 
             {/* Primary Pill CTA */}
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#0476af] px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#0476af]/25 transition-all hover:bg-[#03608f] disabled:opacity-60 lg:min-w-[168px] lg:w-auto"
+              className="group inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0476af] px-6 py-2.5 text-sm font-semibold text-white shadow-md shadow-[#0476af]/25 transition-all hover:bg-[#03608f] disabled:opacity-60 sm:w-auto sm:min-w-[168px]"
             >
               {loading ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               ) : (
-                <Search className="h-4 w-4" aria-hidden="true" />
+                <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
               )}
               <span>{loading ? t('loading') : t('findBuses')}</span>
+              {!loading && (
+                <ArrowRight
+                  className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+                  aria-hidden="true"
+                />
+              )}
             </button>
           </div>
         </form>
 
-        {/* One-Tap Popular Karachi Commutes (Desktop/Tablet only) & Recent Searches Strip */}
+        {/* One-Tap Recent Searches & Popular Karachi Commutes */}
         <div
-          className={`mt-4 space-y-2.5 border-t border-[#e8edf3] pt-4 sm:mt-5 sm:space-y-3 ${
+          className={`mt-5 space-y-3 border-t border-[#e8edf3] pt-4 ${
             recentTrips.length === 0 ? 'hidden md:block' : ''
           }`}
         >
           {recentTrips.length > 0 && (
             <div className="flex flex-nowrap items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar sm:flex-wrap sm:overflow-visible sm:pb-0 lg:flex-nowrap">
-              <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-[#5a6272]">
-                <Clock className="h-3.5 w-3.5 text-[#0476af]" aria-hidden="true" />
+              <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-medium text-[#334155]">
+                <Clock className="h-3.5 w-3.5 text-[#4a7b91]" aria-hidden="true" />
                 <span>{t('recentTripsLabel')}:</span>
               </span>
               <div className="flex flex-nowrap items-center gap-2 sm:flex-wrap lg:min-w-0 lg:flex-1">
@@ -1022,10 +984,10 @@ export function PlannerClient() {
                     key={`recent-${trip.fromSlug}-${trip.toSlug}`}
                     type="button"
                     onClick={() => handleQuickTrip(trip)}
-                    className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-sky-200/80 bg-sky-50/60 px-3 py-1 text-xs font-medium text-[#0476af] transition-colors hover:border-[#0476af] hover:bg-[#0476af] hover:text-white"
+                    className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[#d6dfe8] bg-white px-3.5 py-1.5 text-xs font-medium text-[#334155] transition-colors hover:border-[#0476af] hover:bg-sky-50/70 hover:text-[#0476af]"
                   >
                     <span>{trip.fromName}</span>
-                    <ArrowRight className="h-3 w-3 opacity-70 rtl:rotate-180" aria-hidden="true" />
+                    <ArrowRight className="h-3 w-3 opacity-60 rtl:rotate-180" aria-hidden="true" />
                     <span>{trip.toName}</span>
                   </button>
                 ))}
@@ -1033,17 +995,17 @@ export function PlannerClient() {
               <button
                 type="button"
                 onClick={handleClearRecent}
-                className="shrink-0 whitespace-nowrap text-xs font-medium text-[#94a3b8] underline-offset-2 hover:text-[#5a6272] hover:underline lg:ms-auto"
+                className="shrink-0 cursor-pointer whitespace-nowrap text-xs font-medium text-[#64748b] underline-offset-2 hover:text-[#0f131a] hover:underline lg:ms-auto"
               >
                 {t('clearRecent')}
               </button>
             </div>
           )}
 
-          {/* Balanced 2x3 grid on desktop (eliminates orphan wrapped chip) */}
-          <div className="hidden md:grid md:grid-cols-[auto_1fr] md:items-start md:gap-x-3 md:gap-y-2 lg:items-center">
-            <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap py-1 text-xs font-semibold text-[#5a6272]">
-              <Sparkles className="h-3.5 w-3.5 text-[#0476af]" aria-hidden="true" />
+          {/* Balanced 2x3 soft-pill grid on desktop/tablet */}
+          <div className="hidden md:grid md:grid-cols-[auto_1fr] md:items-center md:gap-x-3 md:gap-y-2">
+            <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap py-1 text-xs font-medium text-[#334155]">
+              <Sparkles className="h-3.5 w-3.5 text-[#4a7b91]" aria-hidden="true" />
               <span>{t('popularTripsLabel')}:</span>
             </span>
             <div className="grid grid-cols-2 gap-2 lg:grid-cols-3">
@@ -1052,7 +1014,7 @@ export function PlannerClient() {
                   key={`pop-${trip.fromSlug}-${trip.toSlug}`}
                   type="button"
                   onClick={() => handleQuickTrip(trip)}
-                  className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-full border border-[#e0e5eb] bg-[#f8fafc] px-3 py-1.5 text-xs font-medium text-[#334155] transition-all hover:border-[#0476af]/50 hover:bg-sky-50 hover:text-[#0476af]"
+                  className="inline-flex min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#f1f5f9] px-4 py-2 text-xs font-medium text-[#334155] transition-all hover:bg-sky-50 hover:text-[#0476af]"
                 >
                   <span className="truncate">{trip.fromName}</span>
                   <ArrowRight className="h-3 w-3 shrink-0 opacity-60 rtl:rotate-180" aria-hidden="true" />

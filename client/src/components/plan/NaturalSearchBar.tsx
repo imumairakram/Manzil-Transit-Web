@@ -4,12 +4,12 @@ import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore }
 import { useLocale, useTranslations } from 'next-intl';
 import {
   AlertTriangle,
+  ArrowRight,
   Loader2,
   MapPin,
   Mic,
   MicOff,
   Search,
-  Sparkles,
   X
 } from 'lucide-react';
 import {
@@ -385,25 +385,25 @@ export function NaturalSearchBar({
   }, []);
 
   return (
-    <div className="mb-4 space-y-2.5 border-b border-[#e8edf3] pb-4 sm:mb-5 sm:pb-5">
-      <form onSubmit={handleSubmit} className="space-y-2">
+    <div className="mb-5 space-y-2.5 border-b border-[#e8edf3] pb-5">
+      <form onSubmit={handleSubmit} className="space-y-2.5">
         <label
           htmlFor="natural-trip-search"
-          className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0476af]"
+          className="block text-xs font-bold uppercase tracking-wider text-[#1e293b]"
         >
-          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{t('label')}</span>
+          {t('label')}
         </label>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           <div className="relative min-w-0 flex-1">
             <Search
-              className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94a3b8]"
+              className="pointer-events-none absolute start-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748b]"
               aria-hidden="true"
             />
             <input
               id="natural-trip-search"
               type="text"
+              enterKeyHint="search"
               maxLength={200}
               value={query}
               onChange={(e) => {
@@ -411,22 +411,37 @@ export function NaturalSearchBar({
                 if (feedback?.kind === 'error') setFeedback(null);
               }}
               placeholder={t('placeholder')}
-              className="min-h-[46px] w-full rounded-full border border-[#e0e5eb] bg-[#f8fafc] py-2.5 pe-10 ps-10 text-sm text-[#0f131a] placeholder:text-[#94a3b8] transition-all focus:border-[#0476af] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0476af]/10"
+              className="min-h-[48px] w-full rounded-full border border-[#cbd5e1] bg-white py-2.5 pe-20 ps-11 text-sm text-[#0f131a] placeholder:text-[#64748b] shadow-2xs transition-all focus:border-[#0476af] focus:outline-none focus:ring-4 focus:ring-[#0476af]/10"
             />
+
             {query && (
-              <button
-                type="button"
-                aria-label={t('clear')}
-                onClick={() => {
-                  setQuery('');
-                  setFeedback(null);
-                  setAmbiguousFrom(null);
-                  setAmbiguousTo(null);
-                }}
-                className="absolute end-2 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-[#94a3b8] transition-colors hover:bg-slate-200/70 hover:text-[#0f131a]"
-              >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
+              <div className="absolute end-2 top-1/2 flex -translate-y-1/2 items-center gap-1">
+                <button
+                  type="button"
+                  aria-label={t('clear')}
+                  onClick={() => {
+                    setQuery('');
+                    setFeedback(null);
+                    setAmbiguousFrom(null);
+                    setAmbiguousTo(null);
+                  }}
+                  className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#94a3b8] transition-colors hover:bg-slate-100 hover:text-[#0f131a]"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+                <button
+                  type="submit"
+                  disabled={searching}
+                  aria-label={t('submit')}
+                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#0476af] text-white transition-colors hover:bg-[#03608f] disabled:opacity-60"
+                >
+                  {searching ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
             )}
           </div>
 
@@ -440,7 +455,7 @@ export function NaturalSearchBar({
               className={`inline-flex h-[46px] w-[46px] shrink-0 cursor-pointer items-center justify-center rounded-full border transition-all ${
                 listening
                   ? 'animate-pulse border-red-400 bg-red-600 text-white shadow-md shadow-red-600/25'
-                  : 'border-[#e0e5eb] bg-white text-[#0476af] hover:border-[#0476af] hover:bg-sky-50'
+                  : 'border-[#9cc5da] bg-[#e9f5fb] text-[#0f3d56] hover:border-[#0476af] hover:bg-[#d8eef9]'
               }`}
             >
               {listening ? (
@@ -450,19 +465,6 @@ export function NaturalSearchBar({
               )}
             </button>
           )}
-
-          <button
-            type="submit"
-            disabled={searching || !query.trim()}
-            className="inline-flex min-h-[46px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#0476af] px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0476af]/25 transition-all hover:bg-[#03608f] disabled:cursor-not-allowed disabled:opacity-55 sm:px-5 sm:text-sm"
-          >
-            {searching ? (
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            ) : (
-              <span className="hidden sm:inline">{t('submit')}</span>
-            )}
-            {!searching && <Search className="h-4 w-4 sm:hidden" aria-hidden="true" />}
-          </button>
         </div>
       </form>
 
