@@ -1,4 +1,6 @@
+import type { Landmark } from '@/data/landmarks';
 import { computeFuzzyDistance, normalizeText, phoneticNormalize } from '@/utils/fuzzy';
+import { getVerifiedLandmarks, matchBestLandmark, scoreLandmarkMatch } from '@/utils/landmarks';
 
 export interface MatchableStop {
   _id?: string;
@@ -15,6 +17,7 @@ export interface StopMatchResult {
   query: string | null;
   stop: MatchableStop | null;
   candidates: MatchableStop[];
+  landmark?: Landmark | null;
 }
 
 export type ParsePattern =
@@ -308,7 +311,42 @@ function uniqueStopsBySlug(list: MatchableStop[]): MatchableStop[] {
   return out;
 }
 
-function matchSingleStop(rawQuery: string | null, stops: MatchableStop[]): StopMatchResult {
+function resolveLandmarkToStops(
+  landmark: Landmark,
+  stops: MatchableStop[],
+  displayQuery: string
+): StopMatchResult | null {
+  const bySlug = new Map(stops.map((s) => [s.slug, s]));
+  const matchedStops = uniqueStopsBySlug(
+    landmark.stopSlugs
+      .map((slug) => bySlug.get(slug))
+      .filter((s): s is MatchableStop => Boolean(s))
+  );
+
+  if (matchedStops.length === 0) return null;
+  if (matchedStops.length === 1) {
+    return {
+      status: 'matched',
+      query: displayQuery,
+      stop: matchedStops[0],
+      candidates: [],
+      landmark
+    };
+  }
+  return {
+    status: 'ambiguous',
+    query: displayQuery,
+    stop: null,
+    candidates: matchedStops.slice(0, MAX_CANDIDATES),
+    landmark
+  };
+}
+
+function matchSingleStop(
+  rawQuery: string | null,
+  stops: MatchableStop[],
+  landmarks?: Landmark[]
+): StopMatchResult {
   if (!rawQuery) {
     return { status: 'missing', query: null, stop: null, candidates: [] };
   }
@@ -322,10 +360,24 @@ function matchSingleStop(rawQuery: string | null, stops: MatchableStop[]): StopM
     return { status: 'unmatched', query: cleaned, stop: null, candidates: [] };
   }
 
+  // Prefer an exact verified landmark alias/name (e.g. "KU", "JPMC", "Lucky One")
+  const verifiedLandmarks = landmarks ? getVerifiedLandmarks(landmarks) : [];
+  if (verifiedLandmarks.length > 0) {
+    const bestLandmark = matchBestLandmark(cleaned, verifiedLandmarks);
+    if (bestLandmark) {
+      const lmScore = scoreLandmarkMatch(cleaned, bestLandmark);
+      if (lmScore !== null && lmScore <= 0.25) {
+        const resolved = resolveLandmarkToStops(bestLandmark, stops, cleaned);
+        if (resolved) return resolved;
+      }
+    }
+  }
+
   const isUrdu = URDU_CHAR_RE.test(cleaned);
   const normUrduQ = isUrdu ? normalizeUrdu(cleaned) : '';
 
   // 1. Direct Urdu `nameUr` match first (exact -> startsWith/contains)
+  let baseResult: StopMatchResult;
   if (isUrdu && normUrduQ) {
     const exactUrdu = stops.filter((s) => s.nameUr && normalizeUrdu(s.nameUr) === normUrduQ);
     if (exactUrdu.length === 1) {
@@ -358,21 +410,30 @@ function matchSingleStop(rawQuery: string | null, stops: MatchableStop[]): StopM
     // Check query-side Urdu -> English term dictionary and re-run Latin matching
     const mapped = URDU_TERM_MAP[normUrduQ];
     if (mapped) {
-      return matchLatinStop(mapped, cleaned, stops);
+      baseResult = matchLatinStop(mapped, cleaned, stops);
+    } else {
+      // Fallback: partial phrase match inside Urdu lookup keys
+      const matchedUrduKey = Object.keys(URDU_TERM_MAP)
+        .sort((a, b) => b.length - a.length)
+        .find((k) => normUrduQ === k || normUrduQ.includes(k));
+      baseResult = matchedUrduKey
+        ? matchLatinStop(URDU_TERM_MAP[matchedUrduKey], cleaned, stops)
+        : { status: 'unmatched', query: cleaned, stop: null, candidates: [] };
     }
-
-    // Fallback: partial phrase match inside Urdu lookup keys
-    const matchedUrduKey = Object.keys(URDU_TERM_MAP)
-      .sort((a, b) => b.length - a.length)
-      .find((k) => normUrduQ === k || normUrduQ.includes(k));
-    if (matchedUrduKey) {
-      return matchLatinStop(URDU_TERM_MAP[matchedUrduKey], cleaned, stops);
-    }
-
-    return { status: 'unmatched', query: cleaned, stop: null, candidates: [] };
+  } else {
+    baseResult = matchLatinStop(cleaned, cleaned, stops);
   }
 
-  return matchLatinStop(cleaned, cleaned, stops);
+  // Fallback to verified landmark matching when stops did not resolve cleanly
+  if (baseResult.status === 'unmatched' && verifiedLandmarks.length > 0) {
+    const fuzzyLandmark = matchBestLandmark(cleaned, verifiedLandmarks);
+    if (fuzzyLandmark) {
+      const resolved = resolveLandmarkToStops(fuzzyLandmark, stops, cleaned);
+      if (resolved) return resolved;
+    }
+  }
+
+  return baseResult;
 }
 
 function matchLatinStop(
@@ -656,7 +717,8 @@ function extractPlacesByRules(raw: string): {
  */
 export function parseNaturalQuery(
   rawInput: string,
-  stops: MatchableStop[]
+  stops: MatchableStop[],
+  landmarks?: Landmark[]
 ): NaturalParseResult {
   const raw = String(rawInput || '').trim();
   if (!raw) {
@@ -685,8 +747,8 @@ export function parseNaturalQuery(
     };
   }
 
-  const from = matchSingleStop(fromText, stops);
-  const to = matchSingleStop(toText, stops);
+  const from = matchSingleStop(fromText, stops, landmarks);
+  const to = matchSingleStop(toText, stops, landmarks);
 
   // Only escalate to the LLM fallback when a place phrase was unmatched or rules found nothing.
   // Valid destination-only / origin-only / ambiguous matches do NOT need an LLM call.

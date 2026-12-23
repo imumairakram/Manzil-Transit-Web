@@ -12,6 +12,7 @@ import {
   Search,
   X
 } from 'lucide-react';
+import { KARACHI_LANDMARKS, type Landmark } from '@/data/landmarks';
 import {
   parseNaturalQuery,
   type MatchableStop,
@@ -70,15 +71,20 @@ function getSpeechRecognitionCtor(): SpeechRecognitionConstructor | null {
 const noopSubscribe = () => () => {};
 
 interface NaturalSearchBarProps {
-  onResolveBoth: (from: MatchableStop, to: MatchableStop) => void;
-  onResolveDestinationOnly: (to: MatchableStop) => void;
-  onResolveOriginOnly: (from: MatchableStop) => void;
+  onResolveBoth: (
+    from: MatchableStop,
+    to: MatchableStop,
+    meta?: { fromLandmark?: Landmark | null; toLandmark?: Landmark | null }
+  ) => void;
+  onResolveDestinationOnly: (to: MatchableStop, toLandmark?: Landmark | null) => void;
+  onResolveOriginOnly: (from: MatchableStop, fromLandmark?: Landmark | null) => void;
 }
 
 interface AmbiguousState {
   field: 'from' | 'to';
   query: string;
   candidates: MatchableStop[];
+  landmark?: Landmark | null;
 }
 
 export function NaturalSearchBar({
@@ -87,6 +93,7 @@ export function NaturalSearchBar({
   onResolveOriginOnly
 }: NaturalSearchBarProps) {
   const t = useTranslations('voiceSearch');
+  const tLandmarks = useTranslations('landmarks');
   const locale = useLocale();
   const isUrdu = locale === 'ur';
   const lang = isUrdu ? 'ur' : 'en';
@@ -104,8 +111,8 @@ export function NaturalSearchBar({
     kind: 'info' | 'error';
     text: string;
   } | null>(null);
-  const [pendingFrom, setPendingFrom] = useState<MatchableStop | null>(null);
-  const [pendingTo, setPendingTo] = useState<MatchableStop | null>(null);
+  const [pendingFrom, setPendingFrom] = useState<{ stop: MatchableStop; landmark?: Landmark | null } | null>(null);
+  const [pendingTo, setPendingTo] = useState<{ stop: MatchableStop; landmark?: Landmark | null } | null>(null);
   const [ambiguousFrom, setAmbiguousFrom] = useState<AmbiguousState | null>(null);
   const [ambiguousTo, setAmbiguousTo] = useState<AmbiguousState | null>(null);
 
@@ -138,7 +145,10 @@ export function NaturalSearchBar({
       // Both matched cleanly -> fill From & To and run planner immediately
       if (fromRes.status === 'matched' && fromRes.stop && toRes.status === 'matched' && toRes.stop) {
         setFeedback(null);
-        onResolveBoth(fromRes.stop, toRes.stop);
+        onResolveBoth(fromRes.stop, toRes.stop, {
+          fromLandmark: fromRes.landmark ?? null,
+          toLandmark: toRes.landmark ?? null
+        });
         return true;
       }
 
@@ -146,7 +156,7 @@ export function NaturalSearchBar({
       if (fromRes.status === 'missing' && toRes.status === 'matched' && toRes.stop) {
         const label = isUrdu && toRes.stop.nameUr ? toRes.stop.nameUr : toRes.stop.name;
         setFeedback({ kind: 'info', text: t('askStartingStop', { stop: label }) });
-        onResolveDestinationOnly(toRes.stop);
+        onResolveDestinationOnly(toRes.stop, toRes.landmark ?? null);
         return true;
       }
 
@@ -154,7 +164,7 @@ export function NaturalSearchBar({
       if (toRes.status === 'missing' && fromRes.status === 'matched' && fromRes.stop) {
         const label = isUrdu && fromRes.stop.nameUr ? fromRes.stop.nameUr : fromRes.stop.name;
         setFeedback({ kind: 'info', text: t('askDestination', { stop: label }) });
-        onResolveOriginOnly(fromRes.stop);
+        onResolveOriginOnly(fromRes.stop, fromRes.landmark ?? null);
         return true;
       }
 
@@ -162,23 +172,25 @@ export function NaturalSearchBar({
       const hasAmbiguous = fromRes.status === 'ambiguous' || toRes.status === 'ambiguous';
       if (hasAmbiguous) {
         if (fromRes.status === 'matched' && fromRes.stop) {
-          setPendingFrom(fromRes.stop);
+          setPendingFrom({ stop: fromRes.stop, landmark: fromRes.landmark ?? null });
         }
         if (toRes.status === 'matched' && toRes.stop) {
-          setPendingTo(toRes.stop);
+          setPendingTo({ stop: toRes.stop, landmark: toRes.landmark ?? null });
         }
         if (fromRes.status === 'ambiguous' && fromRes.candidates.length > 0) {
           setAmbiguousFrom({
             field: 'from',
             query: fromRes.query || '',
-            candidates: fromRes.candidates.slice(0, 3)
+            candidates: fromRes.candidates.slice(0, 3),
+            landmark: fromRes.landmark ?? null
           });
         }
         if (toRes.status === 'ambiguous' && toRes.candidates.length > 0) {
           setAmbiguousTo({
             field: 'to',
             query: toRes.query || '',
-            candidates: toRes.candidates.slice(0, 3)
+            candidates: toRes.candidates.slice(0, 3),
+            landmark: toRes.landmark ?? null
           });
         }
         // If one side was ambiguous and the other side was missing, prompt once chosen
@@ -211,7 +223,7 @@ export function NaturalSearchBar({
         }
 
         // 1. Always try pure rule-based parser FIRST (zero LLM cost, works without any API key)
-        const parsed = parseNaturalQuery(trimmed, stops);
+        const parsed = parseNaturalQuery(trimmed, stops, KARACHI_LANDMARKS);
         if (!parsed.needsLlmFallback) {
           const handled = applyResolvedStops(parsed.from, parsed.to);
           if (handled) return;
@@ -256,32 +268,40 @@ export function NaturalSearchBar({
 
   function handlePickCandidate(field: 'from' | 'to', stop: MatchableStop) {
     if (field === 'from') {
+      const lm = ambiguousFrom?.landmark ?? null;
       setAmbiguousFrom(null);
-      setPendingFrom(stop);
+      setPendingFrom({ stop, landmark: lm });
       const otherTo = pendingTo;
       if (otherTo) {
         setPendingFrom(null);
         setPendingTo(null);
         setFeedback(null);
-        onResolveBoth(stop, otherTo);
+        onResolveBoth(stop, otherTo.stop, {
+          fromLandmark: lm,
+          toLandmark: otherTo.landmark ?? null
+        });
       } else if (!ambiguousTo) {
         const label = isUrdu && stop.nameUr ? stop.nameUr : stop.name;
         setFeedback({ kind: 'info', text: t('askDestination', { stop: label }) });
-        onResolveOriginOnly(stop);
+        onResolveOriginOnly(stop, lm);
       }
     } else {
+      const lm = ambiguousTo?.landmark ?? null;
       setAmbiguousTo(null);
-      setPendingTo(stop);
+      setPendingTo({ stop, landmark: lm });
       const otherFrom = pendingFrom;
       if (otherFrom) {
         setPendingFrom(null);
         setPendingTo(null);
         setFeedback(null);
-        onResolveBoth(otherFrom, stop);
+        onResolveBoth(otherFrom.stop, stop, {
+          fromLandmark: otherFrom.landmark ?? null,
+          toLandmark: lm
+        });
       } else if (!ambiguousFrom) {
         const label = isUrdu && stop.nameUr ? stop.nameUr : stop.name;
         setFeedback({ kind: 'info', text: t('askStartingStop', { stop: label }) });
-        onResolveDestinationOnly(stop);
+        onResolveDestinationOnly(stop, lm);
       }
     }
   }
@@ -499,7 +519,14 @@ export function NaturalSearchBar({
         {ambiguousFrom && (
           <div className="space-y-1.5 rounded-2xl border border-amber-200 bg-amber-50/60 p-3">
             <p className="text-xs font-semibold text-amber-950">
-              {t('ambiguousFrom', { query: ambiguousFrom.query })}
+              {ambiguousFrom.landmark
+                ? tLandmarks('chooseStop', {
+                    landmark:
+                      isUrdu && ambiguousFrom.landmark.nameUr
+                        ? ambiguousFrom.landmark.nameUr
+                        : ambiguousFrom.landmark.name
+                  })
+                : t('ambiguousFrom', { query: ambiguousFrom.query })}
             </p>
             <div className="flex flex-wrap gap-2">
               {ambiguousFrom.candidates.map((stop) => (
@@ -521,7 +548,14 @@ export function NaturalSearchBar({
         {ambiguousTo && (
           <div className="space-y-1.5 rounded-2xl border border-amber-200 bg-amber-50/60 p-3">
             <p className="text-xs font-semibold text-amber-950">
-              {t('ambiguousTo', { query: ambiguousTo.query })}
+              {ambiguousTo.landmark
+                ? tLandmarks('chooseStop', {
+                    landmark:
+                      isUrdu && ambiguousTo.landmark.nameUr
+                        ? ambiguousTo.landmark.nameUr
+                        : ambiguousTo.landmark.name
+                  })
+                : t('ambiguousTo', { query: ambiguousTo.query })}
             </p>
             <div className="flex flex-wrap gap-2">
               {ambiguousTo.candidates.map((stop) => (

@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import {
   AlertTriangle,
   ArrowLeftRight,
@@ -27,6 +27,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { SaveButton } from '@/components/saved/SaveButton';
 import { LiveLocation } from '@/components/plan/LiveLocation';
 import { NaturalSearchBar } from '@/components/plan/NaturalSearchBar';
+import type { Landmark } from '@/data/landmarks';
 import mapDataset from '@/data/karachi-bus-map.json';
 import { applyPinkFilterWithReplacements } from '@/lib/planFilter';
 import type { MapRouteInput } from '@/utils/nearestStops';
@@ -152,6 +153,9 @@ export function PlannerClient() {
   const t = useTranslations('planner');
   const tRoutes = useTranslations('routes');
   const tLiveLocation = useTranslations('liveLocation');
+  const tLandmarks = useTranslations('landmarks');
+  const locale = useLocale();
+  const isUrdu = locale === 'ur';
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -168,6 +172,16 @@ export function PlannerClient() {
   const [sort, setSort] = useState<'stops' | 'fare'>(urlSort);
   const [swapSpin, setSwapSpin] = useState(false);
   const [locationModalOpen, setLocationModalOpen] = useState(false);
+  const [fromLandmarkNote, setFromLandmarkNote] = useState<{
+    landmarkName: string;
+    stopName: string | null;
+    choices?: { slug: string; name: string }[];
+  } | null>(null);
+  const [toLandmarkNote, setToLandmarkNote] = useState<{
+    landmarkName: string;
+    stopName: string | null;
+    choices?: { slug: string; name: string }[];
+  } | null>(null);
 
   const [recentTrips, setRecentTrips] = useState<RecentTrip[]>([]);
   const [loading, setLoading] = useState(false);
@@ -196,12 +210,88 @@ export function PlannerClient() {
     }
   }, []);
 
+  const resolveLandmarkSelection = useCallback(
+    async (field: 'from' | 'to', landmark: Landmark) => {
+      const lmName = isUrdu && landmark.nameUr ? landmark.nameUr : landmark.name;
+      let resolvedStops: { slug: string; name: string }[] = landmark.stopSlugs.map((slug) => ({
+        slug,
+        name: slug
+      }));
+
+      try {
+        const res = await fetch(`${API_BASE}/stops?lang=${isUrdu ? 'ur' : 'en'}`);
+        if (res.ok) {
+          const json = await res.json();
+          const allStops: AutocompleteStop[] = Array.isArray(json.stops) ? json.stops : [];
+          const bySlug = new Map(allStops.map((s) => [s.slug, s]));
+          const matched = landmark.stopSlugs
+            .map((slug) => bySlug.get(slug))
+            .filter((s): s is AutocompleteStop => Boolean(s))
+            .map((s) => ({ slug: s.slug, name: s.displayName || s.name }));
+          if (matched.length > 0) resolvedStops = matched;
+        }
+      } catch {
+        // Keep slug fallback if stops directory is unreachable
+      }
+
+      if (resolvedStops.length === 1) {
+        const chosen = resolvedStops[0];
+        if (field === 'from') {
+          setFromInput(chosen.name);
+          setFromSlug(chosen.slug);
+          setFromLandmarkNote({ landmarkName: lmName, stopName: chosen.name });
+        } else {
+          setToInput(chosen.name);
+          setToSlug(chosen.slug);
+          setToLandmarkNote({ landmarkName: lmName, stopName: chosen.name });
+        }
+      } else {
+        if (field === 'from') {
+          setFromSlug('');
+          setFromLandmarkNote({ landmarkName: lmName, stopName: null, choices: resolvedStops });
+        } else {
+          setToSlug('');
+          setToLandmarkNote({ landmarkName: lmName, stopName: null, choices: resolvedStops });
+        }
+      }
+    },
+    [isUrdu]
+  );
+
   const handleNaturalBoth = useCallback(
-    (fromStop: MatchableStop, toStop: MatchableStop) => {
-      setFromInput(fromStop.displayName || fromStop.name);
+    (
+      fromStop: MatchableStop,
+      toStop: MatchableStop,
+      meta?: { fromLandmark?: Landmark | null; toLandmark?: Landmark | null }
+    ) => {
+      const fromName = fromStop.displayName || fromStop.name;
+      const toName = toStop.displayName || toStop.name;
+      setFromInput(fromName);
       setFromSlug(fromStop.slug);
-      setToInput(toStop.displayName || toStop.name);
+      setToInput(toName);
       setToSlug(toStop.slug);
+      setFromLandmarkNote(
+        meta?.fromLandmark
+          ? {
+              landmarkName:
+                isUrdu && meta.fromLandmark.nameUr
+                  ? meta.fromLandmark.nameUr
+                  : meta.fromLandmark.name,
+              stopName: fromName
+            }
+          : null
+      );
+      setToLandmarkNote(
+        meta?.toLandmark
+          ? {
+              landmarkName:
+                isUrdu && meta.toLandmark.nameUr
+                  ? meta.toLandmark.nameUr
+                  : meta.toLandmark.name,
+              stopName: toName
+            }
+          : null
+      );
       setErrorMsg(null);
       setCandidates(null);
       const qs = new URLSearchParams();
@@ -211,28 +301,52 @@ export function PlannerClient() {
       if (sort !== 'stops') qs.set('sort', sort);
       router.push(`/plan?${qs.toString()}`);
     },
-    [router, sort, womenOnly]
+    [isUrdu, router, sort, womenOnly]
   );
 
-  const handleNaturalDestinationOnly = useCallback((toStop: MatchableStop) => {
-    setToInput(toStop.displayName || toStop.name);
-    setToSlug(toStop.slug);
-    setErrorMsg(null);
-    setCandidates(null);
-    if (typeof window !== 'undefined') {
-      window.setTimeout(() => document.getElementById('plan-from')?.focus(), 100);
-    }
-  }, []);
+  const handleNaturalDestinationOnly = useCallback(
+    (toStop: MatchableStop, toLandmark?: Landmark | null) => {
+      const toName = toStop.displayName || toStop.name;
+      setToInput(toName);
+      setToSlug(toStop.slug);
+      setToLandmarkNote(
+        toLandmark
+          ? {
+              landmarkName: isUrdu && toLandmark.nameUr ? toLandmark.nameUr : toLandmark.name,
+              stopName: toName
+            }
+          : null
+      );
+      setErrorMsg(null);
+      setCandidates(null);
+      if (typeof window !== 'undefined') {
+        window.setTimeout(() => document.getElementById('plan-from')?.focus(), 100);
+      }
+    },
+    [isUrdu]
+  );
 
-  const handleNaturalOriginOnly = useCallback((fromStop: MatchableStop) => {
-    setFromInput(fromStop.displayName || fromStop.name);
-    setFromSlug(fromStop.slug);
-    setErrorMsg(null);
-    setCandidates(null);
-    if (typeof window !== 'undefined') {
-      window.setTimeout(() => document.getElementById('plan-to')?.focus(), 100);
-    }
-  }, []);
+  const handleNaturalOriginOnly = useCallback(
+    (fromStop: MatchableStop, fromLandmark?: Landmark | null) => {
+      const fromName = fromStop.displayName || fromStop.name;
+      setFromInput(fromName);
+      setFromSlug(fromStop.slug);
+      setFromLandmarkNote(
+        fromLandmark
+          ? {
+              landmarkName: isUrdu && fromLandmark.nameUr ? fromLandmark.nameUr : fromLandmark.name,
+              stopName: fromName
+            }
+          : null
+      );
+      setErrorMsg(null);
+      setCandidates(null);
+      if (typeof window !== 'undefined') {
+        window.setTimeout(() => document.getElementById('plan-to')?.focus(), 100);
+      }
+    },
+    [isUrdu]
+  );
 
   const runPlan = useCallback(
     async (f: string, toVal: string, w: boolean, s: 'stops' | 'fare') => {
@@ -854,9 +968,53 @@ export function PlannerClient() {
                 onChange={(val) => {
                   setFromInput(val);
                   setFromSlug('');
+                  setFromLandmarkNote(null);
                 }}
-                onSelect={(stop) => setFromSlug(stop.slug)}
+                onSelect={(stop) => {
+                  setFromSlug(stop.slug);
+                  setFromLandmarkNote(null);
+                }}
+                onSelectLandmark={(lm) => resolveLandmarkSelection('from', lm)}
               />
+              {fromLandmarkNote && (
+                <div className="mt-1.5 space-y-1.5 text-xs">
+                  {fromLandmarkNote.stopName ? (
+                    <p className="inline-flex items-center gap-1 rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 font-medium text-[#0476af]">
+                      {tLandmarks('mappedToStop', {
+                        landmark: fromLandmarkNote.landmarkName,
+                        stop: fromLandmarkNote.stopName
+                      })}
+                    </p>
+                  ) : (
+                    fromLandmarkNote.choices && (
+                      <div className="space-y-1 rounded-xl border border-amber-200 bg-amber-50/70 p-2">
+                        <p className="font-semibold text-amber-950">
+                          {tLandmarks('chooseStop', { landmark: fromLandmarkNote.landmarkName })}
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {fromLandmarkNote.choices.map((ch) => (
+                            <button
+                              key={`lm-from-${ch.slug}`}
+                              type="button"
+                              onClick={() => {
+                                setFromInput(ch.name);
+                                setFromSlug(ch.slug);
+                                setFromLandmarkNote({
+                                  landmarkName: fromLandmarkNote.landmarkName,
+                                  stopName: ch.name
+                                });
+                              }}
+                              className="cursor-pointer rounded-full border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0f131a] hover:border-[#0476af] hover:text-[#0476af]"
+                            >
+                              {ch.name}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="relative z-10 -my-1.5 flex justify-center md:my-0">
@@ -890,9 +1048,53 @@ export function PlannerClient() {
                 onChange={(val) => {
                   setToInput(val);
                   setToSlug('');
+                  setToLandmarkNote(null);
                 }}
-                onSelect={(stop) => setToSlug(stop.slug)}
+                onSelect={(stop) => {
+                  setToSlug(stop.slug);
+                  setToLandmarkNote(null);
+                }}
+                onSelectLandmark={(lm) => resolveLandmarkSelection('to', lm)}
               />
+              {toLandmarkNote && (
+                <div className="mt-1.5 space-y-1.5 text-xs">
+                  {toLandmarkNote.stopName ? (
+                    <p className="inline-flex items-center gap-1 rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 font-medium text-[#0476af]">
+                      {tLandmarks('mappedToStop', {
+                        landmark: toLandmarkNote.landmarkName,
+                        stop: toLandmarkNote.stopName
+                      })}
+                    </p>
+                  ) : (
+                    toLandmarkNote.choices && (
+                      <div className="space-y-1 rounded-xl border border-amber-200 bg-amber-50/70 p-2">
+                        <p className="font-semibold text-amber-950">
+                          {tLandmarks('chooseStop', { landmark: toLandmarkNote.landmarkName })}
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {toLandmarkNote.choices.map((ch) => (
+                            <button
+                              key={`lm-to-${ch.slug}`}
+                              type="button"
+                              onClick={() => {
+                                setToInput(ch.name);
+                                setToSlug(ch.slug);
+                                setToLandmarkNote({
+                                  landmarkName: toLandmarkNote.landmarkName,
+                                  stopName: ch.name
+                                });
+                              }}
+                              className="cursor-pointer rounded-full border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0f131a] hover:border-[#0476af] hover:text-[#0476af]"
+                            >
+                              {ch.name}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )
+                  )}
+                </div>
+              )}
             </div>
           </div>
 

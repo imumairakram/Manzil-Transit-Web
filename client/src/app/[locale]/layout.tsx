@@ -1,4 +1,5 @@
 import React from 'react';
+import type { Metadata, Viewport } from 'next';
 import {
   Plus_Jakarta_Sans,
   Manrope,
@@ -12,7 +13,21 @@ import { routing } from '@/i18n/routing';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { ScrollToTop } from '@/components/layout/ScrollToTop';
+import { OfflineBanner } from '@/components/pwa/OfflineBanner';
 import '../globals.css';
+
+export const viewport: Viewport = {
+  themeColor: '#0476af'
+};
+
+export const metadata: Metadata = {
+  manifest: '/manifest.webmanifest',
+  appleWebApp: {
+    capable: true,
+    title: 'Manzil',
+    statusBarStyle: 'default'
+  }
+};
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -80,6 +95,7 @@ export default async function LocaleLayout({
       >
         <NextIntlClientProvider messages={messages}>
           <ScrollToTop />
+          <OfflineBanner />
           <a
             href="#main-content"
             className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-[var(--color-primary)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"

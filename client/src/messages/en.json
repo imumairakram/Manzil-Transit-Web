@@ -272,6 +272,27 @@
     "rateLimited": "Too many smart searches right now. Please wait a moment or use From / To below.",
     "loadError": "Could not load stop names right now. You can still type in From / To below."
   },
+  "landmarks": {
+    "badge": "Landmark",
+    "mappedToStop": "{landmark} → stop: {stop}",
+    "chooseStop": "Choose nearest stop for {landmark}:",
+    "categories": {
+      "hospital": "Hospital",
+      "university": "University",
+      "mall": "Mall / Market",
+      "station": "Station",
+      "other": "Landmark"
+    }
+  },
+  "pwa": {
+    "offlineBanner": "Offline: data may be outdated",
+    "lastUpdated": "Last updated: {time}",
+    "offlineTitle": "You are offline",
+    "offlineSubtitle": "This page has not been saved for offline viewing yet. You can still open your saved routes or any page you visited earlier.",
+    "retry": "Try again",
+    "goSaved": "Open Saved Routes",
+    "goHome": "Back to Home"
+  },
   "planner": {
     "eyebrow": "KARACHI TRANSIT PLANNER",
     "title": "Plan Your Trip",

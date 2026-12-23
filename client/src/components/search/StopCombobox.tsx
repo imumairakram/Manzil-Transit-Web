@@ -2,8 +2,10 @@
 
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { MapPin, X } from 'lucide-react';
+import { Building2, MapPin, X } from 'lucide-react';
+import { KARACHI_LANDMARKS, type Landmark } from '@/data/landmarks';
 import { computeFuzzyDistance } from '@/utils/fuzzy';
+import { searchLandmarks } from '@/utils/landmarks';
 import type { AutocompleteStop } from '@/types/transit';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000/api/v1';
@@ -29,6 +31,7 @@ interface StopComboboxProps {
   value: string;
   onChange: (val: string) => void;
   onSelect: (stop: AutocompleteStop) => void;
+  onSelectLandmark?: (landmark: Landmark) => void;
 }
 
 function HighlightMatch({ text, query }: { text: string; query: string }) {
@@ -53,10 +56,13 @@ export function StopCombobox({
   placeholder,
   value,
   onChange,
-  onSelect
+  onSelect,
+  onSelectLandmark
 }: StopComboboxProps) {
   const t = useTranslations('planner');
+  const tLandmarks = useTranslations('landmarks');
   const locale = useLocale();
+  const isUrdu = locale === 'ur';
   const listboxId = useId();
 
   const [open, setOpen] = useState(false);
@@ -64,6 +70,7 @@ export function StopCombobox({
   const [error, setError] = useState(false);
   const [retryTick, setRetryTick] = useState(0);
   const [items, setItems] = useState<AutocompleteStop[]>([]);
+  const [landmarkItems, setLandmarkItems] = useState<Landmark[]>([]);
   const [didYouMean, setDidYouMean] = useState<string | null>(null);
   const [activeIndex, setActiveIndex] = useState(-1);
   const abortRef = useRef<AbortController | null>(null);
@@ -133,11 +140,17 @@ export function StopCombobox({
         }
 
         setItems(nextItems);
+        setLandmarkItems(
+          onSelectLandmark
+            ? searchLandmarks(q, { landmarks: KARACHI_LANDMARKS, limit: 4 })
+            : []
+        );
         setDidYouMean(nextDidYouMean);
         setActiveIndex(-1);
       } catch (err) {
         if ((err as Error).name !== 'AbortError') {
           setItems([]);
+          setLandmarkItems([]);
           setDidYouMean(null);
           setError(true);
         }
@@ -147,7 +160,7 @@ export function StopCombobox({
     }, 200);
 
     return () => clearTimeout(timer);
-  }, [value, locale, retryTick]);
+  }, [value, locale, retryTick, onSelectLandmark]);
 
   function handleSelect(stop: AutocompleteStop) {
     onChange(stop.displayName || stop.name);
@@ -155,6 +168,16 @@ export function StopCombobox({
     setOpen(false);
     setActiveIndex(-1);
   }
+
+  function handleSelectLm(landmark: Landmark) {
+    const labelText = isUrdu && landmark.nameUr ? landmark.nameUr : landmark.name;
+    onChange(labelText);
+    onSelectLandmark?.(landmark);
+    setOpen(false);
+    setActiveIndex(-1);
+  }
+
+  const totalOptions = landmarkItems.length + items.length;
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
     if (!open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
@@ -165,19 +188,26 @@ export function StopCombobox({
 
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      setActiveIndex((prev) => (items.length ? (prev + 1) % items.length : -1));
+      setActiveIndex((prev) => (totalOptions ? (prev + 1) % totalOptions : -1));
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      setActiveIndex((prev) => (items.length ? (prev <= 0 ? items.length - 1 : prev - 1) : -1));
+      setActiveIndex((prev) =>
+        totalOptions ? (prev <= 0 ? totalOptions - 1 : prev - 1) : -1
+      );
     } else if (e.key === 'Home') {
       e.preventDefault();
-      if (items.length) setActiveIndex(0);
+      if (totalOptions) setActiveIndex(0);
     } else if (e.key === 'End') {
       e.preventDefault();
-      if (items.length) setActiveIndex(items.length - 1);
-    } else if (e.key === 'Enter' && activeIndex >= 0 && items[activeIndex]) {
+      if (totalOptions) setActiveIndex(totalOptions - 1);
+    } else if (e.key === 'Enter' && activeIndex >= 0) {
       e.preventDefault();
-      handleSelect(items[activeIndex]);
+      if (activeIndex < landmarkItems.length) {
+        handleSelectLm(landmarkItems[activeIndex]);
+      } else {
+        const stop = items[activeIndex - landmarkItems.length];
+        if (stop) handleSelect(stop);
+      }
     } else if (e.key === 'Escape') {
       setOpen(false);
       setActiveIndex(-1);
@@ -185,7 +215,7 @@ export function StopCombobox({
   }
 
   const showDropdown = open && value.trim().length >= 2;
-  const activeId = activeIndex >= 0 && items[activeIndex] ? `${listboxId}-opt-${activeIndex}` : undefined;
+  const activeId = activeIndex >= 0 && activeIndex < totalOptions ? `${listboxId}-opt-${activeIndex}` : undefined;
 
   return (
     <div ref={containerRef} className="relative flex flex-col gap-1.5">
@@ -211,6 +241,7 @@ export function StopCombobox({
             onChange(nextVal);
             if (nextVal.trim().length < 2) {
               setItems([]);
+              setLandmarkItems([]);
               setDidYouMean(null);
               setLoading(false);
             }
@@ -229,6 +260,7 @@ export function StopCombobox({
             onClick={() => {
               onChange('');
               setItems([]);
+              setLandmarkItems([]);
               setDidYouMean(null);
               setOpen(false);
             }}
@@ -261,10 +293,39 @@ export function StopCombobox({
                 {t('retry')}
               </button>
             </li>
-          ) : items.length === 0 ? (
+          ) : items.length === 0 && landmarkItems.length === 0 ? (
             <li className="px-4 py-3 text-sm text-[var(--color-muted)]">{t('noStopFound')}</li>
           ) : (
             <>
+              {landmarkItems.map((lm, lIdx) => {
+                const display = isUrdu && lm.nameUr ? lm.nameUr : lm.name;
+                const isActive = lIdx === activeIndex;
+                return (
+                  <li
+                    key={`lm-${lm.id}`}
+                    id={`${listboxId}-opt-${lIdx}`}
+                    role="option"
+                    aria-selected={isActive}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      handleSelectLm(lm);
+                    }}
+                    className={`flex min-h-[48px] cursor-pointer items-center justify-between gap-2 border-b border-[#f1f5f9] px-3.5 py-2 text-sm ${
+                      isActive ? 'bg-sky-50 text-[#0476af]' : 'hover:bg-slate-50'
+                    }`}
+                  >
+                    <span className="flex min-w-0 items-center gap-2">
+                      <Building2 className="h-4 w-4 shrink-0 text-[#0476af]" aria-hidden="true" />
+                      <span className="truncate font-semibold text-[#0f131a]">
+                        <HighlightMatch text={display} query={value} />
+                      </span>
+                    </span>
+                    <span className="shrink-0 rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-bold text-[#0476af]">
+                      {tLandmarks('badge')}
+                    </span>
+                  </li>
+                );
+              })}
               {didYouMean && (
                 <li
                   role="presentation"
@@ -284,19 +345,20 @@ export function StopCombobox({
                 </li>
               )}
               {items.map((stop, idx) => {
-              const display = stop.displayName || stop.name;
-              const isActive = idx === activeIndex;
-              const matchedAlias =
-                !display.toLowerCase().includes(value.trim().toLowerCase()) && stop.aliases?.length
-                  ? stop.aliases.find((a) => a.toLowerCase().includes(value.trim().toLowerCase()))
-                  : null;
+                const optIdx = landmarkItems.length + idx;
+                const display = stop.displayName || stop.name;
+                const isActive = optIdx === activeIndex;
+                const matchedAlias =
+                  !display.toLowerCase().includes(value.trim().toLowerCase()) && stop.aliases?.length
+                    ? stop.aliases.find((a) => a.toLowerCase().includes(value.trim().toLowerCase()))
+                    : null;
 
-              return (
-                <li
-                  key={stop._id}
-                  id={`${listboxId}-opt-${idx}`}
-                  role="option"
-                  aria-selected={isActive}
+                return (
+                  <li
+                    key={stop._id}
+                    id={`${listboxId}-opt-${optIdx}`}
+                    role="option"
+                    aria-selected={isActive}
                   onMouseDown={(e) => {
                     e.preventDefault();
                     handleSelect(stop);
