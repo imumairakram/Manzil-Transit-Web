@@ -385,35 +385,43 @@ export function NaturalSearchBar({
   }, []);
 
   return (
-    <div className="mb-4 space-y-2.5 border-b border-[#e8edf3] pb-4 sm:mb-5 sm:pb-5">
+    <div className="mb-4 space-y-2.5 sm:mb-5">
       <form onSubmit={handleSubmit} className="space-y-2">
         <label
           htmlFor="natural-trip-search"
-          className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0476af]"
+          className="flex items-center gap-1.5 text-sm font-semibold text-[#0f131a]"
         >
-          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+          <Sparkles className="h-3.5 w-3.5 text-[#0476af]" aria-hidden="true" />
           <span>{t('label')}</span>
         </label>
 
-        <div className="flex items-center gap-2">
-          <div className="relative min-w-0 flex-1">
-            <Search
-              className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94a3b8]"
-              aria-hidden="true"
-            />
-            <input
-              id="natural-trip-search"
-              type="text"
-              maxLength={200}
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                if (feedback?.kind === 'error') setFeedback(null);
-              }}
-              placeholder={t('placeholder')}
-              className="min-h-[46px] w-full rounded-full border border-[#e0e5eb] bg-[#f8fafc] py-2.5 pe-10 ps-10 text-sm text-[#0f131a] placeholder:text-[#94a3b8] transition-all focus:border-[#0476af] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0476af]/10"
-            />
-            {query && (
+        <div className="relative">
+          <Search
+            className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94a3b8]"
+            aria-hidden="true"
+          />
+          <input
+            id="natural-trip-search"
+            type="text"
+            enterKeyHint="search"
+            maxLength={200}
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              if (feedback?.kind === 'error') setFeedback(null);
+            }}
+            placeholder={t('placeholder')}
+            className={`min-h-[46px] w-full rounded-full border border-[#e0e5eb] bg-[#f8fafc] py-2.5 ps-10 text-sm text-[#0f131a] placeholder:text-[#94a3b8] transition-all focus:border-[#0476af] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0476af]/10 ${
+              query && (speechSupported || searching)
+                ? 'pe-[84px]'
+                : query || speechSupported || searching
+                  ? 'pe-12'
+                  : 'pe-4'
+            }`}
+          />
+
+          <div className="absolute end-1.5 top-1/2 flex -translate-y-1/2 items-center gap-0.5">
+            {query && !searching && (
               <button
                 type="button"
                 aria-label={t('clear')}
@@ -423,46 +431,42 @@ export function NaturalSearchBar({
                   setAmbiguousFrom(null);
                   setAmbiguousTo(null);
                 }}
-                className="absolute end-2 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-[#94a3b8] transition-colors hover:bg-slate-200/70 hover:text-[#0f131a]"
+                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#94a3b8] transition-colors hover:bg-slate-200/70 hover:text-[#0f131a]"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             )}
-          </div>
 
-          {speechSupported && (
-            <button
-              type="button"
-              onClick={handleToggleMic}
-              aria-label={listening ? t('micStop') : t('micStart')}
-              aria-pressed={listening}
-              title={listening ? t('micStop') : t('micStart')}
-              className={`inline-flex h-[46px] w-[46px] shrink-0 cursor-pointer items-center justify-center rounded-full border transition-all ${
-                listening
-                  ? 'animate-pulse border-red-400 bg-red-600 text-white shadow-md shadow-red-600/25'
-                  : 'border-[#e0e5eb] bg-white text-[#0476af] hover:border-[#0476af] hover:bg-sky-50'
-              }`}
-            >
-              {listening ? (
-                <MicOff className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <Mic className="h-4 w-4" aria-hidden="true" />
-              )}
-            </button>
-          )}
-
-          <button
-            type="submit"
-            disabled={searching || !query.trim()}
-            className="inline-flex min-h-[46px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#0476af] px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0476af]/25 transition-all hover:bg-[#03608f] disabled:cursor-not-allowed disabled:opacity-55 sm:px-5 sm:text-sm"
-          >
-            {searching ? (
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            ) : (
-              <span className="hidden sm:inline">{t('submit')}</span>
+            {searching && (
+              <span
+                aria-label={t('searching')}
+                className="inline-flex h-9 w-9 items-center justify-center text-[#0476af]"
+              >
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              </span>
             )}
-            {!searching && <Search className="h-4 w-4 sm:hidden" aria-hidden="true" />}
-          </button>
+
+            {!searching && speechSupported && (
+              <button
+                type="button"
+                onClick={handleToggleMic}
+                aria-label={listening ? t('micStop') : t('micStart')}
+                aria-pressed={listening}
+                title={listening ? t('micStop') : t('micStart')}
+                className={`inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full transition-all ${
+                  listening
+                    ? 'animate-pulse bg-red-600 text-white shadow-sm shadow-red-600/25'
+                    : 'text-[#0476af] hover:bg-sky-50'
+                }`}
+              >
+                {listening ? (
+                  <MicOff className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Mic className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+            )}
+          </div>
         </div>
       </form>
 

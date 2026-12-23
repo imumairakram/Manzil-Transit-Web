@@ -252,7 +252,8 @@
     "privacyInline": "Not stored or uploaded"
   },
   "voiceSearch": {
-    "label": "Search in Roman Urdu, Urdu, or English",
+    "label": "Type or speak your trip",
+    "orChooseStops": "or choose stops",
     "placeholder": "Try: \"Nipa se Saddar jana hai\" or \"from Nipa to Saddar\"",
     "submit": "Search",
     "searching": "Finding stops…",
@@ -260,6 +261,12 @@
     "micStop": "Stop listening",
     "listening": "Listening… speak your starting stop and destination",
     "clear": "Clear",
+    "useMyLocation": "Use my current location",
+    "nearestStopDistance": "Nearest stop · {distance} away",
+    "locationDeniedShort": "Location permission denied.",
+    "locationNoStopWithin2km": "No mapped stop found within 2 km.",
+    "locationUnavailableShort": "Could not get your location right now.",
+    "locationUnsupportedShort": "Location is not supported in this browser.",
     "permissionDenied": "Microphone permission was denied. Allow mic access in your browser settings or type your route.",
     "noSpeech": "No speech detected. Try speaking closer to the mic or type your query.",
     "micError": "Voice search could not capture audio. Please try again or type your route.",

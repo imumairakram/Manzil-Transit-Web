@@ -29,6 +29,7 @@ interface StopComboboxProps {
   value: string;
   onChange: (val: string) => void;
   onSelect: (stop: AutocompleteStop) => void;
+  endAction?: React.ReactNode;
 }
 
 function HighlightMatch({ text, query }: { text: string; query: string }) {
@@ -53,7 +54,8 @@ export function StopCombobox({
   placeholder,
   value,
   onChange,
-  onSelect
+  onSelect,
+  endAction
 }: StopComboboxProps) {
   const t = useTranslations('planner');
   const locale = useLocale();
@@ -220,22 +222,29 @@ export function StopCombobox({
             if (value.trim().length >= 2) setOpen(true);
           }}
           onKeyDown={handleKeyDown}
-          className="min-h-[46px] w-full rounded-[14px] border border-[#e0e5eb] bg-[#f8fafc] pe-10 ps-3.5 py-2.5 text-sm font-medium text-[#0f131a] placeholder:font-normal placeholder:text-[#94a3b8] text-start transition-all focus:border-[#0476af] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0476af]/10"
+          className={`min-h-[46px] w-full rounded-[14px] border border-[#e0e5eb] bg-[#f8fafc] ${
+            endAction && value ? 'pe-20' : endAction || value ? 'pe-11' : 'pe-3.5'
+          } ps-3.5 py-2.5 text-sm font-medium text-[#0f131a] placeholder:font-normal placeholder:text-[#94a3b8] text-start transition-all focus:border-[#0476af] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0476af]/10`}
         />
-        {value && (
-          <button
-            type="button"
-            aria-label={t('clear')}
-            onClick={() => {
-              onChange('');
-              setItems([]);
-              setDidYouMean(null);
-              setOpen(false);
-            }}
-            className="absolute end-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-[8px] text-[var(--color-muted)] hover:bg-slate-100"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
+        {(value || endAction) && (
+          <div className="absolute end-1.5 top-1/2 flex -translate-y-1/2 items-center gap-0.5">
+            {value && (
+              <button
+                type="button"
+                aria-label={t('clear')}
+                onClick={() => {
+                  onChange('');
+                  setItems([]);
+                  setDidYouMean(null);
+                  setOpen(false);
+                }}
+                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[var(--color-muted)] transition-colors hover:bg-slate-200/70 hover:text-[#0f131a]"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
+            {endAction}
+          </div>
         )}
       </div>
 
