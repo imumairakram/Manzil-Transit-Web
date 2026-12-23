@@ -385,19 +385,19 @@ export function NaturalSearchBar({
   }, []);
 
   return (
-    <div className="mb-5 space-y-2.5 border-b border-[#e8edf3] pb-5">
-      <form onSubmit={handleSubmit} className="space-y-2.5">
+    <div className="mb-3.5 space-y-2 border-b border-[#e8edf3] pb-3.5 sm:mb-5 sm:space-y-2.5 sm:pb-5">
+      <form onSubmit={handleSubmit} className="space-y-1.5 sm:space-y-2.5">
         <label
           htmlFor="natural-trip-search"
-          className="block text-xs font-bold uppercase tracking-wider text-[#1e293b]"
+          className="block text-[11px] font-bold uppercase tracking-wider text-[#1e293b] sm:text-xs"
         >
           {t('label')}
         </label>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2 sm:gap-2.5">
           <div className="relative min-w-0 flex-1">
             <Search
-              className="pointer-events-none absolute start-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748b]"
+              className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748b] sm:start-4"
               aria-hidden="true"
             />
             <input
@@ -411,7 +411,9 @@ export function NaturalSearchBar({
                 if (feedback?.kind === 'error') setFeedback(null);
               }}
               placeholder={t('placeholder')}
-              className="min-h-[48px] w-full rounded-full border border-[#cbd5e1] bg-white py-2.5 pe-20 ps-11 text-sm text-[#0f131a] placeholder:text-[#64748b] shadow-2xs transition-all focus:border-[#0476af] focus:outline-none focus:ring-4 focus:ring-[#0476af]/10"
+              className={`min-h-[44px] w-full rounded-full border border-[#cbd5e1] bg-white py-2 ps-10 text-xs text-[#0f131a] placeholder:text-[#64748b] shadow-2xs transition-all focus:border-[#0476af] focus:outline-none focus:ring-4 focus:ring-[#0476af]/10 sm:min-h-[48px] sm:py-2.5 sm:ps-11 sm:text-sm ${
+                query ? 'pe-20' : 'pe-3.5 sm:pe-4'
+              }`}
             />
 
             {query && (
@@ -452,7 +454,7 @@ export function NaturalSearchBar({
               aria-label={listening ? t('micStop') : t('micStart')}
               aria-pressed={listening}
               title={listening ? t('micStop') : t('micStart')}
-              className={`inline-flex h-[46px] w-[46px] shrink-0 cursor-pointer items-center justify-center rounded-full border transition-all ${
+              className={`inline-flex h-[44px] w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full border transition-all sm:h-[46px] sm:w-[46px] ${
                 listening
                   ? 'animate-pulse border-red-400 bg-red-600 text-white shadow-md shadow-red-600/25'
                   : 'border-[#9cc5da] bg-[#e9f5fb] text-[#0f3d56] hover:border-[#0476af] hover:bg-[#d8eef9]'

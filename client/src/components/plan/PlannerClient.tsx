@@ -8,7 +8,6 @@ import {
   ArrowLeftRight,
   ArrowRight,
   Bus,
-  Clock,
   Compass,
   Crosshair,
   Footprints,
@@ -829,7 +828,7 @@ export function PlannerClient() {
       {/* =====================================================================
           FLOATING TRIP COMMAND DOCK (Citymapper / Transit App Inspired)
          ===================================================================== */}
-      <div className="rounded-[22px] border border-[#e0e5eb] bg-white p-5 shadow-[0_24px_60px_-24px_rgba(11,14,20,0.22)] sm:rounded-[28px] sm:p-7">
+      <div className="rounded-[22px] border border-[#e0e5eb] bg-white p-4 shadow-[0_24px_60px_-24px_rgba(11,14,20,0.22)] sm:rounded-[28px] sm:p-7">
         {/* Roman Urdu, Urdu Script & English Voice Search Bar */}
         <NaturalSearchBar
           onResolveBoth={handleNaturalBoth}
@@ -837,13 +836,13 @@ export function PlannerClient() {
           onResolveOriginOnly={handleNaturalOriginOnly}
         />
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-3.5 sm:space-y-5">
           {/* Origin -> Animated Swap -> Destination Row */}
-          <div className="grid gap-3 md:grid-cols-[1fr_auto_1fr] md:items-end md:gap-4">
+          <div className="grid gap-1.5 md:grid-cols-[1fr_auto_1fr] md:items-end md:gap-4">
             <div className="relative min-w-0">
-              <label htmlFor="plan-from" className="mb-1.5 flex items-center gap-1.5">
+              <label htmlFor="plan-from" className="mb-1 flex items-center gap-1.5 sm:mb-1.5">
                 <MapPin className="h-3.5 w-3.5 text-[#4a7b91]" aria-hidden="true" />
-                <span className="text-xs font-bold uppercase tracking-wider text-[#1e293b]">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#1e293b] sm:text-xs">
                   {t('fromLabel')}
                 </span>
               </label>
@@ -860,15 +859,15 @@ export function PlannerClient() {
               />
             </div>
 
-            <div className="flex justify-center">
+            <div className="relative z-10 -my-1.5 flex justify-center md:my-0">
               <button
                 type="button"
                 aria-label={t('swapLabel')}
                 onClick={handleSwap}
-                className="group inline-flex h-[46px] w-[46px] cursor-pointer items-center justify-center rounded-full border border-[#dce4ec] bg-white text-[#0476af] shadow-2xs transition-all hover:border-[#0476af]/50 hover:bg-[#0476af] hover:text-white hover:shadow-md hover:shadow-[#0476af]/25"
+                className="group inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#dce4ec] bg-white text-[#0476af] shadow-2xs transition-all hover:border-[#0476af]/50 hover:bg-[#0476af] hover:text-white hover:shadow-md hover:shadow-[#0476af]/25 md:h-[46px] md:w-[46px]"
               >
                 <ArrowLeftRight
-                  className={`h-4 w-4 transition-transform duration-300 rtl:rotate-180 ${
+                  className={`h-3.5 w-3.5 transition-transform duration-300 rtl:rotate-180 md:h-4 md:w-4 ${
                     swapSpin ? 'rotate-180' : ''
                   }`}
                   aria-hidden="true"
@@ -877,9 +876,9 @@ export function PlannerClient() {
             </div>
 
             <div className="relative min-w-0">
-              <label htmlFor="plan-to" className="mb-1.5 flex items-center gap-1.5">
+              <label htmlFor="plan-to" className="mb-1 flex items-center gap-1.5 sm:mb-1.5">
                 <MapPin className="h-3.5 w-3.5 text-[#4a7b91]" aria-hidden="true" />
-                <span className="text-xs font-bold uppercase tracking-wider text-[#1e293b]">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#1e293b] sm:text-xs">
                   {t('toLabel')}
                 </span>
               </label>
@@ -898,8 +897,8 @@ export function PlannerClient() {
           </div>
 
           {/* Controls Bar: Current Location Pill + Pink Bus Toggle Pill + Primary Find Buses CTA */}
-          <div className="flex flex-col gap-3 border-t border-[#e8edf3] pt-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-            <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+          <div className="flex flex-col gap-2 border-t border-[#e8edf3] pt-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 sm:pt-5">
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
               {/* Current Location Trigger (Opens Nearest Stops Popup) */}
               <button
                 type="button"
@@ -974,9 +973,8 @@ export function PlannerClient() {
         >
           {recentTrips.length > 0 && (
             <div className="flex flex-nowrap items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar sm:flex-wrap sm:overflow-visible sm:pb-0 lg:flex-nowrap">
-              <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-medium text-[#334155]">
-                <Clock className="h-3.5 w-3.5 text-[#4a7b91]" aria-hidden="true" />
-                <span>{t('recentTripsLabel')}:</span>
+              <span className="shrink-0 whitespace-nowrap text-xs font-medium text-[#334155]">
+                {t('recentTripsLabel')}:
               </span>
               <div className="flex flex-nowrap items-center gap-2 sm:flex-wrap lg:min-w-0 lg:flex-1">
                 {recentTrips.map((trip) => (
@@ -1004,9 +1002,8 @@ export function PlannerClient() {
 
           {/* Balanced 2x3 soft-pill grid on desktop/tablet */}
           <div className="hidden md:grid md:grid-cols-[auto_1fr] md:items-center md:gap-x-3 md:gap-y-2">
-            <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap py-1 text-xs font-medium text-[#334155]">
-              <Sparkles className="h-3.5 w-3.5 text-[#4a7b91]" aria-hidden="true" />
-              <span>{t('popularTripsLabel')}:</span>
+            <span className="shrink-0 whitespace-nowrap py-1 text-xs font-medium text-[#334155]">
+              {t('popularTripsLabel')}:
             </span>
             <div className="grid grid-cols-2 gap-2 lg:grid-cols-3">
               {POPULAR_COMMUTES.map((trip) => (

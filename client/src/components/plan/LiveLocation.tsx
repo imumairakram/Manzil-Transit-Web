@@ -10,7 +10,6 @@ import {
   Loader2,
   MapPin,
   Navigation,
-  ShieldCheck,
   Square,
   X
 } from 'lucide-react';
@@ -260,16 +259,12 @@ export function LiveLocation({
           }
         >
           <div className="min-w-0 space-y-1">
-            {/* Eyebrow & Privacy badge hidden on compact mobile modal to eliminate scroll */}
-            <div
-              className={`${isModal ? 'hidden sm:flex' : 'flex'} flex-wrap items-center gap-2`}
+            {/* Eyebrow hidden on compact mobile modal to eliminate scroll */}
+            <p
+              className={`${isModal ? 'hidden sm:block' : 'block'} font-mono-eyebrow text-[#0476af]`}
             >
-              <p className="font-mono-eyebrow text-[#0476af]">{t('eyebrow')}</p>
-              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
-                <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-                <span>{t('privacyInline')}</span>
-              </span>
-            </div>
+              {t('eyebrow')}
+            </p>
             <h2
               id={isModal ? 'live-location-dialog-title' : undefined}
               className="font-heading text-base font-bold text-[#0f131a] sm:text-xl"
