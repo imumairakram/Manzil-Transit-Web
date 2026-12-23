@@ -27,9 +27,11 @@ import { Badge } from '@/components/ui/Badge';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { SaveButton } from '@/components/saved/SaveButton';
 import { LiveLocation } from '@/components/plan/LiveLocation';
+import { NaturalSearchBar } from '@/components/plan/NaturalSearchBar';
 import mapDataset from '@/data/karachi-bus-map.json';
 import { applyPinkFilterWithReplacements } from '@/lib/planFilter';
 import type { MapRouteInput } from '@/utils/nearestStops';
+import type { MatchableStop } from '@/utils/naturalQueryParser';
 import { toStopSlug } from '@/utils/routeSlice';
 import { computeFuzzyDistance } from '@/utils/fuzzy';
 import type { AutocompleteStop, JourneyOption, PlanResponse, PlanResultEntry } from '@/types/transit';
@@ -192,6 +194,44 @@ export function PlannerClient() {
       window.setTimeout(() => {
         document.getElementById('plan-to')?.focus();
       }, 250);
+    }
+  }, []);
+
+  const handleNaturalBoth = useCallback(
+    (fromStop: MatchableStop, toStop: MatchableStop) => {
+      setFromInput(fromStop.displayName || fromStop.name);
+      setFromSlug(fromStop.slug);
+      setToInput(toStop.displayName || toStop.name);
+      setToSlug(toStop.slug);
+      setErrorMsg(null);
+      setCandidates(null);
+      const qs = new URLSearchParams();
+      qs.set('from', fromStop.slug);
+      qs.set('to', toStop.slug);
+      if (womenOnly) qs.set('womenOnly', 'true');
+      if (sort !== 'stops') qs.set('sort', sort);
+      router.push(`/plan?${qs.toString()}`);
+    },
+    [router, sort, womenOnly]
+  );
+
+  const handleNaturalDestinationOnly = useCallback((toStop: MatchableStop) => {
+    setToInput(toStop.displayName || toStop.name);
+    setToSlug(toStop.slug);
+    setErrorMsg(null);
+    setCandidates(null);
+    if (typeof window !== 'undefined') {
+      window.setTimeout(() => document.getElementById('plan-from')?.focus(), 100);
+    }
+  }, []);
+
+  const handleNaturalOriginOnly = useCallback((fromStop: MatchableStop) => {
+    setFromInput(fromStop.displayName || fromStop.name);
+    setFromSlug(fromStop.slug);
+    setErrorMsg(null);
+    setCandidates(null);
+    if (typeof window !== 'undefined') {
+      window.setTimeout(() => document.getElementById('plan-to')?.focus(), 100);
     }
   }, []);
 
@@ -790,6 +830,13 @@ export function PlannerClient() {
           FLOATING TRIP COMMAND DOCK (Citymapper / Transit App Inspired)
          ===================================================================== */}
       <div className="rounded-[22px] border border-[#e0e5eb] bg-white p-5 shadow-[0_24px_60px_-24px_rgba(11,14,20,0.22)] sm:rounded-[28px] sm:p-7">
+        {/* Roman Urdu, Urdu Script & English Voice Search Bar */}
+        <NaturalSearchBar
+          onResolveBoth={handleNaturalBoth}
+          onResolveDestinationOnly={handleNaturalDestinationOnly}
+          onResolveOriginOnly={handleNaturalOriginOnly}
+        />
+
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* Origin -> Animated Swap -> Destination Row */}
           <div className="grid gap-3 md:grid-cols-[1fr_auto_1fr] md:items-end md:gap-4">

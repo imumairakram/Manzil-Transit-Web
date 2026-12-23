@@ -470,6 +470,14 @@ export default async function PrivacyPage({
                     {t('privLocationBody')}
                   </p>
                 </div>
+                <div className="rounded-xl border border-sky-100 bg-sky-50/60 p-4">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#0476af]">
+                    {t('privVoiceTitle')}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#0f131a]">
+                    {t('privVoiceBody')}
+                  </p>
+                </div>
               </div>
             </div>
           </article>
