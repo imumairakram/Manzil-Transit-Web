@@ -1023,6 +1023,17 @@ export function PlannerClient() {
                   setFromLandmarkNote(null);
                 }}
                 onSelectLandmark={(lm) => resolveLandmarkSelection('from', lm)}
+                endAction={
+                  <button
+                    type="button"
+                    onClick={() => setLocationModalOpen(true)}
+                    aria-label={tLiveLocation('currentLocation')}
+                    title={tLiveLocation('currentLocation')}
+                    className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[10px] text-[#0476af] transition-colors hover:bg-[#0476af]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0476af]"
+                  >
+                    <Crosshair className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                }
               />
               {fromLandmarkNote && (
                 <div className="mt-1.5 space-y-1.5 text-xs">
@@ -1146,52 +1157,40 @@ export function PlannerClient() {
             </div>
           </div>
 
-          {/* Controls Bar: Current Location Pill + Pink Bus Toggle Pill + Primary Find Buses CTA */}
+          {/* Controls Bar: Pink Bus Toggle Pill + Primary Find Buses CTA */}
           <div className="flex flex-col gap-2.5 border-t border-[#e8edf3] pt-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 sm:pt-5">
-            <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
-              {/* Current Location Trigger (Opens Nearest Stops Popup) */}
-              <button
-                type="button"
-                onClick={() => setLocationModalOpen(true)}
-                className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#b4d9ec] bg-[#edf6fb] px-5 py-2 text-xs font-semibold text-[#0f293a] transition-all hover:border-[#0476af] hover:bg-[#dff0f9] sm:w-auto sm:text-sm"
-              >
-                <Crosshair className="h-4 w-4 shrink-0 text-[#0f3d56]" aria-hidden="true" />
-                <span>{tLiveLocation('currentLocation')}</span>
-              </button>
-
-              {/* Pink Bus Women-Only Toggle Pill */}
-              <button
-                type="button"
-                role="switch"
-                aria-checked={womenOnly}
-                onClick={() => {
-                  const nextW = !womenOnly;
-                  setWomenOnly(nextW);
-                  if (urlFrom && urlTo) pushUrl(urlFrom, urlTo, nextW, sort);
-                }}
-                className={`inline-flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2.5 rounded-full border px-4 py-2 text-xs font-semibold transition-all sm:w-auto sm:justify-start sm:text-sm ${
-                  womenOnly
-                    ? 'border-pink-600 bg-pink-600 text-white shadow-sm shadow-pink-600/25'
-                    : 'border-pink-200 bg-[#fdf2f6] text-pink-900 hover:border-pink-300 hover:bg-pink-100/70'
+            {/* Pink Bus Women-Only Toggle Pill */}
+            <button
+              type="button"
+              role="switch"
+              aria-checked={womenOnly}
+              onClick={() => {
+                const nextW = !womenOnly;
+                setWomenOnly(nextW);
+                if (urlFrom && urlTo) pushUrl(urlFrom, urlTo, nextW, sort);
+              }}
+              className={`inline-flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2.5 rounded-full border px-4 py-2 text-xs font-semibold transition-all sm:w-auto sm:justify-start sm:text-sm ${
+                womenOnly
+                  ? 'border-pink-600 bg-pink-600 text-white shadow-sm shadow-pink-600/25'
+                  : 'border-pink-200 bg-[#fdf2f6] text-pink-900 hover:border-pink-300 hover:bg-pink-100/70'
+              }`}
+            >
+              <span className="inline-flex items-center gap-2">
+                <Bus className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{t('womenOnly')}</span>
+              </span>
+              <span
+                className={`inline-flex h-5 w-9 items-center rounded-full p-0.5 transition-colors ${
+                  womenOnly ? 'bg-white/30' : 'bg-pink-300/80'
                 }`}
               >
-                <span className="inline-flex items-center gap-2">
-                  <Bus className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{t('womenOnly')}</span>
-                </span>
                 <span
-                  className={`inline-flex h-5 w-9 items-center rounded-full p-0.5 transition-colors ${
-                    womenOnly ? 'bg-white/30' : 'bg-pink-300/80'
+                  className={`h-4 w-4 rounded-full bg-white shadow-xs transition-transform ${
+                    womenOnly ? 'translate-x-4 rtl:-translate-x-4' : 'translate-x-0'
                   }`}
-                >
-                  <span
-                    className={`h-4 w-4 rounded-full bg-white shadow-xs transition-transform ${
-                      womenOnly ? 'translate-x-4 rtl:-translate-x-4' : 'translate-x-0'
-                    }`}
-                  />
-                </span>
-              </button>
-            </div>
+                />
+              </span>
+            </button>
 
             {/* Primary Pill CTA */}
             <button

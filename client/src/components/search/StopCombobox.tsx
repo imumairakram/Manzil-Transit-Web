@@ -32,6 +32,8 @@ interface StopComboboxProps {
   onChange: (val: string) => void;
   onSelect: (stop: AutocompleteStop) => void;
   onSelectLandmark?: (landmark: Landmark) => void;
+  /** Optional inline button rendered inside the end (right in LTR) of the input field. */
+  endAction?: React.ReactNode;
 }
 
 function HighlightMatch({ text, query }: { text: string; query: string }) {
@@ -57,7 +59,8 @@ export function StopCombobox({
   value,
   onChange,
   onSelect,
-  onSelectLandmark
+  onSelectLandmark,
+  endAction
 }: StopComboboxProps) {
   const t = useTranslations('planner');
   const tLandmarks = useTranslations('landmarks');
@@ -251,23 +254,30 @@ export function StopCombobox({
             if (value.trim().length >= 2) setOpen(true);
           }}
           onKeyDown={handleKeyDown}
-          className="min-h-[46px] w-full rounded-[14px] border border-[#e0e5eb] bg-[#f8fafc] pe-10 ps-3.5 py-2.5 text-sm font-medium text-[#0f131a] placeholder:font-normal placeholder:text-[#94a3b8] text-start transition-all focus:border-[#0476af] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0476af]/10"
+          className={`min-h-[46px] w-full rounded-[14px] border border-[#e0e5eb] bg-[#f8fafc] ps-3.5 py-2.5 text-sm font-medium text-[#0f131a] placeholder:font-normal placeholder:text-[#94a3b8] text-start transition-all focus:border-[#0476af] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0476af]/10 ${
+            endAction ? (value ? 'pe-20' : 'pe-12') : 'pe-10'
+          }`}
         />
-        {value && (
-          <button
-            type="button"
-            aria-label={t('clear')}
-            onClick={() => {
-              onChange('');
-              setItems([]);
-              setLandmarkItems([]);
-              setDidYouMean(null);
-              setOpen(false);
-            }}
-            className="absolute end-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-[8px] text-[var(--color-muted)] hover:bg-slate-100"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
+        {(value || endAction) && (
+          <div className="absolute end-1.5 top-1/2 flex -translate-y-1/2 items-center gap-0.5">
+            {value && (
+              <button
+                type="button"
+                aria-label={t('clear')}
+                onClick={() => {
+                  onChange('');
+                  setItems([]);
+                  setLandmarkItems([]);
+                  setDidYouMean(null);
+                  setOpen(false);
+                }}
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[8px] text-[var(--color-muted)] hover:bg-slate-100"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
+            {endAction}
+          </div>
         )}
       </div>
 
