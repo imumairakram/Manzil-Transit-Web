@@ -6,22 +6,15 @@ import {
   ArrowRight,
   ArrowUpRight,
   Bookmark,
-  Bus,
   CheckCircle2,
-  Compass,
   Globe,
   Lock,
-  MapPin,
-  Navigation,
   Route,
   Search,
-  ShieldCheck,
-  Sparkles,
-  Ticket
+  ShieldCheck
 } from 'lucide-react';
 import { Link } from '@/i18n/routing';
-import { getCategories, getRoutesSummary, getStopsSummary } from '@/lib/api';
-import { networkStatsFallback, siteConfig } from '@/lib/site';
+import { siteConfig } from '@/lib/site';
 
 export const revalidate = 60;
 
@@ -50,77 +43,8 @@ export default async function AboutPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const lang = locale === 'ur' ? 'ur' : 'en';
 
-  const [t, tHome, catRes, routeRes, stopRes] = await Promise.all([
-    getTranslations('static'),
-    getTranslations('home'),
-    getCategories(lang),
-    getRoutesSummary(),
-    getStopsSummary(lang)
-  ]);
-
-  const categories = (catRes?.categories ?? []).filter((c) => (c.routeCount || 0) > 0);
-  const routesFromCats =
-    catRes && categories.length > 0
-      ? categories.reduce((sum, c) => sum + (c.routeCount || 0), 0)
-      : null;
-  const totalRoutes = routeRes?.total ?? routesFromCats ?? networkStatsFallback.activeRoutes;
-  const totalStops = stopRes?.count ?? networkStatsFallback.mappedStops;
-  const totalFleets = categories.length || networkStatsFallback.busServices;
-
-  const intentCards = [
-    {
-      title: tHome('intentPlanTitle'),
-      desc: tHome('intentPlanDesc'),
-      action: tHome('intentPlanAction'),
-      tag: tHome('intentPlanTag'),
-      href: '/plan',
-      Icon: Navigation,
-      iconBg: 'bg-sky-50 text-[#0476af]',
-      wash: 'radial-gradient(240px 180px at 100% 0%, rgba(14, 165, 233, 0.14), transparent 70%)'
-    },
-    {
-      title: tHome('intentRoutesTitle'),
-      desc: tHome('intentRoutesDesc'),
-      action: tHome('intentRoutesAction'),
-      tag: tHome('intentRoutesTag'),
-      href: '/routes',
-      Icon: Bus,
-      iconBg: 'bg-indigo-50 text-indigo-600',
-      wash: 'radial-gradient(240px 180px at 100% 0%, rgba(99, 102, 241, 0.14), transparent 70%)'
-    },
-    {
-      title: tHome('intentPinkTitle'),
-      desc: tHome('intentPinkDesc'),
-      action: tHome('intentPinkAction'),
-      tag: tHome('intentPinkTag'),
-      href: '/routes?womenOnly=true',
-      Icon: ShieldCheck,
-      iconBg: 'bg-pink-50 text-pink-600',
-      wash: 'radial-gradient(240px 180px at 100% 0%, rgba(236, 72, 153, 0.14), transparent 70%)'
-    },
-    {
-      title: tHome('intentAreasTitle'),
-      desc: tHome('intentAreasDesc'),
-      action: tHome('intentAreasAction'),
-      tag: tHome('intentAreasTag'),
-      href: '/areas',
-      Icon: MapPin,
-      iconBg: 'bg-emerald-50 text-emerald-600',
-      wash: 'radial-gradient(240px 180px at 100% 0%, rgba(16, 185, 129, 0.14), transparent 70%)'
-    },
-    {
-      title: tHome('intentFaresTitle'),
-      desc: tHome('intentFaresDesc'),
-      action: tHome('intentFaresAction'),
-      tag: tHome('intentFaresTag'),
-      href: '/fares',
-      Icon: Ticket,
-      iconBg: 'bg-amber-50 text-amber-600',
-      wash: 'radial-gradient(240px 180px at 100% 0%, rgba(245, 158, 11, 0.16), transparent 70%)'
-    }
-  ];
+  const t = await getTranslations('static');
 
   const flowSteps = [
     {
@@ -149,99 +73,14 @@ export default async function AboutPage({
   return (
     <div className="mx-auto max-w-[1280px] space-y-6 px-4 py-5 sm:px-6 md:space-y-16 md:py-8 lg:px-8">
       {/* =====================================================================
-          SECTION 1: DESKTOP DARK ABOUT HERO (Hidden on mobile)
-         ===================================================================== */}
-      <section
-        className="relative hidden overflow-hidden rounded-[32px] border border-white/10 px-12 py-16 text-white shadow-[0_24px_70px_-20px_rgba(11,14,20,0.45)] md:block lg:px-16"
-        style={{
-          background:
-            'radial-gradient(640px 440px at 92% 14%, rgba(4, 118, 175, 0.52), rgba(4, 118, 175, 0.14) 50%, transparent 74%), radial-gradient(460px 320px at 12% 95%, rgba(217, 119, 6, 0.18), transparent 65%), #0a0d12'
-        }}
-      >
-        {/* Subtle Giant Outlined Watermark (Original Top-Right Position) */}
-        <div
-          aria-hidden="true"
-          dir="ltr"
-          className="font-heading text-stroke-dark pointer-events-none absolute end-10 top-8 hidden select-none pe-4 text-[92px] font-black italic leading-none opacity-45 lg:block xl:text-[110px]"
-        >
-          Manzil
-        </div>
-
-        <div className="relative z-10 flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-          {/* Left Copy & CTAs */}
-          <div className="min-w-0 flex-1 space-y-5">
-            <p className="font-mono-eyebrow inline-flex items-center gap-2 text-[#38bdf8]">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{t('aboutEyebrow')}</span>
-            </p>
-
-            <h1 className="font-jakarta text-3xl font-bold leading-[1.12] tracking-tight sm:text-4xl lg:text-[40px] xl:text-[44px]">
-              <span className="block text-white">{t('aboutHeroLine1')}</span>
-              <span className="block text-[#7dd3fc]">{t('aboutHeroLine2')}</span>
-            </h1>
-
-            <p className="max-w-xl text-sm leading-relaxed text-white/75 sm:text-base">
-              {t('aboutBody')}
-            </p>
-
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link
-                href="/plan"
-                className="inline-flex min-h-[48px] items-center gap-2.5 rounded-full bg-[#0476af] py-2 pe-2.5 ps-5 text-sm font-semibold text-white shadow-lg shadow-[#0476af]/30 transition-all hover:bg-[#0588c9]"
-              >
-                <span>{tHome('heroCtaPrimary')}</span>
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#0476af]">
-                  <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
-                </span>
-              </Link>
-
-              <Link
-                href="/routes"
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-medium text-white backdrop-blur-sm transition-colors hover:bg-white/20"
-              >
-                <Compass className="h-4 w-4 text-[#7dd3fc]" aria-hidden="true" />
-                <span>{tHome('heroCtaSecondary')}</span>
-              </Link>
-            </div>
-          </div>
-
-          {/* Right 2x2 Metrics Grid (Positioned cleanly below the Manzil watermark) */}
-          <div className="grid w-full shrink-0 grid-cols-2 gap-3 lg:mt-24 lg:w-[320px] xl:w-[340px]">
-            <div className="rounded-2xl border border-white/10 bg-white/5 px-5 py-4 backdrop-blur-sm">
-              <div className="font-heading text-2xl font-bold text-[#7dd3fc] sm:text-3xl">
-                {totalRoutes}
-              </div>
-              <div className="mt-0.5 text-xs text-white/70">{tHome('statsRoutes')}</div>
-            </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 px-5 py-4 backdrop-blur-sm">
-              <div className="font-heading text-2xl font-bold text-[#7dd3fc] sm:text-3xl">
-                {totalStops}
-              </div>
-              <div className="mt-0.5 text-xs text-white/70">{tHome('statsStops')}</div>
-            </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 px-5 py-4 backdrop-blur-sm">
-              <div className="font-heading text-2xl font-bold text-[#7dd3fc] sm:text-3xl">
-                {totalFleets}
-              </div>
-              <div className="mt-0.5 text-xs text-white/70">{tHome('statsCategories')}</div>
-            </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 px-5 py-4 backdrop-blur-sm">
-              <div className="font-heading text-2xl font-bold text-white sm:text-3xl">100%</div>
-              <div className="mt-0.5 text-xs text-white/70">{t('aboutStatFree')}</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================================
-          SECTION 2: ASYMMETRIC MISSION & PRINCIPLES BENTO GRID
+          SECTION 1: ASYMMETRIC MISSION & PRINCIPLES BENTO GRID
          ===================================================================== */}
       <section className="space-y-8">
         <div className="max-w-2xl space-y-2">
           <p className="font-mono-eyebrow text-[#0476af]">{t('aboutMissionEyebrow')}</p>
-          <h2 className="font-heading text-3xl font-bold tracking-tight text-[#0f131a] sm:text-4xl">
+          <h1 className="font-heading text-3xl font-bold tracking-tight text-[#0f131a] sm:text-4xl">
             {t('aboutMissionTitle')}
-          </h2>
+          </h1>
         </div>
 
         <div className="grid gap-5 lg:grid-cols-12">
@@ -378,54 +217,7 @@ export default async function AboutPage({
       </section>
 
       {/* =====================================================================
-          SECTION 4: 5 PASTEL-WASH PLATFORM FEATURE CARDS (Desktop/Tablet only)
-         ===================================================================== */}
-      <section className="hidden space-y-8 md:block">
-        <div className="max-w-2xl space-y-2">
-          <p className="font-mono-eyebrow text-[#0476af]">{t('aboutExploreEyebrow')}</p>
-          <h2 className="font-heading text-3xl font-bold tracking-tight text-[#0f131a] sm:text-4xl">
-            {t('aboutExploreTitle')}
-          </h2>
-          <p className="text-sm text-[#5a6272] sm:text-base">{t('aboutExploreSubtitle')}</p>
-        </div>
-
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {intentCards.map((card) => {
-            const Icon = card.Icon;
-            return (
-              <Link
-                key={card.title}
-                href={card.href}
-                style={{ backgroundImage: card.wash }}
-                className="card-clean group flex flex-col justify-between p-6"
-              >
-                <div className="space-y-4">
-                  <div
-                    className={`flex h-11 w-11 items-center justify-center rounded-xl ${card.iconBg}`}
-                  >
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <div className="space-y-2">
-                    <h3 className="font-heading text-xl font-bold text-[#0f131a]">{card.title}</h3>
-                    <p className="text-sm leading-relaxed text-[#5a6272]">{card.desc}</p>
-                  </div>
-                </div>
-
-                <div className="mt-6 flex items-center justify-between border-t border-[#e0e5eb]/80 pt-4">
-                  <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0476af] transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5">
-                    <span>{card.action}</span>
-                    <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-                  </span>
-                  <span className="font-mono-eyebrow text-[10px] text-[#5a6272]">{card.tag}</span>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* =====================================================================
-          SECTION 5: OPEN COMMUNITY CONTRIBUTION CTA
+          SECTION 3: OPEN COMMUNITY CONTRIBUTION CTA
          ===================================================================== */}
       <section>
         <div
