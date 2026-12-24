@@ -255,24 +255,22 @@
     "privacyInline": "Not stored or uploaded"
   },
   "voiceSearch": {
-    "label": "Search in Roman Urdu, Urdu, or English",
-    "placeholder": "Try: \"Nipa se Saddar jana hai\" or \"from Nipa to Saddar\"",
-    "submit": "Search",
+    "tapHint": "Tap and say: Nipa se Saddar jana hai",
+    "youSaid": "You said: {text}",
     "searching": "Finding stops…",
     "micStart": "Speak your route",
     "micStop": "Stop listening",
-    "listening": "Listening… speak your starting stop and destination",
-    "clear": "Clear",
-    "permissionDenied": "Microphone permission was denied. Allow mic access in your browser settings or type your route.",
-    "noSpeech": "No speech detected. Try speaking closer to the mic or type your query.",
-    "micError": "Voice search could not capture audio. Please try again or type your route.",
+    "listening": "Listening...",
+    "permissionDenied": "Microphone permission was denied. Allow mic access in your browser settings or use From / To below.",
+    "noSpeech": "No speech detected. Try speaking closer to the mic or use From / To below.",
+    "micError": "Voice search could not capture audio. Please try again or use From / To below.",
     "askStartingStop": "Got destination ({stop}). Now choose your starting stop below.",
     "askDestination": "Got starting stop ({stop}). Now choose your destination below.",
     "ambiguousFrom": "Multiple stops match \"{query}\" (starting stop). Pick one:",
     "ambiguousTo": "Multiple stops match \"{query}\" (destination). Pick one:",
-    "notUnderstood": "Could not match those stops automatically. Try \"Nipa se Saddar jana hai\" or pick From / To below.",
+    "notUnderstood": "Could not match those stops automatically. Try saying \"Nipa se Saddar jana hai\" or pick From / To below.",
     "rateLimited": "Too many smart searches right now. Please wait a moment or use From / To below.",
-    "loadError": "Could not load stop names right now. You can still type in From / To below."
+    "loadError": "Could not load stop names right now. You can still use From / To below."
   },
   "landmarks": {
     "badge": "Landmark",

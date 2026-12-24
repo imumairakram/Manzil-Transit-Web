@@ -4,13 +4,10 @@ import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore }
 import { useLocale, useTranslations } from 'next-intl';
 import {
   AlertTriangle,
-  ArrowRight,
   Loader2,
   MapPin,
   Mic,
-  MicOff,
-  Search,
-  X
+  MicOff
 } from 'lucide-react';
 import { KARACHI_LANDMARKS, type Landmark } from '@/data/landmarks';
 import {
@@ -104,7 +101,7 @@ export function NaturalSearchBar({
     () => false
   );
 
-  const [query, setQuery] = useState('');
+  const [transcript, setTranscript] = useState('');
   const [searching, setSearching] = useState(false);
   const [listening, setListening] = useState(false);
   const [feedback, setFeedback] = useState<{
@@ -261,11 +258,6 @@ export function NaturalSearchBar({
     [applyResolvedStops, lang, loadStops, t]
   );
 
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    runSearch(query);
-  }
-
   function handlePickCandidate(field: 'from' | 'to', stop: MatchableStop) {
     if (field === 'from') {
       const lm = ambiguousFrom?.landmark ?? null;
@@ -329,6 +321,7 @@ export function NaturalSearchBar({
     setFeedback(null);
     setAmbiguousFrom(null);
     setAmbiguousTo(null);
+    setTranscript('');
 
     const recognition = new Ctor();
     recognition.lang = isUrdu ? 'ur-PK' : 'en-IN';
@@ -353,8 +346,7 @@ export function NaturalSearchBar({
 
       const display = (finalText || interim).trim().slice(0, 200);
       if (display) {
-        // Put transcript directly into the editable box so user can review/edit it
-        setQuery(display);
+        setTranscript(display);
       }
       if (finalText.trim()) {
         latestFinal = finalText.trim().slice(0, 200);
@@ -404,105 +396,74 @@ export function NaturalSearchBar({
     };
   }, []);
 
+  // Hide the entire mic section and its divider when Web Speech API is unavailable
+  if (!speechSupported) return null;
+
   return (
-    <div className="mb-3.5 space-y-2 border-b border-[#e8edf3] pb-3.5 sm:mb-5 sm:space-y-2.5 sm:pb-5">
-      <form onSubmit={handleSubmit} className="space-y-1.5 sm:space-y-2.5">
-        <label
-          htmlFor="natural-trip-search"
-          className="block text-[11px] font-bold uppercase tracking-wider text-[#1e293b] sm:text-xs"
-        >
-          {t('label')}
-        </label>
-
-        <div className="flex items-center gap-2 sm:gap-2.5">
-          <div className="relative min-w-0 flex-1">
-            <Search
-              className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748b] sm:start-4"
-              aria-hidden="true"
-            />
-            <input
-              id="natural-trip-search"
-              type="text"
-              enterKeyHint="search"
-              maxLength={200}
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                if (feedback?.kind === 'error') setFeedback(null);
-              }}
-              placeholder={t('placeholder')}
-              className={`min-h-[44px] w-full rounded-full border border-[#cbd5e1] bg-white py-2 ps-10 text-xs text-[#0f131a] placeholder:text-[#64748b] shadow-2xs transition-all focus:border-[#0476af] focus:outline-none focus:ring-4 focus:ring-[#0476af]/10 sm:min-h-[48px] sm:py-2.5 sm:ps-11 sm:text-sm ${
-                query ? 'pe-20' : 'pe-3.5 sm:pe-4'
-              }`}
-            />
-
-            {query && (
-              <div className="absolute end-2 top-1/2 flex -translate-y-1/2 items-center gap-1">
-                <button
-                  type="button"
-                  aria-label={t('clear')}
-                  onClick={() => {
-                    setQuery('');
-                    setFeedback(null);
-                    setAmbiguousFrom(null);
-                    setAmbiguousTo(null);
-                  }}
-                  className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#94a3b8] transition-colors hover:bg-slate-100 hover:text-[#0f131a]"
-                >
-                  <X className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-                <button
-                  type="submit"
-                  disabled={searching}
-                  aria-label={t('submit')}
-                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#0476af] text-white transition-colors hover:bg-[#03608f] disabled:opacity-60"
-                >
-                  {searching ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
-                  )}
-                </button>
-              </div>
-            )}
-          </div>
-
-          {speechSupported && (
-            <button
-              type="button"
-              onClick={handleToggleMic}
-              aria-label={listening ? t('micStop') : t('micStart')}
-              aria-pressed={listening}
-              title={listening ? t('micStop') : t('micStart')}
-              className={`inline-flex h-[44px] w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full border transition-all sm:h-[46px] sm:w-[46px] ${
-                listening
-                  ? 'animate-pulse border-red-400 bg-red-600 text-white shadow-md shadow-red-600/25'
-                  : 'border-[#9cc5da] bg-[#e9f5fb] text-[#0f3d56] hover:border-[#0476af] hover:bg-[#d8eef9]'
-              }`}
-            >
-              {listening ? (
-                <MicOff className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <Mic className="h-4 w-4" aria-hidden="true" />
-              )}
-            </button>
-          )}
-        </div>
-      </form>
-
-      {/* Live Speech Listening Status */}
-      <div aria-live="polite" className="space-y-2">
+    <div className="mb-4 flex flex-col items-center gap-2.5 border-b border-[#e8edf3] pb-4 text-center sm:mb-6 sm:gap-3 sm:pb-6">
+      {/* Centered 80px circular mic button */}
+      <div className="relative inline-flex items-center justify-center">
         {listening && (
-          <p className="inline-flex items-center gap-2 rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-medium text-red-700">
+          <>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 rounded-full bg-red-500/30 motion-safe:animate-ping motion-reduce:hidden"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-2 rounded-full border-2 border-red-400/50"
+            />
+          </>
+        )}
+        <button
+          type="button"
+          onClick={handleToggleMic}
+          aria-label={listening ? t('micStop') : t('micStart')}
+          aria-pressed={listening}
+          className={`relative z-10 inline-flex h-20 w-20 cursor-pointer items-center justify-center rounded-full text-white shadow-lg transition-all focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0476af]/35 active:scale-95 ${
+            listening
+              ? 'bg-red-600 shadow-red-600/30 hover:bg-red-700'
+              : 'bg-[#0476af] shadow-[#0476af]/30 hover:bg-[#03608f]'
+          }`}
+        >
+          {listening ? (
+            <MicOff className="h-8 w-8" aria-hidden="true" />
+          ) : (
+            <Mic className="h-8 w-8" aria-hidden="true" />
+          )}
+        </button>
+      </div>
+
+      {/* Caption / Listening indicator */}
+      <div aria-live="polite" className="w-full max-w-md space-y-2">
+        {listening ? (
+          <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-red-600">
             <span className="h-2 w-2 rounded-full bg-red-600" aria-hidden="true" />
             <span>{t('listening')}</span>
+          </p>
+        ) : (
+          <p className="text-xs font-medium text-[#5a6272] sm:text-sm">
+            {t('tapHint')}
+          </p>
+        )}
+
+        {searching && (
+          <p className="inline-flex items-center justify-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-medium text-[#0476af]">
+            <Loader2 className="h-3.5 w-3.5 motion-safe:animate-spin" aria-hidden="true" />
+            <span>{t('searching')}</span>
+          </p>
+        )}
+
+        {transcript && (
+          <p className="rounded-2xl border border-[#e0e5eb] bg-[#f8fafc] px-3.5 py-2 text-xs font-medium text-[#334155] sm:text-sm">
+            {t('youSaid', { text: transcript })}
           </p>
         )}
 
         {feedback && (
           <div
             role={feedback.kind === 'error' ? 'alert' : 'status'}
-            className={`flex items-start gap-2 rounded-2xl border px-3.5 py-2.5 text-xs font-medium leading-relaxed ${
+            className={`flex items-start justify-center gap-2 rounded-2xl border px-3.5 py-2.5 text-start text-xs font-medium leading-relaxed ${
               feedback.kind === 'error'
                 ? 'border-red-200 bg-red-50 text-red-800'
                 : 'border-sky-200 bg-sky-50/70 text-[#0f131a]'
@@ -517,7 +478,7 @@ export function NaturalSearchBar({
 
         {/* Ambiguous Origin Choices (max 3) */}
         {ambiguousFrom && (
-          <div className="space-y-1.5 rounded-2xl border border-amber-200 bg-amber-50/60 p-3">
+          <div className="space-y-1.5 rounded-2xl border border-amber-200 bg-amber-50/60 p-3 text-start">
             <p className="text-xs font-semibold text-amber-950">
               {ambiguousFrom.landmark
                 ? tLandmarks('chooseStop', {
@@ -546,7 +507,7 @@ export function NaturalSearchBar({
 
         {/* Ambiguous Destination Choices (max 3) */}
         {ambiguousTo && (
-          <div className="space-y-1.5 rounded-2xl border border-amber-200 bg-amber-50/60 p-3">
+          <div className="space-y-1.5 rounded-2xl border border-amber-200 bg-amber-50/60 p-3 text-start">
             <p className="text-xs font-semibold text-amber-950">
               {ambiguousTo.landmark
                 ? tLandmarks('chooseStop', {
