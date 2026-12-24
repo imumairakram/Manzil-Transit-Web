@@ -272,32 +272,6 @@ export function KarachiBusMap() {
     }
   }
 
-  function handleSelectRouteFromDropdown(routeId: string) {
-    if (!routeId) {
-      setSelectedRouteId(null);
-      return;
-    }
-    setSelectedRouteId(routeId);
-    const target = visibleRoutes.find((r) => r.id === routeId);
-    if (!target) return;
-    const allPts = getRouteLatLngs(target);
-    if (allPts.length < 2) return;
-    if (engine === 'google' && gMapRef.current) {
-      const win = window as GoogleMapsWindow;
-      const gm = win.google?.maps;
-      if (gm) {
-        const rb = new gm.LatLngBounds();
-        allPts.forEach(([lat, lng]) => rb.extend({ lat, lng }));
-        gMapRef.current.fitBounds(rb, 55);
-      }
-    } else if (leafletRef.current && mapInstanceRef.current) {
-      mapInstanceRef.current.fitBounds(leafletRef.current.latLngBounds(allPts), {
-        padding: [55, 55],
-        maxZoom: 14
-      });
-    }
-  }
-
   // Initialize Official Google Maps JS API (when NEXT_PUBLIC_GOOGLE_MAPS_API_KEY is set)
   // OR crisp white Esri Light Gray Canvas (Leaflet) fallback
   useEffect(() => {
@@ -890,25 +864,6 @@ export function KarachiBusMap() {
             />
           </button>
         </div>
-      </div>
-
-      {/* Compact mobile-friendly route selector */}
-      <div className="flex flex-wrap items-center gap-2">
-        <select
-          aria-label={t('mapSelectRoute')}
-          value={selectedRouteId || ''}
-          onChange={(e) => handleSelectRouteFromDropdown(e.target.value)}
-          className="min-h-[40px] w-full rounded-full border border-[#e0e5eb] bg-white px-4 py-1.5 text-xs font-medium text-[#0f131a] shadow-2xs focus:border-[#0476af] focus:outline-none sm:w-auto sm:min-w-[260px] sm:text-sm"
-        >
-          <option value="">
-            {t('mapSelectRoute')} ({visibleRoutes.length})
-          </option>
-          {visibleRoutes.map((r) => (
-            <option key={r.id} value={r.id}>
-              {r.code} — {r.origin} → {r.destination}
-            </option>
-          ))}
-        </select>
       </div>
 
       {/* Interactive Map Container — isolate z-0 traps internal Leaflet/overlay z-indexes below Header/Drawer */}

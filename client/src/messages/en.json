@@ -355,7 +355,6 @@
     "mapTitle": "Explore Major Bus Corridors",
     "mapSubtitle": "Interactive route lines for Red Bus, EV Bus, Pink Bus, BRT Line, and Double Decker across Karachi.",
     "mapAllFleets": "All Fleets",
-    "mapSelectRoute": "Jump to route...",
     "mapReset": "Reset Map",
     "mapHint": "Click any bus line to view route details & stops",
     "mapViewRoute": "View route details",
