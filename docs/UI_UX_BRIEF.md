@@ -119,7 +119,7 @@ Buttons: Primary (filled), Secondary (outlined), Ghost (text). Min height 44 px.
 
 ## 9. Content & Tone
 
-- Plain, friendly, local: "Find your bus. Find your way."
+- Plain, friendly, local: "Just say where you're going."
 - Always label fares **Estimated**; include footer disclaimer: *"Route details and fares may change. For public information only."*
 - Use area names Karachi people actually say (NIPA, Numaish, Tower); show aliases.
 

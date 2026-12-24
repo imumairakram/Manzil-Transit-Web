@@ -30,6 +30,9 @@ export function Footer() {
               </span>
             </Link>
 
+            <p className="font-heading text-sm font-semibold text-[#0476af]">
+              {t('tagline')}
+            </p>
             <p className="max-w-md text-sm leading-relaxed text-[#5a6272]">
               {t('mission')}
             </p>

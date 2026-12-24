@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'Manzil — Karachi Bus Guide',
     short_name: 'Manzil',
     description:
-      'Karachi public transport guide for Red Bus, Pink Bus, EV, BRT, Double Decker, and local bus routes.',
+      "Just say where you're going. Karachi public transport guide for Red Bus, Pink Bus, EV, BRT, Double Decker, and local bus routes.",
     start_url: '/',
     scope: '/',
     display: 'standalone',

@@ -1,8 +1,7 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import { useTranslations } from 'next-intl';
-import { Check, Copy } from 'lucide-react';
 import { buildWhatsAppShareUrl } from '@/utils/shareJourney';
 
 interface ShareJourneyActionsProps {
@@ -32,91 +31,25 @@ export function ShareJourneyActions({
   tone = 'light'
 }: ShareJourneyActionsProps) {
   const t = useTranslations('share');
-  const [copied, setCopied] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  async function handleCopy() {
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(message);
-      } else {
-        const ta = document.createElement('textarea');
-        ta.value = message;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-      }
-      setCopied(true);
-      if (timerRef.current) clearTimeout(timerRef.current);
-      timerRef.current = setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setCopied(false);
-    }
-  }
-
   const waUrl = buildWhatsAppShareUrl(message);
 
   const waClass =
     tone === 'dark'
       ? 'inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-full border border-emerald-400/35 bg-[#25D366]/20 px-4 py-2 text-sm font-semibold text-emerald-100 backdrop-blur-md transition-colors hover:bg-[#25D366] hover:text-white'
-      : `inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#25D366]/35 bg-[#25D366]/10 px-3.5 py-1.5 text-xs font-semibold text-[#15803d] transition-colors hover:border-[#25D366] hover:bg-[#25D366] hover:text-white sm:text-sm ${
-          stacked ? 'w-full min-h-[42px]' : ''
-        }`;
-
-  const copyClass =
-    tone === 'dark'
-      ? 'inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white/90 backdrop-blur-md transition-colors hover:bg-white/20'
-      : `inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#e0e5eb] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#334155] transition-colors hover:border-[#0476af]/40 hover:text-[#0476af] sm:text-sm ${
-          stacked ? 'w-full min-h-[42px]' : ''
+      : `inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 border border-[#25D366]/35 bg-[#25D366]/10 px-3.5 text-sm font-semibold text-[#15803d] transition-colors hover:border-[#25D366] hover:bg-[#25D366] hover:text-white ${
+          stacked ? 'w-full rounded-full py-2' : 'rounded-[12px]'
         }`;
 
   return (
-    <div
-      className={
-        stacked
-          ? 'grid grid-cols-2 gap-2'
-          : 'inline-flex flex-wrap items-center gap-2'
-      }
+    <a
+      href={waUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={t('whatsappAria')}
+      className={waClass}
     >
-      <a
-        href={waUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={t('whatsappAria')}
-        className={waClass}
-      >
-        <WhatsAppIcon className="h-4 w-4 shrink-0" />
-        <span className="truncate">{t('whatsapp')}</span>
-      </a>
-
-      <button
-        type="button"
-        onClick={handleCopy}
-        aria-live="polite"
-        className={copyClass}
-      >
-        {copied ? (
-          <Check
-            className={`h-3.5 w-3.5 shrink-0 ${
-              tone === 'dark' ? 'text-emerald-300' : 'text-emerald-600'
-            }`}
-            aria-hidden="true"
-          />
-        ) : (
-          <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        )}
-        <span className="truncate">{copied ? t('copied') : t('copy')}</span>
-      </button>
-    </div>
+      <WhatsAppIcon className="h-4 w-4 shrink-0" />
+      <span className="truncate">{t('whatsapp')}</span>
+    </a>
   );
 }

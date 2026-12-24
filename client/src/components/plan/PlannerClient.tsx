@@ -668,16 +668,16 @@ export function PlannerClient() {
         </div>
 
         {/* Footer Actions */}
-        <div className="mt-5 space-y-2.5 border-t border-[#e0e5eb]/80 pt-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <Link
-              href={viewRouteHref}
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[#0476af] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-all hover:bg-[#03608f] sm:text-sm"
-            >
-              <span>{t('viewRoute')}</span>
-              <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
-            </Link>
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#e0e5eb]/80 pt-4">
+          <Link
+            href={viewRouteHref}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0476af] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-all hover:bg-[#03608f] sm:text-sm"
+          >
+            <span>{t('viewRoute')}</span>
+            <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+          </Link>
 
+          <div className="flex items-center gap-2">
             <SaveButton
               item={{
                 id: `trip:${entry.boardAt}:${entry.alightAt}:${entry.route.slug}`,
@@ -688,9 +688,8 @@ export function PlannerClient() {
                 label: `${entry.route.code}: ${entry.boardAt} → ${entry.alightAt}`
               }}
             />
+            <ShareJourneyActions message={directShareMsg} />
           </div>
-
-          <ShareJourneyActions message={directShareMsg} />
         </div>
       </div>
     );
@@ -909,16 +908,16 @@ export function PlannerClient() {
             </ol>
 
             {/* Mobile/Tablet Footer Actions */}
-            <div className="mt-5 space-y-2.5 border-t border-[#e0e5eb]/80 pt-4 lg:hidden">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <Link
-                  href={journeyDetailHref}
-                  className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[#0476af] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-all hover:bg-[#03608f] sm:text-sm"
-                >
-                  <span>{t('journeyDetailTitle')}</span>
-                  <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
-                </Link>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#e0e5eb]/80 pt-4 lg:hidden">
+              <Link
+                href={journeyDetailHref}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0476af] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-all hover:bg-[#03608f] sm:text-sm"
+              >
+                <span>{t('journeyDetailTitle')}</span>
+                <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+              </Link>
 
+              <div className="flex items-center gap-2">
                 <SaveButton
                   item={{
                     id: `trip:${planData.from.slug}:${planData.to.slug}:${routeSlugsKey}`,
@@ -928,9 +927,8 @@ export function PlannerClient() {
                     label: `${planData.from.name} → ${planData.to.name} (${routeCodes})`
                   }}
                 />
+                <ShareJourneyActions message={transferShareMsg} />
               </div>
-
-              <ShareJourneyActions message={transferShareMsg} />
             </div>
           </div>
 

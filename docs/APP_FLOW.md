@@ -78,8 +78,8 @@ Header toggle [اردو / EN] ──► switch locale ──► same page in oth
 ┌────────────────────────────┐
 │ ☰  Manzil منزل       [اردو]│
 ├────────────────────────────┤
-│  Find your bus.            │
-│  Find your way.            │
+│  Just say where you're     │
+│  going.                    │
 │ ┌────────────────────────┐ │
 │ │ 🔍 Search area or bus #│ │
 │ └────────────────────────┘ │

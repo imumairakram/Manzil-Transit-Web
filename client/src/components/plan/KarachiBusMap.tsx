@@ -19,11 +19,13 @@ interface MapPoint {
   coord: [number, number];
 }
 
+type MapCategory = 'red_bus' | 'ev_bus' | 'pink_bus' | 'brt' | 'double_decker';
+
 interface MapRouteItem {
   id: string;
   code: string;
   slug: string;
-  category: 'red_bus' | 'ev_bus' | 'pink_bus' | 'brt' | 'double_decker';
+  category: MapCategory;
   categoryName: string;
   origin: string;
   destination: string;
@@ -34,7 +36,7 @@ interface MapRouteItem {
   path?: [number, number][];
 }
 
-type FleetFilter = 'all' | 'red_bus' | 'ev_bus' | 'pink_bus' | 'brt' | 'double_decker';
+type FleetFilter = 'all' | MapCategory;
 
 const KARACHI_CENTER: [number, number] = [24.902, 67.075];
 const KARACHI_ZOOM = 12;
@@ -46,7 +48,7 @@ interface GoogleMapsWindow extends Window {
   google?: { maps?: any };
 }
 
-const ROUTE_PALETTE: Record<MapRouteItem['category'], string[]> = {
+const ROUTE_PALETTE: Record<MapCategory, string[]> = {
   red_bus: ['#dc2626', '#b91c1c', '#ea580c', '#c2410c', '#991b1b', '#e11d48', '#d97706'],
   ev_bus: ['#059669', '#16a34a', '#0d9488', '#15803d', '#047857'],
   pink_bus: ['#db2777', '#ec4899', '#be185d', '#a21caf', '#c026d3'],
@@ -92,7 +94,13 @@ const FLEET_META: {
   }
 ];
 
-const ALL_ROUTES = (mapDataset.routes || []) as unknown as MapRouteItem[];
+const CORE_ROUTES = (mapDataset.routes || []) as unknown as MapRouteItem[];
+
+function getRouteLatLngs(route: MapRouteItem): [number, number][] {
+  return route.path && route.path.length >= 2
+    ? route.path
+    : route.points.map((p) => p.coord);
+}
 
 function getRouteColor(route: MapRouteItem, idxInCategory: number): string {
   if (route.category === 'brt') {
@@ -184,7 +192,8 @@ export function KarachiBusMap() {
   const locale = useLocale();
   const isUrdu = locale === 'ur';
 
-  const [activeFleet, setActiveFleet] = useState<FleetFilter>('all');
+  // Default to red_bus so the map stays crisp on phones at initial load
+  const [activeFleet, setActiveFleet] = useState<FleetFilter>('red_bus');
   const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
   const [fleetsAtEnd, setFleetsAtEnd] = useState(false);
   const [gestureHint, setGestureHint] = useState<MapGestureHintKind>(null);
@@ -227,28 +236,67 @@ export function KarachiBusMap() {
 
   const countsByFleet = useMemo(() => {
     const counts: Record<FleetFilter, number> = {
-      all: ALL_ROUTES.length,
+      all: CORE_ROUTES.length,
       red_bus: 0,
       ev_bus: 0,
       pink_bus: 0,
       brt: 0,
       double_decker: 0
     };
-    for (const r of ALL_ROUTES) {
+    for (const r of CORE_ROUTES) {
       if (counts[r.category] !== undefined) counts[r.category]++;
     }
     return counts;
   }, []);
 
   const visibleRoutes = useMemo(() => {
-    if (activeFleet === 'all') return ALL_ROUTES;
-    return ALL_ROUTES.filter((r) => r.category === activeFleet);
+    if (activeFleet === 'all') return CORE_ROUTES;
+    return CORE_ROUTES.filter((r) => r.category === activeFleet);
   }, [activeFleet]);
 
   const selectedRoute = useMemo(
     () => visibleRoutes.find((r) => r.id === selectedRouteId) || null,
     [visibleRoutes, selectedRouteId]
   );
+
+  function handleSelectFleet(fleet: FleetFilter) {
+    setActiveFleet(fleet);
+    setSelectedRouteId(null);
+    if (fleet === 'all') {
+      if (engine === 'google' && gMapRef.current) {
+        gMapRef.current.setCenter({ lat: KARACHI_CENTER[0], lng: KARACHI_CENTER[1] });
+        gMapRef.current.setZoom(KARACHI_ZOOM);
+      } else if (mapInstanceRef.current) {
+        mapInstanceRef.current.setView(KARACHI_CENTER, KARACHI_ZOOM, { animate: true });
+      }
+    }
+  }
+
+  function handleSelectRouteFromDropdown(routeId: string) {
+    if (!routeId) {
+      setSelectedRouteId(null);
+      return;
+    }
+    setSelectedRouteId(routeId);
+    const target = visibleRoutes.find((r) => r.id === routeId);
+    if (!target) return;
+    const allPts = getRouteLatLngs(target);
+    if (allPts.length < 2) return;
+    if (engine === 'google' && gMapRef.current) {
+      const win = window as GoogleMapsWindow;
+      const gm = win.google?.maps;
+      if (gm) {
+        const rb = new gm.LatLngBounds();
+        allPts.forEach(([lat, lng]) => rb.extend({ lat, lng }));
+        gMapRef.current.fitBounds(rb, 55);
+      }
+    } else if (leafletRef.current && mapInstanceRef.current) {
+      mapInstanceRef.current.fitBounds(leafletRef.current.latLngBounds(allPts), {
+        padding: [55, 55],
+        maxZoom: 14
+      });
+    }
+  }
 
   // Initialize Official Google Maps JS API (when NEXT_PUBLIC_GOOGLE_MAPS_API_KEY is set)
   // OR crisp white Esri Light Gray Canvas (Leaflet) fallback
@@ -372,18 +420,15 @@ export function KarachiBusMap() {
         const idx = catCounter[route.category] || 0;
         catCounter[route.category] = idx + 1;
         const color = getRouteColor(route, idx);
-        const latlngs =
-          route.path && route.path.length >= 2
-            ? route.path
-            : route.points.map((p) => p.coord);
+        const latlngs = getRouteLatLngs(route);
         if (latlngs.length < 2) continue;
 
-        const gPath = latlngs.map(([lat, lng]) => ({ lat, lng }));
+        const gAllPath = latlngs.map(([lat, lng]) => ({ lat, lng }));
         const isSelected = selectedRouteId === route.id;
         const isDimmed = Boolean(selectedRouteId) && !isSelected;
 
         const poly = new gm.Polyline({
-          path: gPath,
+          path: gAllPath,
           strokeColor: color,
           strokeOpacity: isDimmed ? 0.18 : 0.92,
           strokeWeight: isSelected ? 6 : 4.2,
@@ -394,7 +439,7 @@ export function KarachiBusMap() {
         poly.addListener('click', () => {
           setSelectedRouteId(route.id);
           const rb = new gm.LatLngBounds();
-          gPath.forEach((p) => rb.extend(p));
+          gAllPath.forEach((p) => rb.extend(p));
           map.fitBounds(rb, 55);
         });
         gOverlaysRef.current.push(poly);
@@ -427,15 +472,15 @@ export function KarachiBusMap() {
         marker.addListener('click', () => {
           setSelectedRouteId(route.id);
           const rb = new gm.LatLngBounds();
-          gPath.forEach((p) => rb.extend(p));
+          gAllPath.forEach((p) => rb.extend(p));
           map.fitBounds(rb, 55);
         });
         gOverlaysRef.current.push(marker);
 
         if (isSelected) {
           const endpoints = [
-            { coord: gPath[0], title: route.origin, scale: 7 },
-            { coord: gPath[gPath.length - 1], title: route.destination, scale: 7 }
+            { coord: gAllPath[0], title: route.origin, scale: 7 },
+            { coord: gAllPath[gAllPath.length - 1], title: route.destination, scale: 7 }
           ];
           for (const ep of endpoints) {
             const epMarker = new gm.Marker({
@@ -476,7 +521,7 @@ export function KarachiBusMap() {
         }
 
         if (!selectedRouteId) {
-          gPath.forEach((p) => allBounds.extend(p));
+          gAllPath.forEach((p) => allBounds.extend(p));
         }
       }
 
@@ -502,11 +547,9 @@ export function KarachiBusMap() {
       const idx = catCounter[route.category] || 0;
       catCounter[route.category] = idx + 1;
       const color = getRouteColor(route, idx);
-      const latlngs =
-        route.path && route.path.length >= 2
-          ? route.path
-          : route.points.map((p) => p.coord);
+      const latlngs = getRouteLatLngs(route);
       if (latlngs.length < 2) continue;
+      const routeBounds = L.latLngBounds(latlngs);
 
       const isSelected = selectedRouteId === route.id;
       const isDimmed = Boolean(selectedRouteId) && !isSelected;
@@ -535,7 +578,7 @@ export function KarachiBusMap() {
       polyline.on('click', (e) => {
         L.DomEvent.stopPropagation(e);
         setSelectedRouteId(route.id);
-        map.fitBounds(polyline.getBounds(), { padding: [55, 55], maxZoom: 14 });
+        map.fitBounds(routeBounds, { padding: [55, 55], maxZoom: 14 });
       });
 
       polyline.bindTooltip(
@@ -585,7 +628,7 @@ export function KarachiBusMap() {
       badgeMarker.on('click', (e) => {
         L.DomEvent.stopPropagation(e);
         setSelectedRouteId(route.id);
-        map.fitBounds(polyline.getBounds(), { padding: [55, 55], maxZoom: 14 });
+        map.fitBounds(routeBounds, { padding: [55, 55], maxZoom: 14 });
       });
 
       badgeMarker.addTo(group);
@@ -771,7 +814,7 @@ export function KarachiBusMap() {
 
   function handleResetMap() {
     setSelectedRouteId(null);
-    setActiveFleet('all');
+    setActiveFleet('red_bus');
     if (engine === 'google' && gMapRef.current) {
       gMapRef.current.setCenter({ lat: KARACHI_CENTER[0], lng: KARACHI_CENTER[1] });
       gMapRef.current.setZoom(KARACHI_ZOOM);
@@ -791,16 +834,7 @@ export function KarachiBusMap() {
         >
           <button
             type="button"
-            onClick={() => {
-              setActiveFleet('all');
-              setSelectedRouteId(null);
-              if (engine === 'google' && gMapRef.current) {
-                gMapRef.current.setCenter({ lat: KARACHI_CENTER[0], lng: KARACHI_CENTER[1] });
-                gMapRef.current.setZoom(KARACHI_ZOOM);
-              } else if (mapInstanceRef.current) {
-                mapInstanceRef.current.setView(KARACHI_CENTER, KARACHI_ZOOM, { animate: true });
-              }
-            }}
+            onClick={() => handleSelectFleet('all')}
             className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all sm:gap-2 sm:px-4 sm:text-sm ${
               activeFleet === 'all'
                 ? 'border-[#0476af] bg-[#0476af] text-white shadow-xs'
@@ -819,10 +853,7 @@ export function KarachiBusMap() {
               <button
                 key={fleet.key}
                 type="button"
-                onClick={() => {
-                  setActiveFleet(fleet.key);
-                  setSelectedRouteId(null);
-                }}
+                onClick={() => handleSelectFleet(fleet.key)}
                 className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all sm:gap-2 sm:px-4 sm:text-sm ${
                   isActive
                     ? `${fleet.activeBg} font-semibold shadow-xs`
@@ -835,7 +866,9 @@ export function KarachiBusMap() {
                   aria-hidden="true"
                 />
                 <span>{tGroups(fleet.groupKey)}</span>
-                <span className="text-[11px] opacity-75 sm:text-xs">({countsByFleet[fleet.key]})</span>
+                <span className="text-[11px] opacity-75 sm:text-xs">
+                  ({countsByFleet[fleet.key]})
+                </span>
               </button>
             );
           })}
@@ -857,6 +890,25 @@ export function KarachiBusMap() {
             />
           </button>
         </div>
+      </div>
+
+      {/* Compact mobile-friendly route selector */}
+      <div className="flex flex-wrap items-center gap-2">
+        <select
+          aria-label={t('mapSelectRoute')}
+          value={selectedRouteId || ''}
+          onChange={(e) => handleSelectRouteFromDropdown(e.target.value)}
+          className="min-h-[40px] w-full rounded-full border border-[#e0e5eb] bg-white px-4 py-1.5 text-xs font-medium text-[#0f131a] shadow-2xs focus:border-[#0476af] focus:outline-none sm:w-auto sm:min-w-[260px] sm:text-sm"
+        >
+          <option value="">
+            {t('mapSelectRoute')} ({visibleRoutes.length})
+          </option>
+          {visibleRoutes.map((r) => (
+            <option key={r.id} value={r.id}>
+              {r.code} — {r.origin} → {r.destination}
+            </option>
+          ))}
+        </select>
       </div>
 
       {/* Interactive Map Container — isolate z-0 traps internal Leaflet/overlay z-indexes below Header/Drawer */}
@@ -961,7 +1013,7 @@ export function KarachiBusMap() {
       </div>
 
       {/* Opt-in Live Location & 3 Nearest Unique Stops Panel */}
-      <LiveLocation routes={ALL_ROUTES} onLocationChange={handleLocationChange} />
+      <LiveLocation routes={CORE_ROUTES} onLocationChange={handleLocationChange} />
     </section>
   );
 }

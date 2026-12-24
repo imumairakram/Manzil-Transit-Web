@@ -1,152 +1,52 @@
-# Manzil (منزل) — Karachi Bus & Public Transit Guide
+# Manzil (منزل) — Documentation Index
 
-A mobile-first web application and REST API for exploring Karachi's public transit network: Peoples Bus Service (Red Bus), EV Buses, Pink Bus (women-only), BRT (Green/Orange Line), Double Decker, Mini Buses, Coaches, and Named Fleets. Available in **English and Urdu**.
-
----
-
-## 🚀 Features
-
-- **Interactive Route Explorer** — browse 81+ routes by category, fare range, and (when available) operating hours.
-- **Direct Trip Planner** — find direct buses between any two stops (e.g., *Malir* → *Tower*).
-- **Autocomplete & Global Search** — real-time search across 700+ stops, route codes, and categories, including alternate spellings (NIPA, Numaish…).
-- **Route & Area Pages** — ordered stop lists, fare brackets, and every route passing through an area.
-- **Save Bus** — keep your daily routes in your browser (no account needed).
-- **English / Urdu (RTL)** — mobile-first UI with Urdu typography support.
-- **SEO-ready** — Next.js SSR/SSG with sitemap and structured data.
+This folder holds product, architecture, schema, and UX specifications for **Manzil**, the bilingual (**English & اردو / RTL**) Karachi public transport guide, offline PWA, and REST API. For setup, environment variables, scripts, and the full current feature list, see the root [`README.md`](../README.md).
 
 ---
 
-## 🛠️ Tech Stack
+## Specifications
 
-| Layer | Technology |
+| Document | Contents |
 | :--- | :--- |
-| Frontend | Next.js (React, App Router), TypeScript, Tailwind CSS, next-intl |
-| Backend | Node.js, Express.js (separate REST service) |
-| Database | MongoDB Atlas (Mongoose) |
-| Hosting | Vercel (frontend) · Render/Railway (backend) · MongoDB Atlas (DB) |
+| [`PRD.md`](PRD.md) | Product requirements, target users, and scope |
+| [`TRD.md`](TRD.md) | Technical architecture, stack, and runtime constraints |
+| [`BACKEND_SCHEMA.md`](BACKEND_SCHEMA.md) | MongoDB collections, route/stop schemas, and API contracts |
+| [`APP_FLOW.md`](APP_FLOW.md) | Navigation, search, planner, and user journeys |
+| [`UI_UX_BRIEF.md`](UI_UX_BRIEF.md) | Visual language, typography (English & Urdu RTL), and layout guidance |
+| [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) | Historical sprint plan and migration notes |
 
 ---
 
-## 📁 Repository Structure
+## Current Implementation Snapshot
 
-```
-Manzil-Transit-Web/
-├── client/                # Next.js frontend
-├── server/                # Express API
-│   ├── src/
-│   └── scripts/           # seed, migrate, ensure-indexes, validate-data
-├── docs/
-│   ├── PRD.md
-│   ├── TRD.md
-│   ├── BACKEND_SCHEMA.md
-│   ├── APP_FLOW.md
-│   ├── UI_UX_BRIEF.md
-│   └── IMPLEMENTATION_PLAN.md
-└── README.md
-```
-> If your repo is still the older single-app layout, follow IMPLEMENTATION_PLAN.md (Sprint 1–2) to migrate into `client/` and `server/`.
+- **Frontend & PWA (`client/`)**: Next.js 16 (App Router, Turbopack), React 19, TypeScript, Tailwind CSS v4, `next-intl` (`/` for English, `/ur` for Urdu RTL), Leaflet + OpenStreetMap (optional Google Maps JS API), custom zero-dependency service worker (`public/sw.js`, `manifest.ts`, EN/UR `/offline` fallback, `"Offline: data may be outdated"` banner), and `Vitest` (`npm test` — 8 test files, 84 tests).
+- **Backend (`server/`)**: Node.js, Express.js, Mongoose, MongoDB Atlas (`manzil_db`), cached multi-bus BFS journey planner (`GET /api/v1/plan`), optional Google Gemini fallback (`POST /api/v1/parse-query`, `@google/genai`, strict DB validation), and `Jest` (`npm test` — 4 unit test files).
+- **Key Features Implemented**:
+  - Direct & multi-bus transfer trip planner with smart Pink Bus filtering and Roman Urdu / Urdu / English + Web Speech voice search
+  - Curated Karachi landmark search (`client/src/data/landmarks.ts` — 33 entries staged, currently all `verified: false` pending verification)
+  - Live browser-only geolocation and nearest-stop finder (325 verified local stops + mapped corridors) on `/map` and `/plan`
+  - WhatsApp journey sharing next to the Save button on direct cards, transfer cards, and the journey detail hero (clean `/plan` links, no coordinates)
+  - Interactive citywide map (23 road-snapped routes), cooperative two-finger zoom, and route-detail maps for Red Bus, Pink Bus, EV, Double Decker, and BRT
+  - Interactive fares calculator & lookup, areas/stops explorer, local-only saved buses & trips, Android launch waitlist (`POST /api/waitlist`, insert-only MongoDB user + optional SMTP & Turnstile), and contact form (`POST /api/contact`, SMTP)
 
 ---
 
-## 📦 Getting Started
+## Quick Start
 
-### Prerequisites
-- Node.js 20+
-- A MongoDB Atlas cluster (with your IP allow-listed)
-
-### 1. Clone
 ```bash
-git clone https://github.com/imumairakram/Manzil-Transit-Web.git
-cd Manzil-Transit-Web
+# Backend API (http://localhost:5000)
+cd server && npm install && npm run dev
+
+# Frontend App (http://localhost:3000)
+cd client && npm install && npm run dev
 ```
 
-### 2. Backend setup
-```bash
-cd server
-npm install
-```
-Create `server/.env` (see `.env.example`):
-```env
-PORT=5000
-NODE_ENV=development
-MONGO_URI=your_mongodb_atlas_connection_string
-DB_NAME=manzil_db
-CORS_ORIGIN=http://localhost:3000
-RATE_LIMIT_PER_MIN=120
-```
-Prepare the database (first time):
-```bash
-npm run db:validate     # audit current data
-npm run db:migrate      # build stops collection + normalize routes
-npm run db:indexes      # create indexes
-```
-Run:
-```bash
-npm run dev             # http://localhost:5000
-```
-
-### 3. Frontend setup
-```bash
-cd client
-npm install
-```
-Create `client/.env.local`:
-```env
-NEXT_PUBLIC_API_BASE_URL=http://localhost:5000/api/v1
-NEXT_PUBLIC_SITE_URL=http://localhost:3000
-```
-Run:
-```bash
-npm run dev             # http://localhost:3000
-```
-
-### 4. Production
-```bash
-# backend
-cd server && npm start
-# frontend
-cd client && npm run build && npm start
-```
+See the root [`README.md`](../README.md) for required environment variables (`server/.env`, `client/.env.local`), one-time waitlist indexing (`ensure-waitlist-index.js`), and the complete API reference.
 
 ---
 
-## 🌐 API Endpoints (v1)
-
-Base: `/api/v1`
-
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/health` | Health check |
-| `GET` | `/categories` | All transit categories and fare details |
-| `GET` | `/routes` | List routes (`?category=red_bus&minFare=80&maxFare=120&womenOnly=true`) |
-| `GET` | `/routes/:slug` | Route detail with ordered stops (e.g., `/routes/r-1`) |
-| `GET` | `/stops` | All unique sorted stops |
-| `GET` | `/stops/autocomplete` | Suggestions (`?q=nip`) |
-| `GET` | `/stops/:slug` | Stop/area with routes passing through |
-| `GET` | `/plan` | Direct routes between two stops (`?from=Malir&to=Tower`) |
-| `GET` | `/search` | Global search across stops, route codes, categories (`?q=Saddar`) |
-
-Full schema and examples: see [`docs/BACKEND_SCHEMA.md`](docs/BACKEND_SCHEMA.md).
-
----
-
-## 🧪 Testing
-```bash
-cd server && npm test          # unit + API integration
-cd client && npm run test:e2e  # Playwright end-to-end
-```
-
----
-
-## 🗺️ Roadmap
-See [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md). MVP covers Explorer, Direct Planner, Search, EN/UR, SEO, Save Bus. Planned next: one-transfer journeys, map view, PWA.
-
----
-
-## ⚠️ Disclaimer
+## Disclaimer
 Route details and fares are estimates compiled for public information and may change. Always confirm with the conductor or operator.
 
----
-
-## 📄 License
+## License
 ISC

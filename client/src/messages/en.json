@@ -19,7 +19,8 @@
     "switchLang": "اردو"
   },
   "home": {
-    "heroTitle": "Find your bus. Find your way.",
+    "heroTitle": "Just say where you're going.",
+    "heroEyebrowShort": "Karachi Public Transit",
     "heroTitleLine1": "Karachi Public Transit,",
     "heroTitleLine2": "Mapped for Everyday Commuters.",
     "heroEyebrow": "Karachi Transit Guide · {routes} Routes · {stops} Stops · English & اردو",
@@ -127,6 +128,7 @@
     "other": "Other Bus Fleets"
   },
   "footer": {
+    "tagline": "Just say where you're going.",
     "mission": "Karachi's bilingual public transport directory — mapping bus routes, stops, transfers, and estimated PKR fares for everyday commuters.",
     "newsletterTitle": "Useful route news, in your inbox",
     "newsletterPlaceholder": "your@email.com",
@@ -295,9 +297,7 @@
   },
   "share": {
     "whatsapp": "WhatsApp",
-    "whatsappAria": "Share this journey on WhatsApp",
-    "copy": "Copy",
-    "copied": "Copied"
+    "whatsappAria": "Share this journey on WhatsApp"
   },
   "planner": {
     "eyebrow": "KARACHI TRANSIT PLANNER",
@@ -357,6 +357,7 @@
     "mapTitle": "Explore Major Bus Corridors",
     "mapSubtitle": "Interactive route lines for Red Bus, EV Bus, Pink Bus, BRT Line, and Double Decker across Karachi.",
     "mapAllFleets": "All Fleets",
+    "mapSelectRoute": "Jump to route...",
     "mapReset": "Reset Map",
     "mapHint": "Click any bus line to view route details & stops",
     "mapViewRoute": "View route details",

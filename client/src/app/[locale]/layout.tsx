@@ -7,7 +7,7 @@ import {
   Noto_Sans_Arabic
 } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
-import { getMessages, setRequestLocale } from 'next-intl/server';
+import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import { Header } from '@/components/layout/Header';
@@ -20,14 +20,35 @@ export const viewport: Viewport = {
   themeColor: '#0476af'
 };
 
-export const metadata: Metadata = {
-  manifest: '/manifest.webmanifest',
-  appleWebApp: {
-    capable: true,
-    title: 'Manzil',
-    statusBarStyle: 'default'
-  }
-};
+export async function generateMetadata({
+  params
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const safeLocale = routing.locales.includes(locale as 'en' | 'ur') ? locale : 'en';
+  const t = await getTranslations({ locale: safeLocale, namespace: 'home' });
+  const title = `Manzil منزل — ${t('heroTitle')}`;
+  const description = t('heroSubtitle');
+
+  return {
+    title,
+    description,
+    manifest: '/manifest.webmanifest',
+    openGraph: {
+      title,
+      description,
+      siteName: 'Manzil منزل',
+      locale: safeLocale === 'ur' ? 'ur_PK' : 'en_PK',
+      type: 'website'
+    },
+    appleWebApp: {
+      capable: true,
+      title: 'Manzil',
+      statusBarStyle: 'default'
+    }
+  };
+}
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
