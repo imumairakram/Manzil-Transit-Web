@@ -39,7 +39,7 @@ export const KARACHI_LANDMARKS: Landmark[] = [
     aliases: ['AKU', 'AKUH', 'Aga Khan', 'Aga Khan Hospital'],
     category: 'hospital',
     stopSlugs: ['aga-khan-hospital'],
-    verified: false
+    verified: true
   },
   {
     id: 'liaquat-national-hospital',
@@ -48,7 +48,7 @@ export const KARACHI_LANDMARKS: Landmark[] = [
     aliases: ['LNH', 'Liaquat National'],
     category: 'hospital',
     stopSlugs: ['liaquat-national-hospital'],
-    verified: false
+    verified: true
   },
   {
     id: 'indus-hospital',
@@ -66,7 +66,7 @@ export const KARACHI_LANDMARKS: Landmark[] = [
     aliases: ['CHK', 'Civil Hospital', 'Civil', 'Dr Ruth Pfau Hospital'],
     category: 'hospital',
     stopSlugs: ['civil-hospital'],
-    verified: false
+    verified: true
   },
   {
     id: 'ziauddin-hospital-north-nazimabad',
@@ -93,7 +93,7 @@ export const KARACHI_LANDMARKS: Landmark[] = [
     aliases: ['South City'],
     category: 'hospital',
     stopSlugs: ['south-city-hospital'],
-    verified: false
+    verified: true
   },
   {
     id: 'national-medical-center',
@@ -111,7 +111,7 @@ export const KARACHI_LANDMARKS: Landmark[] = [
     aliases: ['Darul Sehat'],
     category: 'hospital',
     stopSlugs: ['darul-sehat-hospital'],
-    verified: false
+    verified: true
   },
   {
     id: 'cmh-malir-cantt',
@@ -120,7 +120,7 @@ export const KARACHI_LANDMARKS: Landmark[] = [
     aliases: ['CMH', 'Combined Military Hospital'],
     category: 'hospital',
     stopSlugs: ['cmh-malir-cantt'],
-    verified: false
+    verified: true
   },
 
   // ---- Universities (8) ----
@@ -167,7 +167,7 @@ export const KARACHI_LANDMARKS: Landmark[] = [
     aliases: ['Ojha', 'Dow Ojha'],
     category: 'university',
     stopSlugs: ['dow-ojha-campus'],
-    verified: false
+    verified: true
   },
   {
     id: 'dawood-engineering-university',
@@ -223,7 +223,7 @@ export const KARACHI_LANDMARKS: Landmark[] = [
     aliases: ['Millennium', 'Milenium Mall'],
     category: 'mall',
     stopSlugs: ['millennium-mall'],
-    verified: false
+    verified: true
   },
   {
     id: 'empress-market',
@@ -232,7 +232,7 @@ export const KARACHI_LANDMARKS: Landmark[] = [
     aliases: ['Empress'],
     category: 'other',
     stopSlugs: ['empress-market'],
-    verified: false
+    verified: true
   },
   {
     id: 'zainab-market',
@@ -241,7 +241,7 @@ export const KARACHI_LANDMARKS: Landmark[] = [
     aliases: ['Zainab'],
     category: 'other',
     stopSlugs: ['zainab-market'],
-    verified: false
+    verified: true
   },
 
   // ---- Stations & Transit Hubs (3) ----
@@ -290,7 +290,7 @@ export const KARACHI_LANDMARKS: Landmark[] = [
     aliases: ['Arts Council', 'ACP'],
     category: 'other',
     stopSlugs: ['arts-council'],
-    verified: false
+    verified: true
   },
   {
     id: 'frere-hall',
@@ -299,7 +299,7 @@ export const KARACHI_LANDMARKS: Landmark[] = [
     aliases: ['Frere Hall'],
     category: 'other',
     stopSlugs: ['frere-hall'],
-    verified: false
+    verified: true
   },
   {
     id: 'safari-park',
@@ -308,7 +308,7 @@ export const KARACHI_LANDMARKS: Landmark[] = [
     aliases: ['Safari'],
     category: 'other',
     stopSlugs: ['safari-park'],
-    verified: false
+    verified: true
   },
   {
     id: 'askari-park',

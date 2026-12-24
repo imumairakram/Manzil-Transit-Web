@@ -233,21 +233,14 @@ export default async function HomePage({
 
         <div className="relative z-10 mx-auto w-full max-w-[80rem] px-4 text-start sm:px-6 lg:px-8">
           <div className="max-w-xl space-y-5">
-            {/* Small eyebrow + new tagline as primary hero h1 */}
-            <div className="space-y-2.5">
-              <p
-                className="font-mono-eyebrow text-xs font-semibold uppercase tracking-[0.18em] text-[#7dd3fc] sm:text-[13px]"
-                style={{ textShadow: '0 1px 12px rgba(0,0,0,0.65)' }}
-              >
-                {t('heroEyebrowShort')}
-              </p>
-              <h1
-                className="font-jakarta text-[clamp(2rem,4.4vw,3.15rem)] font-bold leading-[1.12] tracking-[-0.02em] text-white"
-                style={{ textShadow: '0 2px 20px rgba(0,0,0,0.65), 0 1px 4px rgba(0,0,0,0.55)' }}
-              >
-                {t('heroTitle')}
-              </h1>
-            </div>
+            {/* Single Primary Display Headline — cleanly contained on left side */}
+            <h1
+              className="font-jakarta text-[clamp(1.85rem,4vw,2.875rem)] font-bold leading-[1.12] tracking-[-0.02em] text-white"
+              style={{ textShadow: '0 2px 20px rgba(0,0,0,0.65), 0 1px 4px rgba(0,0,0,0.55)' }}
+            >
+              <span className="block text-white">{t('heroTitleLine1')}</span>
+              <span className="block text-[#7dd3fc]">{t('heroTitleLine2')}</span>
+            </h1>
 
             {/* Compact Featured Corridor Card (Badge + 16px Route Line) */}
             <HeroRouteTicker label={t('heroSpotlightLabel')} />

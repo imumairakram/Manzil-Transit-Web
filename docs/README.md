@@ -19,14 +19,15 @@ This folder holds product, architecture, schema, and UX specifications for **Man
 
 ## Current Implementation Snapshot
 
-- **Frontend & PWA (`client/`)**: Next.js 16 (App Router, Turbopack), React 19, TypeScript, Tailwind CSS v4, `next-intl` (`/` for English, `/ur` for Urdu RTL), Leaflet + OpenStreetMap (optional Google Maps JS API), custom zero-dependency service worker (`public/sw.js`, `manifest.ts`, EN/UR `/offline` fallback, `"Offline: data may be outdated"` banner), and `Vitest` (`npm test` — 8 test files, 84 tests).
+- **Frontend & PWA (`client/`)**: Next.js 16 (App Router, Turbopack), React 19, TypeScript, Tailwind CSS v4, `next-intl` (`/` for English, `/ur` for Urdu RTL), Leaflet + OpenStreetMap (optional Google Maps JS API), custom zero-dependency service worker (`public/sw.js`, `manifest.ts`, EN/UR `/offline` fallback, `"Offline: data may be outdated"` banner), and `Vitest` (`npm test` — 8 test files, 85 tests).
 - **Backend (`server/`)**: Node.js, Express.js, Mongoose, MongoDB Atlas (`manzil_db`), cached multi-bus BFS journey planner (`GET /api/v1/plan`), optional Google Gemini fallback (`POST /api/v1/parse-query`, `@google/genai`, strict DB validation), and `Jest` (`npm test` — 4 unit test files).
 - **Key Features Implemented**:
-  - Direct & multi-bus transfer trip planner with smart Pink Bus filtering and Roman Urdu / Urdu / English + Web Speech voice search
-  - Curated Karachi landmark search (`client/src/data/landmarks.ts` — 33 entries staged, currently all `verified: false` pending verification)
-  - Live browser-only geolocation and nearest-stop finder (325 verified local stops + mapped corridors) on `/map` and `/plan`
+  - Tagline **`"Just say where you're going."` / `"بولو کہاں جانا ہے"`** across metadata, Open Graph, web manifest, footer, and UI specs (hero keeps the two-line `"Karachi Public Transit," / "Mapped for Everyday Commuters."` headline; `site.tagline` unchanged)
+  - Direct & multi-bus transfer trip planner with smart Pink Bus filtering, mobile-friendly spacing & wrapping recent searches, and a redesigned **voice-first** Roman Urdu / Urdu / English search (`80px` circular `#0476af` mic button, hidden when unsupported, rule-based parser + optional Gemini fallback)
+  - Curated Karachi landmark search (`client/src/data/landmarks.ts` — 33 entries total: **13 verified**, **20 not yet verified**; verified landmarks stay visible in From/To even if the autocomplete API fails)
+  - Live browser-only geolocation and nearest-stop finder (325 verified local stops + mapped corridors) via the inline **Current location** icon inside the **From** field on `/plan` and inline below `/map`
   - WhatsApp journey sharing next to the Save button on direct cards, transfer cards, and the journey detail hero (clean `/plan` links, no coordinates)
-  - Interactive citywide map (23 road-snapped routes), cooperative two-finger zoom, and route-detail maps for Red Bus, Pink Bus, EV, Double Decker, and BRT
+  - Interactive citywide map defaulting to `Red Bus` with only the 5 verified core fleets (**23 routes**: Red Bus, EV Bus, Pink Bus, BRT Line, Double Decker), compact route-jump dropdown, cooperative two-finger zoom, and route-detail maps
   - Interactive fares calculator & lookup, areas/stops explorer, local-only saved buses & trips, Android launch waitlist (`POST /api/waitlist`, insert-only MongoDB user + optional SMTP & Turnstile), and contact form (`POST /api/contact`, SMTP)
 
 ---

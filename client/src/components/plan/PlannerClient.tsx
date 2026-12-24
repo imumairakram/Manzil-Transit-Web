@@ -1035,43 +1035,27 @@ export function PlannerClient() {
                   </button>
                 }
               />
-              {fromLandmarkNote && (
-                <div className="mt-1.5 space-y-1.5 text-xs">
-                  {fromLandmarkNote.stopName ? (
-                    <p className="inline-flex items-center gap-1 rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 font-medium text-[#0476af]">
-                      {tLandmarks('mappedToStop', {
-                        landmark: fromLandmarkNote.landmarkName,
-                        stop: fromLandmarkNote.stopName
-                      })}
-                    </p>
-                  ) : (
-                    fromLandmarkNote.choices && (
-                      <div className="space-y-1 rounded-xl border border-amber-200 bg-amber-50/70 p-2">
-                        <p className="font-semibold text-amber-950">
-                          {tLandmarks('chooseStop', { landmark: fromLandmarkNote.landmarkName })}
-                        </p>
-                        <div className="flex flex-wrap gap-1.5">
-                          {fromLandmarkNote.choices.map((ch) => (
-                            <button
-                              key={`lm-from-${ch.slug}`}
-                              type="button"
-                              onClick={() => {
-                                setFromInput(ch.name);
-                                setFromSlug(ch.slug);
-                                setFromLandmarkNote({
-                                  landmarkName: fromLandmarkNote.landmarkName,
-                                  stopName: ch.name
-                                });
-                              }}
-                              className="cursor-pointer rounded-full border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0f131a] hover:border-[#0476af] hover:text-[#0476af]"
-                            >
-                              {ch.name}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )
-                  )}
+              {fromLandmarkNote && !fromLandmarkNote.stopName && fromLandmarkNote.choices && (
+                <div className="mt-1.5 space-y-1 rounded-xl border border-amber-200 bg-amber-50/70 p-2 text-xs">
+                  <p className="font-semibold text-amber-950">
+                    {tLandmarks('chooseStop', { landmark: fromLandmarkNote.landmarkName })}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {fromLandmarkNote.choices.map((ch) => (
+                      <button
+                        key={`lm-from-${ch.slug}`}
+                        type="button"
+                        onClick={() => {
+                          setFromInput(ch.name);
+                          setFromSlug(ch.slug);
+                          setFromLandmarkNote(null);
+                        }}
+                        className="cursor-pointer rounded-full border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0f131a] hover:border-[#0476af] hover:text-[#0476af]"
+                      >
+                        {ch.name}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
@@ -1115,43 +1099,27 @@ export function PlannerClient() {
                 }}
                 onSelectLandmark={(lm) => resolveLandmarkSelection('to', lm)}
               />
-              {toLandmarkNote && (
-                <div className="mt-1.5 space-y-1.5 text-xs">
-                  {toLandmarkNote.stopName ? (
-                    <p className="inline-flex items-center gap-1 rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 font-medium text-[#0476af]">
-                      {tLandmarks('mappedToStop', {
-                        landmark: toLandmarkNote.landmarkName,
-                        stop: toLandmarkNote.stopName
-                      })}
-                    </p>
-                  ) : (
-                    toLandmarkNote.choices && (
-                      <div className="space-y-1 rounded-xl border border-amber-200 bg-amber-50/70 p-2">
-                        <p className="font-semibold text-amber-950">
-                          {tLandmarks('chooseStop', { landmark: toLandmarkNote.landmarkName })}
-                        </p>
-                        <div className="flex flex-wrap gap-1.5">
-                          {toLandmarkNote.choices.map((ch) => (
-                            <button
-                              key={`lm-to-${ch.slug}`}
-                              type="button"
-                              onClick={() => {
-                                setToInput(ch.name);
-                                setToSlug(ch.slug);
-                                setToLandmarkNote({
-                                  landmarkName: toLandmarkNote.landmarkName,
-                                  stopName: ch.name
-                                });
-                              }}
-                              className="cursor-pointer rounded-full border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0f131a] hover:border-[#0476af] hover:text-[#0476af]"
-                            >
-                              {ch.name}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )
-                  )}
+              {toLandmarkNote && !toLandmarkNote.stopName && toLandmarkNote.choices && (
+                <div className="mt-1.5 space-y-1 rounded-xl border border-amber-200 bg-amber-50/70 p-2 text-xs">
+                  <p className="font-semibold text-amber-950">
+                    {tLandmarks('chooseStop', { landmark: toLandmarkNote.landmarkName })}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {toLandmarkNote.choices.map((ch) => (
+                      <button
+                        key={`lm-to-${ch.slug}`}
+                        type="button"
+                        onClick={() => {
+                          setToInput(ch.name);
+                          setToSlug(ch.slug);
+                          setToLandmarkNote(null);
+                        }}
+                        className="cursor-pointer rounded-full border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0f131a] hover:border-[#0476af] hover:text-[#0476af]"
+                      >
+                        {ch.name}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>

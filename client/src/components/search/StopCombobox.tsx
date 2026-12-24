@@ -97,6 +97,9 @@ export function StopCombobox({
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
+      const localLandmarks = onSelectLandmark
+        ? searchLandmarks(q, { landmarks: KARACHI_LANDMARKS, limit: 4 })
+        : [];
       setLoading(true);
       setError(false);
       try {
@@ -143,17 +146,13 @@ export function StopCombobox({
         }
 
         setItems(nextItems);
-        setLandmarkItems(
-          onSelectLandmark
-            ? searchLandmarks(q, { landmarks: KARACHI_LANDMARKS, limit: 4 })
-            : []
-        );
+        setLandmarkItems(localLandmarks);
         setDidYouMean(nextDidYouMean);
         setActiveIndex(-1);
       } catch (err) {
         if ((err as Error).name !== 'AbortError') {
           setItems([]);
-          setLandmarkItems([]);
+          setLandmarkItems(localLandmarks);
           setDidYouMean(null);
           setError(true);
         }
@@ -289,7 +288,7 @@ export function StopCombobox({
         >
           {loading ? (
             <li className="px-4 py-3 text-sm text-[var(--color-muted)]">{t('loading')}</li>
-          ) : error ? (
+          ) : error && landmarkItems.length === 0 ? (
             <li className="flex items-center justify-between gap-2 px-4 py-3 text-sm text-[var(--color-danger)]">
               <span>{t('loadSuggestionsError')}</span>
               <button
@@ -336,6 +335,24 @@ export function StopCombobox({
                   </li>
                 );
               })}
+              {error && (
+                <li
+                  role="presentation"
+                  className="flex items-center justify-between gap-2 border-b border-[#f1f5f9] bg-red-50/60 px-3.5 py-2 text-xs text-[var(--color-danger)]"
+                >
+                  <span>{t('loadSuggestionsError')}</span>
+                  <button
+                    type="button"
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      setRetryTick((n) => n + 1);
+                    }}
+                    className="font-semibold text-[var(--color-primary)] underline"
+                  >
+                    {t('retry')}
+                  </button>
+                </li>
+              )}
               {didYouMean && (
                 <li
                   role="presentation"
