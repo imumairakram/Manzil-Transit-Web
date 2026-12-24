@@ -1000,7 +1000,7 @@ export function PlannerClient() {
 
         <form onSubmit={handleSubmit} className="space-y-3.5 sm:space-y-5">
           {/* Origin -> Animated Swap -> Destination Row */}
-          <div className="grid gap-1.5 md:grid-cols-[1fr_auto_1fr] md:items-end md:gap-4">
+          <div className="grid gap-2 md:grid-cols-[1fr_auto_1fr] md:items-end md:gap-4">
             <div className="relative min-w-0">
               <label htmlFor="plan-from" className="mb-1 flex items-center gap-1.5 sm:mb-1.5">
                 <MapPin className="h-3.5 w-3.5 text-[#4a7b91]" aria-hidden="true" />
@@ -1065,7 +1065,7 @@ export function PlannerClient() {
               )}
             </div>
 
-            <div className="relative z-10 -my-1.5 flex justify-center md:my-0">
+            <div className="relative z-10 my-1 flex justify-center md:my-0">
               <button
                 type="button"
                 aria-label={t('swapLabel')}
@@ -1147,8 +1147,8 @@ export function PlannerClient() {
           </div>
 
           {/* Controls Bar: Current Location Pill + Pink Bus Toggle Pill + Primary Find Buses CTA */}
-          <div className="flex flex-col gap-2 border-t border-[#e8edf3] pt-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 sm:pt-5">
-            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+          <div className="flex flex-col gap-2.5 border-t border-[#e8edf3] pt-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 sm:pt-5">
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
               {/* Current Location Trigger (Opens Nearest Stops Popup) */}
               <button
                 type="button"
@@ -1217,36 +1217,38 @@ export function PlannerClient() {
 
         {/* One-Tap Recent Searches & Popular Karachi Commutes */}
         <div
-          className={`mt-5 space-y-3 border-t border-[#e8edf3] pt-4 ${
+          className={`mt-4 space-y-3 border-t border-[#e8edf3] pt-3.5 sm:mt-5 sm:pt-4 ${
             recentTrips.length === 0 ? 'hidden md:block' : ''
           }`}
         >
           {recentTrips.length > 0 && (
-            <div className="flex flex-nowrap items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar sm:flex-wrap sm:overflow-visible sm:pb-0 lg:flex-nowrap">
-              <span className="shrink-0 whitespace-nowrap text-xs font-medium text-[#334155]">
-                {t('recentTripsLabel')}:
-              </span>
-              <div className="flex flex-nowrap items-center gap-2 sm:flex-wrap lg:min-w-0 lg:flex-1">
+            <div className="flex flex-wrap items-center gap-2 lg:flex-nowrap">
+              <div className="flex w-full items-center justify-between gap-2 sm:contents">
+                <span className="shrink-0 whitespace-nowrap text-xs font-medium text-[#334155]">
+                  {t('recentTripsLabel')}:
+                </span>
+                <button
+                  type="button"
+                  onClick={handleClearRecent}
+                  className="shrink-0 cursor-pointer whitespace-nowrap text-xs font-medium text-[#64748b] underline-offset-2 hover:text-[#0f131a] hover:underline sm:order-3 lg:ms-auto"
+                >
+                  {t('clearRecent')}
+                </button>
+              </div>
+              <div className="flex w-full flex-wrap items-center gap-1.5 sm:order-2 sm:w-auto lg:min-w-0 lg:flex-1 lg:gap-2">
                 {recentTrips.map((trip) => (
                   <button
                     key={`recent-${trip.fromSlug}-${trip.toSlug}`}
                     type="button"
                     onClick={() => handleQuickTrip(trip)}
-                    className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[#d6dfe8] bg-white px-3.5 py-1.5 text-xs font-medium text-[#334155] transition-colors hover:border-[#0476af] hover:bg-sky-50/70 hover:text-[#0476af]"
+                    className="inline-flex max-w-full cursor-pointer items-center gap-1.5 rounded-full border border-[#d6dfe8] bg-white px-3 py-1.5 text-xs font-medium text-[#334155] transition-colors hover:border-[#0476af] hover:bg-sky-50/70 hover:text-[#0476af] sm:px-3.5"
                   >
-                    <span>{trip.fromName}</span>
-                    <ArrowRight className="h-3 w-3 opacity-60 rtl:rotate-180" aria-hidden="true" />
-                    <span>{trip.toName}</span>
+                    <span className="truncate">{trip.fromName}</span>
+                    <ArrowRight className="h-3 w-3 shrink-0 opacity-60 rtl:rotate-180" aria-hidden="true" />
+                    <span className="truncate">{trip.toName}</span>
                   </button>
                 ))}
               </div>
-              <button
-                type="button"
-                onClick={handleClearRecent}
-                className="shrink-0 cursor-pointer whitespace-nowrap text-xs font-medium text-[#64748b] underline-offset-2 hover:text-[#0f131a] hover:underline lg:ms-auto"
-              >
-                {t('clearRecent')}
-              </button>
             </div>
           )}
 
