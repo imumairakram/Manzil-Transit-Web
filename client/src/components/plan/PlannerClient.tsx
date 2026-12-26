@@ -975,315 +975,303 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
     !loading && data && unifiedOptions.length > 0 && !editingSearch && activeOption && activeMapData
   );
 
-  function renderSelectedOptionCard(option: UnifiedJourneyOption, idx: number, planData: PlanResponse) {
+  function renderAccordionOptionCard(option: UnifiedJourneyOption, idx: number, planData: PlanResponse, isActive: boolean) {
     const shareBaseUrl =
       process.env.NEXT_PUBLIC_SITE_URL || 'https://manzil-transit-web.vercel.app';
     const localeKey = isUrdu ? 'ur' : 'en';
 
-    if (option.kind === 'direct') {
-      const entry = option.entry;
-      const visual = FLEET_VISUAL[entry.route.category] || FLEET_VISUAL.other;
-      const fareText =
-        entry.fare.min === entry.fare.max
-          ? `${entry.fare.min}`
-          : `${entry.fare.min}–${entry.fare.max}`;
-      const viewRouteHref = `/routes/${encodeURIComponent(entry.route.slug)}?from=${encodeURIComponent(
-        entry.boardAtSlug || toStopSlug(entry.boardAt)
-      )}&to=${encodeURIComponent(entry.alightAtSlug || toStopSlug(entry.alightAt))}`;
-      const shareUrl = buildPlanShareUrl({
-        fromSlug: planData.from.slug,
-        toSlug: planData.to.slug,
-        womenOnly,
-        sort,
-        locale: localeKey,
-        baseUrl: shareBaseUrl
-      });
-      const shareMsg = buildDirectJourneyShareMessage({
-        entry,
-        fromName: planData.from.name,
-        toName: planData.to.name,
-        shareUrl,
-        locale: localeKey
-      });
-
-      return (
-        <div
-          className="space-y-4 rounded-[24px] bg-white p-5"
-          style={{
-            border: '1px solid #e6ebf1',
-            boxShadow: '0 14px 36px -20px rgba(15, 19, 26, 0.14)'
-          }}
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className={`inline-flex min-h-[28px] items-center rounded-lg px-2.5 py-0.5 text-xs font-extrabold ${visual.codeBg}`}
-              >
-                <bdi dir="ltr">{entry.route.code}</bdi>
-              </span>
-              <Badge
-                categoryKey={entry.route.category}
-                label={entry.route.categoryName || entry.route.category}
-              />
-              {entry.route.womenOnly && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-pink-200 bg-pink-50 px-2 py-0.5 text-[11px] font-semibold text-pink-800">
-                  <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-                  <span>{tRoutes('womenOnlyBadge')}</span>
-                </span>
-              )}
-            </div>
-            <span className="rounded-full bg-[#f1f5f9] px-2.5 py-0.5 text-[11px] font-semibold text-[#334155]">
-              {t('directBadge')}
-            </span>
-          </div>
-
-          {/* Mini Stop Track */}
-          <div className="rounded-2xl border border-[#edf1f5] bg-[#f8fafc] p-3.5">
-            <div className="flex items-start gap-3">
-              <div className="flex flex-col items-center pt-1">
-                <span
-                  className="h-2.5 w-2.5 rounded-full"
-                  style={{ backgroundColor: visual.lineHex }}
-                  aria-hidden="true"
-                />
-                <span
-                  className="my-1 h-7 w-0.5 rounded-full opacity-45"
-                  style={{ backgroundColor: visual.lineHex }}
-                  aria-hidden="true"
-                />
-                <span
-                  className="h-2.5 w-2.5 rounded-full border-2 bg-white"
-                  style={{ borderColor: visual.lineHex }}
-                  aria-hidden="true"
-                />
-              </div>
-              <div className="min-w-0 flex-1 space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="truncate text-sm font-bold text-[#0f131a]">{entry.boardAt}</p>
-                  <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-[#5a6272] ring-1 ring-[#e0e5eb]">
-                    {t('stopsShort', { count: entry.stopsBetween })}
-                  </span>
-                </div>
-                <p className="truncate text-sm font-semibold text-[#334155]">{entry.alightAt}</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e0e5eb] bg-white px-3 py-1 font-semibold text-[#0f131a]">
-              <Ticket className="h-3.5 w-3.5 text-[#0476af]" aria-hidden="true" />
-              <span>{tRoutes('estFare', { fare: fareText })}</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 font-medium text-[#5a6272]">
-              <MapPin className="h-3.5 w-3.5 text-[#0476af]" aria-hidden="true" />
-              <span>{t('stopsBetween', { count: entry.stopsBetween })}</span>
-            </span>
-            <span className="rounded-full bg-slate-100 px-3 py-1 font-medium text-[#5a6272]">
-              {entry.direction === 'forward' ? t('forward') : t('reverse')}
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#edf1f5] pt-3.5">
-            <Link
-              href={viewRouteHref}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#0476af] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#03608f] sm:text-sm"
-            >
-              <span>{t('viewRoute')}</span>
-              <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
-            </Link>
-            <div className="flex items-center gap-2">
-              <SaveButton
-                item={{
-                  id: `trip:${entry.boardAt}:${entry.alightAt}:${entry.route.slug}`,
-                  type: 'trip',
-                  from: entry.boardAt,
-                  to: entry.alightAt,
-                  routeSlug: entry.route.slug,
-                  label: `${entry.route.code}: ${entry.boardAt} → ${entry.alightAt}`
-                }}
-              />
-              <ShareJourneyActions message={shareMsg} />
-            </div>
-          </div>
-        </div>
-      );
-    }
-
-    const journey = option.journey;
-    const journeyIdx = idx - (planData.results?.length || 0);
+    const fareObj = option.kind === 'direct' ? option.entry.fare : option.journey.fare;
     const fareText =
-      journey.fare.min === journey.fare.max
-        ? `${journey.fare.min}`
-        : `${journey.fare.min}–${journey.fare.max}`;
-    const busLegs = journey.legs.filter((l) => l.type === 'bus');
-    const routeCodes = busLegs.map((l) => l.route.code).join(' → ');
-    const routeSlugsKey = busLegs.map((l) => l.route.slug).join('+');
-    const journeyQs = new URLSearchParams({
-      from: planData.from.slug,
-      to: planData.to.slug,
-      option: String(Math.max(0, journeyIdx))
-    });
-    if (womenOnly) journeyQs.set('womenOnly', 'true');
-    if (sort !== 'stops') journeyQs.set('sort', sort);
-    const journeyDetailHref = `/plan/journey?${journeyQs.toString()}`;
-    const transferShareUrl = buildPlanShareUrl({
-      fromSlug: planData.from.slug,
-      toSlug: planData.to.slug,
-      womenOnly,
-      sort,
-      locale: localeKey,
-      baseUrl: shareBaseUrl
-    });
-    const transferShareMsg = buildTransferJourneyShareMessage({
-      journey,
-      fromName: planData.from.name,
-      toName: planData.to.name,
-      shareUrl: transferShareUrl,
-      locale: localeKey
-    });
-
-    let tIdx = 0;
+      fareObj.min === fareObj.max ? `${fareObj.min}` : `${fareObj.min}–${fareObj.max}`;
+    const totalStops =
+      option.kind === 'direct' ? option.entry.stopsBetween : option.journey.totalStops;
+    const codes = option.codes;
+    const busLegs =
+      option.kind === 'transfer' ? option.journey.legs.filter((l) => l.type === 'bus') : [];
 
     return (
       <div
-        className="space-y-4 rounded-[24px] bg-white p-5"
+        key={`acc-opt-${idx}-${codes.join('-')}`}
+        className="overflow-hidden rounded-2xl bg-white transition-all duration-200"
         style={{
-          border: '1px solid #e6ebf1',
-          boxShadow: '0 14px 36px -20px rgba(15, 19, 26, 0.14)'
+          border: isActive ? '1px solid #b6daf0' : '1px solid #e6ebf1',
+          borderInlineStart: isActive ? '4px solid #0476af' : '1px solid #e6ebf1',
+          boxShadow: isActive
+            ? '0 14px 32px -20px rgba(4, 118, 175, 0.35)'
+            : '0 2px 10px -8px rgba(15, 19, 26, 0.08)'
         }}
       >
-        {/* Top Leg Header Strip (e.g. SL  Change at  G-3) */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#edf1f5] pb-3.5">
-          <div className="flex flex-wrap items-center gap-2">
-            {busLegs.map((leg, bIdx) => {
-              const v = FLEET_VISUAL[leg.route.category] || FLEET_VISUAL.other;
-              return (
-                <React.Fragment key={`sel-${leg.route.slug}-${bIdx}`}>
-                  {bIdx > 0 && (
-                    <span className="text-[11px] font-semibold text-[#64748b]">
-                      <ArrowRight className="inline h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
-                    </span>
-                  )}
-                  <span
-                    className={`inline-flex min-h-[28px] items-center rounded-lg px-2.5 py-0.5 text-xs font-extrabold ${v.codeBg}`}
-                  >
-                    <bdi dir="ltr">{leg.route.code}</bdi>
-                  </span>
-                </React.Fragment>
-              );
-            })}
-          </div>
-          <div className="flex items-center gap-2 text-xs font-semibold">
-            <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] text-indigo-700 ring-1 ring-indigo-100">
-              {journey.transfers === 1
-                ? t('transfersShort', { count: journey.transfers })
-                : t('transfersShortPlural', { count: journey.transfers })}
-            </span>
-          </div>
-        </div>
-
-        {/* Vertical Step-by-Step Leg Timeline */}
-        <ol className="space-y-3">
-          {journey.legs.map((leg, legIdx) => {
-            if (leg.type === 'walk') {
-              return (
-                <li key={`sel-walk-${legIdx}`} className="flex items-start gap-2.5">
-                  <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-amber-200 bg-amber-50 text-amber-700">
-                    <Footprints className="h-3.5 w-3.5" aria-hidden="true" />
-                  </span>
-                  <div className="flex-1 rounded-xl border border-dashed border-amber-200 bg-amber-50/50 px-3 py-2 text-xs">
-                    <p className="font-semibold text-[#0f131a]">
-                      {t('walkLeg', { from: leg.from.name, to: leg.to.name })}
-                    </p>
-                  </div>
-                </li>
-              );
-            }
-
-            const visual = FLEET_VISUAL[leg.route.category] || FLEET_VISUAL.other;
-            const nextLeg = journey.legs[legIdx + 1];
-            const showTransfer = Boolean(nextLeg && nextLeg.type === 'bus');
-            const tp = showTransfer ? journey.transferPoints[tIdx++] : undefined;
-
-            return (
-              <React.Fragment key={`sel-bus-${legIdx}-${leg.route.slug}`}>
-                <li className="flex items-start gap-2.5">
-                  <span
-                    className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white"
-                    style={{ backgroundColor: visual.lineHex }}
-                  >
-                    <Bus className="h-3.5 w-3.5" aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0 flex-1 rounded-xl border border-[#edf1f5] bg-[#f8fafc] px-3 py-2.5">
-                    <div className="flex items-center justify-between gap-2">
+        {/* Selectable Route Comparison Header (Real Bus Codes + Stops + Fare) */}
+        <button
+          type="button"
+          aria-expanded={isActive}
+          onClick={() => setSelectedOptionIdx(idx)}
+          className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3.5 text-start transition-colors hover:bg-[#f8fbfe]"
+          style={{ backgroundColor: isActive ? '#f2f9fd' : '#ffffff' }}
+        >
+          <div className="min-w-0 space-y-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {option.kind === 'direct' ? (
+                <span
+                  className={`inline-flex min-h-[24px] items-center rounded-md px-2 py-0.5 text-xs font-extrabold ${
+                    (FLEET_VISUAL[option.entry.route.category] || FLEET_VISUAL.other).codeBg
+                  }`}
+                >
+                  <bdi dir="ltr">{option.entry.route.code}</bdi>
+                </span>
+              ) : (
+                busLegs.map((leg, bIdx) => {
+                  const v = FLEET_VISUAL[leg.route.category] || FLEET_VISUAL.other;
+                  return (
+                    <React.Fragment key={`hdr-${leg.route.slug}-${bIdx}`}>
+                      {bIdx > 0 && (
+                        <ArrowRight
+                          className="h-3 w-3 shrink-0 text-[#94a3b8] rtl:rotate-180"
+                          aria-hidden="true"
+                        />
+                      )}
                       <span
-                        className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-extrabold ${visual.codeBg}`}
+                        className={`inline-flex min-h-[24px] items-center rounded-md px-2 py-0.5 text-xs font-extrabold ${v.codeBg}`}
                       >
                         <bdi dir="ltr">{leg.route.code}</bdi>
                       </span>
-                      <span className="text-[11px] font-semibold text-[#64748b]">
-                        {t('stopsShort', { count: leg.stopsBetween })}
-                      </span>
-                    </div>
-                    <p className="mt-1.5 text-xs font-semibold leading-snug text-[#0f131a]">
-                      {leg.boardAt.name}{' '}
-                      <ArrowRight
-                        className="inline h-3 w-3 text-[#0476af] rtl:rotate-180"
-                        aria-hidden="true"
-                      />{' '}
-                      {leg.alightAt.name}
-                    </p>
-                  </div>
-                </li>
+                    </React.Fragment>
+                  );
+                })
+              )}
+            </div>
 
-                {showTransfer && (
-                  <li className="ms-3.5 border-s-2 border-dashed border-[#0476af]/35 py-0.5 ps-5">
-                    <p className="text-[11px] font-semibold text-[#0476af]">
-                      {t('changeAtStop', { stop: leg.alightAt.name })}
-                    </p>
-                    {tp?.verifyLocation && (
-                      <p className="mt-0.5 text-[11px] text-amber-800">
-                        {t('verifyLocationNote')}
-                      </p>
-                    )}
-                  </li>
-                )}
-              </React.Fragment>
-            );
-          })}
-        </ol>
-
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e0e5eb] bg-white px-3 py-1 font-semibold text-[#0f131a]">
-            <Ticket className="h-3.5 w-3.5 text-[#0476af]" aria-hidden="true" />
-            <span>{tRoutes('estFare', { fare: fareText })}</span>
-          </span>
-          <span className="rounded-full bg-slate-100 px-3 py-1 font-medium text-[#5a6272]">
-            {t('stopsShort', { count: journey.totalStops })}
-          </span>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#edf1f5] pt-3.5">
-          <Link
-            href={journeyDetailHref}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#0476af] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#03608f] sm:text-sm"
-          >
-            <span>{t('journeyDetailTitle')}</span>
-            <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
-          </Link>
-          <div className="flex items-center gap-2">
-            <SaveButton
-              item={{
-                id: `trip:${planData.from.slug}:${planData.to.slug}:${routeSlugsKey}`,
-                type: 'trip',
-                from: planData.from.slug,
-                to: planData.to.slug,
-                label: `${planData.from.name} → ${planData.to.name} (${routeCodes})`
-              }}
-            />
-            <ShareJourneyActions message={transferShareMsg} />
+            <p className="text-[11px] font-semibold text-[#5a6272]">
+              {option.kind === 'direct'
+                ? option.entry.route.categoryName || t('directBadge')
+                : option.journey.transfers === 1
+                  ? t('transfersShort', { count: option.journey.transfers })
+                  : t('transfersShortPlural', { count: option.journey.transfers })}
+              {idx === 0 ? ` · ${t('bestOptionBadge')}` : ''}
+            </p>
           </div>
-        </div>
+
+          <div className="shrink-0 text-end">
+            <p className="font-heading text-sm font-extrabold text-[#0f131a]">
+              <bdi dir="ltr">Rs {fareText}</bdi>
+            </p>
+            <p className="text-[11px] font-medium text-[#64748b]">
+              {t('stopsShort', { count: totalStops })}
+            </p>
+          </div>
+        </button>
+
+        {/* Expanded Details for Active Option Only */}
+        {isActive && (() => {
+          if (option.kind === 'direct') {
+            const entry = option.entry;
+            const visual = FLEET_VISUAL[entry.route.category] || FLEET_VISUAL.other;
+            const viewRouteHref = `/routes/${encodeURIComponent(entry.route.slug)}?from=${encodeURIComponent(
+              entry.boardAtSlug || toStopSlug(entry.boardAt)
+            )}&to=${encodeURIComponent(entry.alightAtSlug || toStopSlug(entry.alightAt))}`;
+            const shareUrl = buildPlanShareUrl({
+              fromSlug: planData.from.slug,
+              toSlug: planData.to.slug,
+              womenOnly,
+              sort,
+              locale: localeKey,
+              baseUrl: shareBaseUrl
+            });
+            const shareMsg = buildDirectJourneyShareMessage({
+              entry,
+              fromName: planData.from.name,
+              toName: planData.to.name,
+              shareUrl,
+              locale: localeKey
+            });
+
+            return (
+              <div
+                className="space-y-4 px-4 pb-4 pt-3.5"
+                style={{ borderTop: '1px solid #e6f0f8' }}
+              >
+                <div className="flex items-start gap-3 rounded-xl bg-[#f8fafc] p-3" style={{ border: '1px solid #edf1f5' }}>
+                  <div className="flex flex-col items-center pt-1" aria-hidden="true">
+                    <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: visual.lineHex }} />
+                    <span className="my-1 h-6 w-0.5 rounded-full opacity-45" style={{ backgroundColor: visual.lineHex }} />
+                    <span className="h-2.5 w-2.5 rounded-full border-2 bg-white" style={{ borderColor: visual.lineHex }} />
+                  </div>
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <p className="truncate text-sm font-bold text-[#0f131a]">{entry.boardAt}</p>
+                    <p className="truncate text-sm font-semibold text-[#334155]">{entry.alightAt}</p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-[#5a6272]">
+                  <span className="rounded-full bg-[#f1f5f9] px-2.5 py-1">
+                    {entry.direction === 'forward' ? t('forward') : t('reverse')}
+                  </span>
+                  <span className="rounded-full bg-[#f1f5f9] px-2.5 py-1">
+                    {t('directBadge')}
+                  </span>
+                  {entry.route.womenOnly && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-pink-50 px-2.5 py-1 text-pink-800">
+                      <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+                      <span>{tRoutes('womenOnlyBadge')}</span>
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <Link
+                    href={viewRouteHref}
+                    className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#0476af] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#03608f] sm:text-sm"
+                  >
+                    <span>{t('viewRoute')}</span>
+                    <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+                  </Link>
+                  <div className="flex items-center gap-2">
+                    <SaveButton
+                      item={{
+                        id: `trip:${entry.boardAt}:${entry.alightAt}:${entry.route.slug}`,
+                        type: 'trip',
+                        from: entry.boardAt,
+                        to: entry.alightAt,
+                        routeSlug: entry.route.slug,
+                        label: `${entry.route.code}: ${entry.boardAt} → ${entry.alightAt}`
+                      }}
+                    />
+                    <ShareJourneyActions message={shareMsg} />
+                  </div>
+                </div>
+              </div>
+            );
+          }
+
+          const journey = option.journey;
+          const journeyIdx = idx - (planData.results?.length || 0);
+          const routeCodes = busLegs.map((l) => l.route.code).join(' → ');
+          const routeSlugsKey = busLegs.map((l) => l.route.slug).join('+');
+          const journeyQs = new URLSearchParams({
+            from: planData.from.slug,
+            to: planData.to.slug,
+            option: String(Math.max(0, journeyIdx))
+          });
+          if (womenOnly) journeyQs.set('womenOnly', 'true');
+          if (sort !== 'stops') journeyQs.set('sort', sort);
+          const journeyDetailHref = `/plan/journey?${journeyQs.toString()}`;
+          const transferShareUrl = buildPlanShareUrl({
+            fromSlug: planData.from.slug,
+            toSlug: planData.to.slug,
+            womenOnly,
+            sort,
+            locale: localeKey,
+            baseUrl: shareBaseUrl
+          });
+          const transferShareMsg = buildTransferJourneyShareMessage({
+            journey,
+            fromName: planData.from.name,
+            toName: planData.to.name,
+            shareUrl: transferShareUrl,
+            locale: localeKey
+          });
+          let tIdx = 0;
+
+          return (
+            <div
+              className="space-y-4 px-4 pb-4 pt-3.5"
+              style={{ borderTop: '1px solid #e6f0f8' }}
+            >
+              <ol className="space-y-2.5">
+                {journey.legs.map((leg, legIdx) => {
+                  if (leg.type === 'walk') {
+                    return (
+                      <li key={`acc-walk-${legIdx}`} className="flex items-start gap-2.5">
+                        <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-amber-200 bg-amber-50 text-amber-700">
+                          <Footprints className="h-3 w-3" aria-hidden="true" />
+                        </span>
+                        <div className="flex-1 rounded-xl border border-dashed border-amber-200 bg-amber-50/50 px-3 py-2 text-xs font-semibold text-[#0f131a]">
+                          {t('walkLeg', { from: leg.from.name, to: leg.to.name })}
+                        </div>
+                      </li>
+                    );
+                  }
+
+                  const visual = FLEET_VISUAL[leg.route.category] || FLEET_VISUAL.other;
+                  const nextLeg = journey.legs[legIdx + 1];
+                  const showTransfer = Boolean(nextLeg && nextLeg.type === 'bus');
+                  const tp = showTransfer ? journey.transferPoints[tIdx++] : undefined;
+
+                  return (
+                    <React.Fragment key={`acc-bus-${legIdx}-${leg.route.slug}`}>
+                      <li className="flex items-start gap-2.5">
+                        <span
+                          className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white"
+                          style={{ backgroundColor: visual.lineHex }}
+                        >
+                          <Bus className="h-3 w-3" aria-hidden="true" />
+                        </span>
+                        <div
+                          className="min-w-0 flex-1 rounded-xl bg-[#f8fafc] px-3 py-2"
+                          style={{ border: '1px solid #edf1f5' }}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span
+                              className={`inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-extrabold ${visual.codeBg}`}
+                            >
+                              <bdi dir="ltr">{leg.route.code}</bdi>
+                            </span>
+                            <span className="text-[11px] font-medium text-[#64748b]">
+                              {t('stopsShort', { count: leg.stopsBetween })}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-xs font-semibold text-[#0f131a]">
+                            {leg.boardAt.name}{' '}
+                            <ArrowRight
+                              className="inline h-3 w-3 text-[#0476af] rtl:rotate-180"
+                              aria-hidden="true"
+                            />{' '}
+                            {leg.alightAt.name}
+                          </p>
+                        </div>
+                      </li>
+
+                      {showTransfer && (
+                        <li className="ms-3 border-s-2 border-dashed border-[#0476af]/35 py-0.5 ps-4">
+                          <p className="text-[11px] font-semibold text-[#0476af]">
+                            {t('changeAtStop', { stop: leg.alightAt.name })}
+                          </p>
+                          {tp?.verifyLocation && (
+                            <p className="mt-0.5 text-[11px] text-amber-800">
+                              {t('verifyLocationNote')}
+                            </p>
+                          )}
+                        </li>
+                      )}
+                    </React.Fragment>
+                  );
+                })}
+              </ol>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <Link
+                  href={journeyDetailHref}
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#0476af] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#03608f] sm:text-sm"
+                >
+                  <span>{t('journeyDetailTitle')}</span>
+                  <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+                </Link>
+                <div className="flex items-center gap-2">
+                  <SaveButton
+                    item={{
+                      id: `trip:${planData.from.slug}:${planData.to.slug}:${routeSlugsKey}`,
+                      type: 'trip',
+                      from: planData.from.slug,
+                      to: planData.to.slug,
+                      label: `${planData.from.name} → ${planData.to.name} (${routeCodes})`
+                    }}
+                  />
+                  <ShareJourneyActions message={transferShareMsg} />
+                </div>
+              </div>
+            </div>
+          );
+        })()}
       </div>
     );
   }
@@ -1291,70 +1279,80 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
   return (
     <div className="space-y-10 sm:space-y-12">
       {/* =====================================================================
-          MODE A: SPLIT-SCREEN JOURNEY RESULTS + STICKY LIVE ROUTE MAP
+          MODE A: ORIGINAL MANZIL TRANSIT DASHBOARD + STICKY LIVE ROUTE MAP
          ===================================================================== */}
       {showSplitResults && data && activeOption && activeMapData ? (
-        <div className="grid gap-6 lg:grid-cols-[minmax(360px,430px)_minmax(0,1fr)] lg:items-start lg:gap-7">
-          {/* Left Panel: Header, Edit Summary, Option Selector Pills, Active Detail Card */}
+        <div className="grid gap-5 lg:grid-cols-[minmax(380px,450px)_minmax(0,1fr)] lg:items-start lg:gap-7">
+          {/* Left Panel: Utility Row, Unified Trip Header Card, Accordion Route Stack */}
           <div className="min-w-0 space-y-4">
-            <button
-              type="button"
-              onClick={() => {
-                setEditingSearch(false);
-                setData(null);
-                router.push('/plan');
-              }}
-              className="inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#0f131a] transition-colors hover:text-[#0476af]"
-              style={{ border: '1px solid #e6ebf1' }}
-            >
-              <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
-              <span>{t('backToSearch')}</span>
-            </button>
-
-            <h1
-              className="font-jakarta font-extrabold text-[#0f131a]"
-              style={{
-                fontSize: 'clamp(1.65rem, 3vw, 2.2rem)',
-                lineHeight: 1.15,
-                letterSpacing: '-0.025em'
-              }}
-            >
-              {data.from.name} {t('toWord')} {data.to.name}
-            </h1>
-
-            {/* Compact From / To Summary Card with Edit Button */}
-            <div
-              className="flex items-center justify-between gap-3 rounded-2xl bg-white p-4"
-              style={{ border: '1px solid #e6ebf1' }}
-            >
-              <div className="flex min-w-0 flex-1 items-center gap-3">
-                <div className="flex flex-col items-center py-0.5" aria-hidden="true">
-                  <span className="h-2.5 w-2.5 rounded-full border-2 border-[#0f131a] bg-white" />
-                  <span className="my-1 h-5 w-px bg-[#d6dde6]" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#0476af]" />
-                </div>
-                <div className="min-w-0 flex-1 space-y-2.5">
-                  <p className="truncate text-sm font-semibold text-[#0f131a]">
-                    {data.from.name}
-                  </p>
-                  <p className="truncate text-sm font-semibold text-[#0f131a]">
-                    {data.to.name}
-                  </p>
-                </div>
-              </div>
-
+            {/* Compact Top Utility Row */}
+            <div className="flex items-center justify-between gap-2">
               <button
                 type="button"
-                onClick={() => setEditingSearch(true)}
-                className="inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-[#f7f9fc] px-3.5 text-xs font-semibold text-[#0f131a] transition-colors hover:bg-sky-50 hover:text-[#0476af]"
-                style={{ border: '1px solid #e0e5eb' }}
+                onClick={() => {
+                  setEditingSearch(false);
+                  setData(null);
+                  router.push('/plan');
+                }}
+                className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 text-xs font-bold text-[#334155] transition-colors hover:text-[#0476af]"
               >
-                <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{t('editTrip')}</span>
+                <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                <span>{t('backToSearch')}</span>
               </button>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleSwap}
+                  aria-label={t('reverseTrip')}
+                  title={t('reverseTrip')}
+                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl bg-white text-[#0476af] transition-colors hover:bg-sky-50"
+                  style={{ border: '1px solid #e0e5eb' }}
+                >
+                  <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditingSearch(true)}
+                  className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-xl bg-white px-3.5 text-xs font-bold text-[#0f131a] transition-colors hover:bg-sky-50 hover:text-[#0476af]"
+                  style={{ border: '1px solid #e0e5eb' }}
+                >
+                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{t('editTrip')}</span>
+                </button>
+              </div>
             </div>
 
-            {/* Mobile-only Interactive Map (appears right below summary card) */}
+            {/* Unified Trip Summary Card (Origin -> Destination shown ONCE with blue top stripe) */}
+            <div
+              className="overflow-hidden rounded-2xl bg-white"
+              style={{
+                border: '1px solid #e6ebf1',
+                boxShadow: '0 10px 28px -18px rgba(15, 19, 26, 0.14)'
+              }}
+            >
+              <div
+                aria-hidden="true"
+                className="h-1 w-full bg-gradient-to-r from-[#0476af] via-[#38bdf8] to-[#059669]"
+              />
+              <div className="space-y-2.5 p-4">
+                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#0476af]">
+                  {unifiedOptions.length === 1
+                    ? t('routesAvailableSingle')
+                    : t('routesAvailable', { count: unifiedOptions.length })}
+                </p>
+                <h1 className="font-jakarta flex flex-wrap items-center gap-x-2 gap-y-1 text-lg font-extrabold leading-snug text-[#0f131a] sm:text-xl">
+                  <span>{data.from.name}</span>
+                  <ArrowRight
+                    className="h-4 w-4 shrink-0 text-[#0476af] rtl:rotate-180"
+                    aria-hidden="true"
+                  />
+                  <span className="text-[#0476af]">{data.to.name}</span>
+                </h1>
+              </div>
+            </div>
+
+            {/* Mobile-only Interactive Map (stacked cleanly under header card) */}
             <div className="lg:hidden">
               <JourneyRouteMap
                 data={activeMapData}
@@ -1364,63 +1362,6 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
                     : t('routesAvailable', { count: unifiedOptions.length })
                 }
               />
-            </div>
-
-            {/* Choose a Route Selector Pills */}
-            <div className="space-y-2.5 pt-1">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-heading text-sm font-bold text-[#0f131a] sm:text-base">
-                  {t('chooseRoute')}
-                </h2>
-                <button
-                  type="button"
-                  onClick={handleSwap}
-                  className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#0476af] hover:underline"
-                >
-                  <ArrowLeftRight className="h-3 w-3" aria-hidden="true" />
-                  <span>{t('reverseTrip')}</span>
-                </button>
-              </div>
-
-              <div className="flex flex-wrap gap-2">
-                {unifiedOptions.map((opt, idx) => {
-                  const isActive = idx === safeSelectedIdx;
-                  return (
-                    <button
-                      key={`opt-pill-${idx}-${opt.codes.join('-')}`}
-                      type="button"
-                      aria-pressed={isActive}
-                      onClick={() => setSelectedOptionIdx(idx)}
-                      className={`inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${
-                        isActive
-                          ? 'bg-[#0f131a] text-white shadow-sm'
-                          : 'bg-white text-[#0f131a] hover:bg-sky-50 hover:text-[#0476af]'
-                      }`}
-                      style={
-                        isActive
-                          ? { border: '1px solid #0f131a' }
-                          : { border: '1px solid #e0e5eb' }
-                      }
-                    >
-                      <span className="inline-flex items-center gap-1" aria-hidden="true">
-                        {opt.colors.slice(0, 3).map((hex, cIdx) => (
-                          <span
-                            key={`dot-${idx}-${cIdx}`}
-                            className="h-2.5 w-2.5 rounded-full"
-                            style={{
-                              backgroundColor: hex,
-                              boxShadow: isActive ? '0 0 0 1px rgba(255,255,255,0.45)' : 'none'
-                            }}
-                          />
-                        ))}
-                      </span>
-                      <span>
-                        {idx === 0 ? t('optionBest') : t('optionNumber', { num: idx + 1 })}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
             </div>
 
             {/* Auto-corrected notice (if spelling was corrected) */}
@@ -1443,8 +1384,12 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
               </div>
             )}
 
-            {/* Active Selected Option Card */}
-            {renderSelectedOptionCard(activeOption, safeSelectedIdx, data)}
+            {/* Accordion Route Comparison Stack (Each option shows real bus codes, stops & fare) */}
+            <div className="space-y-2.5">
+              {unifiedOptions.map((opt, idx) =>
+                renderAccordionOptionCard(opt, idx, data, idx === safeSelectedIdx)
+              )}
+            </div>
           </div>
 
           {/* Right Sticky Full-Height Interactive Map (Desktop) */}
