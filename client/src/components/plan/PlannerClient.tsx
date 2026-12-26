@@ -1012,32 +1012,23 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
           <div className="min-w-0 space-y-1.5">
             <div className="flex flex-wrap items-center gap-1.5">
               {option.kind === 'direct' ? (
-                <span
-                  className={`inline-flex min-h-[24px] items-center rounded-md px-2 py-0.5 text-xs font-extrabold ${
-                    (FLEET_VISUAL[option.entry.route.category] || FLEET_VISUAL.other).codeBg
-                  }`}
-                >
+                <span className="inline-flex min-h-[24px] items-center rounded-md bg-[#0476af] px-2 py-0.5 text-xs font-extrabold text-white">
                   <bdi dir="ltr">{option.entry.route.code}</bdi>
                 </span>
               ) : (
-                busLegs.map((leg, bIdx) => {
-                  const v = FLEET_VISUAL[leg.route.category] || FLEET_VISUAL.other;
-                  return (
-                    <React.Fragment key={`hdr-${leg.route.slug}-${bIdx}`}>
-                      {bIdx > 0 && (
-                        <ArrowRight
-                          className="h-3 w-3 shrink-0 text-[#94a3b8] rtl:rotate-180"
-                          aria-hidden="true"
-                        />
-                      )}
-                      <span
-                        className={`inline-flex min-h-[24px] items-center rounded-md px-2 py-0.5 text-xs font-extrabold ${v.codeBg}`}
-                      >
-                        <bdi dir="ltr">{leg.route.code}</bdi>
-                      </span>
-                    </React.Fragment>
-                  );
-                })
+                busLegs.map((leg, bIdx) => (
+                  <React.Fragment key={`hdr-${leg.route.slug}-${bIdx}`}>
+                    {bIdx > 0 && (
+                      <ArrowRight
+                        className="h-3 w-3 shrink-0 text-[#94a3b8] rtl:rotate-180"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="inline-flex min-h-[24px] items-center rounded-md bg-[#0476af] px-2 py-0.5 text-xs font-extrabold text-white">
+                      <bdi dir="ltr">{leg.route.code}</bdi>
+                    </span>
+                  </React.Fragment>
+                ))
               )}
             </div>
 
@@ -1065,7 +1056,6 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
         {isActive && (() => {
           if (option.kind === 'direct') {
             const entry = option.entry;
-            const visual = FLEET_VISUAL[entry.route.category] || FLEET_VISUAL.other;
             const viewRouteHref = `/routes/${encodeURIComponent(entry.route.slug)}?from=${encodeURIComponent(
               entry.boardAtSlug || toStopSlug(entry.boardAt)
             )}&to=${encodeURIComponent(entry.alightAtSlug || toStopSlug(entry.alightAt))}`;
@@ -1092,9 +1082,9 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
               >
                 <div className="flex items-start gap-3 rounded-xl bg-[#f8fafc] p-3" style={{ border: '1px solid #edf1f5' }}>
                   <div className="flex flex-col items-center pt-1" aria-hidden="true">
-                    <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: visual.lineHex }} />
-                    <span className="my-1 h-6 w-0.5 rounded-full opacity-45" style={{ backgroundColor: visual.lineHex }} />
-                    <span className="h-2.5 w-2.5 rounded-full border-2 bg-white" style={{ borderColor: visual.lineHex }} />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#0476af]" />
+                    <span className="my-1 h-6 w-0.5 rounded-full bg-[#0476af]/40" />
+                    <span className="h-2.5 w-2.5 rounded-full border-2 border-[#0476af] bg-white" />
                   </div>
                   <div className="min-w-0 flex-1 space-y-2">
                     <p className="truncate text-sm font-bold text-[#0f131a]">{entry.boardAt}</p>
@@ -1192,7 +1182,6 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
                     );
                   }
 
-                  const visual = FLEET_VISUAL[leg.route.category] || FLEET_VISUAL.other;
                   const nextLeg = journey.legs[legIdx + 1];
                   const showTransfer = Boolean(nextLeg && nextLeg.type === 'bus');
                   const tp = showTransfer ? journey.transferPoints[tIdx++] : undefined;
@@ -1200,10 +1189,7 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
                   return (
                     <React.Fragment key={`acc-bus-${legIdx}-${leg.route.slug}`}>
                       <li className="flex items-start gap-2.5">
-                        <span
-                          className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white"
-                          style={{ backgroundColor: visual.lineHex }}
-                        >
+                        <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0476af] text-white">
                           <Bus className="h-3 w-3" aria-hidden="true" />
                         </span>
                         <div
@@ -1211,9 +1197,7 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
                           style={{ border: '1px solid #edf1f5' }}
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span
-                              className={`inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-extrabold ${visual.codeBg}`}
-                            >
+                            <span className="inline-flex items-center rounded bg-[#0476af] px-1.5 py-0.5 text-[10px] font-extrabold text-white">
                               <bdi dir="ltr">{leg.route.code}</bdi>
                             </span>
                             <span className="text-[11px] font-medium text-[#64748b]">
