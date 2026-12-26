@@ -120,30 +120,12 @@ const FLEET_VISUAL: Record<
   }
 };
 
-const POPULAR_COMMUTES = [
-  { fromSlug: 'nipa-chorangi', fromName: 'NIPA Chorangi', toSlug: 'tower', toName: 'Tower' },
-  { fromSlug: 'airport', fromName: 'Airport', toSlug: 'nursery', toName: 'Nursery' },
-  { fromSlug: 'veta-chorangi', fromName: 'Veta Chorangi', toSlug: 'quaidabad', toName: 'Quaidabad' },
-  { fromSlug: 'chamra-chorangi', fromName: 'Chamra Chorangi', toSlug: 'nagan-chorangi', toName: 'Nagan Chorangi' },
-  { fromSlug: 'bolton-market', fromName: 'Bolton Market', toSlug: 'numaish', toName: 'Numaish' },
-  { fromSlug: 'malir-halt', fromName: 'Malir Halt', toSlug: 'zainab-market', toName: 'Zainab Market' },
-  { fromSlug: 'model-colony', fromName: 'Model Colony', toSlug: 'tower', toName: 'Tower' },
-  { fromSlug: 'power-house', fromName: 'Power House', toSlug: 'indus-hospital', toName: 'Indus Hospital' }
-];
-
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000/api/v1';
 
 interface CandidateStop {
   _id: string;
   slug: string;
   name: string;
-}
-
-interface QuickTrip {
-  fromSlug: string;
-  fromName: string;
-  toSlug: string;
-  toName: string;
 }
 
 interface PlannerClientProps {
@@ -493,14 +475,6 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
     const f = fromSlug || fromInput;
     const toVal = toSlug || toInput;
     pushUrl(f, toVal, womenOnly, sort);
-  }
-
-  function handleQuickTrip(trip: QuickTrip) {
-    setFromInput(trip.fromName);
-    setToInput(trip.toName);
-    setFromSlug(trip.fromSlug);
-    setToSlug(trip.toSlug);
-    pushUrl(trip.fromSlug, trip.toSlug, womenOnly, sort);
   }
 
   function handleSwap() {
@@ -2064,73 +2038,6 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
       )}
         </>
       )}
-
-      {/* Standalone Popular Routes Section (Matches Home Page 2x4 Card Grid) */}
-      <section aria-labelledby="planner-popular-routes-heading" className="space-y-5 pt-2 sm:space-y-6">
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-          <div className="space-y-1.5 text-start">
-            <p className="font-mono-eyebrow text-[#0476af]">
-              {tHome('popularRoutesEyebrow')}
-            </p>
-            <h2
-              id="planner-popular-routes-heading"
-              className="font-heading text-2xl font-bold tracking-tight text-[#0f131a] sm:text-3xl"
-            >
-              {tHome('popularRoutesTitle')}
-            </h2>
-          </div>
-
-          <Link
-            href="/routes"
-            className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-[#0476af] transition-colors hover:text-[#03608f] hover:underline"
-          >
-            <span>{tHome('popularRoutesViewAll')}</span>
-            <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
-          {POPULAR_COMMUTES.map((trip) => (
-            <button
-              key={`pop-${trip.fromSlug}-${trip.toSlug}`}
-              type="button"
-              onClick={() => handleQuickTrip(trip)}
-              className="group flex cursor-pointer flex-col gap-3 rounded-2xl bg-white p-5 text-start transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_34px_-16px_rgba(4,118,175,0.28)]"
-              style={{ border: '1px solid #e6ebf1' }}
-            >
-              <div className="min-w-0">
-                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#64748b]">
-                  {tHome('popularRoutesPickup')}
-                </p>
-                <p className="font-heading mt-0.5 truncate text-[16px] font-bold leading-snug text-[#0f131a] transition-colors group-hover:text-[#0476af]">
-                  {trip.fromName}
-                </p>
-              </div>
-
-              <div aria-hidden="true" className="flex w-full items-center gap-2">
-                <span
-                  className="h-2.5 w-2.5 shrink-0 rounded-full bg-white"
-                  style={{ border: '2px solid #0476af' }}
-                />
-                <span
-                  className="flex-1"
-                  style={{ borderTop: '2px dashed #d5dde7' }}
-                />
-                <MapPin className="h-4 w-4 shrink-0 text-[#0476af]" />
-              </div>
-
-              <div className="min-w-0">
-                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#64748b]">
-                  {tHome('popularRoutesDrop')}
-                </p>
-                <p className="font-heading mt-0.5 truncate text-[16px] font-bold leading-snug text-[#0f131a] transition-colors group-hover:text-[#0476af]">
-                  {trip.toName}
-                </p>
-              </div>
-            </button>
-          ))}
-        </div>
-      </section>
     </div>
   );
 }
