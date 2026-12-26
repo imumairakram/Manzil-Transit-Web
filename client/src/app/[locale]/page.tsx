@@ -1,21 +1,16 @@
 import React from 'react';
-import fs from 'node:fs';
-import path from 'node:path';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import {
   ArrowRight,
   Bus,
-  ChevronDown,
-  Compass,
+  Globe,
   MapPin
 } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { getCategories, getRoutesSummary, getStopsSummary } from '@/lib/api';
 import { networkStatsFallback } from '@/lib/site';
-import { HomePlannerTeaser } from '@/components/home/HomePlannerTeaser';
-import { HeroRouteTicker } from '@/components/home/HeroRouteTicker';
-import { HeroVideo } from '@/components/home/HeroVideo';
+import { HeroTripCard } from '@/components/home/HeroTripCard';
 import { AppLaunchBanner } from '@/components/home/AppLaunchBanner';
 import {
   ServicesCarousel,
@@ -65,6 +60,80 @@ const GROUP_DESCRIPTIONS: Record<CategoryGroup, { en: string; ur: string }> = {
     ur: 'کراچی بھر میں چلنے والے ایکسپریس اور دیگر مسافر روٹس۔'
   }
 };
+
+const POPULAR_ROUTE_PAIRS: {
+  fromSlug: string;
+  fromEn: string;
+  fromUr: string;
+  toSlug: string;
+  toEn: string;
+  toUr: string;
+}[] = [
+  {
+    fromSlug: 'model-colony',
+    fromEn: 'Model Colony',
+    fromUr: 'ماڈل کالونی',
+    toSlug: 'tower',
+    toEn: 'Tower',
+    toUr: 'ٹاور'
+  },
+  {
+    fromSlug: 'gulshan-e-hadeed',
+    fromEn: 'Gulshan-e-Hadeed',
+    fromUr: 'گلشنِ حدید',
+    toSlug: 'tower',
+    toEn: 'Tower',
+    toUr: 'ٹاور'
+  },
+  {
+    fromSlug: 'khokhrapar',
+    fromEn: 'Khokhrapar',
+    fromUr: 'کھوکھراپار',
+    toSlug: 'lucky-star-saddar',
+    toEn: 'Lucky Star Saddar',
+    toUr: 'لکی اسٹار صدر'
+  },
+  {
+    fromSlug: 'power-house',
+    fromEn: 'Power House',
+    fromUr: 'پاور ہاؤس',
+    toSlug: 'indus-hospital',
+    toEn: 'Indus Hospital',
+    toUr: 'انڈس اسپتال'
+  },
+  {
+    fromSlug: 'cmh-malir-cantt',
+    fromEn: 'CMH Malir Cantt',
+    fromUr: 'سی ایم ایچ ملیر کینٹ',
+    toSlug: 'clock-tower-dha',
+    toEn: 'Clock Tower DHA',
+    toUr: 'کلاک ٹاور ڈی ایچ اے'
+  },
+  {
+    fromSlug: 'bahria-town',
+    fromEn: 'Bahria Town',
+    fromUr: 'بحریہ ٹاؤن',
+    toSlug: 'malir-halt',
+    toEn: 'Malir Halt',
+    toUr: 'ملیر ہالٹ'
+  },
+  {
+    fromSlug: 'numaish',
+    fromEn: 'Numaish Chowrangi',
+    fromUr: 'نمائش چورنگی',
+    toSlug: 'abdullah-chowk-station',
+    toEn: 'Abdullah Chowk',
+    toUr: 'عبداللہ چوک'
+  },
+  {
+    fromSlug: 'mobile-market',
+    fromEn: 'Mobile Market',
+    fromUr: 'موبائل مارکیٹ',
+    toSlug: 'ibrahim-hyderi',
+    toEn: 'Ibrahim Hyderi',
+    toUr: 'ابراہیم حیدری'
+  }
+];
 
 const FALLBACK_STOPS = [
   { name: 'NIPA Chorangi', slug: 'nipa-chorangi' },
@@ -143,8 +212,6 @@ export default async function HomePage({
   const totalRoutes =
     routeRes?.total ?? totalRoutesFromCategories ?? networkStatsFallback.activeRoutes;
   const totalStops = stopRes?.count ?? networkStatsFallback.mappedStops;
-  const totalServices =
-    catRes && categories.length > 0 ? categories.length : networkStatsFallback.busServices;
 
   const grouped = new Map<CategoryGroup, Category[]>();
   for (const g of GROUP_ORDER) grouped.set(g, []);
@@ -204,195 +271,254 @@ export default async function HomePage({
     }
   };
 
-  const videosDir = path.join(process.cwd(), 'public', 'videos');
-  const hasMobileVideo = fs.existsSync(path.join(videosDir, 'hero-mobile.mp4'));
-  const hasDesktopVideo = fs.existsSync(path.join(videosDir, 'hero-desktop.mp4'));
-
   return (
-    <div className="bg-white">
+    <div style={{ backgroundColor: '#f7f9fc' }}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
       {/* =====================================================================
-          SECTION 1: FULL-BLEED VIDEO HERO BANNER (Full Screen on Mobile & Desktop)
+          SECTION 1: CLEAN SPLIT HERO WITH BOARDING-PASS ROUTE FINDER
          ===================================================================== */}
-      <section className="relative flex min-h-[calc(100dvh+12px)] flex-col justify-end overflow-hidden bg-[#0a0d12] pb-8 pt-[6.25rem] text-white sm:h-[100svh] sm:max-h-[840px] sm:min-h-0 sm:pb-10 sm:pt-[8.5rem] lg:pb-12">
-        {/* LCP Poster + Deferred Responsive Looping Video */}
-        <HeroVideo
-          mobileSrc={
-            hasMobileVideo ? '/videos/hero-mobile.mp4' : '/assets/hero-banner-video.mp4'
-          }
-          desktopSrc={
-            hasDesktopVideo ? '/videos/hero-desktop.mp4' : '/assets/hero-banner-video.mp4'
-          }
-          fallbackSrc="/assets/hero-banner-video.mp4"
-          posterSrc="/videos/hero-mobile-poster.jpg"
-        />
-
-        <div className="relative z-10 mx-auto w-full max-w-[80rem] px-4 text-start sm:px-6 lg:px-8">
-          <div className="max-w-xl space-y-5">
-            {/* Single Primary Display Headline — cleanly contained on left side */}
-            <h1
-              className="font-jakarta text-[clamp(1.85rem,4vw,2.875rem)] font-bold leading-[1.12] tracking-[-0.02em] text-white"
-              style={{ textShadow: '0 2px 20px rgba(0,0,0,0.65), 0 1px 4px rgba(0,0,0,0.55)' }}
-            >
-              <span className="block text-white">{t('heroTitleLine1')}</span>
-              <span className="block text-[#7dd3fc]">{t('heroTitleLine2')}</span>
-            </h1>
-
-            {/* Compact Featured Corridor Card (Badge + 16px Route Line) */}
-            <HeroRouteTicker label={t('heroSpotlightLabel')} />
-
-            {/* Dual Pill CTAs — 1 row x 2 columns on mobile, auto-width pills on desktop */}
-            <div className="grid grid-cols-2 gap-2.5 pt-1 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
-              <Link
-                href="/plan"
-                className="inline-flex min-h-[3rem] w-full items-center justify-center gap-2 rounded-full bg-[#0476af] px-3 py-2.5 text-[0.875rem] font-semibold text-white shadow-lg shadow-black/30 transition-all hover:bg-[#03608f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:min-h-[3.125rem] sm:w-auto sm:gap-3 sm:pe-3 sm:ps-6 sm:text-[0.9375rem]"
-              >
-                <span className="sm:hidden">{t('heroCtaPrimaryShort')}</span>
-                <span className="hidden sm:inline">{t('heroCtaPrimary')}</span>
-                <span className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/20 sm:flex">
-                  <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-                </span>
-              </Link>
-
-              <Link
-                href="/routes"
-                className="inline-flex min-h-[3rem] w-full items-center justify-center gap-1.5 rounded-full border border-white/65 bg-black/45 px-3 py-2.5 text-[0.875rem] font-semibold text-white backdrop-blur-sm transition-all hover:border-white hover:bg-black/65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:min-h-[3.125rem] sm:w-auto sm:gap-2 sm:px-6 sm:text-[0.9375rem]"
-              >
-                <Compass className="h-4 w-4 shrink-0 text-white" aria-hidden="true" />
-                <span className="sm:hidden">{t('heroCtaSecondaryShort')}</span>
-                <span className="hidden sm:inline">{t('heroCtaSecondary')}</span>
-              </Link>
-            </div>
-
-            {/* Micro-Trust Footnote */}
-            <p
-              className="text-[0.8125rem] font-medium leading-snug text-white/95"
-              style={{ textShadow: '0 1px 10px rgba(0,0,0,0.8), 0 1px 3px rgba(0,0,0,0.7)' }}
-            >
-              {t('heroFootnote')}
-            </p>
-          </div>
-        </div>
-
-        {/* Subtle Mobile Scroll Cue — confirms remaining sections appear on scroll */}
-        <div className="relative z-10 mt-5 flex justify-center sm:hidden">
-          <a
-            href="#start-here"
-            aria-label={t('startHereTitle')}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-black/35 text-white/90 backdrop-blur-sm transition-colors hover:border-white/60 hover:bg-black/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-          >
-            <ChevronDown className="h-5 w-5 motion-safe:animate-bounce" aria-hidden="true" />
-          </a>
-        </div>
-      </section>
-
-      {/* =====================================================================
-          SECTION 2: "START HERE" — TRIP PLANNER SECTION
-         ===================================================================== */}
-      <section id="start-here" className="relative z-20 scroll-mt-20 bg-white">
-        <div className="mx-auto max-w-[80rem] px-4 pb-10 pt-10 sm:px-6 sm:pb-14 sm:pt-14 lg:px-8">
-          {/* API Fallback Notice (if backend offline) */}
+      <section
+        className="overflow-x-clip py-8 sm:py-12 lg:py-16 xl:py-20"
+        style={{
+          backgroundColor: '#f7f9fc',
+          borderBottom: '1px solid #e6ebf1'
+        }}
+      >
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
           {apiDown && (
-            <div className="mb-6">
-              <div
-                role="status"
-                className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-3.5 text-sm text-amber-900"
-              >
-                {t('apiFallback')}
-              </div>
+            <div
+              role="status"
+              className="mb-6 rounded-2xl px-4 py-3 text-xs sm:mb-8 sm:px-5 sm:text-sm"
+              style={{
+                backgroundColor: '#fffbeb',
+                border: '1px solid #fde68a',
+                color: '#78350f'
+              }}
+            >
+              {t('apiFallback')}
             </div>
           )}
 
-          {/* Split 2-Column Editorial Header */}
-          <div className="mb-5 flex flex-col justify-between gap-4 sm:mb-10 sm:gap-6 md:flex-row md:items-end">
-            <div className="max-w-2xl space-y-2 text-start sm:space-y-2.5">
-              <p className="font-mono-eyebrow text-[#0476af]">{t('startHereEyebrow')}</p>
-              <h2 className="font-heading text-2xl font-bold tracking-tight text-[#0f131a] sm:text-3xl lg:text-[34px]">
-                {t('startHereTitle')}
-              </h2>
-              <p className="hidden text-sm leading-relaxed text-[#5a6272] sm:block sm:text-[15px]">{t('startHereSubtitle')}</p>
+          <div className="grid items-center gap-8 sm:gap-10 lg:grid-cols-12 lg:gap-12">
+            {/* Left Bold Display Headline, Subtitle & 4 Trust Pills */}
+            <div className="space-y-5 text-start sm:space-y-6 lg:col-span-7">
+              <h1
+                className="font-jakarta font-extrabold text-[#0f131a]"
+                style={{
+                  fontSize: 'clamp(2.25rem, 6vw, 4.25rem)',
+                  lineHeight: 1.05,
+                  letterSpacing: '-0.035em'
+                }}
+              >
+                <span className="block">{t('heroTicketTitle')}</span>
+                <span className="relative inline-block pb-1">
+                  <span>{t('heroTicketHighlight')}</span>
+                  {/* Expressive accent double-stroke underline */}
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 280 18"
+                    fill="none"
+                    preserveAspectRatio="none"
+                    className="pointer-events-none absolute -bottom-1 start-0 h-3 w-[76%] sm:h-3.5"
+                  >
+                    <path
+                      d="M3 10C75 3.5 180 2 277 7.5"
+                      stroke="#0476af"
+                      strokeWidth="4.5"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d="M28 15C95 10.5 170 9.5 235 12"
+                      stroke="#38bdf8"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </span>
+                <span className="mt-1 block text-[#0476af]">{t('heroTicketBrand')}</span>
+              </h1>
+
+              <p
+                className="max-w-[460px] text-[#5a6272]"
+                style={{
+                  fontSize: 'clamp(0.95rem, 1.5vw, 1.125rem)',
+                  lineHeight: 1.6
+                }}
+              >
+                {t('heroTicketSubtitle')}
+              </p>
+
+              {/* 4 Clean Pill Badges */}
+              <div className="flex flex-wrap items-center gap-2 pt-0.5 sm:gap-2.5 sm:pt-1">
+                <span
+                  className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold sm:px-4 sm:text-[13px]"
+                  style={{
+                    minHeight: '36px',
+                    backgroundColor: '#e8fbf3',
+                    border: '1px solid #b7ebd4',
+                    color: '#0c7a52'
+                  }}
+                >
+                  <Globe className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{t('heroBadgeCommunity')}</span>
+                </span>
+                <span
+                  className="inline-flex items-center rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#0f131a] sm:px-4 sm:text-[13px]"
+                  style={{
+                    minHeight: '36px',
+                    border: '1px solid #e0e5eb'
+                  }}
+                >
+                  {t('heroBadgeStops', { count: totalStops })}
+                </span>
+                <span
+                  className="inline-flex items-center rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#0f131a] sm:px-4 sm:text-[13px]"
+                  style={{
+                    minHeight: '36px',
+                    border: '1px solid #e0e5eb'
+                  }}
+                >
+                  {t('heroBadgeRoutes', { count: totalRoutes })}
+                </span>
+                <span
+                  className="inline-flex items-center rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#0f131a] sm:px-4 sm:text-[13px]"
+                  style={{
+                    minHeight: '36px',
+                    border: '1px solid #e0e5eb'
+                  }}
+                >
+                  {t('heroBadgeFree')}
+                </span>
+              </div>
             </div>
 
-            <Link
-              href="/plan"
-              className="hidden min-h-[3rem] w-fit items-center gap-2.5 rounded-full bg-[#0476af] py-2.5 pe-4 ps-6 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#03608f] sm:inline-flex"
-            >
-              <span>{t('startHereCta')}</span>
-              <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-            </Link>
-          </div>
-
-          {/* Interactive From/To Trip Planner Card */}
-          <div
-            className="card-clean p-4 sm:p-8"
-            style={{
-              backgroundImage:
-                'radial-gradient(480px 240px at 100% 0%, rgba(4, 118, 175, 0.08), transparent 70%)'
-            }}
-          >
-            <HomePlannerTeaser />
+            {/* Right Boarding-Pass Ticket Card */}
+            <div className="mx-auto w-full max-w-[520px] lg:col-span-5 lg:mx-0 lg:max-w-none">
+              <HeroTripCard />
+            </div>
           </div>
         </div>
       </section>
 
       {/* =====================================================================
-          SECTION 3: RECOGNITION / TRANSIT NETWORK BANNER STRIP (Dark CTA Style)
+          SECTION 2: POPULAR ROUTES IN KARACHI (2x4 Pickup → Drop Grid)
          ===================================================================== */}
-      <section className="mx-auto max-w-[1280px] px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
-        <div
-          className="relative overflow-hidden rounded-[22px] border border-white/10 p-4 text-white shadow-[0_24px_70px_-20px_rgba(11,14,20,0.45)] sm:rounded-[32px] sm:p-8 lg:px-12 lg:py-10"
+      <section className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+        <div className="mb-6 flex flex-col justify-between gap-3 sm:mb-8 sm:flex-row sm:items-end">
+          <div className="space-y-1.5 text-start">
+            <p className="font-mono-eyebrow text-[#0476af]">
+              {t('popularRoutesEyebrow')}
+            </p>
+            <h2 className="font-heading text-2xl font-bold tracking-tight text-[#0f131a] sm:text-3xl">
+              {t('popularRoutesTitle')}
+            </h2>
+          </div>
+
+          <Link
+            href="/routes"
+            className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-[#0476af] transition-colors hover:text-[#03608f] hover:underline"
+          >
+            <span>{t('popularRoutesViewAll')}</span>
+            <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+          {POPULAR_ROUTE_PAIRS.map((pair) => (
+            <Link
+              key={`${pair.fromSlug}-${pair.toSlug}`}
+              href={`/plan?from=${encodeURIComponent(pair.fromSlug)}&to=${encodeURIComponent(pair.toSlug)}`}
+              className="group flex flex-col gap-3 rounded-2xl bg-white p-5 text-start transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_34px_-16px_rgba(4,118,175,0.28)]"
+              style={{ border: '1px solid #e6ebf1' }}
+            >
+              {/* Pickup Stop */}
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#64748b]">
+                  {t('popularRoutesPickup')}
+                </p>
+                <p className="font-heading mt-0.5 truncate text-[16px] font-bold leading-snug text-[#0f131a] transition-colors group-hover:text-[#0476af]">
+                  {lang === 'ur' ? pair.fromUr : pair.fromEn}
+                </p>
+              </div>
+
+              {/* Dotted Route Track */}
+              <div aria-hidden="true" className="flex items-center gap-2">
+                <span
+                  className="h-2.5 w-2.5 shrink-0 rounded-full bg-white"
+                  style={{ border: '2px solid #0476af' }}
+                />
+                <span
+                  className="flex-1"
+                  style={{ borderTop: '2px dashed #d5dde7' }}
+                />
+                <MapPin className="h-4 w-4 shrink-0 text-[#0476af]" />
+              </div>
+
+              {/* Drop Stop */}
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#64748b]">
+                  {t('popularRoutesDrop')}
+                </p>
+                <p className="font-heading mt-0.5 truncate text-[16px] font-bold leading-snug text-[#0f131a] transition-colors group-hover:text-[#0476af]">
+                  {lang === 'ur' ? pair.toUr : pair.toEn}
+                </p>
+              </div>
+            </Link>
+          ))}
+        </div>
+
+        {/* Nearby Stops & Live Map Callout Strip */}
+        <Link
+          href="/map"
+          className="group relative mt-5 flex flex-col justify-between gap-4 overflow-hidden rounded-[24px] p-5 text-white transition-all duration-200 hover:-translate-y-0.5 sm:mt-6 sm:flex-row sm:items-center sm:gap-6 sm:rounded-[28px] sm:px-8 sm:py-7"
           style={{
             background:
-              'radial-gradient(620px 440px at 94% 12%, rgba(4, 118, 175, 0.48), rgba(4, 118, 175, 0.14) 48%, transparent 74%), radial-gradient(460px 320px at 100% 100%, rgba(14, 165, 233, 0.16), transparent 65%), #0a0d12'
+              'radial-gradient(420px 240px at 96% 20%, rgba(125, 211, 252, 0.28), transparent 70%), linear-gradient(115deg, #0476af 0%, #035f91 58%, #073857 100%)',
+            border: '1px solid rgba(255, 255, 255, 0.14)',
+            boxShadow: '0 20px 50px -22px rgba(4, 118, 175, 0.55)'
           }}
         >
-          <div className="relative z-10 flex flex-col justify-between gap-4 sm:gap-6 lg:flex-row lg:items-center">
-            <div className="space-y-1.5 text-center sm:space-y-2 sm:text-start">
-              <p className="font-mono-eyebrow text-[10px] text-[#38bdf8] sm:hidden">
-                {t('recognitionEyebrow')}
-              </p>
-              <h3 className="font-heading text-base font-bold text-white sm:text-xl lg:text-[22px]">
-                <span className="sm:hidden">{t('recognitionTitleShort')}</span>
-                <span className="hidden sm:inline">{t('recognitionTitle')}</span>
-              </h3>
-              <p className="hidden max-w-2xl text-sm leading-relaxed text-white/70 sm:block">
-                {t('recognitionDesc')}
-              </p>
-            </div>
+          <div className="min-w-0 space-y-2 text-start">
+            <h3 className="font-heading text-lg font-bold leading-snug text-white sm:text-2xl">
+              {t('nearbyBannerTitle')}
+            </h3>
 
-            {/* Live Transit Metrics — Unified Glass Strip on Mobile, Glass Pills on Desktop */}
-            <div className="grid shrink-0 grid-cols-3 divide-x divide-white/10 rounded-2xl border border-white/15 bg-white/[0.07] py-2.5 backdrop-blur-md rtl:divide-x-reverse sm:gap-4 sm:divide-x-0 sm:border-0 sm:bg-transparent sm:py-0 sm:backdrop-blur-none">
-              <div className="px-2 text-center sm:rounded-2xl sm:border sm:border-white/15 sm:bg-white/10 sm:px-4 sm:py-3 sm:backdrop-blur-md">
-                <div className="font-heading text-lg font-bold text-[#7dd3fc] sm:text-2xl">
-                  {totalRoutes}
-                </div>
-                <div className="text-[10px] font-medium text-white/75 sm:text-[11px]">{t('statsRoutes')}</div>
-              </div>
-              <div className="px-2 text-center sm:rounded-2xl sm:border sm:border-white/15 sm:bg-white/10 sm:px-4 sm:py-3 sm:backdrop-blur-md">
-                <div className="font-heading text-lg font-bold text-[#7dd3fc] sm:text-2xl">
-                  {totalStops}
-                </div>
-                <div className="text-[10px] font-medium text-white/75 sm:text-[11px]">{t('statsStops')}</div>
-              </div>
-              <div className="px-2 text-center sm:rounded-2xl sm:border sm:border-white/15 sm:bg-white/10 sm:px-4 sm:py-3 sm:backdrop-blur-md">
-                <div className="font-heading text-lg font-bold text-[#7dd3fc] sm:text-2xl">
-                  {totalServices}
-                </div>
-                <div className="text-[10px] font-medium text-white/75 sm:text-[11px]">
-                  {t('statsCategories')}
-                </div>
-              </div>
-            </div>
+            <p className="max-w-xl text-xs leading-relaxed text-white/80 sm:text-sm">
+              {t('nearbyBannerDesc')}
+            </p>
           </div>
-        </div>
+
+          {/* Horizontal dashed divider on mobile */}
+          <div
+            aria-hidden="true"
+            className="h-px w-full sm:hidden"
+            style={{ borderTop: '1px dashed rgba(255, 255, 255, 0.28)' }}
+          />
+
+          {/* Vertical dashed divider on tablet/desktop */}
+          <div
+            aria-hidden="true"
+            className="hidden self-stretch sm:block"
+            style={{ borderInlineStart: '1px dashed rgba(255, 255, 255, 0.28)' }}
+          />
+
+          <div className="flex shrink-0 items-center justify-between gap-4 sm:justify-end sm:ps-2">
+            <span className="text-sm font-bold text-white sm:whitespace-nowrap">
+              {t('nearbyBannerCta')}
+            </span>
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-[#0476af] shadow-md transition-transform duration-200 group-hover:translate-x-1 rtl:group-hover:-translate-x-1">
+              <ArrowRight className="h-5 w-5 rtl:rotate-180" aria-hidden="true" />
+            </span>
+          </div>
+        </Link>
       </section>
 
       {/* =====================================================================
-          SECTION 4: BUS FLEETS CAROUSEL ("Our Technology Expertise" Style)
+          SECTION 3: BUS FLEETS CAROUSEL ("Our Technology Expertise" Style)
          ===================================================================== */}
       {carouselItems.length > 0 && (
         <ServicesCarousel
@@ -436,11 +562,13 @@ export default async function HomePage({
         <div dir="ltr" className="marquee-wrapper relative space-y-4">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-white to-transparent sm:w-28"
+            className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 sm:w-28"
+            style={{ backgroundImage: 'linear-gradient(to right, #f7f9fc, transparent)' }}
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-white to-transparent sm:w-28"
+            className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 sm:w-28"
+            style={{ backgroundImage: 'linear-gradient(to left, #f7f9fc, transparent)' }}
           />
 
           {/* Row 1 */}

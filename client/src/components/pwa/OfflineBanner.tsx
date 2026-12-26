@@ -81,8 +81,9 @@ export function OfflineBanner() {
 
     if (process.env.NODE_ENV === 'production') {
       navigator.serviceWorker
-        .register('/sw.js', { scope: '/' })
+        .register('/sw.js', { scope: '/', updateViaCache: 'none' })
         .then((registration) => {
+          registration.update().catch(() => undefined);
           const worker =
             navigator.serviceWorker.controller ||
             registration.active ||
@@ -94,7 +95,32 @@ export function OfflineBanner() {
           // Keep app working normally if SW registration fails
         });
     } else {
-      requestCacheInfo(navigator.serviceWorker.controller);
+      // Prevent stale service workers from earlier `npm start` runs from serving old JS/CSS during `next dev`.
+      const hadController = Boolean(navigator.serviceWorker.controller);
+      navigator.serviceWorker
+        .getRegistrations()
+        .then(async (registrations) => {
+          if (registrations.length === 0) return;
+          await Promise.allSettled(registrations.map((r) => r.unregister()));
+          if (typeof window !== 'undefined' && 'caches' in window) {
+            const keys = await window.caches.keys();
+            await Promise.allSettled(
+              keys.filter((k) => k.startsWith('manzil-')).map((k) => window.caches.delete(k))
+            );
+          }
+          if (hadController) {
+            try {
+              const reloadKey = 'manzil_dev_sw_cleared';
+              if (!window.sessionStorage.getItem(reloadKey)) {
+                window.sessionStorage.setItem(reloadKey, '1');
+                window.location.reload();
+              }
+            } catch {
+              // Ignore sessionStorage errors
+            }
+          }
+        })
+        .catch(() => undefined);
     }
 
     return () => {

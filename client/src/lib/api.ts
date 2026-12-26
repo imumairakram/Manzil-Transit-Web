@@ -1,4 +1,12 @@
-import type { CategoriesResponse, PlanResponse, RouteItem, RoutesResponse, StopDetail, StopsResponse } from '@/types/transit';
+import type {
+  CategoriesResponse,
+  PlanResponse,
+  RouteCommunitySummary,
+  RouteItem,
+  RoutesResponse,
+  StopDetail,
+  StopsResponse
+} from '@/types/transit';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000/api/v1';
 
@@ -64,6 +72,13 @@ export async function getRoutes(params: RouteQueryParams = {}): Promise<RoutesRe
 
 export async function getRouteBySlug(slug: string): Promise<RouteItem | null> {
   return apiFetch<RouteItem>(`/routes/${encodeURIComponent(slug)}`, 3600);
+}
+
+export async function getRouteCommunitySummary(slug: string): Promise<RouteCommunitySummary | null> {
+  return apiFetch<RouteCommunitySummary>(
+    `/routes/${encodeURIComponent(slug)}/community-summary`,
+    300
+  );
 }
 
 export async function getAllRouteSlugs(): Promise<string[]> {

@@ -91,146 +91,254 @@ export function AppLaunchBanner() {
   const isSuccess = status === 'success';
 
   return (
-    <section className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-      <div
-        className="relative overflow-hidden rounded-[24px] border border-white/10 px-5 py-9 text-white shadow-[0_24px_70px_-20px_rgba(11,14,20,0.45)] sm:rounded-[32px] sm:px-12 sm:py-16 lg:px-16"
-        style={{
-          background:
-            'radial-gradient(620px 440px at 94% 12%, rgba(4, 118, 175, 0.48), rgba(4, 118, 175, 0.14) 48%, transparent 74%), radial-gradient(460px 320px at 100% 100%, rgba(14, 165, 233, 0.16), transparent 65%), #0a0d12'
-        }}
-      >
-        <div className="relative z-10 flex flex-col justify-between gap-6 sm:gap-10 lg:flex-row lg:items-center">
-          {/* Left Side: Android App Coming Soon */}
-          <div className="max-w-xl min-w-0 space-y-3 text-start sm:space-y-4">
-            <p className="font-mono-eyebrow inline-flex items-center gap-2 text-[#38bdf8]">
+    <section
+      className="overflow-x-clip py-12 sm:py-16 lg:py-20"
+      style={{
+        backgroundColor: '#f7f9fc',
+        borderTop: '1px solid #e6ebf1',
+        borderBottom: '1px solid #e6ebf1'
+      }}
+    >
+      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+        <div className="grid items-center gap-8 sm:gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Left Side: Matching Hero Typography & Eyebrow Pill */}
+          <div className="space-y-4 text-start sm:space-y-5 lg:col-span-7">
+            <span
+              className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em]"
+              style={{
+                backgroundColor: '#e8f5fd',
+                border: '1px solid #bae6fd',
+                color: '#0369a1'
+              }}
+            >
               <Smartphone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>{t('appEyebrow')}</span>
-            </p>
+            </span>
 
-            <h2 className="font-heading text-2xl font-bold leading-[1.12] tracking-tight text-white sm:text-3xl lg:text-[34px]">
-              {t('appTitle')}
+            <h2
+              className="font-jakarta font-extrabold text-[#0f131a]"
+              style={{
+                fontSize: 'clamp(1.85rem, 3.8vw, 2.85rem)',
+                lineHeight: 1.12,
+                letterSpacing: '-0.03em'
+              }}
+            >
+              {(() => {
+                const title = t('appTitle');
+                const match = title.match(/Android|اینڈرائیڈ/i);
+                if (!match || match.index === undefined) return title;
+                const before = title.slice(0, match.index);
+                const word = match[0];
+                const after = title.slice(match.index + word.length);
+                return (
+                  <>
+                    {before}
+                    <span className="relative inline-block pb-1">
+                      <span>{word}</span>
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 280 18"
+                        fill="none"
+                        preserveAspectRatio="none"
+                        className="pointer-events-none absolute -bottom-1 start-0 h-2.5 w-full sm:h-3"
+                      >
+                        <path
+                          d="M3 10C75 3.5 180 2 277 7.5"
+                          stroke="#0476af"
+                          strokeWidth="4.5"
+                          strokeLinecap="round"
+                        />
+                        <path
+                          d="M28 15C95 10.5 170 9.5 235 12"
+                          stroke="#38bdf8"
+                          strokeWidth="2.5"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                    </span>
+                    {after}
+                  </>
+                );
+              })()}
             </h2>
 
-            <p className="max-w-lg text-sm leading-relaxed text-white/70 sm:text-[15px]">
+            <p
+              className="max-w-[500px] text-[#5a6272]"
+              style={{
+                fontSize: 'clamp(0.95rem, 1.4vw, 1.0625rem)',
+                lineHeight: 1.6
+              }}
+            >
               <span className="sm:hidden">{t('appDescShort')}</span>
               <span className="hidden sm:inline">{t('appDesc')}</span>
             </p>
           </div>
 
-          {/* Right Side: Email Alert Field + Signature Pill CTA */}
-          <div className="w-full min-w-0 max-w-md shrink-0 space-y-2 text-start">
-            <div aria-live="polite" aria-atomic="true">
-              {isSuccess ? (
-                <div
-                  role="status"
-                  className="flex min-h-[52px] items-center gap-3 rounded-2xl border border-emerald-400/30 bg-emerald-500/15 px-5 py-4 text-sm font-medium leading-relaxed text-emerald-200 backdrop-blur-md"
-                >
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-400/20 text-emerald-300">
-                    <Check className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <span className="min-w-0 break-words">{t('appSuccess')}</span>
-                </div>
-              ) : null}
-            </div>
-
-            {!isSuccess && (
-              <form
-                onSubmit={handleSubmit}
-                noValidate
-                className="relative flex flex-col gap-3 sm:flex-row sm:items-center"
+          {/* Right Side: Matching Ticket-Style Launch Pass Card */}
+          <div className="mx-auto w-full max-w-[520px] lg:col-span-5 lg:mx-0 lg:max-w-none">
+            <div
+              className="relative rounded-[26px] bg-white sm:rounded-[28px]"
+              style={{
+                border: '1px solid #e6ebf1',
+                boxShadow: '0 24px 64px -22px rgba(15, 19, 26, 0.12)'
+              }}
+            >
+              {/* Card Header Strip */}
+              <div
+                className="flex items-center justify-between px-5 py-3.5 sm:px-7 sm:py-4"
+                style={{ borderBottom: '1px solid #edf1f5' }}
               >
-                <label htmlFor={emailId} className="sr-only">
-                  {t('appEmailLabel')}
-                </label>
+                <span className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#5a6272]">
+                  {t('appCardEyebrow')}
+                </span>
+                <span className="font-mono text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#0476af]">
+                  {t('heroCardBrandTag')}
+                </span>
+              </div>
 
-                <input
-                  id={emailId}
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  inputMode="email"
-                  required
-                  value={email}
-                  disabled={isPending}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    if (isError) {
-                      setStatus('idle');
-                      setErrorMessage('');
-                    }
-                  }}
-                  placeholder={t('appEmailPlaceholder')}
-                  aria-invalid={isError ? true : undefined}
-                  aria-describedby={isError ? errorId : undefined}
-                  className={`min-h-[52px] w-full min-w-0 flex-1 rounded-full border bg-white/10 px-5 py-3 text-start text-sm text-white placeholder:text-white/55 backdrop-blur-md transition-colors focus:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8] disabled:cursor-not-allowed disabled:opacity-60 ${
-                    isError
-                      ? 'border-rose-400/80 focus:border-rose-300'
-                      : 'border-white/20 focus:border-[#38bdf8]'
-                  }`}
-                />
+              <div aria-live="polite" aria-atomic="true">
+                {isSuccess ? (
+                  <div className="px-5 py-7 sm:px-7 sm:py-8">
+                    <div
+                      role="status"
+                      className="flex items-start gap-3 rounded-2xl p-4 text-sm font-medium leading-relaxed"
+                      style={{
+                        backgroundColor: '#e8fbf3',
+                        border: '1px solid #b7ebd4',
+                        color: '#0c7a52'
+                      }}
+                    >
+                      <span
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
+                        style={{ backgroundColor: '#bbf7d0', color: '#0c7a52' }}
+                      >
+                        <Check className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0 break-words pt-1">{t('appSuccess')}</span>
+                    </div>
+                  </div>
+                ) : (
+                  <form onSubmit={handleSubmit} noValidate>
+                    {/* Borderless Email Field */}
+                    <div className="relative px-5 pb-3 pt-5 sm:px-7 sm:pb-4 sm:pt-6">
+                      <label
+                        htmlFor={emailId}
+                        className="block text-[11px] font-bold uppercase tracking-[0.12em] text-[#5a6272]"
+                      >
+                        {t('appCardEmailLabel')}
+                      </label>
 
-                {/* Hidden honeypot field to catch automated form submissions */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -z-10 h-px w-px overflow-hidden opacity-0"
-                >
-                  <label htmlFor={hpId}>Website</label>
-                  <input
-                    id={hpId}
-                    type="text"
-                    name="hp"
-                    tabIndex={-1}
-                    autoComplete="off"
-                    value={hp}
-                    onChange={(e) => setHp(e.target.value)}
-                  />
-                </div>
+                      <input
+                        id={emailId}
+                        name="email"
+                        type="email"
+                        autoComplete="email"
+                        inputMode="email"
+                        required
+                        value={email}
+                        disabled={isPending}
+                        onChange={(e) => {
+                          setEmail(e.target.value);
+                          if (isError) {
+                            setStatus('idle');
+                            setErrorMessage('');
+                          }
+                        }}
+                        placeholder={t('appEmailPlaceholder')}
+                        aria-invalid={isError ? true : undefined}
+                        aria-describedby={isError ? errorId : undefined}
+                        className="w-full border-0 bg-transparent py-2 ps-0 text-start font-bold leading-tight text-[#0f131a] placeholder:font-semibold placeholder:text-[#98a2b3] focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:opacity-60"
+                        style={{ fontSize: 'clamp(1.05rem, 1.9vw, 1.25rem)' }}
+                      />
 
-                <button
-                  type="submit"
-                  disabled={isPending}
-                  className="inline-flex min-h-[52px] w-full shrink-0 items-center justify-center gap-2 rounded-full bg-[#0476af] px-6 py-2 text-sm font-semibold text-white shadow-lg shadow-[#0476af]/30 transition-all hover:bg-[#0588c9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-75 sm:w-auto sm:min-w-[144px] sm:gap-3 sm:pe-2 sm:ps-5"
-                >
-                  {isPending ? (
-                    <Loader2 className="h-4 w-4 animate-spin sm:hidden" aria-hidden="true" />
-                  ) : null}
-                  <span className="break-words">
-                    {isPending ? t('appSubmittingBtn') : t('appNotifyBtn')}
-                  </span>
-                  <span className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[#0476af] sm:flex">
-                    {isPending ? (
-                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                    ) : (
-                      <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-                    )}
-                  </span>
-                </button>
-              </form>
-            )}
+                      {/* Hidden honeypot field to catch automated form submissions */}
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -z-10 h-px w-px overflow-hidden opacity-0"
+                      >
+                        <label htmlFor={hpId}>Website</label>
+                        <input
+                          id={hpId}
+                          type="text"
+                          name="hp"
+                          tabIndex={-1}
+                          autoComplete="off"
+                          value={hp}
+                          onChange={(e) => setHp(e.target.value)}
+                        />
+                      </div>
 
-            {/* Reserved status/error slot to prevent layout shift */}
-            <div className="min-h-[1.5rem] sm:ps-2">
-              {isError && errorMessage ? (
-                <p
-                  id={errorId}
-                  role="alert"
-                  className="flex items-start gap-2 text-xs font-medium leading-relaxed text-rose-300"
-                >
-                  <AlertCircle
-                    className="mt-0.5 h-3.5 w-3.5 shrink-0"
-                    aria-hidden="true"
-                  />
-                  <span className="min-w-0 break-words">{errorMessage}</span>
-                </p>
-              ) : null}
+                      {isError && errorMessage ? (
+                        <p
+                          id={errorId}
+                          role="alert"
+                          className="mt-1.5 flex items-start gap-1.5 text-xs font-medium leading-relaxed text-[#b91c1c]"
+                        >
+                          <AlertCircle
+                            className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                            aria-hidden="true"
+                          />
+                          <span className="min-w-0 break-words">{errorMessage}</span>
+                        </p>
+                      ) : (
+                        <p className="mt-1.5 text-xs text-[#64748b]">
+                          {t('appFootnote')}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Dashed Ticket Tear Line with Side Cutout Notches */}
+                    <div aria-hidden="true" className="relative flex h-6 items-center">
+                      <span
+                        className="absolute -start-[11px] h-[22px] w-[22px] rounded-full"
+                        style={{
+                          backgroundColor: '#f7f9fc',
+                          borderInlineEnd: '1px solid #e6ebf1'
+                        }}
+                      />
+                      <div
+                        className="mx-5 flex-1"
+                        style={{ borderTop: '2px dashed #dde3ea' }}
+                      />
+                      <span
+                        className="absolute -end-[11px] h-[22px] w-[22px] rounded-full"
+                        style={{
+                          backgroundColor: '#f7f9fc',
+                          borderInlineStart: '1px solid #e6ebf1'
+                        }}
+                      />
+                    </div>
+
+                    {/* Full-Width Primary CTA */}
+                    <div className="px-5 pb-5 pt-2 sm:px-7 sm:pb-7">
+                      <button
+                        type="submit"
+                        disabled={isPending}
+                        className="flex w-full cursor-pointer items-center justify-between rounded-2xl bg-[#0476af] px-5 text-[15px] font-bold text-white shadow-lg shadow-[#0476af]/25 transition-colors hover:bg-[#03608f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0476af] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-75 sm:px-6 sm:text-[16px]"
+                        style={{ minHeight: '54px' }}
+                      >
+                        <span>
+                          {isPending ? t('appSubmittingBtn') : t('appNotifyBtn')}
+                        </span>
+                        {isPending ? (
+                          <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+                        ) : (
+                          <ArrowRight className="h-5 w-5 rtl:rotate-180" aria-hidden="true" />
+                        )}
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </div>
             </div>
 
-            <p className="text-xs leading-relaxed text-white/65 sm:ps-2">
+            {/* Consent Line Below Card */}
+            <p className="mt-3 px-2 text-xs leading-relaxed text-[#5a6272]">
               {t.rich('appConsent', {
                 privacy: (chunks) => (
                   <Link
                     href="/privacy"
-                    className="inline-flex min-h-[44px] items-center font-medium text-[#7dd3fc] underline underline-offset-4 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]"
+                    className="inline-flex min-h-[44px] items-center font-semibold text-[#0476af] underline underline-offset-4 transition-colors hover:text-[#03608f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0476af]"
                   >
                     {chunks}
                   </Link>

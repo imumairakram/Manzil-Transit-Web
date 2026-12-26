@@ -849,7 +849,7 @@ export function KarachiBusMap() {
         </div>
 
         {/* Mobile-only right-side arrow button to scroll fleet filters without swiping */}
-        <div className="pointer-events-none absolute inset-y-0 end-0 flex items-center bg-gradient-to-l from-white via-white/95 to-transparent pe-2 ps-5 pb-1 rtl:bg-gradient-to-r sm:hidden">
+        <div className="pointer-events-none absolute inset-y-0 end-0 flex items-center bg-gradient-to-l from-[#f7f9fc] via-[#f7f9fc]/95 to-transparent pe-2 ps-5 pb-1 rtl:bg-gradient-to-r sm:hidden">
           <button
             type="button"
             onClick={handleAdvanceFleets}

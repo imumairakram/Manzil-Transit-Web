@@ -94,17 +94,12 @@ export function Header() {
 
   // Prevents scrolled text/elements from peeking through the 12px top gap above the floating pill
   const topCapClass =
-    scrollZone === 'top'
-      ? 'bg-transparent'
-      : scrollZone === 'hero'
-        ? 'bg-[#091826]/95 backdrop-blur-md'
-        : 'bg-white/95 backdrop-blur-md';
+    scrollZone === 'top' ? 'bg-[#f7f9fc]' : 'bg-[#f7f9fc]/95 backdrop-blur-md';
 
   return (
     <header
-      className={`sticky top-0 z-40 px-3 pt-3 sm:px-6 ${
-        isHome ? '-mb-[72px] sm:-mb-[76px]' : 'mb-3'
-      }`}
+      className="sticky top-0 z-40 px-3 pb-3 pt-3 sm:px-6"
+      style={scrollZone === 'top' ? { backgroundColor: '#f7f9fc' } : undefined}
     >
       {/* Seamless top-edge mask so scrolled content never peeks above the floating pill */}
       <div

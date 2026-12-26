@@ -92,9 +92,10 @@ export default async function PrivacyPage({
     { id: 'local-browser-data', num: '02', title: t('priv2Title') },
     { id: 'never-collected', num: '03', title: t('priv3Title') },
     { id: 'android-launch-alert', num: '04', title: t('privWaitlistTitle') },
-    { id: 'voluntary-contact', num: '05', title: t('priv4Title') },
-    { id: 'maps-and-hosting', num: '06', title: t('priv5Title') },
-    { id: 'your-control', num: '07', title: t('priv6Title') }
+    { id: 'community-route-reports', num: '05', title: t('privReportsTitle') },
+    { id: 'voluntary-contact', num: '06', title: t('priv4Title') },
+    { id: 'maps-and-hosting', num: '07', title: t('priv5Title') },
+    { id: 'your-control', num: '08', title: t('priv6Title') }
   ];
 
   return (
@@ -422,7 +423,66 @@ export default async function PrivacyPage({
             </div>
           </article>
 
-          {/* 05. Voluntary Contact & App Launch Notifications */}
+          {/* 05. Community-Verified Route Reports */}
+          <article id="community-route-reports" className="card-clean scroll-mt-28 p-5 sm:p-7">
+            <div className="flex items-start gap-4">
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div className="min-w-0 flex-1 space-y-4">
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-md bg-[#f8fafc] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0476af] ring-1 ring-[#e0e5eb]">
+                      05
+                    </span>
+                    <h2 className="font-heading text-lg font-bold text-[#0f131a] sm:text-xl">
+                      {t('privReportsTitle')}
+                    </h2>
+                  </div>
+                  <p className="text-sm leading-relaxed text-[#5a6272] sm:text-[15px]">
+                    {t('privReportsIntro')}
+                  </p>
+                </div>
+
+                <dl className="grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-xl border border-[#e0e5eb] bg-[#f8fafc] p-4">
+                    <dt className="text-xs font-bold uppercase tracking-wider text-[#0476af]">
+                      {t('privReportsCollectedLabel')}
+                    </dt>
+                    <dd className="mt-1.5 text-sm leading-relaxed text-[#0f131a]">
+                      {t('privReportsCollectedBody')}
+                    </dd>
+                  </div>
+                  <div className="rounded-xl border border-[#e0e5eb] bg-[#f8fafc] p-4">
+                    <dt className="text-xs font-bold uppercase tracking-wider text-[#0476af]">
+                      {t('privReportsWhyLabel')}
+                    </dt>
+                    <dd className="mt-1.5 text-sm leading-relaxed text-[#0f131a]">
+                      {t('privReportsWhyBody')}
+                    </dd>
+                  </div>
+                  <div className="rounded-xl border border-[#e0e5eb] bg-[#f8fafc] p-4">
+                    <dt className="text-xs font-bold uppercase tracking-wider text-[#0476af]">
+                      {t('privReportsStorageLabel')}
+                    </dt>
+                    <dd className="mt-1.5 text-sm leading-relaxed text-[#0f131a]">
+                      {t('privReportsStorageBody')}
+                    </dd>
+                  </div>
+                  <div className="rounded-xl border border-[#e0e5eb] bg-[#f8fafc] p-4">
+                    <dt className="text-xs font-bold uppercase tracking-wider text-[#0476af]">
+                      {t('privReportsNotesLabel')}
+                    </dt>
+                    <dd className="mt-1.5 text-sm leading-relaxed text-[#0f131a]">
+                      {t('privReportsNotesBody')}
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+          </article>
+
+          {/* 06. Voluntary Contact & App Launch Notifications */}
           <article id="voluntary-contact" className="card-clean scroll-mt-28 p-5 sm:p-7">
             <div className="flex items-start gap-4">
               <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
@@ -431,7 +491,7 @@ export default async function PrivacyPage({
               <div className="min-w-0 flex-1 space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-md bg-[#f8fafc] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0476af] ring-1 ring-[#e0e5eb]">
-                    05
+                    06
                   </span>
                   <h2 className="font-heading text-lg font-bold text-[#0f131a] sm:text-xl">
                     {t('priv4Title')}
@@ -444,7 +504,7 @@ export default async function PrivacyPage({
             </div>
           </article>
 
-          {/* 06. Map Tiles, Hosting & Standard Server Logs */}
+          {/* 07. Map Tiles, Hosting & Standard Server Logs */}
           <article id="maps-and-hosting" className="card-clean scroll-mt-28 p-5 sm:p-7">
             <div className="flex items-start gap-4">
               <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-[#0476af]">
@@ -453,7 +513,7 @@ export default async function PrivacyPage({
               <div className="min-w-0 flex-1 space-y-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-md bg-[#f8fafc] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0476af] ring-1 ring-[#e0e5eb]">
-                    06
+                    07
                   </span>
                   <h2 className="font-heading text-lg font-bold text-[#0f131a] sm:text-xl">
                     {t('priv5Title')}
@@ -482,7 +542,7 @@ export default async function PrivacyPage({
             </div>
           </article>
 
-          {/* 07. Your Control & Policy Updates */}
+          {/* 08. Your Control & Policy Updates */}
           <article id="your-control" className="card-clean scroll-mt-28 p-5 sm:p-7">
             <div className="flex items-start gap-4">
               <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
@@ -491,7 +551,7 @@ export default async function PrivacyPage({
               <div className="min-w-0 flex-1 space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-md bg-[#f8fafc] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0476af] ring-1 ring-[#e0e5eb]">
-                    07
+                    08
                   </span>
                   <h2 className="font-heading text-lg font-bold text-[#0f131a] sm:text-xl">
                     {t('priv6Title')}

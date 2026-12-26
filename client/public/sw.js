@@ -1,5 +1,5 @@
 /* Manzil Karachi Transit — Custom Zero-Dependency Service Worker */
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v2';
 const SHELL_CACHE = `manzil-shell-${CACHE_VERSION}`;
 const STATIC_CACHE = `manzil-static-${CACHE_VERSION}`;
 const PAGES_CACHE = `manzil-pages-${CACHE_VERSION}`;
@@ -195,6 +195,23 @@ async function networkFirstPage(request, url) {
   }
 }
 
+async function networkFirstStatic(request, isLocalHost) {
+  const cache = await caches.open(STATIC_CACHE);
+  try {
+    const response = isLocalHost
+      ? await fetch(request, { cache: 'no-store' })
+      : await fetch(request);
+    if (response && response.ok && response.status === 200) {
+      await cache.put(request, response.clone());
+    }
+    return response;
+  } catch {
+    const cached = await cache.match(request);
+    if (cached) return cached;
+    throw new Error('Offline and static asset not cached.');
+  }
+}
+
 async function cacheFirstStatic(request) {
   const cache = await caches.open(STATIC_CACHE);
   const cached = await cache.match(request);
@@ -237,6 +254,11 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (isStaticAsset(url)) {
-    event.respondWith(cacheFirstStatic(request));
+    if (url.pathname.startsWith('/_next/static/')) {
+      const isLocalHost = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+      event.respondWith(networkFirstStatic(request, isLocalHost));
+    } else {
+      event.respondWith(cacheFirstStatic(request));
+    }
   }
 });

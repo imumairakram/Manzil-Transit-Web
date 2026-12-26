@@ -203,3 +203,25 @@ export interface SearchResponse {
   }[];
   categories: { _id: string; key: string; name: string; displayName?: string; routeCount: number }[];
 }
+
+export type RouteCommunityStatus = 'unconfirmed' | 'confirmed' | 'changed';
+
+export interface RouteReportedFare {
+  min: number;
+  median: number;
+  max: number;
+  count: number;
+  windowDays: number;
+}
+
+export interface RouteCommunitySummary {
+  routeSlug: string;
+  status: RouteCommunityStatus;
+  lastConfirmedAt: string | null;
+  lastConfirmedDaysAgo: number | null;
+  lastChangedAt: string | null;
+  lastChangedDaysAgo: number | null;
+  confirmedReportCount: number;
+  changedReportCount: number;
+  reportedFare: RouteReportedFare | null;
+}

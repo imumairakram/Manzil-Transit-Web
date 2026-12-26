@@ -12,8 +12,15 @@ import {
   Ticket
 } from 'lucide-react';
 import { Link } from '@/i18n/routing';
-import { getAllRouteSlugs, getCategories, getRouteBySlug } from '@/lib/api';
+import {
+  getAllRouteSlugs,
+  getCategories,
+  getRouteBySlug,
+  getRouteCommunitySummary
+} from '@/lib/api';
+import { getCommunityDisplayModel } from '@/utils/communityReportDisplay';
 import { SaveButton } from '@/components/saved/SaveButton';
+import { RouteCommunityReports } from '@/components/routes/RouteCommunityReports';
 import { RouteDetailMap } from '@/components/routes/RouteDetailMap';
 import mapDataset from '@/data/karachi-bus-map.json';
 import {
@@ -24,7 +31,7 @@ import {
 import { siteConfig } from '@/lib/site';
 import { sliceJourneySegment, toStopSlug } from '@/utils/routeSlice';
 
-export const revalidate = 3600;
+export const revalidate = 300;
 export const dynamicParams = true;
 const AREA_PAGES_ENABLED = true;
 
@@ -85,16 +92,20 @@ export default async function RouteDetailPage({
   setRequestLocale(locale);
   const lang = locale === 'ur' ? 'ur' : 'en';
 
-  const [route, catRes, t, tFooter] = await Promise.all([
+  const [route, communitySummary, catRes, t, tFooter, tReports] = await Promise.all([
     getRouteBySlug(slug),
+    getRouteCommunitySummary(slug),
     getCategories(lang),
     getTranslations('routes'),
-    getTranslations('footer')
+    getTranslations('footer'),
+    getTranslations('routeReports')
   ]);
 
   if (!route) {
     notFound();
   }
+
+  const communityDisplay = getCommunityDisplayModel(communitySummary);
 
   const catMap = new Map((catRes?.categories ?? []).map((c) => [c.key, c.displayName || c.name]));
   const categoryLabel = catMap.get(route.category) || route.categoryName;
@@ -494,12 +505,55 @@ export default async function RouteDetailPage({
                   {t('estFare', { fare: fareText })}
                 </dd>
               </div>
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center justify-between gap-3 border-b border-[#e0e5eb]/70 pb-3">
                 <dt className="text-[#5a6272]">{t('stopsTimeline')}</dt>
                 <dd className="font-semibold text-[#0f131a]">
                   {t('stopsCount', { count: route.stopCount })}
                 </dd>
               </div>
+              <div
+                className={`flex items-start justify-between gap-3 ${
+                  communityDisplay.fare ? 'border-b border-[#e0e5eb]/70 pb-3' : ''
+                }`}
+              >
+                <dt className="text-[#5a6272]">{tReports('statusLabel')}</dt>
+                <dd
+                  className={`text-end text-xs font-semibold ${
+                    communityDisplay.status.state === 'confirmed'
+                      ? 'text-emerald-700'
+                      : communityDisplay.status.state === 'changed'
+                        ? 'text-amber-800'
+                        : 'text-[#5a6272]'
+                  }`}
+                >
+                  {communityDisplay.status.state === 'confirmed'
+                    ? communityDisplay.status.daysAgo === 0
+                      ? tReports('statusConfirmedToday')
+                      : communityDisplay.status.daysAgo === 1
+                        ? tReports('statusConfirmedOneDay')
+                        : tReports('statusConfirmedDays', {
+                            days: communityDisplay.status.daysAgo
+                          })
+                    : communityDisplay.status.state === 'changed'
+                      ? tReports('statusChanged')
+                      : tReports('statusUnconfirmed')}
+                </dd>
+              </div>
+              {communityDisplay.fare && (
+                <div className="flex items-start justify-between gap-3">
+                  <dt className="text-[#5a6272]">{tReports('reportedFareLabel')}</dt>
+                  <dd className="text-end text-xs font-semibold text-[#0476af]">
+                    {communityDisplay.fare.mode === 'single'
+                      ? tReports('reportedFareSingle', {
+                          amount: communityDisplay.fare.amount
+                        })
+                      : tReports('reportedFareRange', {
+                          min: communityDisplay.fare.min,
+                          max: communityDisplay.fare.max
+                        })}
+                  </dd>
+                </div>
+              )}
             </dl>
 
             <div className="space-y-2.5 pt-1">
@@ -535,6 +589,9 @@ export default async function RouteDetailPage({
           </div>
         </aside>
       </div>
+
+      {/* Community Route Status & Fare Reports */}
+      <RouteCommunityReports routeSlug={route.slug} summary={communitySummary} />
 
       {/* Interactive Map Section (only for Red Bus, Pink Bus, EV, Double Decker & BRT) */}
       {routeMapData && (

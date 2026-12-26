@@ -14,7 +14,8 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import { Link } from '@/i18n/routing';
-import { siteConfig } from '@/lib/site';
+import { getCategories, getRoutesSummary, getStopsSummary } from '@/lib/api';
+import { networkStatsFallback, siteConfig } from '@/lib/site';
 
 export const revalidate = 60;
 
@@ -44,7 +45,25 @@ export default async function AboutPage({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const t = await getTranslations('static');
+  const lang = locale === 'ur' ? 'ur' : 'en';
+  const [t, tHome, catRes, routeRes, stopRes] = await Promise.all([
+    getTranslations('static'),
+    getTranslations('home'),
+    getCategories(lang),
+    getRoutesSummary(),
+    getStopsSummary(lang)
+  ]);
+
+  const categories = (catRes?.categories ?? []).filter((c) => (c.routeCount || 0) > 0);
+  const totalRoutesFromCategories =
+    catRes && categories.length > 0
+      ? categories.reduce((sum, c) => sum + (c.routeCount || 0), 0)
+      : null;
+  const totalRoutes =
+    routeRes?.total ?? totalRoutesFromCategories ?? networkStatsFallback.activeRoutes;
+  const totalStops = stopRes?.count ?? networkStatsFallback.mappedStops;
+  const totalServices =
+    catRes && categories.length > 0 ? categories.length : networkStatsFallback.busServices;
 
   const flowSteps = [
     {
@@ -164,6 +183,61 @@ export default async function AboutPage({
                 <p className="text-sm leading-relaxed text-[#5a6272]">
                   {t('aboutCommunityCardBody')}
                 </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          SECTION 2: BILINGUAL GUIDE & LIVE TRANSIT METRICS BANNER
+         ===================================================================== */}
+      <section>
+        <div
+          className="relative overflow-hidden rounded-[22px] border border-white/10 p-4 text-white shadow-[0_24px_70px_-20px_rgba(11,14,20,0.45)] sm:rounded-[32px] sm:p-8 lg:px-12 lg:py-10"
+          style={{
+            background:
+              'radial-gradient(620px 440px at 94% 12%, rgba(4, 118, 175, 0.48), rgba(4, 118, 175, 0.14) 48%, transparent 74%), radial-gradient(460px 320px at 100% 100%, rgba(14, 165, 233, 0.16), transparent 65%), #0a0d12'
+          }}
+        >
+          <div className="relative z-10 flex flex-col justify-between gap-4 sm:gap-6 lg:flex-row lg:items-center">
+            <div className="space-y-1.5 text-center sm:space-y-2 sm:text-start">
+              <p className="font-mono-eyebrow text-[10px] text-[#38bdf8] sm:hidden">
+                {tHome('recognitionEyebrow')}
+              </p>
+              <h2 className="font-heading text-base font-bold text-white sm:text-xl lg:text-[22px]">
+                <span className="sm:hidden">{tHome('recognitionTitleShort')}</span>
+                <span className="hidden sm:inline">{tHome('recognitionTitle')}</span>
+              </h2>
+              <p className="hidden max-w-2xl text-sm leading-relaxed text-white/70 sm:block">
+                {tHome('recognitionDesc')}
+              </p>
+            </div>
+
+            <div className="grid shrink-0 grid-cols-3 divide-x divide-white/10 rounded-2xl border border-white/15 bg-white/[0.07] py-2.5 backdrop-blur-md rtl:divide-x-reverse sm:gap-4 sm:divide-x-0 sm:border-0 sm:bg-transparent sm:py-0 sm:backdrop-blur-none">
+              <div className="px-2 text-center sm:rounded-2xl sm:border sm:border-white/15 sm:bg-white/10 sm:px-4 sm:py-3 sm:backdrop-blur-md">
+                <div className="font-heading text-lg font-bold text-[#7dd3fc] sm:text-2xl">
+                  {totalRoutes}
+                </div>
+                <div className="text-[10px] font-medium text-white/75 sm:text-[11px]">
+                  {tHome('statsRoutes')}
+                </div>
+              </div>
+              <div className="px-2 text-center sm:rounded-2xl sm:border sm:border-white/15 sm:bg-white/10 sm:px-4 sm:py-3 sm:backdrop-blur-md">
+                <div className="font-heading text-lg font-bold text-[#7dd3fc] sm:text-2xl">
+                  {totalStops}
+                </div>
+                <div className="text-[10px] font-medium text-white/75 sm:text-[11px]">
+                  {tHome('statsStops')}
+                </div>
+              </div>
+              <div className="px-2 text-center sm:rounded-2xl sm:border sm:border-white/15 sm:bg-white/10 sm:px-4 sm:py-3 sm:backdrop-blur-md">
+                <div className="font-heading text-lg font-bold text-[#7dd3fc] sm:text-2xl">
+                  {totalServices}
+                </div>
+                <div className="text-[10px] font-medium text-white/75 sm:text-[11px]">
+                  {tHome('statsCategories')}
+                </div>
               </div>
             </div>
           </div>
