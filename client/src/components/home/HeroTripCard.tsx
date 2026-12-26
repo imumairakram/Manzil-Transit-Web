@@ -284,7 +284,7 @@ export function HeroTripCard() {
       >
         {/* Top Metadata Strip */}
         <div
-          className="flex items-center justify-between px-5 py-3.5 sm:px-7 sm:py-4"
+          className="flex items-center justify-between px-5 py-3 sm:px-6 sm:py-3.5"
           style={{ borderBottom: '1px solid #edf1f5' }}
         >
           <span className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#5a6272]">
@@ -296,8 +296,8 @@ export function HeroTripCard() {
         </div>
 
         {/* Borderless FROM / TO Input Zone */}
-        <div className="relative px-5 pb-3 pt-5 sm:px-7 sm:pb-4 sm:pt-6">
-          <div className="relative z-20 pb-3">
+        <div className="relative px-5 pb-2.5 pt-4 sm:px-6 sm:pb-3 sm:pt-5">
+          <div className="relative z-20 pb-2.5">
             <TicketStopField
               id="hero-from"
               label={t('fromLabel')}
@@ -351,9 +351,9 @@ export function HeroTripCard() {
         </div>
 
         {/* Dashed Ticket Tear Line with Side Cutout Notches */}
-        <div aria-hidden="true" className="relative flex h-6 items-center">
+        <div aria-hidden="true" className="relative flex h-5 items-center">
           <span
-            className="absolute -start-[11px] h-[22px] w-[22px] rounded-full"
+            className="absolute -start-[11px] h-[20px] w-[20px] rounded-full"
             style={{
               backgroundColor: '#f7f9fc',
               borderInlineEnd: '1px solid #e6ebf1'
@@ -364,7 +364,7 @@ export function HeroTripCard() {
             style={{ borderTop: '2px dashed #dde3ea' }}
           />
           <span
-            className="absolute -end-[11px] h-[22px] w-[22px] rounded-full"
+            className="absolute -end-[11px] h-[20px] w-[20px] rounded-full"
             style={{
               backgroundColor: '#f7f9fc',
               borderInlineStart: '1px solid #e6ebf1'
@@ -373,11 +373,11 @@ export function HeroTripCard() {
         </div>
 
         {/* Full-Width Primary CTA */}
-        <div className="px-5 pb-5 pt-2 sm:px-7 sm:pb-7">
+        <div className="px-5 pb-5 pt-1.5 sm:px-6 sm:pb-6">
           <button
             type="submit"
             className="flex w-full cursor-pointer items-center justify-between rounded-2xl bg-[#0476af] px-5 text-[15px] font-bold text-white shadow-lg shadow-[#0476af]/25 transition-colors hover:bg-[#03608f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0476af] focus-visible:ring-offset-2 sm:px-6 sm:text-[16px]"
-            style={{ minHeight: '54px' }}
+            style={{ minHeight: '50px' }}
           >
             <span>{t('heroCardCta')}</span>
             <ArrowRight className="h-5 w-5 rtl:rotate-180" aria-hidden="true" />

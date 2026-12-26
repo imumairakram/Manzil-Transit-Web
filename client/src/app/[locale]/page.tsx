@@ -282,7 +282,7 @@ export default async function HomePage({
           SECTION 1: CLEAN SPLIT HERO WITH BOARDING-PASS ROUTE FINDER
          ===================================================================== */}
       <section
-        className="overflow-x-clip py-8 sm:py-12 lg:py-16 xl:py-20"
+        className="overflow-x-clip py-6 sm:py-9 lg:py-10 xl:py-12"
         style={{
           backgroundColor: '#f7f9fc',
           borderBottom: '1px solid #e6ebf1'
@@ -292,7 +292,7 @@ export default async function HomePage({
           {apiDown && (
             <div
               role="status"
-              className="mb-6 rounded-2xl px-4 py-3 text-xs sm:mb-8 sm:px-5 sm:text-sm"
+              className="mb-5 rounded-2xl px-4 py-3 text-xs sm:mb-6 sm:px-5 sm:text-sm"
               style={{
                 backgroundColor: '#fffbeb',
                 border: '1px solid #fde68a',
@@ -303,13 +303,13 @@ export default async function HomePage({
             </div>
           )}
 
-          <div className="grid items-center gap-8 sm:gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="grid items-center gap-7 sm:gap-9 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-10">
             {/* Left Bold Display Headline, Subtitle & 4 Trust Pills */}
-            <div className="space-y-5 text-start sm:space-y-6 lg:col-span-7">
+            <div className="min-w-0 space-y-5 text-start sm:space-y-6">
               <h1
                 className="font-jakarta font-extrabold text-[#0f131a]"
                 style={{
-                  fontSize: 'clamp(2.25rem, 6vw, 4.25rem)',
+                  fontSize: 'clamp(2.2rem, 5vw, 3.85rem)',
                   lineHeight: 1.05,
                   letterSpacing: '-0.035em'
                 }}
@@ -397,7 +397,7 @@ export default async function HomePage({
             </div>
 
             {/* Right Boarding-Pass Ticket Card */}
-            <div className="mx-auto w-full max-w-[520px] lg:col-span-5 lg:mx-0 lg:max-w-none">
+            <div className="mx-auto w-full max-w-[540px] lg:mx-0 lg:max-w-none">
               <HeroTripCard />
             </div>
           </div>
