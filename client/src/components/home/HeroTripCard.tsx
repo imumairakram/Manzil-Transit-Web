@@ -350,27 +350,12 @@ export function HeroTripCard() {
           </div>
         </div>
 
-        {/* Dashed Ticket Tear Line with Side Cutout Notches */}
-        <div aria-hidden="true" className="relative flex h-5 items-center">
-          <span
-            className="absolute -start-[11px] h-[20px] w-[20px] rounded-full"
-            style={{
-              backgroundColor: '#f7f9fc',
-              borderInlineEnd: '1px solid #e6ebf1'
-            }}
-          />
-          <div
-            className="mx-5 flex-1"
-            style={{ borderTop: '2px dashed #dde3ea' }}
-          />
-          <span
-            className="absolute -end-[11px] h-[20px] w-[20px] rounded-full"
-            style={{
-              backgroundColor: '#f7f9fc',
-              borderInlineStart: '1px solid #e6ebf1'
-            }}
-          />
-        </div>
+        {/* Subtle Divider */}
+        <div
+          aria-hidden="true"
+          className="mx-5 my-2 sm:mx-6"
+          style={{ borderTop: '1px solid #edf1f5' }}
+        />
 
         {/* Full-Width Primary CTA */}
         <div className="px-5 pb-5 pt-1.5 sm:px-6 sm:pb-6">

@@ -1080,7 +1080,7 @@ export function FaresExperience({ categories }: FaresExperienceProps) {
                     </div>
 
                     {/* Dashed Boarding-Pass Tear Line */}
-                    <div className="ticket-tear-line border-t border-dashed border-[#cbd5e1]" />
+                    <div className="border-t border-[#e8edf3]" />
 
                     {/* Bottom Stub with Fare + Action */}
                     <div className="flex items-end justify-between gap-3 bg-slate-50/70 p-5">
@@ -1149,7 +1149,7 @@ export function FaresExperience({ categories }: FaresExperienceProps) {
                         </div>
                       </div>
 
-                      <div className="ticket-tear-line border-t border-dashed border-[#cbd5e1]" />
+                      <div className="border-t border-[#e8edf3]" />
 
                       <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50/70 p-5">
                         <div>

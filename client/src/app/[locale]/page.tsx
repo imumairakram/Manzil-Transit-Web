@@ -314,31 +314,46 @@ export default async function HomePage({
                   letterSpacing: '-0.035em'
                 }}
               >
-                <span className="block">{t('heroTicketTitle')}</span>
-                <span className="relative inline-block pb-1">
-                  <span>{t('heroTicketHighlight')}</span>
-                  {/* Expressive accent double-stroke underline */}
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 280 18"
-                    fill="none"
-                    preserveAspectRatio="none"
-                    className="pointer-events-none absolute -bottom-1 start-0 h-3 w-[76%] sm:h-3.5"
-                  >
-                    <path
-                      d="M3 10C75 3.5 180 2 277 7.5"
-                      stroke="#0476af"
-                      strokeWidth="4.5"
-                      strokeLinecap="round"
-                    />
-                    <path
-                      d="M28 15C95 10.5 170 9.5 235 12"
-                      stroke="#38bdf8"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                    />
-                  </svg>
+                <span className="block pb-1">
+                  {(() => {
+                    const line1 = t('heroTicketTitle');
+                    const match = line1.match(/Karachi Bus|کراچی کی ہر بس/i);
+                    if (!match || match.index === undefined) return line1;
+                    const before = line1.slice(0, match.index);
+                    const phrase = match[0];
+                    const after = line1.slice(match.index + phrase.length);
+                    return (
+                      <>
+                        {before}
+                        <span className="relative inline-block pb-1">
+                          <span>{phrase}</span>
+                          <svg
+                            aria-hidden="true"
+                            viewBox="0 0 280 18"
+                            fill="none"
+                            preserveAspectRatio="none"
+                            className="pointer-events-none absolute -bottom-1 start-0 h-2.5 w-full sm:h-3"
+                          >
+                            <path
+                              d="M3 10C75 3.5 180 2 277 7.5"
+                              stroke="#0476af"
+                              strokeWidth="4.5"
+                              strokeLinecap="round"
+                            />
+                            <path
+                              d="M28 15C95 10.5 170 9.5 235 12"
+                              stroke="#38bdf8"
+                              strokeWidth="2.5"
+                              strokeLinecap="round"
+                            />
+                          </svg>
+                        </span>
+                        {after}
+                      </>
+                    );
+                  })()}
                 </span>
+                <span className="block">{t('heroTicketHighlight')}</span>
                 <span className="mt-1 block text-[#0476af]">{t('heroTicketBrand')}</span>
               </h1>
 
@@ -544,7 +559,7 @@ export default async function HomePage({
               <p className="hidden text-sm leading-relaxed text-[#5a6272] sm:block sm:text-[15px]">{t('coverageSubtitle')}</p>
             </div>
 
-            <div className="flex items-baseline gap-3 select-none" aria-hidden="true">
+            <div className="hidden items-baseline gap-3 select-none sm:flex" aria-hidden="true">
               <span
                 dir="ltr"
                 className="font-heading text-stroke-light text-4xl font-black italic leading-none sm:text-6xl"
