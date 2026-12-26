@@ -3,7 +3,6 @@ import { useTranslations } from 'next-intl';
 import { Bus, ArrowUpRight } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { siteConfig } from '@/lib/site';
-import { FooterNewsletter } from '@/components/layout/FooterNewsletter';
 
 export function Footer() {
   const t = useTranslations('footer');
@@ -12,7 +11,7 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mt-12 border-t border-[#e0e5eb] bg-white pb-10 sm:mt-16">
+    <footer className="pb-10" style={{ backgroundColor: '#f7f9fc' }}>
       <div className="mx-auto max-w-[1280px] px-4 pt-10 sm:px-6 sm:pt-14 lg:px-8">
         {/* Upper 4-Column Editorial Grid (CloudLabWeb Footer Style) */}
         <div className="grid gap-10 lg:grid-cols-12">
@@ -36,8 +35,6 @@ export function Footer() {
             <p className="max-w-md text-sm leading-relaxed text-[#5a6272]">
               {t('mission')}
             </p>
-
-            <FooterNewsletter />
 
             {/* Circular Outline Social Media Icons (CloudLabWeb Style) */}
             <div className="flex items-center gap-2.5 pt-1">

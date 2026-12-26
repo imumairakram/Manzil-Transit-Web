@@ -76,7 +76,6 @@ export default async function PrivacyPage({
 
   const storageRows = [
     { key: t('privRow1Key'), type: t('privRow1Type'), purpose: t('privRow1Purpose') },
-    { key: t('privRow2Key'), type: t('privRow2Type'), purpose: t('privRow2Purpose') },
     { key: t('privRow3Key'), type: t('privRow3Type'), purpose: t('privRow3Purpose') }
   ];
 

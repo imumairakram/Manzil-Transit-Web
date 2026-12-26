@@ -95,8 +95,7 @@ export function AppLaunchBanner() {
       className="overflow-x-clip py-12 sm:py-16 lg:py-20"
       style={{
         backgroundColor: '#f7f9fc',
-        borderTop: '1px solid #e6ebf1',
-        borderBottom: '1px solid #e6ebf1'
+        borderTop: '1px solid #e6ebf1'
       }}
     >
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">

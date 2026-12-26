@@ -400,7 +400,7 @@ export function NaturalSearchBar({
   if (!speechSupported) return null;
 
   return (
-    <div className="mb-4 flex flex-col items-center gap-2.5 border-b border-[#e8edf3] pb-4 text-center sm:mb-6 sm:gap-3 sm:pb-6">
+    <div className="mb-3 flex flex-col items-center gap-2 border-b border-[#e8edf3] pb-3 text-center sm:mb-3.5 sm:gap-2 sm:pb-3.5">
       {/* Centered 80px circular mic button */}
       <div className="relative inline-flex items-center justify-center">
         {listening && (
@@ -420,16 +420,16 @@ export function NaturalSearchBar({
           onClick={handleToggleMic}
           aria-label={listening ? t('micStop') : t('micStart')}
           aria-pressed={listening}
-          className={`relative z-10 inline-flex h-20 w-20 cursor-pointer items-center justify-center rounded-full text-white shadow-lg transition-all focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0476af]/35 active:scale-95 ${
+          className={`relative z-10 inline-flex h-[68px] w-[68px] cursor-pointer items-center justify-center rounded-full text-white shadow-lg transition-all focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0476af]/35 active:scale-95 ${
             listening
               ? 'bg-red-600 shadow-red-600/30 hover:bg-red-700'
               : 'bg-[#0476af] shadow-[#0476af]/30 hover:bg-[#03608f]'
           }`}
         >
           {listening ? (
-            <MicOff className="h-8 w-8" aria-hidden="true" />
+            <MicOff className="h-7 w-7" aria-hidden="true" />
           ) : (
-            <Mic className="h-8 w-8" aria-hidden="true" />
+            <Mic className="h-7 w-7" aria-hidden="true" />
           )}
         </button>
       </div>
