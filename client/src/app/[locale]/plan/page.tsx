@@ -119,22 +119,17 @@ export default async function PlanPage({
       {/* 4 Matching Pill Badges (Desktop & Tablet) */}
       <div className="hidden flex-wrap items-center gap-2 pt-0.5 sm:flex sm:gap-2.5">
         <span
-          className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold sm:text-[13px]"
-          style={{
-            minHeight: '36px',
-            backgroundColor: '#e8fbf3',
-            border: '1px solid #b7ebd4',
-            color: '#0c7a52'
-          }}
+          className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#0f131a] sm:text-[13px]"
+          style={{ minHeight: '36px', border: '1px solid #e0e5eb' }}
         >
-          <GitBranch className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <GitBranch className="h-3.5 w-3.5 shrink-0 text-[#0f131a]" aria-hidden="true" />
           <span>{t('heroStatDirect')}</span>
         </span>
         <span
           className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#0f131a] sm:text-[13px]"
           style={{ minHeight: '36px', border: '1px solid #e0e5eb' }}
         >
-          <MapPin className="h-3.5 w-3.5 shrink-0 text-[#0476af]" aria-hidden="true" />
+          <MapPin className="h-3.5 w-3.5 shrink-0 text-[#0f131a]" aria-hidden="true" />
           <span>
             {totalStops} {tHome('statsStops')}
           </span>
@@ -143,21 +138,16 @@ export default async function PlanPage({
           className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#0f131a] sm:text-[13px]"
           style={{ minHeight: '36px', border: '1px solid #e0e5eb' }}
         >
-          <Bus className="h-3.5 w-3.5 shrink-0 text-[#0476af]" aria-hidden="true" />
+          <Bus className="h-3.5 w-3.5 shrink-0 text-[#0f131a]" aria-hidden="true" />
           <span>
             {totalRoutes} {tHome('statsRoutes')}
           </span>
         </span>
         <span
-          className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold sm:text-[13px]"
-          style={{
-            minHeight: '36px',
-            backgroundColor: '#fdf2f6',
-            border: '1px solid #fbcfe8',
-            color: '#9d174d'
-          }}
+          className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#0f131a] sm:text-[13px]"
+          style={{ minHeight: '36px', border: '1px solid #e0e5eb' }}
         >
-          <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-pink-600" aria-hidden="true" />
+          <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#0f131a]" aria-hidden="true" />
           <span>{t('heroStatPink')}</span>
         </span>
       </div>

@@ -417,7 +417,19 @@
     "tip3Title": "خواتین کے لیے پنک بس فلٹر",
     "tip3Desc": "کسی بھی وقت پنک بس موڈ آن کریں اور صرف خواتین کے لیے مخصوص محفوظ روٹس دیکھیں۔",
     "didYouMean": "کیا آپ کا مطلب ہے:",
-    "autoCorrectedNotice": "اسٹاپ کا نام خودکار درست کیا گیا:"
+    "autoCorrectedNotice": "اسٹاپ کا نام خودکار درست کیا گیا:",
+    "backToSearch": "تلاش پر واپس جائیں",
+    "editTrip": "تبدیل کریں",
+    "toWord": "سے",
+    "chooseRoute": "روٹ منتخب کریں",
+    "optionBest": "بہترین",
+    "optionNumber": "آپشن {num}",
+    "routesAvailable": "{count} راستے",
+    "routesAvailableSingle": "1 راستہ",
+    "changeLabel": "تبدیلی: {stop}",
+    "mapUnavailableForRoute": "ان روٹس کا درست نقشہ ابھی دستیاب نہیں: {codes}۔ بائیں طرف اسٹاپس دیکھیں۔",
+    "mapApproximateNote": "ڈیشڈ لائن اسٹاپس کا تخمینی ربط دکھاتی ہے۔",
+    "mapResetView": "روٹ دکھائیں"
   },
   "saved": {
     "eyebrow": "اس ڈیوائس پر محفوظ",

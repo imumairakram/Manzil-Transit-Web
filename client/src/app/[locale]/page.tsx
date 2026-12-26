@@ -370,15 +370,13 @@ export default async function HomePage({
               {/* 4 Clean Pill Badges */}
               <div className="flex flex-wrap items-center gap-2 pt-0.5 sm:gap-2.5 sm:pt-1">
                 <span
-                  className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold sm:px-4 sm:text-[13px]"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#0f131a] sm:px-4 sm:text-[13px]"
                   style={{
                     minHeight: '36px',
-                    backgroundColor: '#e8fbf3',
-                    border: '1px solid #b7ebd4',
-                    color: '#0c7a52'
+                    border: '1px solid #e0e5eb'
                   }}
                 >
-                  <Globe className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <Globe className="h-4 w-4 shrink-0 text-[#0f131a]" aria-hidden="true" />
                   <span>{t('heroBadgeCommunity')}</span>
                 </span>
                 <span
