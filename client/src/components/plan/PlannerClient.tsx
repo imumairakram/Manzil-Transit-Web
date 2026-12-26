@@ -31,7 +31,7 @@ import { SaveButton } from '@/components/saved/SaveButton';
 import { LiveLocation } from '@/components/plan/LiveLocation';
 import { JourneyRouteMap } from '@/components/plan/JourneyRouteMap';
 import { JourneySplitLayout } from '@/components/plan/JourneySplitLayout';
-import { RouteStopsDropdown } from '@/components/plan/RouteStopsDropdown';
+import { RouteStopsDropdown, fetchRouteWithCache } from '@/components/plan/RouteStopsDropdown';
 import { NaturalSearchBar } from '@/components/plan/NaturalSearchBar';
 import { ShareJourneyActions } from '@/components/plan/ShareJourneyActions';
 import type { Landmark } from '@/data/landmarks';
@@ -43,7 +43,7 @@ import {
   type UnifiedJourneyOption,
   type VerifiedStopCoord
 } from '@/lib/journeyMapData';
-import type { MapDatasetRoute } from '@/lib/routeMapSlice';
+import { MAP_ENABLED_CATEGORIES, type MapDatasetRoute } from '@/lib/routeMapSlice';
 import { applyPinkFilterWithReplacements } from '@/lib/planFilter';
 import {
   buildDirectJourneyShareMessage,
@@ -54,7 +54,13 @@ import type { MapRouteInput } from '@/utils/nearestStops';
 import type { MatchableStop } from '@/utils/naturalQueryParser';
 import { toStopSlug } from '@/utils/routeSlice';
 import { computeFuzzyDistance } from '@/utils/fuzzy';
-import type { AutocompleteStop, JourneyOption, PlanResponse, PlanResultEntry } from '@/types/transit';
+import type {
+  AutocompleteStop,
+  JourneyOption,
+  PlanResponse,
+  PlanResultEntry,
+  RouteStop
+} from '@/types/transit';
 
 const PLANNER_MAP_ROUTES = (mapDataset.routes || []) as unknown as MapRouteInput[];
 const PLANNER_DATASET_ROUTES = (mapDataset.routes || []) as unknown as MapDatasetRoute[];
@@ -963,15 +969,96 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
       ? Math.min(selectedOptionIdx, unifiedOptions.length - 1)
       : 0;
   const activeOption = unifiedOptions[safeSelectedIdx] ?? null;
+  const [fullStopsBySlug, setFullStopsBySlug] = useState<Record<string, RouteStop[]>>({});
+  const [extendedMapRoutes, setExtendedMapRoutes] = useState<MapDatasetRoute[]>([]);
+
+  const needsExtendedMap = useMemo(() => {
+    if (!activeOption) return false;
+    const cats =
+      activeOption.kind === 'direct'
+        ? [activeOption.entry.route.category]
+        : activeOption.journey.legs.filter((l) => l.type === 'bus').map((l) => l.route.category);
+    return cats.some((c) => c === 'mini_bus' || c === 'coach' || c === 'named_route' || c === 'other');
+  }, [activeOption]);
+
+  // Lazy-load OSRM on-road geometry for mini_bus, coach & other only when needed
+  useEffect(() => {
+    if (!needsExtendedMap || extendedMapRoutes.length > 0) return;
+    let cancelled = false;
+    import('@/data/karachi-bus-map-extended.json')
+      .then((mod) => {
+        if (cancelled) return;
+        const routes = (mod.default?.routes || mod.routes || []) as unknown as MapDatasetRoute[];
+        if (routes.length > 0) {
+          setExtendedMapRoutes(routes);
+        }
+      })
+      .catch(() => {
+        // Ignore if extended dataset unavailable
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [needsExtendedMap, extendedMapRoutes.length]);
+
+  const allDatasetRoutes = useMemo(
+    () =>
+      extendedMapRoutes.length > 0
+        ? [...PLANNER_DATASET_ROUTES, ...extendedMapRoutes]
+        : PLANNER_DATASET_ROUTES,
+    [extendedMapRoutes]
+  );
+
+  // Load full ordered DB stops for active core/extended fleet legs so every stop pair
+  // (even stops not in stop-coordinates.json) snaps cleanly onto the solid road line.
+  useEffect(() => {
+    if (!activeOption) return;
+    const legTargets =
+      activeOption.kind === 'direct'
+        ? [activeOption.entry.route]
+        : activeOption.journey.legs
+            .filter((l) => l.type === 'bus')
+            .map((l) => l.route);
+    const missing = Array.from(
+      new Set(
+        legTargets
+          .filter((r) => MAP_ENABLED_CATEGORIES.has(r.category) && !fullStopsBySlug[r.slug])
+          .map((r) => r.slug)
+      )
+    );
+    if (missing.length === 0) return;
+
+    let cancelled = false;
+    Promise.all(
+      missing.map(async (slug) => {
+        const routeData = await fetchRouteWithCache(slug);
+        return routeData?.stops?.length ? { slug, stops: routeData.stops } : null;
+      })
+    ).then((results) => {
+      if (cancelled) return;
+      const patch: Record<string, RouteStop[]> = {};
+      for (const item of results) {
+        if (item) patch[item.slug] = item.stops;
+      }
+      if (Object.keys(patch).length > 0) {
+        setFullStopsBySlug((prev) => ({ ...prev, ...patch }));
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeOption, fullStopsBySlug]);
 
   const activeMapData = useMemo(() => {
     if (!activeOption) return null;
     return buildJourneyMapData(
       activeOption,
-      PLANNER_DATASET_ROUTES,
-      VERIFIED_STOP_COORDS
+      allDatasetRoutes,
+      VERIFIED_STOP_COORDS,
+      fullStopsBySlug
     );
-  }, [activeOption]);
+  }, [activeOption, allDatasetRoutes, fullStopsBySlug]);
 
   const showSplitResults = Boolean(
     !loading && data && unifiedOptions.length > 0 && !editingSearch && activeOption && activeMapData

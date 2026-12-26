@@ -57,12 +57,40 @@ describe('findMapRouteForDetail', () => {
     ).toBe('r-3');
   });
 
-  it('returns null for disallowed categories (mini_bus, coach, named_route, other)', () => {
+  it('returns null when a route is missing from the supplied dataset', () => {
     for (const category of ['mini_bus', 'coach', 'named_route', 'other']) {
       expect(
         findMapRouteForDetail({ slug: 'r-3', code: 'R-3', category }, datasetRoutes)
       ).toBeNull();
     }
+  });
+
+  it('matches extended fleet categories (mini_bus, coach, other) when present in dataset', () => {
+    const extDataset: MapDatasetRoute[] = [
+      {
+        id: 'ext-1',
+        code: 'C-1',
+        slug: 'c-1',
+        category: 'mini_bus',
+        categoryName: 'Mini Bus',
+        origin: 'Bilal Colony',
+        destination: 'Saddar',
+        stopCount: 2,
+        fare: { min: 30, max: 150, currency: 'PKR' },
+        womenOnly: false,
+        points: [
+          { name: 'Bilal Colony', nameUr: null, slug: 'bilal-colony', coord: [24.84, 67.12] },
+          { name: 'Saddar', nameUr: null, slug: 'saddar', coord: [24.86, 67.02] }
+        ],
+        path: [
+          [24.84, 67.12],
+          [24.86, 67.02]
+        ]
+      }
+    ];
+    expect(
+      findMapRouteForDetail({ slug: 'c-1', code: 'C-1', category: 'mini_bus' }, extDataset)?.slug
+    ).toBe('c-1');
   });
 
   it('returns null when an allowed category route is missing from the map dataset', () => {
@@ -99,8 +127,8 @@ describe('buildSlicedRouteMap', () => {
 
   it('slices forward segments strictly between start and destination stops', () => {
     const fullStops = makeStops(r3.points.map((p) => p.name));
-    // Power House (0) -> Civic Centre (8)
-    const slicedStops = fullStops.slice(0, 9);
+    const civicIdx = fullStops.findIndex((s) => s.name === 'Civic Centre');
+    const slicedStops = fullStops.slice(0, civicIdx + 1);
 
     const result = buildSlicedRouteMap({
       mapRoute: r3,
@@ -127,16 +155,17 @@ describe('buildSlicedRouteMap', () => {
 
   it('reverses the polyline when the searched direction is opposite to dataset order', () => {
     const fullStops = makeStops(r3.points.map((p) => p.name));
+    const civicIdx = fullStops.findIndex((s) => s.name === 'Civic Centre');
     const forward = buildSlicedRouteMap({
       mapRoute: r3,
       fullStops,
-      slicedStops: fullStops.slice(0, 9),
+      slicedStops: fullStops.slice(0, civicIdx + 1),
       isSliced: true
     })!;
     const reverse = buildSlicedRouteMap({
       mapRoute: r3,
       fullStops,
-      slicedStops: [...fullStops.slice(0, 9)].reverse(),
+      slicedStops: [...fullStops.slice(0, civicIdx + 1)].reverse(),
       isSliced: true
     })!;
 

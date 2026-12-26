@@ -9,8 +9,22 @@ import type { RouteItem, RouteStop } from '@/types/transit';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000/api/v1';
 
-// Module-level cache avoids refetching the same route stops across toggles & option switches
+// Module-level cache avoids refetching the same route stops across toggles, map & option switches
 const routeStopsCache = new Map<string, RouteItem>();
+
+export async function fetchRouteWithCache(slug: string): Promise<RouteItem | null> {
+  const cached = routeStopsCache.get(slug);
+  if (cached) return cached;
+  try {
+    const res = await fetch(`${API_BASE}/routes/${encodeURIComponent(slug)}`);
+    if (!res.ok) return null;
+    const routeData = (await res.json()) as RouteItem;
+    routeStopsCache.set(slug, routeData);
+    return routeData;
+  } catch {
+    return null;
+  }
+}
 
 export interface DropdownLegInput {
   routeSlug: string;
@@ -69,33 +83,18 @@ export function RouteStopsDropdown({
         if (loadedMap[key]) return;
 
         const slug = leg.routeSlug;
-        const cached = routeStopsCache.get(slug);
-        if (cached) {
-          const sliced = sliceJourneySegment(
-            cached.stops || [],
-            leg.boardSlug || toStopSlug(leg.boardName),
-            leg.alightSlug || toStopSlug(leg.alightName),
-            cached.isBidirectional ?? true
-          );
-          nextEntries[key] = { routeSlug: slug, stops: sliced, failed: false };
+        const routeData = await fetchRouteWithCache(slug);
+        if (!routeData) {
+          nextEntries[key] = { routeSlug: slug, stops: [], failed: true };
           return;
         }
-
-        try {
-          const res = await fetch(`${API_BASE}/routes/${encodeURIComponent(slug)}`);
-          if (!res.ok) throw new Error('Route fetch failed');
-          const routeData = (await res.json()) as RouteItem;
-          routeStopsCache.set(slug, routeData);
-          const sliced = sliceJourneySegment(
-            routeData.stops || [],
-            leg.boardSlug || toStopSlug(leg.boardName),
-            leg.alightSlug || toStopSlug(leg.alightName),
-            routeData.isBidirectional ?? true
-          );
-          nextEntries[key] = { routeSlug: slug, stops: sliced, failed: false };
-        } catch {
-          nextEntries[key] = { routeSlug: slug, stops: [], failed: true };
-        }
+        const sliced = sliceJourneySegment(
+          routeData.stops || [],
+          leg.boardSlug || toStopSlug(leg.boardName),
+          leg.alightSlug || toStopSlug(leg.alightName),
+          routeData.isBidirectional ?? true
+        );
+        nextEntries[key] = { routeSlug: slug, stops: sliced, failed: false };
       })
     );
 
@@ -120,10 +119,7 @@ export function RouteStopsDropdown({
       </button>
 
       {open && (
-        <div
-          id={panelId}
-          className="max-h-[300px] overflow-y-auto overscroll-contain rounded-xl border border-[#e2e8f0] bg-[#f8fbfe] p-3.5"
-        >
+        <div id={panelId} className="pb-1 pt-2">
           {loading ? (
             <div className="flex items-center justify-center gap-2 py-4 text-xs font-medium text-[#64748b]">
               <Loader2 className="h-4 w-4 animate-spin text-[#0476af]" aria-hidden="true" />

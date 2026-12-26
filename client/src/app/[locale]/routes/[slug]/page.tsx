@@ -125,10 +125,19 @@ export default async function RouteDetailPage({
     : route.destination.name;
   const displayedStopCount = isSliced ? Math.max(0, slicedStops.length - 1) : route.stopCount;
 
-  const matchedMapRoute = findMapRouteForDetail(
+  let matchedMapRoute = findMapRouteForDetail(
     route,
     (mapDataset.routes || []) as unknown as MapDatasetRoute[]
   );
+  if (!matchedMapRoute) {
+    try {
+      const extMod = await import('@/data/karachi-bus-map-extended.json');
+      const extRoutes = (extMod.default?.routes || extMod.routes || []) as unknown as MapDatasetRoute[];
+      matchedMapRoute = findMapRouteForDetail(route, extRoutes);
+    } catch {
+      // Extended map dataset optional
+    }
+  }
   const routeMapData = matchedMapRoute
     ? buildSlicedRouteMap({
         mapRoute: matchedMapRoute,

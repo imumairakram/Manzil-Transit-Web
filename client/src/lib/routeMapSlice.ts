@@ -6,7 +6,11 @@ export const MAP_ENABLED_CATEGORIES = new Set<string>([
   'pink_bus',
   'ev_bus',
   'double_decker',
-  'brt'
+  'brt',
+  'mini_bus',
+  'coach',
+  'named_route',
+  'other'
 ]);
 
 const CATEGORY_COLOR: Record<string, string> = {
@@ -14,7 +18,11 @@ const CATEGORY_COLOR: Record<string, string> = {
   pink_bus: '#db2777',
   ev_bus: '#059669',
   double_decker: '#7c3aed',
-  brt: '#0284c7'
+  brt: '#0284c7',
+  mini_bus: '#d97706',
+  coach: '#4f46e5',
+  named_route: '#4f46e5',
+  other: '#475569'
 };
 
 // Cosine correction at Karachi's latitude (~24.86 N) for accurate Euclidean degree distances
@@ -85,8 +93,7 @@ function getRouteColor(route: MapDatasetRoute): string {
 }
 
 /**
- * Only returns a map route for the 5 supported fleets:
- * red_bus, pink_bus, ev_bus, double_decker, and brt.
+ * Matches a route in the supplied map dataset (core or extended fleets).
  */
 export function findMapRouteForDetail(
   route: { slug: string; code: string; category: string },

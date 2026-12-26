@@ -102,6 +102,7 @@ function buildLegSegment(options: {
   alightAtSlug?: string;
   datasetRoutes: MapDatasetRoute[];
   verifiedStops: VerifiedStopCoord[];
+  fullStopsBySlug?: Record<string, RouteStop[]>;
 }): { segment: JourneyMapSegment | null; startUr: string | null; endUr: string | null } {
   const {
     route,
@@ -110,26 +111,33 @@ function buildLegSegment(options: {
     alightAtName,
     alightAtSlug,
     datasetRoutes,
-    verifiedStops
+    verifiedStops,
+    fullStopsBySlug
   } = options;
 
   const mapRoute = findMapRouteForDetail(route, datasetRoutes);
   if (mapRoute && mapRoute.points.length >= 2) {
-    const fullStops: RouteStop[] = mapRoute.points.map((pt, idx) => ({
-      stopId: pt.slug,
-      name: pt.name,
-      order: idx + 1
-    }));
+    const providedFullStops = fullStopsBySlug?.[route.slug];
+    const fullStops: RouteStop[] =
+      providedFullStops && providedFullStops.length >= 2
+        ? providedFullStops
+        : mapRoute.points.map((pt, idx) => ({
+            stopId: pt.slug,
+            name: pt.name,
+            order: idx + 1
+          }));
 
     const boardIdx = fullStops.findIndex(
       (s) =>
-        (boardAtSlug && s.stopId === boardAtSlug) ||
+        (boardAtSlug &&
+          (s.stopId === boardAtSlug || toStopSlug(s.name) === boardAtSlug)) ||
         normalizeLookup(s.name) === normalizeLookup(boardAtName) ||
         toStopSlug(s.name) === toStopSlug(boardAtName)
     );
     const alightIdx = fullStops.findIndex(
       (s) =>
-        (alightAtSlug && s.stopId === alightAtSlug) ||
+        (alightAtSlug &&
+          (s.stopId === alightAtSlug || toStopSlug(s.name) === alightAtSlug)) ||
         normalizeLookup(s.name) === normalizeLookup(alightAtName) ||
         toStopSlug(s.name) === toStopSlug(alightAtName)
     );
@@ -196,7 +204,8 @@ function buildLegSegment(options: {
 export function buildJourneyMapData(
   option: UnifiedJourneyOption,
   datasetRoutes: MapDatasetRoute[],
-  verifiedStops: VerifiedStopCoord[]
+  verifiedStops: VerifiedStopCoord[],
+  fullStopsBySlug?: Record<string, RouteStop[]>
 ): JourneyMapData {
   const segments: JourneyMapSegment[] = [];
   const pins: JourneyMapPin[] = [];
@@ -211,7 +220,8 @@ export function buildJourneyMapData(
       alightAtName: entry.alightAt,
       alightAtSlug: entry.alightAtSlug,
       datasetRoutes,
-      verifiedStops
+      verifiedStops,
+      fullStopsBySlug
     });
 
     if (segment) {
@@ -249,7 +259,8 @@ export function buildJourneyMapData(
       alightAtName: leg.alightAt.name,
       alightAtSlug: leg.alightAt.slug,
       datasetRoutes,
-      verifiedStops
+      verifiedStops,
+      fullStopsBySlug
     });
 
     if (!segment) {
