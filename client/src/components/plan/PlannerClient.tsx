@@ -30,6 +30,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { SaveButton } from '@/components/saved/SaveButton';
 import { LiveLocation } from '@/components/plan/LiveLocation';
 import { JourneyRouteMap } from '@/components/plan/JourneyRouteMap';
+import { JourneySplitLayout } from '@/components/plan/JourneySplitLayout';
 import { NaturalSearchBar } from '@/components/plan/NaturalSearchBar';
 import { ShareJourneyActions } from '@/components/plan/ShareJourneyActions';
 import type { Landmark } from '@/data/landmarks';
@@ -1281,9 +1282,9 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
           MODE A: ORIGINAL MANZIL TRANSIT DASHBOARD + STICKY LIVE ROUTE MAP
          ===================================================================== */}
       {showSplitResults && data && activeOption && activeMapData ? (
-        <div className="grid lg:grid-cols-[minmax(380px,450px)_minmax(0,1fr)] lg:items-start lg:gap-7">
-          {/* Interactive Map: edge-to-edge top on mobile, sticky right column on desktop */}
-          <div className="order-1 -mx-4 -mt-2 sm:-mx-6 sm:-mt-4 lg:order-2 lg:sticky lg:top-[88px] lg:mx-0 lg:mt-0">
+        <JourneySplitLayout
+          dragHandleLabel={t('sheetDragLabel')}
+          mapSlot={
             <JourneyRouteMap
               data={activeMapData}
               mobileEdgeToEdge
@@ -1299,17 +1300,9 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
                   : t('routesAvailable', { count: unifiedOptions.length })
               }
             />
-          </div>
-
-          {/* Bottom sheet on mobile (< lg) | Left Panel on desktop (lg+) */}
-          <div className="relative z-10 order-2 -mx-4 -mt-7 space-y-3.5 rounded-t-[28px] bg-[#f7f9fc] px-4 pb-6 pt-3 shadow-[0_-12px_32px_-12px_rgba(15,19,26,0.18)] sm:-mx-6 sm:px-6 lg:static lg:z-auto lg:order-1 lg:mx-0 lg:mt-0 lg:min-w-0 lg:space-y-4 lg:rounded-none lg:bg-transparent lg:p-0 lg:shadow-none">
-            {/* Mobile-only sheet grab handle pill */}
-            <div className="flex justify-center lg:hidden">
-              <div aria-hidden="true" className="h-1.5 w-10 rounded-full bg-[#d6dde6]" />
-            </div>
-
-            {/* Compact Top Utility Row (Desktop only — mobile floats Back on map & Swap/Edit in summary card) */}
-            <div className="hidden items-center justify-between gap-2 lg:flex">
+          }
+          desktopToolbar={
+            <div className="mb-4 hidden items-center justify-between gap-2 lg:flex">
               <button
                 type="button"
                 onClick={() => {
@@ -1345,8 +1338,8 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
                 </button>
               </div>
             </div>
-
-            {/* Unified Trip Summary Card (Origin -> Destination shown ONCE) */}
+          }
+          summaryHeader={
             <div
               className="overflow-hidden rounded-2xl bg-white"
               style={{
@@ -1395,35 +1388,36 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
                 </div>
               </div>
             </div>
+          }
+          sheetBody={
+            <>
+              {(data.autoCorrected?.from || data.autoCorrected?.to) && (
+                <div
+                  role="status"
+                  className="flex flex-wrap items-center gap-2 rounded-2xl border border-sky-200/80 bg-sky-50/70 px-3.5 py-2.5 text-xs text-[#0f131a]"
+                >
+                  <span className="font-semibold text-[#5a6272]">{t('autoCorrectedNotice')}</span>
+                  {data.autoCorrected.from && (
+                    <span className="rounded-full bg-white px-2.5 py-0.5 font-bold text-[#0476af] ring-1 ring-sky-200">
+                      {data.autoCorrected.from.original} → {data.autoCorrected.from.corrected}
+                    </span>
+                  )}
+                  {data.autoCorrected.to && (
+                    <span className="rounded-full bg-white px-2.5 py-0.5 font-bold text-[#0476af] ring-1 ring-sky-200">
+                      {data.autoCorrected.to.original} → {data.autoCorrected.to.corrected}
+                    </span>
+                  )}
+                </div>
+              )}
 
-            {/* Auto-corrected notice (if spelling was corrected) */}
-            {(data.autoCorrected?.from || data.autoCorrected?.to) && (
-              <div
-                role="status"
-                className="flex flex-wrap items-center gap-2 rounded-2xl border border-sky-200/80 bg-sky-50/70 px-3.5 py-2.5 text-xs text-[#0f131a]"
-              >
-                <span className="font-semibold text-[#5a6272]">{t('autoCorrectedNotice')}</span>
-                {data.autoCorrected.from && (
-                  <span className="rounded-full bg-white px-2.5 py-0.5 font-bold text-[#0476af] ring-1 ring-sky-200">
-                    {data.autoCorrected.from.original} → {data.autoCorrected.from.corrected}
-                  </span>
-                )}
-                {data.autoCorrected.to && (
-                  <span className="rounded-full bg-white px-2.5 py-0.5 font-bold text-[#0476af] ring-1 ring-sky-200">
-                    {data.autoCorrected.to.original} → {data.autoCorrected.to.corrected}
-                  </span>
+              <div className="space-y-2.5">
+                {unifiedOptions.map((opt, idx) =>
+                  renderAccordionOptionCard(opt, idx, data, idx === safeSelectedIdx)
                 )}
               </div>
-            )}
-
-            {/* Accordion Route Comparison Stack (Each option shows real bus codes, stops & fare) */}
-            <div className="space-y-2.5">
-              {unifiedOptions.map((opt, idx) =>
-                renderAccordionOptionCard(opt, idx, data, idx === safeSelectedIdx)
-              )}
-            </div>
-          </div>
-        </div>
+            </>
+          }
+        />
       ) : (
         <>
           {/* =====================================================================

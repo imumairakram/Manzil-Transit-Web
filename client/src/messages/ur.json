@@ -429,7 +429,8 @@
     "changeLabel": "تبدیلی: {stop}",
     "mapUnavailableForRoute": "ان روٹس کا درست نقشہ ابھی دستیاب نہیں: {codes}۔ بائیں طرف اسٹاپس دیکھیں۔",
     "mapApproximateNote": "ڈیشڈ لائن اسٹاپس کا تخمینی ربط دکھاتی ہے۔",
-    "mapResetView": "روٹ دکھائیں"
+    "mapResetView": "روٹ دکھائیں",
+    "sheetDragLabel": "روٹ پینل بڑا یا چھوٹا کرنے کے لیے کھینچیں یا دبائیں"
   },
   "saved": {
     "eyebrow": "اس ڈیوائس پر محفوظ",

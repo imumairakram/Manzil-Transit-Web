@@ -2,11 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { AlertCircle, ArrowLeft, RotateCcw } from 'lucide-react';
-import {
-  attachCooperativeGestures,
-  type MapGestureHintKind
-} from '@/lib/leafletCooperativeGestures';
+import { AlertCircle, ArrowLeft, Minus, Plus, RotateCcw } from 'lucide-react';
 import type { JourneyMapData } from '@/lib/journeyMapData';
 import 'leaflet/dist/leaflet.css';
 
@@ -17,6 +13,14 @@ interface JourneyRouteMapProps {
   onBack?: () => void;
   backLabel?: string;
 }
+
+const MIN_ZOOM = 10;
+const MAX_ZOOM = 18;
+const DOUBLE_TAP_WINDOW_MS = 300;
+const DOUBLE_TAP_DIST_PX = 34;
+const DOUBLE_TAP_ZOOM_THRESHOLD_PX = 8;
+const TWO_FINGER_TAP_MS = 260;
+const TWO_FINGER_MOVE_PX = 14;
 
 function escapeHtml(value: string): string {
   return value
@@ -35,24 +39,43 @@ export function JourneyRouteMap({
   backLabel
 }: JourneyRouteMapProps) {
   const t = useTranslations('planner');
-  const tGestures = useTranslations('mapGestures');
   const locale = useLocale();
   const isUrdu = locale === 'ur';
 
-  const [gestureHint, setGestureHint] = useState<MapGestureHintKind>(null);
-  const wheelHintText =
-    typeof navigator !== 'undefined' &&
-    /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent)
-      ? tGestures('wheelHintMac')
-      : tGestures('wheelHint');
+  const [zoomLimits, setZoomLimits] = useState({ canZoomIn: true, canZoomOut: true });
 
   const mapElRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<import('leaflet').Map | null>(null);
   const boundsRef = useRef<import('leaflet').LatLngBounds | null>(null);
 
+  const getFitPadding = (): {
+    padding?: [number, number];
+    paddingTopLeft?: [number, number];
+    paddingBottomRight?: [number, number];
+    maxZoom: number;
+  } => {
+    const el = mapElRef.current;
+    if (mobileEdgeToEdge && el && el.clientWidth < 1024) {
+      const root = el.closest('.journey-split-root') as HTMLElement | null;
+      const rawInset = root
+        ? getComputedStyle(root).getPropertyValue('--journey-sheet-inset').trim()
+        : '';
+      const parsedInset = Number.parseFloat(rawInset);
+      const bottomInset = Number.isFinite(parsedInset)
+        ? Math.min(parsedInset, el.clientHeight * 0.72)
+        : Math.round(el.clientHeight * 0.56);
+      return {
+        paddingTopLeft: [46, 60],
+        paddingBottomRight: [60, Math.max(64, Math.round(bottomInset) + 28)],
+        maxZoom: 14
+      };
+    }
+    return { padding: [58, 58], maxZoom: 14 };
+  };
+
   useEffect(() => {
     let cancelled = false;
-    let detachGestures: (() => void) | null = null;
+    let detachListeners: (() => void) | null = null;
     const container = mapElRef.current;
     if (!container) return;
 
@@ -62,23 +85,36 @@ export function JourneyRouteMap({
       const L = (await import('leaflet')).default;
       if (cancelled || !mapElRef.current) return;
 
+      const el = mapElRef.current;
+      // Enable single-finger panning directly on the map
+      el.style.touchAction = 'none';
+
       const defaultCenter: [number, number] = [24.8607, 67.0011];
-      const map = L.map(mapElRef.current, {
+      const map = L.map(el, {
         center: defaultCenter,
         zoom: 12,
-        minZoom: 10,
-        maxZoom: 18,
+        minZoom: MIN_ZOOM,
+        maxZoom: MAX_ZOOM,
         zoomControl: false,
-        scrollWheelZoom: false,
-        touchZoom: true
+        dragging: true,
+        touchZoom: true,
+        doubleClickZoom: false,
+        scrollWheelZoom: false
       });
 
-      L.control.zoom({ position: isUrdu ? 'topleft' : 'topright' }).addTo(map);
-      detachGestures = attachCooperativeGestures(map, mapElRef.current, setGestureHint);
+      const syncZoomLimits = () => {
+        const z = map.getZoom();
+        setZoomLimits({
+          canZoomIn: z < MAX_ZOOM,
+          canZoomOut: z > MIN_ZOOM
+        });
+      };
+
+      map.on('zoomend', syncZoomLimits);
 
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap',
-        maxZoom: 18
+        maxZoom: MAX_ZOOM
       }).addTo(map);
 
       if (allPoints.length >= 2) {
@@ -96,7 +132,7 @@ export function JourneyRouteMap({
             dashArray: seg.isApproximate ? '8 8' : undefined
           }).addTo(map);
 
-          // Primary colored route polyline (dashed only when approximate)
+          // Primary colored route polyline
           L.polyline(seg.path, {
             color: seg.color,
             weight: 5,
@@ -113,7 +149,7 @@ export function JourneyRouteMap({
             const safeCode = escapeHtml(seg.routeCode);
             const badgeIcon = L.divIcon({
               className: 'bus-route-badge-marker',
-              html: `<div dir="ltr" style="display:inline-flex;align-items:center;justify-content:center;padding:3px 9px;border-radius:9999px;background:${seg.color};color:#fff;font-size:11px;font-weight:800;white-space:nowrap;border:2px solid #fff;box-shadow:0 4px 12px rgba(15,19,26,0.28);transform:translate(-50%,-50%);">${safeCode}</div>`,
+              html: `<div dir="ltr" style="width:max-content;display:inline-flex;align-items:center;justify-content:center;padding:3px 10px;border-radius:9999px;background:${seg.color};color:#fff;font-size:11px;font-weight:800;white-space:nowrap;border:2px solid #fff;box-shadow:0 4px 12px rgba(15,19,26,0.28);transform:translate(-50%,-50%);">${safeCode}</div>`,
               iconSize: [0, 0],
               iconAnchor: [0, 0]
             });
@@ -121,7 +157,7 @@ export function JourneyRouteMap({
           }
         }
 
-        // Start, Transfer, and Destination Pins with crisp permanent labels
+        // Start, Transfer, and Destination Pins with full-width max-content pills
         for (const pin of data.pins) {
           const label = isUrdu && pin.nameUr ? pin.nameUr : pin.name;
           const safeLabel = escapeHtml(label);
@@ -137,7 +173,7 @@ export function JourneyRouteMap({
 
             const labelIcon = L.divIcon({
               className: 'bus-route-badge-marker',
-              html: `<div style="padding:3px 10px;border-radius:9999px;background:#0f131a;color:#fff;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 4px 12px rgba(15,19,26,0.25);transform:translate(10px,-50%);">${safeLabel}</div>`,
+              html: `<div style="width:max-content;padding:4px 10px;border-radius:9999px;background:#0f131a;color:#fff;font-size:11px;font-weight:700;line-height:1.2;white-space:nowrap;box-shadow:0 4px 12px rgba(15,19,26,0.26);transform:translate(-50%,calc(-100% - 12px));">${safeLabel}</div>`,
               iconSize: [0, 0],
               iconAnchor: [0, 0]
             });
@@ -154,7 +190,7 @@ export function JourneyRouteMap({
 
             const transferIcon = L.divIcon({
               className: 'bus-route-badge-marker',
-              html: `<div style="padding:3px 10px;border-radius:9999px;background:#ffffff;color:#0f131a;border:1px solid #cbd5e1;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 4px 12px rgba(15,19,26,0.18);transform:translate(-50%,-155%);">${safeChange}</div>`,
+              html: `<div style="width:max-content;padding:4px 10px;border-radius:9999px;background:#ffffff;color:#0f131a;border:1px solid #cbd5e1;font-size:11px;font-weight:700;line-height:1.2;white-space:nowrap;box-shadow:0 4px 12px rgba(15,19,26,0.18);transform:translate(-50%,calc(-100% - 14px));">${safeChange}</div>`,
               iconSize: [0, 0],
               iconAnchor: [0, 0]
             });
@@ -170,7 +206,7 @@ export function JourneyRouteMap({
 
             const endIcon = L.divIcon({
               className: 'bus-route-badge-marker',
-              html: `<div style="padding:3px 10px;border-radius:9999px;background:#0476af;color:#fff;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 4px 12px rgba(4,118,175,0.32);transform:translate(-50%,-155%);">${safeLabel}</div>`,
+              html: `<div style="width:max-content;padding:4px 10px;border-radius:9999px;background:#0476af;color:#fff;font-size:11px;font-weight:700;line-height:1.2;white-space:nowrap;box-shadow:0 4px 12px rgba(4,118,175,0.32);transform:translate(-50%,calc(-100% - 13px));">${safeLabel}</div>`,
               iconSize: [0, 0],
               iconAnchor: [0, 0]
             });
@@ -178,16 +214,222 @@ export function JourneyRouteMap({
           }
         }
 
-        const isCompact = mobileEdgeToEdge && mapElRef.current.clientWidth < 1024;
-        map.fitBounds(
-          bounds,
-          isCompact
-            ? { paddingTopLeft: [44, 52], paddingBottomRight: [44, 62], maxZoom: 14 }
-            : { padding: [54, 54], maxZoom: 14 }
-        );
+        if (mobileEdgeToEdge && el.clientWidth < 1024) {
+          const root = el.closest('.journey-split-root') as HTMLElement | null;
+          const rawInset = root
+            ? getComputedStyle(root).getPropertyValue('--journey-sheet-inset').trim()
+            : '';
+          const parsedInset = Number.parseFloat(rawInset);
+          const bottomInset = Number.isFinite(parsedInset)
+            ? Math.min(parsedInset, el.clientHeight * 0.72)
+            : Math.round(el.clientHeight * 0.56);
+          map.fitBounds(bounds, {
+            paddingTopLeft: [46, 60],
+            paddingBottomRight: [60, Math.max(64, Math.round(bottomInset) + 28)],
+            maxZoom: 14
+          });
+        } else {
+          map.fitBounds(bounds, { padding: [58, 58], maxZoom: 14 });
+        }
       } else {
         boundsRef.current = null;
       }
+
+      syncZoomLimits();
+
+      // Custom gestures:
+      // - 1-finger drag pans freely (Leaflet dragging always enabled)
+      // - Double-tap zooms in (+2) up to zoom 16, or back out (-2) when zoomed in
+      // - Double-tap + hold & drag vertically zooms smoothly in (down) / out (up)
+      // - Two-finger single tap zooms out (-1)
+      // - Mouse double-click zooms in (Shift+double-click zooms out)
+      // - Ctrl/Cmd + wheel zooms smoothly on laptops/trackpads
+      let lastTapTs = 0;
+      let lastTapX = 0;
+      let lastTapY = 0;
+      let lastTouchEndTs = 0;
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let touchMoved = false;
+
+      let doubleTapActive = false;
+      let doubleTapDragged = false;
+      let doubleTapStartY = 0;
+      let doubleTapStartZoom = 12;
+      let doubleTapAnchor: import('leaflet').LatLng | null = null;
+
+      let twoFingerStartTs = 0;
+      let twoFingerMoved = false;
+      let twoFingerMidStart: [number, number] = [0, 0];
+
+      const getLocalPoint = (clientX: number, clientY: number): [number, number] => {
+        const rect = el.getBoundingClientRect();
+        return [clientX - rect.left, clientY - rect.top];
+      };
+
+      const applySmartDoubleTapZoom = (anchor: import('leaflet').LatLng) => {
+        const z = map.getZoom();
+        const target =
+          z >= Math.min(MAX_ZOOM, 16)
+            ? Math.max(MIN_ZOOM, z - 2)
+            : Math.min(MAX_ZOOM, z + 2);
+        if (target !== z) {
+          map.setZoomAround(anchor, target, { animate: true });
+        }
+      };
+
+      const handleTouchStart = (e: TouchEvent) => {
+        const now = performance.now();
+        if (e.touches.length === 2) {
+          doubleTapActive = false;
+          map.dragging.enable();
+          twoFingerStartTs = now;
+          twoFingerMoved = false;
+          twoFingerMidStart = [
+            (e.touches[0].clientX + e.touches[1].clientX) / 2,
+            (e.touches[0].clientY + e.touches[1].clientY) / 2
+          ];
+          return;
+        }
+
+        if (e.touches.length === 1) {
+          const touch = e.touches[0];
+          touchStartX = touch.clientX;
+          touchStartY = touch.clientY;
+          touchMoved = false;
+
+          const dt = now - lastTapTs;
+          const dist = Math.hypot(touch.clientX - lastTapX, touch.clientY - lastTapY);
+
+          if (dt > 0 && dt < DOUBLE_TAP_WINDOW_MS && dist < DOUBLE_TAP_DIST_PX) {
+            doubleTapActive = true;
+            doubleTapDragged = false;
+            doubleTapStartY = touch.clientY;
+            doubleTapStartZoom = map.getZoom();
+            doubleTapAnchor = map.containerPointToLatLng(
+              getLocalPoint(touch.clientX, touch.clientY)
+            );
+            map.dragging.disable();
+          } else {
+            doubleTapActive = false;
+            map.dragging.enable();
+          }
+        }
+      };
+
+      const handleTouchMove = (e: TouchEvent) => {
+        if (e.touches.length === 2 && twoFingerStartTs > 0) {
+          const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+          const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+          if (Math.hypot(midX - twoFingerMidStart[0], midY - twoFingerMidStart[1]) > TWO_FINGER_MOVE_PX) {
+            twoFingerMoved = true;
+          }
+          return;
+        }
+
+        if (e.touches.length !== 1) return;
+        const touch = e.touches[0];
+
+        if (doubleTapActive && doubleTapAnchor) {
+          const dy = touch.clientY - doubleTapStartY;
+          if (Math.abs(dy) >= DOUBLE_TAP_ZOOM_THRESHOLD_PX) {
+            doubleTapDragged = true;
+            e.preventDefault();
+            const nextZoom = Math.max(
+              MIN_ZOOM,
+              Math.min(MAX_ZOOM, Math.round(doubleTapStartZoom + dy / 70))
+            );
+            if (nextZoom !== map.getZoom()) {
+              map.setZoomAround(doubleTapAnchor, nextZoom, { animate: false });
+            }
+          }
+          return;
+        }
+
+        if (Math.hypot(touch.clientX - touchStartX, touch.clientY - touchStartY) > 10) {
+          touchMoved = true;
+        }
+      };
+
+      const handleTouchEnd = (e: TouchEvent) => {
+        const now = performance.now();
+        lastTouchEndTs = now;
+
+        if (twoFingerStartTs > 0 && e.touches.length < 2) {
+          if (!twoFingerMoved && now - twoFingerStartTs < TWO_FINGER_TAP_MS) {
+            const z = map.getZoom();
+            if (z > MIN_ZOOM) {
+              map.zoomOut(1, { animate: true });
+            }
+          }
+          twoFingerStartTs = 0;
+        }
+
+        if (doubleTapActive) {
+          const anchor = doubleTapAnchor;
+          const wasDragged = doubleTapDragged;
+          doubleTapActive = false;
+          doubleTapDragged = false;
+          doubleTapAnchor = null;
+          lastTapTs = 0;
+          map.dragging.enable();
+
+          if (!wasDragged && anchor) {
+            applySmartDoubleTapZoom(anchor);
+          }
+          return;
+        }
+
+        if (e.touches.length === 0 && !touchMoved) {
+          lastTapTs = now;
+          lastTapX = touchStartX;
+          lastTapY = touchStartY;
+        } else if (touchMoved) {
+          lastTapTs = 0;
+        }
+      };
+
+      const handleDblClick = (e: MouseEvent) => {
+        if (performance.now() - lastTouchEndTs < 500) return;
+        e.preventDefault();
+        const anchor = map.containerPointToLatLng(getLocalPoint(e.clientX, e.clientY));
+        if (e.shiftKey) {
+          const target = Math.max(MIN_ZOOM, map.getZoom() - 1);
+          if (target !== map.getZoom()) {
+            map.setZoomAround(anchor, target, { animate: true });
+          }
+        } else {
+          applySmartDoubleTapZoom(anchor);
+        }
+      };
+
+      const handleWheel = (e: WheelEvent) => {
+        if (!e.ctrlKey && !e.metaKey) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const direction = e.deltaY < 0 ? 1 : -1;
+        const target = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, map.getZoom() + direction));
+        if (target !== map.getZoom()) {
+          const anchor = map.containerPointToLatLng(getLocalPoint(e.clientX, e.clientY));
+          map.setZoomAround(anchor, target, { animate: false });
+        }
+      };
+
+      el.addEventListener('touchstart', handleTouchStart, { capture: true, passive: true });
+      el.addEventListener('touchmove', handleTouchMove, { passive: false });
+      el.addEventListener('touchend', handleTouchEnd, { passive: true });
+      el.addEventListener('touchcancel', handleTouchEnd, { passive: true });
+      el.addEventListener('dblclick', handleDblClick);
+      el.addEventListener('wheel', handleWheel, { passive: false });
+
+      detachListeners = () => {
+        el.removeEventListener('touchstart', handleTouchStart, { capture: true });
+        el.removeEventListener('touchmove', handleTouchMove);
+        el.removeEventListener('touchend', handleTouchEnd);
+        el.removeEventListener('touchcancel', handleTouchEnd);
+        el.removeEventListener('dblclick', handleDblClick);
+        el.removeEventListener('wheel', handleWheel);
+      };
 
       mapInstanceRef.current = map;
     })();
@@ -203,8 +445,8 @@ export function JourneyRouteMap({
     return () => {
       cancelled = true;
       resizeObserver?.disconnect();
-      detachGestures?.();
-      detachGestures = null;
+      detachListeners?.();
+      detachListeners = null;
       if (mapInstanceRef.current) {
         mapInstanceRef.current.remove();
         mapInstanceRef.current = null;
@@ -213,16 +455,23 @@ export function JourneyRouteMap({
     };
   }, [data, isUrdu, mobileEdgeToEdge, t]);
 
+  function handleZoomIn() {
+    const map = mapInstanceRef.current;
+    if (map && map.getZoom() < MAX_ZOOM) {
+      map.zoomIn(1, { animate: true });
+    }
+  }
+
+  function handleZoomOut() {
+    const map = mapInstanceRef.current;
+    if (map && map.getZoom() > MIN_ZOOM) {
+      map.zoomOut(1, { animate: true });
+    }
+  }
+
   function handleReset() {
     if (mapInstanceRef.current && boundsRef.current) {
-      const isCompact =
-        mobileEdgeToEdge && (mapElRef.current?.clientWidth ?? 1024) < 1024;
-      mapInstanceRef.current.fitBounds(
-        boundsRef.current,
-        isCompact
-          ? { paddingTopLeft: [44, 52], paddingBottomRight: [44, 62], maxZoom: 14 }
-          : { padding: [54, 54], maxZoom: 14 }
-      );
+      mapInstanceRef.current.fitBounds(boundsRef.current, getFitPadding());
     }
   }
 
@@ -230,7 +479,7 @@ export function JourneyRouteMap({
     <div
       className={
         mobileEdgeToEdge
-          ? 'karachi-map-container journey-edge-map relative isolate z-0 h-[52vh] min-h-[300px] max-h-[420px] w-full overflow-hidden rounded-none border-0 bg-[#eef3f8] lg:h-[calc(100vh-112px)] lg:min-h-[500px] lg:max-h-none lg:rounded-[24px] lg:border lg:border-[#e6ebf1] lg:shadow-[0_16px_40px_-24px_rgba(15,19,26,0.22)]'
+          ? 'karachi-map-container journey-edge-map relative isolate z-0 h-full w-full overflow-hidden rounded-none border-0 bg-[#eef3f8] lg:h-[calc(100vh-112px)] lg:min-h-[500px] lg:max-h-none lg:rounded-[24px] lg:border lg:border-[#e6ebf1] lg:shadow-[0_16px_40px_-24px_rgba(15,19,26,0.22)]'
           : 'karachi-map-container relative isolate z-0 h-[280px] w-full overflow-hidden rounded-[24px] border border-[#e6ebf1] bg-[#eef3f8] shadow-[0_16px_40px_-24px_rgba(15,19,26,0.22)] sm:h-[360px] lg:h-[calc(100vh-112px)] lg:min-h-[500px]'
       }
     >
@@ -250,66 +499,66 @@ export function JourneyRouteMap({
         </button>
       )}
 
-      {/* Floating route count pill (top-end above zoom controls on mobile edge view; top-start on desktop) */}
-      <div
-        className={
-          mobileEdgeToEdge
-            ? 'pointer-events-none absolute end-3 top-3 z-[1001] rounded-full bg-white/95 px-3.5 py-1.5 text-xs font-bold text-[#0f131a] shadow-md backdrop-blur-xs lg:end-auto lg:start-3'
-            : 'pointer-events-none absolute start-3 top-3 z-[1001] rounded-full bg-white/95 px-3.5 py-1.5 text-xs font-bold text-[#0f131a] shadow-md backdrop-blur-xs'
-        }
-        style={{ border: '1px solid #e6ebf1' }}
-      >
-        {routeCountLabel}
-      </div>
-
-      {/* Reset Bounds Button */}
-      {data.segments.length > 0 && (
-        <button
-          type="button"
-          onClick={handleReset}
-          aria-label={t('mapResetView')}
-          title={t('mapResetView')}
-          className={
-            mobileEdgeToEdge
-              ? 'absolute bottom-[58px] end-3 z-[1001] inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full bg-white/95 px-3 text-xs font-semibold text-[#0f131a] shadow-md backdrop-blur-xs transition-colors hover:text-[#0476af] lg:bottom-4'
-              : 'absolute bottom-4 end-3 z-[1001] inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full bg-white/95 px-3 text-xs font-semibold text-[#0f131a] shadow-md backdrop-blur-xs transition-colors hover:text-[#0476af]'
-          }
+      {/* Unified right-side vertical control rail: route count pill -> zoom +/- -> reset */}
+      <div className="pointer-events-none absolute end-3 top-3 z-[1001] flex flex-col items-end gap-2">
+        <div
+          className="rounded-full bg-white/95 px-3.5 py-1.5 text-xs font-bold text-[#0f131a] shadow-md backdrop-blur-xs"
           style={{ border: '1px solid #e6ebf1' }}
         >
-          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-          <span className="hidden sm:inline">{t('mapResetView')}</span>
-        </button>
-      )}
-
-      {/* Cooperative Gesture Hint Overlay */}
-      {gestureHint && (
-        <div
-          aria-live="polite"
-          className="pointer-events-none absolute inset-0 z-[1002] flex items-center justify-center bg-[#0f131a]/35 px-4 text-center backdrop-blur-[1px]"
-        >
-          <p className="rounded-full bg-[#0f131a]/85 px-4 py-2 text-xs font-semibold text-white shadow-lg">
-            {gestureHint === 'touch' ? tGestures('touchHint') : wheelHintText}
-          </p>
+          {routeCountLabel}
         </div>
-      )}
 
-      {/* Honest Notice for Unmapped or Approximate Segments */}
-      {(data.segments.length === 0 || data.unmappedCodes.length > 0 || data.hasApproximateSegment) && (
+        <div
+          className="pointer-events-auto flex flex-col overflow-hidden rounded-2xl bg-white/95 shadow-md backdrop-blur-xs"
+          style={{ border: '1px solid #e6ebf1' }}
+        >
+          <button
+            type="button"
+            onClick={handleZoomIn}
+            disabled={!zoomLimits.canZoomIn}
+            aria-label="Zoom in"
+            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center border-b border-[#e6ebf1] text-[#0f131a] transition-colors hover:bg-slate-50 hover:text-[#0476af] disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={handleZoomOut}
+            disabled={!zoomLimits.canZoomOut}
+            aria-label="Zoom out"
+            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center text-[#0f131a] transition-colors hover:bg-slate-50 hover:text-[#0476af] disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <Minus className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        {data.segments.length > 0 && (
+          <button
+            type="button"
+            onClick={handleReset}
+            aria-label={t('mapResetView')}
+            title={t('mapResetView')}
+            className="pointer-events-auto inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl bg-white/95 text-[#0f131a] shadow-md backdrop-blur-xs transition-colors hover:bg-slate-50 hover:text-[#0476af]"
+            style={{ border: '1px solid #e6ebf1' }}
+          >
+            <RotateCcw className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
+      </div>
+
+      {/* Show notice only when a route genuinely has no mapped coordinates */}
+      {(data.segments.length === 0 || data.unmappedCodes.length > 0) && (
         <div
           role="status"
           className={
             mobileEdgeToEdge
-              ? 'absolute bottom-[58px] start-3 z-[1001] flex max-w-[calc(100%-120px)] items-start gap-2 rounded-2xl bg-white/95 px-3.5 py-2 text-[11px] font-medium text-[#334155] shadow-md backdrop-blur-xs lg:bottom-4'
-              : 'absolute bottom-4 start-3 z-[1001] flex max-w-[calc(100%-120px)] items-start gap-2 rounded-2xl bg-white/95 px-3.5 py-2 text-[11px] font-medium text-[#334155] shadow-md backdrop-blur-xs'
+              ? 'journey-map-floating-bottom absolute start-3 z-[1001] flex max-w-[calc(100%-24px)] items-start gap-2 rounded-2xl bg-white/95 px-3.5 py-2 text-[11px] font-medium text-[#334155] shadow-md backdrop-blur-xs lg:bottom-4'
+              : 'absolute bottom-4 start-3 z-[1001] flex max-w-[calc(100%-24px)] items-start gap-2 rounded-2xl bg-white/95 px-3.5 py-2 text-[11px] font-medium text-[#334155] shadow-md backdrop-blur-xs'
           }
           style={{ border: '1px solid #e6ebf1' }}
         >
           <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0476af]" aria-hidden="true" />
-          <span>
-            {data.segments.length === 0 || data.unmappedCodes.length > 0
-              ? t('mapUnavailableForRoute', { codes: data.unmappedCodes.join(', ') })
-              : t('mapApproximateNote')}
-          </span>
+          <span>{t('mapUnavailableForRoute', { codes: data.unmappedCodes.join(', ') })}</span>
         </div>
       )}
     </div>

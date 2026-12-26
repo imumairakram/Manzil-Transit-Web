@@ -321,27 +321,40 @@ html[lang="ur"] p {
   border: none !important;
 }
 
-/* Mobile edge-to-edge journey map spacing (clears floating pill & overlapping sheet) */
+/* Mobile edge-to-edge journey map + draggable bottom sheet */
 @media (max-width: 1023px) {
-  .journey-edge-map .leaflet-control-zoom {
-    margin-top: 56px !important;
-  }
-
-  .journey-edge-map .leaflet-right .leaflet-control-zoom {
-    margin-right: 12px !important;
-    margin-left: 0 !important;
-  }
-
-  .journey-edge-map .leaflet-left .leaflet-control-zoom {
-    margin-left: 12px !important;
-    margin-right: 0 !important;
-  }
-
   .journey-edge-map .leaflet-bottom .leaflet-control-attribution {
-    margin-bottom: 34px !important;
+    margin-bottom: calc(var(--journey-sheet-inset, 320px) + 6px) !important;
     margin-right: 8px !important;
     margin-left: 8px !important;
     border-radius: 8px !important;
+    transition: margin-bottom 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+  }
+
+  .journey-edge-map .journey-map-floating-bottom {
+    bottom: calc(var(--journey-sheet-inset, 320px) + 32px);
+    transition: bottom 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+  }
+
+  .journey-split-root[data-dragging="true"] .journey-edge-map .leaflet-bottom .leaflet-control-attribution,
+  .journey-split-root[data-dragging="true"] .journey-edge-map .journey-map-floating-bottom {
+    transition: none !important;
+  }
+
+  .journey-split-root[data-sheet-snap="expanded"] .journey-edge-map .leaflet-bottom .leaflet-control-attribution,
+  .journey-split-root[data-sheet-snap="expanded"] .journey-edge-map .journey-map-floating-bottom {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .journey-bottom-sheet {
+    transform: translate3d(0, var(--sheet-y, 42%), 0);
+    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  .journey-split-root[data-dragging="true"] .journey-bottom-sheet {
+    transition: none !important;
   }
 }
 

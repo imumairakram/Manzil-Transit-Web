@@ -429,7 +429,8 @@
     "changeLabel": "Change: {stop}",
     "mapUnavailableForRoute": "Exact road path unavailable for: {codes}. View stop list on the left.",
     "mapApproximateNote": "Dashed line shows an approximate stop-to-stop connection.",
-    "mapResetView": "Fit route"
+    "mapResetView": "Fit route",
+    "sheetDragLabel": "Drag or tap to resize route panel"
   },
   "saved": {
     "eyebrow": "SAVED ON THIS DEVICE",
