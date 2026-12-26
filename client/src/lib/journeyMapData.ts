@@ -13,11 +13,18 @@ export interface VerifiedStopCoord {
   coord: [number, number];
 }
 
+export interface JourneyMapStopPoint {
+  name: string;
+  nameUr: string | null;
+  coord: [number, number];
+}
+
 export interface JourneyMapSegment {
   routeCode: string;
   category: string;
   color: string;
   path: [number, number][];
+  stops: JourneyMapStopPoint[];
   isApproximate: boolean;
   boardName: string;
   alightName: string;
@@ -114,35 +121,43 @@ function buildLegSegment(options: {
       order: idx + 1
     }));
 
-    const boardStop = fullStops.find(
+    const boardIdx = fullStops.findIndex(
       (s) =>
         (boardAtSlug && s.stopId === boardAtSlug) ||
         normalizeLookup(s.name) === normalizeLookup(boardAtName) ||
         toStopSlug(s.name) === toStopSlug(boardAtName)
     );
-    const alightStop = fullStops.find(
+    const alightIdx = fullStops.findIndex(
       (s) =>
         (alightAtSlug && s.stopId === alightAtSlug) ||
         normalizeLookup(s.name) === normalizeLookup(alightAtName) ||
         toStopSlug(s.name) === toStopSlug(alightAtName)
     );
 
-    if (boardStop && alightStop && boardStop.stopId !== alightStop.stopId) {
+    if (boardIdx !== -1 && alightIdx !== -1 && boardIdx !== alightIdx) {
+      const legStops =
+        boardIdx < alightIdx
+          ? fullStops.slice(boardIdx, alightIdx + 1)
+          : fullStops.slice(alightIdx, boardIdx + 1).reverse();
       const sliced = buildSlicedRouteMap({
         mapRoute,
         fullStops,
-        slicedStops: [boardStop, alightStop],
-        isSliced: true
+        slicedStops: legStops,
+        isSliced: legStops.length < fullStops.length
       });
       if (sliced && sliced.path.length >= 2) {
         const startMarker = sliced.stops.find((m) => m.kind === 'start');
         const endMarker = sliced.stops.find((m) => m.kind === 'end');
+        const intermediateStops: JourneyMapStopPoint[] = sliced.stops
+          .filter((m) => m.kind === 'intermediate')
+          .map((m) => ({ name: m.name, nameUr: m.nameUr, coord: m.coord }));
         return {
           segment: {
             routeCode: route.code,
             category: route.category,
             color: sliced.routeColor || getFleetLineColor(route.category, route.code),
             path: sliced.path,
+            stops: intermediateStops,
             isApproximate: sliced.hasEstimatedEndpoint,
             boardName: boardAtName,
             alightName: alightAtName
@@ -155,7 +170,7 @@ function buildLegSegment(options: {
   }
 
   // Honest fallback ONLY when both endpoints have verified coordinates in nearest-stops.json.
-  // Never invent or guess coordinates.
+  // Never invent or guess coordinates or intermediate stops.
   const verifiedStart = findVerifiedStop(boardAtSlug, boardAtName, verifiedStops);
   const verifiedEnd = findVerifiedStop(alightAtSlug, alightAtName, verifiedStops);
   if (verifiedStart && verifiedEnd && verifiedStart.slug !== verifiedEnd.slug) {
@@ -165,6 +180,7 @@ function buildLegSegment(options: {
         category: route.category,
         color: getFleetLineColor(route.category, route.code),
         path: [verifiedStart.coord, verifiedEnd.coord],
+        stops: [],
         isApproximate: true,
         boardName: boardAtName,
         alightName: alightAtName

@@ -65,12 +65,12 @@ export function JourneyRouteMap({
         ? Math.min(parsedInset, el.clientHeight * 0.72)
         : Math.round(el.clientHeight * 0.56);
       return {
-        paddingTopLeft: [46, 60],
-        paddingBottomRight: [60, Math.max(64, Math.round(bottomInset) + 28)],
+        paddingTopLeft: [58, 56],
+        paddingBottomRight: [58, Math.max(58, Math.round(bottomInset) + 24)],
         maxZoom: 14
       };
     }
-    return { padding: [58, 58], maxZoom: 14 };
+    return { padding: [68, 56], maxZoom: 14 };
   };
 
   useEffect(() => {
@@ -93,13 +93,15 @@ export function JourneyRouteMap({
       const map = L.map(el, {
         center: defaultCenter,
         zoom: 12,
+        zoomSnap: 0.25,
+        zoomDelta: 1,
         minZoom: MIN_ZOOM,
         maxZoom: MAX_ZOOM,
         zoomControl: false,
         dragging: true,
         touchZoom: true,
         doubleClickZoom: false,
-        scrollWheelZoom: false
+        scrollWheelZoom: true
       });
 
       const syncZoomLimits = () => {
@@ -128,19 +130,34 @@ export function JourneyRouteMap({
             weight: 9,
             opacity: 0.92,
             lineCap: 'round',
-            lineJoin: 'round',
-            dashArray: seg.isApproximate ? '8 8' : undefined
+            lineJoin: 'round'
           }).addTo(map);
 
-          // Primary colored route polyline
+          // Primary solid colored route polyline
           L.polyline(seg.path, {
             color: seg.color,
             weight: 5,
             opacity: 0.96,
             lineCap: 'round',
-            lineJoin: 'round',
-            dashArray: seg.isApproximate ? '8 8' : undefined
+            lineJoin: 'round'
           }).addTo(map);
+
+          // Intermediate stops along the route (white circle with colored border + tooltip)
+          for (const stop of seg.stops) {
+            const stopLabel = isUrdu && stop.nameUr ? stop.nameUr : stop.name;
+            L.circleMarker(stop.coord, {
+              radius: 4.5,
+              color: seg.color,
+              weight: 2.5,
+              fillColor: '#ffffff',
+              fillOpacity: 1
+            })
+              .bindTooltip(escapeHtml(stopLabel), {
+                direction: 'top',
+                offset: [0, -6]
+              })
+              .addTo(map);
+          }
 
           // Route code pill positioned near segment midpoint
           const midIdx = Math.floor(seg.path.length / 2);
@@ -157,6 +174,12 @@ export function JourneyRouteMap({
           }
         }
 
+        // Compute longitude bounds of endpoint pins so labels extend inward and never clip at edges
+        const startPin = data.pins.find((p) => p.kind === 'start');
+        const endPin = data.pins.find((p) => p.kind === 'end');
+        const startIsWest =
+          startPin && endPin ? startPin.coord[1] <= endPin.coord[1] : true;
+
         // Start, Transfer, and Destination Pins with full-width max-content pills
         for (const pin of data.pins) {
           const label = isUrdu && pin.nameUr ? pin.nameUr : pin.name;
@@ -171,9 +194,10 @@ export function JourneyRouteMap({
               fillOpacity: 1
             }).addTo(map);
 
+            const xShift = startIsWest ? '-16%' : '-84%';
             const labelIcon = L.divIcon({
               className: 'bus-route-badge-marker',
-              html: `<div style="width:max-content;padding:4px 10px;border-radius:9999px;background:#0f131a;color:#fff;font-size:11px;font-weight:700;line-height:1.2;white-space:nowrap;box-shadow:0 4px 12px rgba(15,19,26,0.26);transform:translate(-50%,calc(-100% - 12px));">${safeLabel}</div>`,
+              html: `<div style="width:max-content;padding:4px 10px;border-radius:9999px;background:#0f131a;color:#fff;font-size:11px;font-weight:700;line-height:1.2;white-space:nowrap;box-shadow:0 4px 12px rgba(15,19,26,0.26);transform:translate(${xShift},calc(-100% - 12px));">${safeLabel}</div>`,
               iconSize: [0, 0],
               iconAnchor: [0, 0]
             });
@@ -204,15 +228,19 @@ export function JourneyRouteMap({
               fillOpacity: 1
             }).addTo(map);
 
+            const xShift = startIsWest ? '-84%' : '-16%';
             const endIcon = L.divIcon({
               className: 'bus-route-badge-marker',
-              html: `<div style="width:max-content;padding:4px 10px;border-radius:9999px;background:#0476af;color:#fff;font-size:11px;font-weight:700;line-height:1.2;white-space:nowrap;box-shadow:0 4px 12px rgba(4,118,175,0.32);transform:translate(-50%,calc(-100% - 13px));">${safeLabel}</div>`,
+              html: `<div style="width:max-content;padding:4px 10px;border-radius:9999px;background:#0476af;color:#fff;font-size:11px;font-weight:700;line-height:1.2;white-space:nowrap;box-shadow:0 4px 12px rgba(4,118,175,0.32);transform:translate(${xShift},calc(-100% - 13px));">${safeLabel}</div>`,
               iconSize: [0, 0],
               iconAnchor: [0, 0]
             });
             L.marker(pin.coord, { icon: endIcon, interactive: false }).addTo(map);
           }
         }
+
+        // Ensure final layout dimensions are measured before fitting bounds on refresh
+        map.invalidateSize({ animate: false });
 
         if (mobileEdgeToEdge && el.clientWidth < 1024) {
           const root = el.closest('.journey-split-root') as HTMLElement | null;
@@ -224,12 +252,12 @@ export function JourneyRouteMap({
             ? Math.min(parsedInset, el.clientHeight * 0.72)
             : Math.round(el.clientHeight * 0.56);
           map.fitBounds(bounds, {
-            paddingTopLeft: [46, 60],
-            paddingBottomRight: [60, Math.max(64, Math.round(bottomInset) + 28)],
+            paddingTopLeft: [58, 56],
+            paddingBottomRight: [58, Math.max(58, Math.round(bottomInset) + 24)],
             maxZoom: 14
           });
         } else {
-          map.fitBounds(bounds, { padding: [58, 58], maxZoom: 14 });
+          map.fitBounds(bounds, { padding: [68, 56], maxZoom: 14 });
         }
       } else {
         boundsRef.current = null;
@@ -239,11 +267,11 @@ export function JourneyRouteMap({
 
       // Custom gestures:
       // - 1-finger drag pans freely (Leaflet dragging always enabled)
+      // - Scroll wheel zooms in/out around cursor (Leaflet scrollWheelZoom: true)
       // - Double-tap zooms in (+2) up to zoom 16, or back out (-2) when zoomed in
       // - Double-tap + hold & drag vertically zooms smoothly in (down) / out (up)
       // - Two-finger single tap zooms out (-1)
       // - Mouse double-click zooms in (Shift+double-click zooms out)
-      // - Ctrl/Cmd + wheel zooms smoothly on laptops/trackpads
       let lastTapTs = 0;
       let lastTapX = 0;
       let lastTapY = 0;
@@ -403,24 +431,11 @@ export function JourneyRouteMap({
         }
       };
 
-      const handleWheel = (e: WheelEvent) => {
-        if (!e.ctrlKey && !e.metaKey) return;
-        e.preventDefault();
-        e.stopPropagation();
-        const direction = e.deltaY < 0 ? 1 : -1;
-        const target = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, map.getZoom() + direction));
-        if (target !== map.getZoom()) {
-          const anchor = map.containerPointToLatLng(getLocalPoint(e.clientX, e.clientY));
-          map.setZoomAround(anchor, target, { animate: false });
-        }
-      };
-
       el.addEventListener('touchstart', handleTouchStart, { capture: true, passive: true });
       el.addEventListener('touchmove', handleTouchMove, { passive: false });
       el.addEventListener('touchend', handleTouchEnd, { passive: true });
       el.addEventListener('touchcancel', handleTouchEnd, { passive: true });
       el.addEventListener('dblclick', handleDblClick);
-      el.addEventListener('wheel', handleWheel, { passive: false });
 
       detachListeners = () => {
         el.removeEventListener('touchstart', handleTouchStart, { capture: true });
@@ -428,7 +443,6 @@ export function JourneyRouteMap({
         el.removeEventListener('touchend', handleTouchEnd);
         el.removeEventListener('touchcancel', handleTouchEnd);
         el.removeEventListener('dblclick', handleDblClick);
-        el.removeEventListener('wheel', handleWheel);
       };
 
       mapInstanceRef.current = map;

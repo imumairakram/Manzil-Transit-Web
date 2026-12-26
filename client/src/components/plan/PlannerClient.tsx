@@ -1394,6 +1394,60 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
                 </div>
               )}
 
+              {unifiedOptions.length > 1 && (
+                <div className="space-y-2">
+                  <p className="text-xs font-bold text-[#5a6272]">{t('chooseRoute')}</p>
+                  <div
+                    role="group"
+                    aria-label={t('chooseRoute')}
+                    className="flex flex-wrap items-center gap-2"
+                  >
+                    {unifiedOptions.map((opt, idx) => {
+                      const isSelected = idx === safeSelectedIdx;
+                      return (
+                        <button
+                          key={`choose-opt-${idx}-${opt.codes.join('-')}`}
+                          type="button"
+                          aria-pressed={isSelected}
+                          onClick={() => setSelectedOptionIdx(idx)}
+                          className={`inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${
+                            isSelected
+                              ? 'bg-[#0476af] text-white shadow-xs'
+                              : 'bg-white text-[#0f131a] hover:border-[#b6daf0] hover:text-[#0476af]'
+                          }`}
+                          style={{
+                            border: isSelected ? '1px solid #0476af' : '1px solid #e0e5eb'
+                          }}
+                        >
+                          {opt.codes.map((code, cIdx) => (
+                            <React.Fragment key={`choose-code-${idx}-${cIdx}-${code}`}>
+                              {cIdx > 0 && (
+                                <ArrowRight
+                                  className={`h-3 w-3 shrink-0 rtl:rotate-180 ${
+                                    isSelected ? 'text-white/80' : 'text-[#94a3b8]'
+                                  }`}
+                                  aria-hidden="true"
+                                />
+                              )}
+                              <bdi dir="ltr">{code}</bdi>
+                            </React.Fragment>
+                          ))}
+                          {idx === 0 && (
+                            <span
+                              className={`text-[10px] font-semibold ${
+                                isSelected ? 'text-white/85' : 'text-[#0476af]'
+                              }`}
+                            >
+                              · {t('optionBest')}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
               <div className="space-y-2.5">
                 {unifiedOptions.map((opt, idx) =>
                   renderAccordionOptionCard(opt, idx, data, idx === safeSelectedIdx)
