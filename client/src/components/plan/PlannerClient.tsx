@@ -1281,11 +1281,35 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
           MODE A: ORIGINAL MANZIL TRANSIT DASHBOARD + STICKY LIVE ROUTE MAP
          ===================================================================== */}
       {showSplitResults && data && activeOption && activeMapData ? (
-        <div className="grid gap-5 lg:grid-cols-[minmax(380px,450px)_minmax(0,1fr)] lg:items-start lg:gap-7">
-          {/* Left Panel: Utility Row, Unified Trip Header Card, Accordion Route Stack */}
-          <div className="min-w-0 space-y-4">
-            {/* Compact Top Utility Row */}
-            <div className="flex items-center justify-between gap-2">
+        <div className="grid lg:grid-cols-[minmax(380px,450px)_minmax(0,1fr)] lg:items-start lg:gap-7">
+          {/* Interactive Map: edge-to-edge top on mobile, sticky right column on desktop */}
+          <div className="order-1 -mx-4 -mt-2 sm:-mx-6 sm:-mt-4 lg:order-2 lg:sticky lg:top-[88px] lg:mx-0 lg:mt-0">
+            <JourneyRouteMap
+              data={activeMapData}
+              mobileEdgeToEdge
+              onBack={() => {
+                setEditingSearch(false);
+                setData(null);
+                router.push('/plan');
+              }}
+              backLabel={t('backToSearch')}
+              routeCountLabel={
+                unifiedOptions.length === 1
+                  ? t('routesAvailableSingle')
+                  : t('routesAvailable', { count: unifiedOptions.length })
+              }
+            />
+          </div>
+
+          {/* Bottom sheet on mobile (< lg) | Left Panel on desktop (lg+) */}
+          <div className="relative z-10 order-2 -mx-4 -mt-7 space-y-3.5 rounded-t-[28px] bg-[#f7f9fc] px-4 pb-6 pt-3 shadow-[0_-12px_32px_-12px_rgba(15,19,26,0.18)] sm:-mx-6 sm:px-6 lg:static lg:z-auto lg:order-1 lg:mx-0 lg:mt-0 lg:min-w-0 lg:space-y-4 lg:rounded-none lg:bg-transparent lg:p-0 lg:shadow-none">
+            {/* Mobile-only sheet grab handle pill */}
+            <div className="flex justify-center lg:hidden">
+              <div aria-hidden="true" className="h-1.5 w-10 rounded-full bg-[#d6dde6]" />
+            </div>
+
+            {/* Compact Top Utility Row (Desktop only — mobile floats Back on map & Swap/Edit in summary card) */}
+            <div className="hidden items-center justify-between gap-2 lg:flex">
               <button
                 type="button"
                 onClick={() => {
@@ -1322,7 +1346,7 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
               </div>
             </div>
 
-            {/* Unified Trip Summary Card (Origin -> Destination shown ONCE with blue top stripe) */}
+            {/* Unified Trip Summary Card (Origin -> Destination shown ONCE) */}
             <div
               className="overflow-hidden rounded-2xl bg-white"
               style={{
@@ -1330,33 +1354,46 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
                 boxShadow: '0 10px 28px -18px rgba(15, 19, 26, 0.14)'
               }}
             >
-              <div className="space-y-2.5 p-4">
-                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#0476af]">
-                  {unifiedOptions.length === 1
-                    ? t('routesAvailableSingle')
-                    : t('routesAvailable', { count: unifiedOptions.length })}
-                </p>
-                <h1 className="font-jakarta flex flex-wrap items-center gap-x-2 gap-y-1 text-lg font-extrabold leading-snug text-[#0f131a] sm:text-xl">
-                  <span>{data.from.name}</span>
-                  <ArrowRight
-                    className="h-4 w-4 shrink-0 text-[#0476af] rtl:rotate-180"
-                    aria-hidden="true"
-                  />
-                  <span className="text-[#0476af]">{data.to.name}</span>
-                </h1>
-              </div>
-            </div>
+              <div className="flex items-start justify-between gap-3 p-4">
+                <div className="min-w-0 space-y-2">
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#0476af]">
+                    {unifiedOptions.length === 1
+                      ? t('routesAvailableSingle')
+                      : t('routesAvailable', { count: unifiedOptions.length })}
+                  </p>
+                  <h1 className="font-jakarta flex flex-wrap items-center gap-x-2 gap-y-1 text-lg font-extrabold leading-snug text-[#0f131a] sm:text-xl">
+                    <span>{data.from.name}</span>
+                    <ArrowRight
+                      className="h-4 w-4 shrink-0 text-[#0476af] rtl:rotate-180"
+                      aria-hidden="true"
+                    />
+                    <span className="text-[#0476af]">{data.to.name}</span>
+                  </h1>
+                </div>
 
-            {/* Mobile-only Interactive Map (stacked cleanly under header card) */}
-            <div className="lg:hidden">
-              <JourneyRouteMap
-                data={activeMapData}
-                routeCountLabel={
-                  unifiedOptions.length === 1
-                    ? t('routesAvailableSingle')
-                    : t('routesAvailable', { count: unifiedOptions.length })
-                }
-              />
+                {/* Mobile-only compact Swap + Edit buttons */}
+                <div className="flex shrink-0 items-center gap-1.5 lg:hidden">
+                  <button
+                    type="button"
+                    onClick={handleSwap}
+                    aria-label={t('reverseTrip')}
+                    title={t('reverseTrip')}
+                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl bg-[#f7f9fc] text-[#0476af] transition-colors hover:bg-sky-50"
+                    style={{ border: '1px solid #e0e5eb' }}
+                  >
+                    <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEditingSearch(true)}
+                    className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-xl bg-[#f7f9fc] px-3 text-xs font-bold text-[#0f131a] transition-colors hover:bg-sky-50 hover:text-[#0476af]"
+                    style={{ border: '1px solid #e0e5eb' }}
+                  >
+                    <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{t('editTrip')}</span>
+                  </button>
+                </div>
+              </div>
             </div>
 
             {/* Auto-corrected notice (if spelling was corrected) */}
@@ -1385,18 +1422,6 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
                 renderAccordionOptionCard(opt, idx, data, idx === safeSelectedIdx)
               )}
             </div>
-          </div>
-
-          {/* Right Sticky Full-Height Interactive Map (Desktop) */}
-          <div className="hidden lg:sticky lg:top-[88px] lg:block">
-            <JourneyRouteMap
-              data={activeMapData}
-              routeCountLabel={
-                unifiedOptions.length === 1
-                  ? t('routesAvailableSingle')
-                  : t('routesAvailable', { count: unifiedOptions.length })
-              }
-            />
           </div>
         </div>
       ) : (

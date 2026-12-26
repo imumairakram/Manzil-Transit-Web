@@ -321,6 +321,30 @@ html[lang="ur"] p {
   border: none !important;
 }
 
+/* Mobile edge-to-edge journey map spacing (clears floating pill & overlapping sheet) */
+@media (max-width: 1023px) {
+  .journey-edge-map .leaflet-control-zoom {
+    margin-top: 56px !important;
+  }
+
+  .journey-edge-map .leaflet-right .leaflet-control-zoom {
+    margin-right: 12px !important;
+    margin-left: 0 !important;
+  }
+
+  .journey-edge-map .leaflet-left .leaflet-control-zoom {
+    margin-left: 12px !important;
+    margin-right: 0 !important;
+  }
+
+  .journey-edge-map .leaflet-bottom .leaflet-control-attribution {
+    margin-bottom: 34px !important;
+    margin-right: 8px !important;
+    margin-left: 8px !important;
+    border-radius: 8px !important;
+  }
+}
+
 /* Custom Range Slider for Fares Commute Calculator */
 .fare-slider {
   -webkit-appearance: none;

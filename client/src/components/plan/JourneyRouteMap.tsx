@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { AlertCircle, RotateCcw } from 'lucide-react';
+import { AlertCircle, ArrowLeft, RotateCcw } from 'lucide-react';
 import {
   attachCooperativeGestures,
   type MapGestureHintKind
@@ -13,6 +13,9 @@ import 'leaflet/dist/leaflet.css';
 interface JourneyRouteMapProps {
   data: JourneyMapData;
   routeCountLabel: string;
+  mobileEdgeToEdge?: boolean;
+  onBack?: () => void;
+  backLabel?: string;
 }
 
 function escapeHtml(value: string): string {
@@ -24,7 +27,13 @@ function escapeHtml(value: string): string {
     .replace(/'/g, '&#39;');
 }
 
-export function JourneyRouteMap({ data, routeCountLabel }: JourneyRouteMapProps) {
+export function JourneyRouteMap({
+  data,
+  routeCountLabel,
+  mobileEdgeToEdge = false,
+  onBack,
+  backLabel
+}: JourneyRouteMapProps) {
   const t = useTranslations('planner');
   const tGestures = useTranslations('mapGestures');
   const locale = useLocale();
@@ -169,7 +178,13 @@ export function JourneyRouteMap({ data, routeCountLabel }: JourneyRouteMapProps)
           }
         }
 
-        map.fitBounds(bounds, { padding: [54, 54], maxZoom: 14 });
+        const isCompact = mobileEdgeToEdge && mapElRef.current.clientWidth < 1024;
+        map.fitBounds(
+          bounds,
+          isCompact
+            ? { paddingTopLeft: [44, 52], paddingBottomRight: [44, 62], maxZoom: 14 }
+            : { padding: [54, 54], maxZoom: 14 }
+        );
       } else {
         boundsRef.current = null;
       }
@@ -177,8 +192,17 @@ export function JourneyRouteMap({ data, routeCountLabel }: JourneyRouteMapProps)
       mapInstanceRef.current = map;
     })();
 
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(() => {
+        mapInstanceRef.current?.invalidateSize();
+      });
+      resizeObserver.observe(container);
+    }
+
     return () => {
       cancelled = true;
+      resizeObserver?.disconnect();
       detachGestures?.();
       detachGestures = null;
       if (mapInstanceRef.current) {
@@ -187,27 +211,52 @@ export function JourneyRouteMap({ data, routeCountLabel }: JourneyRouteMapProps)
         boundsRef.current = null;
       }
     };
-  }, [data, isUrdu, t]);
+  }, [data, isUrdu, mobileEdgeToEdge, t]);
 
   function handleReset() {
     if (mapInstanceRef.current && boundsRef.current) {
-      mapInstanceRef.current.fitBounds(boundsRef.current, { padding: [54, 54], maxZoom: 14 });
+      const isCompact =
+        mobileEdgeToEdge && (mapElRef.current?.clientWidth ?? 1024) < 1024;
+      mapInstanceRef.current.fitBounds(
+        boundsRef.current,
+        isCompact
+          ? { paddingTopLeft: [44, 52], paddingBottomRight: [44, 62], maxZoom: 14 }
+          : { padding: [54, 54], maxZoom: 14 }
+      );
     }
   }
 
   return (
     <div
-      className="karachi-map-container relative h-[280px] w-full overflow-hidden rounded-[24px] bg-[#eef3f8] sm:h-[360px] lg:h-[calc(100vh-112px)] lg:min-h-[500px]"
-      style={{
-        border: '1px solid #e6ebf1',
-        boxShadow: '0 16px 40px -24px rgba(15, 19, 26, 0.22)'
-      }}
+      className={
+        mobileEdgeToEdge
+          ? 'karachi-map-container journey-edge-map relative isolate z-0 h-[52vh] min-h-[300px] max-h-[420px] w-full overflow-hidden rounded-none border-0 bg-[#eef3f8] lg:h-[calc(100vh-112px)] lg:min-h-[500px] lg:max-h-none lg:rounded-[24px] lg:border lg:border-[#e6ebf1] lg:shadow-[0_16px_40px_-24px_rgba(15,19,26,0.22)]'
+          : 'karachi-map-container relative isolate z-0 h-[280px] w-full overflow-hidden rounded-[24px] border border-[#e6ebf1] bg-[#eef3f8] shadow-[0_16px_40px_-24px_rgba(15,19,26,0.22)] sm:h-[360px] lg:h-[calc(100vh-112px)] lg:min-h-[500px]'
+      }
     >
       <div ref={mapElRef} className="h-full w-full" />
 
-      {/* Top-start floating route count pill (clears Leaflet zoom controls on opposite side) */}
+      {/* Mobile-only floating circular Back button */}
+      {mobileEdgeToEdge && onBack && (
+        <button
+          type="button"
+          onClick={onBack}
+          aria-label={backLabel || t('backToSearch')}
+          title={backLabel || t('backToSearch')}
+          className="absolute start-3 top-3 z-[1001] inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/95 text-[#0f131a] shadow-md backdrop-blur-xs transition-colors hover:text-[#0476af] lg:hidden"
+          style={{ border: '1px solid #e6ebf1' }}
+        >
+          <ArrowLeft className="h-5 w-5 rtl:rotate-180" aria-hidden="true" />
+        </button>
+      )}
+
+      {/* Floating route count pill (top-end above zoom controls on mobile edge view; top-start on desktop) */}
       <div
-        className="pointer-events-none absolute start-3 top-3 z-[400] rounded-full bg-white/95 px-3.5 py-1.5 text-xs font-bold text-[#0f131a] shadow-md backdrop-blur-xs"
+        className={
+          mobileEdgeToEdge
+            ? 'pointer-events-none absolute end-3 top-3 z-[1001] rounded-full bg-white/95 px-3.5 py-1.5 text-xs font-bold text-[#0f131a] shadow-md backdrop-blur-xs lg:end-auto lg:start-3'
+            : 'pointer-events-none absolute start-3 top-3 z-[1001] rounded-full bg-white/95 px-3.5 py-1.5 text-xs font-bold text-[#0f131a] shadow-md backdrop-blur-xs'
+        }
         style={{ border: '1px solid #e6ebf1' }}
       >
         {routeCountLabel}
@@ -220,7 +269,11 @@ export function JourneyRouteMap({ data, routeCountLabel }: JourneyRouteMapProps)
           onClick={handleReset}
           aria-label={t('mapResetView')}
           title={t('mapResetView')}
-          className="absolute bottom-4 end-3 z-[400] inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full bg-white/95 px-3 text-xs font-semibold text-[#0f131a] shadow-md backdrop-blur-xs transition-colors hover:text-[#0476af]"
+          className={
+            mobileEdgeToEdge
+              ? 'absolute bottom-[58px] end-3 z-[1001] inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full bg-white/95 px-3 text-xs font-semibold text-[#0f131a] shadow-md backdrop-blur-xs transition-colors hover:text-[#0476af] lg:bottom-4'
+              : 'absolute bottom-4 end-3 z-[1001] inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full bg-white/95 px-3 text-xs font-semibold text-[#0f131a] shadow-md backdrop-blur-xs transition-colors hover:text-[#0476af]'
+          }
           style={{ border: '1px solid #e6ebf1' }}
         >
           <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
@@ -232,7 +285,7 @@ export function JourneyRouteMap({ data, routeCountLabel }: JourneyRouteMapProps)
       {gestureHint && (
         <div
           aria-live="polite"
-          className="pointer-events-none absolute inset-0 z-[500] flex items-center justify-center bg-[#0f131a]/35 px-4 text-center backdrop-blur-[1px]"
+          className="pointer-events-none absolute inset-0 z-[1002] flex items-center justify-center bg-[#0f131a]/35 px-4 text-center backdrop-blur-[1px]"
         >
           <p className="rounded-full bg-[#0f131a]/85 px-4 py-2 text-xs font-semibold text-white shadow-lg">
             {gestureHint === 'touch' ? tGestures('touchHint') : wheelHintText}
@@ -244,7 +297,11 @@ export function JourneyRouteMap({ data, routeCountLabel }: JourneyRouteMapProps)
       {(data.segments.length === 0 || data.unmappedCodes.length > 0 || data.hasApproximateSegment) && (
         <div
           role="status"
-          className="absolute bottom-4 start-3 z-[400] flex max-w-[calc(100%-120px)] items-start gap-2 rounded-2xl bg-white/95 px-3.5 py-2 text-[11px] font-medium text-[#334155] shadow-md backdrop-blur-xs"
+          className={
+            mobileEdgeToEdge
+              ? 'absolute bottom-[58px] start-3 z-[1001] flex max-w-[calc(100%-120px)] items-start gap-2 rounded-2xl bg-white/95 px-3.5 py-2 text-[11px] font-medium text-[#334155] shadow-md backdrop-blur-xs lg:bottom-4'
+              : 'absolute bottom-4 start-3 z-[1001] flex max-w-[calc(100%-120px)] items-start gap-2 rounded-2xl bg-white/95 px-3.5 py-2 text-[11px] font-medium text-[#334155] shadow-md backdrop-blur-xs'
+          }
           style={{ border: '1px solid #e6ebf1' }}
         >
           <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0476af]" aria-hidden="true" />
