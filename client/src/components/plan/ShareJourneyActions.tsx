@@ -8,6 +8,8 @@ interface ShareJourneyActionsProps {
   message: string;
   /** Render full-width stacked style for narrow desktop rails */
   stacked?: boolean;
+  /** Stretch to fill its grid cell cleanly */
+  fullWidth?: boolean;
   /** Dark surface styling for dark hero cards */
   tone?: 'light' | 'dark';
 }
@@ -28,6 +30,7 @@ function WhatsAppIcon({ className }: { className?: string }) {
 export function ShareJourneyActions({
   message,
   stacked = false,
+  fullWidth = false,
   tone = 'light'
 }: ShareJourneyActionsProps) {
   const t = useTranslations('share');
@@ -37,7 +40,7 @@ export function ShareJourneyActions({
     tone === 'dark'
       ? 'inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-full border border-emerald-400/35 bg-[#25D366]/20 px-4 py-2 text-sm font-semibold text-emerald-100 backdrop-blur-md transition-colors hover:bg-[#25D366] hover:text-white'
       : `inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 border border-[#25D366]/35 bg-[#25D366]/10 px-3.5 text-sm font-semibold text-[#15803d] transition-colors hover:border-[#25D366] hover:bg-[#25D366] hover:text-white ${
-          stacked ? 'w-full rounded-full py-2' : 'rounded-[12px]'
+          stacked ? 'w-full rounded-full py-2' : fullWidth ? 'w-full rounded-[12px]' : 'rounded-[12px]'
         }`;
 
   return (

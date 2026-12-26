@@ -1007,12 +1007,12 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
           aria-expanded={isActive}
           onClick={() => setSelectedOptionIdx(idx)}
           className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3.5 text-start transition-colors hover:bg-[#f8fbfe]"
-          style={{ backgroundColor: isActive ? '#f2f9fd' : '#ffffff' }}
+          style={{ backgroundColor: isActive ? '#f4fafe' : '#ffffff' }}
         >
-          <div className="min-w-0 space-y-1.5">
+          <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-1.5">
               {option.kind === 'direct' ? (
-                <span className="inline-flex min-h-[24px] items-center rounded-md bg-[#0476af] px-2 py-0.5 text-xs font-extrabold text-white">
+                <span className="inline-flex min-h-[24px] items-center rounded-md bg-[#0476af] px-2.5 py-0.5 text-xs font-extrabold text-white">
                   <bdi dir="ltr">{option.entry.route.code}</bdi>
                 </span>
               ) : (
@@ -1024,7 +1024,7 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
                         aria-hidden="true"
                       />
                     )}
-                    <span className="inline-flex min-h-[24px] items-center rounded-md bg-[#0476af] px-2 py-0.5 text-xs font-extrabold text-white">
+                    <span className="inline-flex min-h-[24px] items-center rounded-md bg-[#0476af] px-2.5 py-0.5 text-xs font-extrabold text-white">
                       <bdi dir="ltr">{leg.route.code}</bdi>
                     </span>
                   </React.Fragment>
@@ -1032,7 +1032,7 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
               )}
             </div>
 
-            <p className="text-[11px] font-semibold text-[#5a6272]">
+            <p className="text-[11px] font-medium text-[#64748b]">
               {option.kind === 'direct'
                 ? option.entry.route.categoryName || t('directBadge')
                 : option.journey.transfers === 1
@@ -1043,7 +1043,7 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
           </div>
 
           <div className="shrink-0 text-end">
-            <p className="font-heading text-sm font-extrabold text-[#0f131a]">
+            <p className="font-heading text-[15px] font-extrabold text-[#0f131a]">
               <bdi dir="ltr">Rs {fareText}</bdi>
             </p>
             <p className="text-[11px] font-medium text-[#64748b]">
@@ -1077,46 +1077,58 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
 
             return (
               <div
-                className="space-y-4 px-4 pb-4 pt-3.5"
+                className="space-y-4 px-4 pb-4 pt-4"
                 style={{ borderTop: '1px solid #e6f0f8' }}
               >
-                <div className="flex items-start gap-3 rounded-xl bg-[#f8fafc] p-3" style={{ border: '1px solid #edf1f5' }}>
-                  <div className="flex flex-col items-center pt-1" aria-hidden="true">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#0476af]" />
-                    <span className="my-1 h-6 w-0.5 rounded-full bg-[#0476af]/40" />
-                    <span className="h-2.5 w-2.5 rounded-full border-2 border-[#0476af] bg-white" />
+                {/* Clean open vertical stepper (no nested boxes) */}
+                <div className="grid grid-cols-[16px_minmax(0,1fr)] gap-x-3">
+                  {/* Origin stop */}
+                  <div className="flex flex-col items-center">
+                    <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-[#0476af]" />
+                    <span className="my-1 w-[2px] flex-1 bg-[#0476af]/30" />
                   </div>
-                  <div className="min-w-0 flex-1 space-y-2">
-                    <p className="truncate text-sm font-bold text-[#0f131a]">{entry.boardAt}</p>
-                    <p className="truncate text-sm font-semibold text-[#334155]">{entry.alightAt}</p>
+                  <div className="min-w-0 pb-3.5">
+                    <p className="text-sm font-bold leading-snug text-[#0f131a]">
+                      {entry.boardAt}
+                    </p>
+                    <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#64748b]">
+                      <span className="font-bold text-[#0476af]">
+                        <bdi dir="ltr">{entry.route.code}</bdi>
+                      </span>
+                      <span>· {entry.direction === 'forward' ? t('forward') : t('reverse')}</span>
+                      <span>· {t('directBadge')}</span>
+                      {entry.route.womenOnly && (
+                        <span className="inline-flex items-center gap-1 font-semibold text-pink-700">
+                          <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+                          <span>{tRoutes('womenOnlyBadge')}</span>
+                        </span>
+                      )}
+                    </p>
+                  </div>
+
+                  {/* Destination stop */}
+                  <div className="flex flex-col items-center">
+                    <span className="mt-1 h-3 w-3 shrink-0 rounded-full border-2 border-[#0476af] bg-white ring-2 ring-[#0476af]/15" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold leading-snug text-[#0f131a]">
+                      {entry.alightAt}
+                    </p>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-[#5a6272]">
-                  <span className="rounded-full bg-[#f1f5f9] px-2.5 py-1">
-                    {entry.direction === 'forward' ? t('forward') : t('reverse')}
-                  </span>
-                  <span className="rounded-full bg-[#f1f5f9] px-2.5 py-1">
-                    {t('directBadge')}
-                  </span>
-                  {entry.route.womenOnly && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-pink-50 px-2.5 py-1 text-pink-800">
-                      <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-                      <span>{tRoutes('womenOnlyBadge')}</span>
-                    </span>
-                  )}
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                {/* Balanced action footer: full-width CTA + equal 1x2 Save / WhatsApp */}
+                <div className="space-y-2 border-t border-[#edf1f5] pt-3.5">
                   <Link
                     href={viewRouteHref}
-                    className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#0476af] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#03608f] sm:text-sm"
+                    className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#0476af] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#03608f]"
                   >
                     <span>{t('viewRoute')}</span>
-                    <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+                    <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
                   </Link>
-                  <div className="flex items-center gap-2">
+                  <div className="grid grid-cols-2 gap-2">
                     <SaveButton
+                      fullWidth
                       item={{
                         id: `trip:${entry.boardAt}:${entry.alightAt}:${entry.route.slug}`,
                         type: 'trip',
@@ -1126,7 +1138,7 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
                         label: `${entry.route.code}: ${entry.boardAt} → ${entry.alightAt}`
                       }}
                     />
-                    <ShareJourneyActions message={shareMsg} />
+                    <ShareJourneyActions fullWidth message={shareMsg} />
                   </div>
                 </div>
               </div>
@@ -1164,67 +1176,94 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
 
           return (
             <div
-              className="space-y-4 px-4 pb-4 pt-3.5"
+              className="space-y-4 px-4 pb-4 pt-4"
               style={{ borderTop: '1px solid #e6f0f8' }}
             >
-              <ol className="space-y-2.5">
+              {/* Clean open vertical stepper (no nested sub-cards or repeated heavy badges) */}
+              <ol className="space-y-0">
                 {journey.legs.map((leg, legIdx) => {
+                  const isLastLeg = legIdx === journey.legs.length - 1;
+
                   if (leg.type === 'walk') {
                     return (
-                      <li key={`acc-walk-${legIdx}`} className="flex items-start gap-2.5">
-                        <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-amber-200 bg-amber-50 text-amber-700">
-                          <Footprints className="h-3 w-3" aria-hidden="true" />
-                        </span>
-                        <div className="flex-1 rounded-xl border border-dashed border-amber-200 bg-amber-50/50 px-3 py-2 text-xs font-semibold text-[#0f131a]">
-                          {t('walkLeg', { from: leg.from.name, to: leg.to.name })}
-                        </div>
-                      </li>
+                      <React.Fragment key={`acc-walk-${legIdx}`}>
+                        <li className="grid grid-cols-[16px_minmax(0,1fr)] gap-x-3">
+                          <div className="flex flex-col items-center">
+                            <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full border-2 border-amber-500 bg-white" />
+                            <span className="my-1 min-h-[24px] w-0 flex-1 border-s-2 border-dashed border-amber-400/70" />
+                          </div>
+                          <div className="min-w-0 pb-3">
+                            <p className="flex items-center gap-1.5 text-xs font-semibold text-amber-800">
+                              <Footprints className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                              <span>{t('walkLeg', { from: leg.from.name, to: leg.to.name })}</span>
+                            </p>
+                          </div>
+                        </li>
+                        {isLastLeg && (
+                          <li className="grid grid-cols-[16px_minmax(0,1fr)] gap-x-3">
+                            <div className="flex flex-col items-center">
+                              <span className="mt-1 h-3 w-3 shrink-0 rounded-full border-2 border-[#0476af] bg-white ring-2 ring-[#0476af]/15" />
+                            </div>
+                            <p className="text-sm font-bold leading-snug text-[#0f131a]">
+                              {leg.to.name}
+                            </p>
+                          </li>
+                        )}
+                      </React.Fragment>
                     );
                   }
 
-                  const nextLeg = journey.legs[legIdx + 1];
-                  const showTransfer = Boolean(nextLeg && nextLeg.type === 'bus');
-                  const tp = showTransfer ? journey.transferPoints[tIdx++] : undefined;
+                  const prevLeg = journey.legs[legIdx - 1];
+                  const isTransferBoarding = Boolean(prevLeg && prevLeg.type === 'bus');
+                  const transferPoint = isTransferBoarding
+                    ? journey.transferPoints[tIdx++]
+                    : undefined;
+                  const transferNote = isTransferBoarding
+                    ? t('changeAtStop', { stop: leg.boardAt.name })
+                    : null;
 
                   return (
                     <React.Fragment key={`acc-bus-${legIdx}-${leg.route.slug}`}>
-                      <li className="flex items-start gap-2.5">
-                        <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0476af] text-white">
-                          <Bus className="h-3 w-3" aria-hidden="true" />
-                        </span>
-                        <div
-                          className="min-w-0 flex-1 rounded-xl bg-[#f8fafc] px-3 py-2"
-                          style={{ border: '1px solid #edf1f5' }}
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="inline-flex items-center rounded bg-[#0476af] px-1.5 py-0.5 text-[10px] font-extrabold text-white">
-                              <bdi dir="ltr">{leg.route.code}</bdi>
-                            </span>
-                            <span className="text-[11px] font-medium text-[#64748b]">
-                              {t('stopsShort', { count: leg.stopsBetween })}
-                            </span>
-                          </div>
-                          <p className="mt-1 text-xs font-semibold text-[#0f131a]">
-                            {leg.boardAt.name}{' '}
-                            <ArrowRight
-                              className="inline h-3 w-3 text-[#0476af] rtl:rotate-180"
-                              aria-hidden="true"
-                            />{' '}
-                            {leg.alightAt.name}
-                          </p>
+                      <li className="grid grid-cols-[16px_minmax(0,1fr)] gap-x-3">
+                        <div className="flex flex-col items-center">
+                          {legIdx === 0 ? (
+                            <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-[#0476af]" />
+                          ) : (
+                            <span className="mt-1 h-3 w-3 shrink-0 rounded-full border-2 border-[#0476af] bg-white" />
+                          )}
+                          <span className="my-1 min-h-[30px] w-[2px] flex-1 bg-[#0476af]/30" />
                         </div>
-                      </li>
-
-                      {showTransfer && (
-                        <li className="ms-3 border-s-2 border-dashed border-[#0476af]/35 py-0.5 ps-4">
-                          <p className="text-[11px] font-semibold text-[#0476af]">
-                            {t('changeAtStop', { stop: leg.alightAt.name })}
+                        <div className="min-w-0 pb-3.5">
+                          <p className="text-sm font-bold leading-snug text-[#0f131a]">
+                            {leg.boardAt.name}
                           </p>
-                          {tp?.verifyLocation && (
+                          {transferNote && (
+                            <p className="mt-0.5 text-[11px] font-medium text-[#0476af]">
+                              {transferNote}
+                            </p>
+                          )}
+                          {transferPoint?.verifyLocation && (
                             <p className="mt-0.5 text-[11px] text-amber-800">
                               {t('verifyLocationNote')}
                             </p>
                           )}
+                          <p className="mt-1 text-xs text-[#64748b]">
+                            <span className="font-bold text-[#0476af]">
+                              <bdi dir="ltr">{leg.route.code}</bdi>
+                            </span>
+                            <span> · {t('stopsShort', { count: leg.stopsBetween })}</span>
+                          </p>
+                        </div>
+                      </li>
+
+                      {isLastLeg && (
+                        <li className="grid grid-cols-[16px_minmax(0,1fr)] gap-x-3">
+                          <div className="flex flex-col items-center">
+                            <span className="mt-1 h-3 w-3 shrink-0 rounded-full border-2 border-[#0476af] bg-white ring-2 ring-[#0476af]/15" />
+                          </div>
+                          <p className="text-sm font-bold leading-snug text-[#0f131a]">
+                            {leg.alightAt.name}
+                          </p>
                         </li>
                       )}
                     </React.Fragment>
@@ -1232,16 +1271,18 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
                 })}
               </ol>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+              {/* Balanced action footer: full-width CTA + equal 1x2 Save / WhatsApp */}
+              <div className="space-y-2 border-t border-[#edf1f5] pt-3.5">
                 <Link
                   href={journeyDetailHref}
-                  className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#0476af] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#03608f] sm:text-sm"
+                  className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#0476af] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#03608f]"
                 >
                   <span>{t('journeyDetailTitle')}</span>
-                  <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+                  <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
                 </Link>
-                <div className="flex items-center gap-2">
+                <div className="grid grid-cols-2 gap-2">
                   <SaveButton
+                    fullWidth
                     item={{
                       id: `trip:${planData.from.slug}:${planData.to.slug}:${routeSlugsKey}`,
                       type: 'trip',
@@ -1250,7 +1291,7 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
                       label: `${planData.from.name} → ${planData.to.name} (${routeCodes})`
                     }}
                   />
-                  <ShareJourneyActions message={transferShareMsg} />
+                  <ShareJourneyActions fullWidth message={transferShareMsg} />
                 </div>
               </div>
             </div>

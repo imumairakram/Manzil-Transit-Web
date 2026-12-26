@@ -9,7 +9,13 @@ type SavedInput =
   | Omit<Extract<SavedItem, { type: 'route' }>, 'savedAt'>
   | Omit<Extract<SavedItem, { type: 'trip' }>, 'savedAt'>;
 
-export function SaveButton({ item }: { item: SavedInput }) {
+export function SaveButton({
+  item,
+  fullWidth = false
+}: {
+  item: SavedInput;
+  fullWidth?: boolean;
+}) {
   const t = useTranslations('saved');
   const [saved, setSaved] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -36,12 +42,14 @@ export function SaveButton({ item }: { item: SavedInput }) {
   }
 
   return (
-    <div className="relative inline-flex items-center">
+    <div className={`relative inline-flex items-center ${fullWidth ? 'w-full' : ''}`}>
       <button
         type="button"
         aria-pressed={saved}
         onClick={handleClick}
-        className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-[12px] border px-3 text-sm font-semibold transition-colors ${
+        className={`inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-[12px] border px-3 text-sm font-semibold transition-colors ${
+          fullWidth ? 'w-full' : ''
+        } ${
           saved
             ? 'border-pink-200 bg-pink-50 text-pink-800'
             : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:bg-slate-50'
