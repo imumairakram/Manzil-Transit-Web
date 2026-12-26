@@ -89,7 +89,7 @@ export function JourneySplitLayout({
       const sheetMaxH = Math.max(360, containerH - SHEET_TOP_GAP_PX);
       const headerH = headerRef.current?.offsetHeight || 132;
       const peekH = Math.max(136, Math.min(headerH + 20, Math.round(sheetMaxH * 0.45)));
-      const halfY = Math.max(110, Math.min(Math.round(containerH * 0.41), sheetMaxH - peekH - 80));
+      const halfY = Math.max(100, Math.min(Math.round(containerH * 0.36), sheetMaxH - peekH - 80));
       const collapsedY = Math.max(halfY + 64, sheetMaxH - peekH);
 
       metricsRef.current = { containerH, sheetMaxH, halfY, collapsedY, isMobile };
@@ -108,6 +108,37 @@ export function JourneySplitLayout({
     },
     [applyOffset]
   );
+
+  // Ensure results open at the top on mobile and prevent background page scroll behind the fixed map/sheet
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 1023px)');
+    let prevOverflow = '';
+    let locked = false;
+
+    const applyLock = () => {
+      if (mq.matches) {
+        if (!locked) {
+          window.scrollTo({ top: 0, behavior: 'auto' });
+          prevOverflow = document.body.style.overflow;
+          document.body.style.overflow = 'hidden';
+          locked = true;
+        }
+      } else if (locked) {
+        document.body.style.overflow = prevOverflow;
+        locked = false;
+      }
+    };
+
+    applyLock();
+    mq.addEventListener('change', applyLock);
+
+    return () => {
+      mq.removeEventListener('change', applyLock);
+      if (locked) {
+        document.body.style.overflow = prevOverflow;
+      }
+    };
+  }, []);
 
   // Sync layout metrics on mount, resize, and summary header height changes
   useEffect(() => {
@@ -266,7 +297,7 @@ export function JourneySplitLayout({
     <div
       ref={rootRef}
       data-sheet-snap={snap}
-      className="journey-split-root relative -mx-4 -mt-2 h-[calc(100dvh-84px)] min-h-[520px] overflow-hidden sm:-mx-6 sm:-mt-4 lg:static lg:mx-0 lg:mt-0 lg:grid lg:h-auto lg:min-h-0 lg:grid-cols-[minmax(380px,450px)_minmax(0,1fr)] lg:items-start lg:gap-7 lg:overflow-visible"
+      className="journey-split-root fixed inset-x-0 bottom-0 top-[84px] z-30 overflow-hidden bg-[#eef3f8] sm:top-[88px] lg:static lg:inset-auto lg:z-auto lg:grid lg:h-auto lg:grid-cols-[minmax(380px,450px)_minmax(0,1fr)] lg:items-start lg:gap-7 lg:overflow-visible lg:bg-transparent"
     >
       {/* Map: fills full mobile container behind sliding sheet; sticky right column on desktop */}
       <div className="absolute inset-0 lg:static lg:order-2 lg:sticky lg:top-[88px]">
@@ -285,10 +316,10 @@ export function JourneySplitLayout({
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerEnd}
           onPointerCancel={handlePointerEnd}
-          className="shrink-0 select-none touch-none px-4 pb-3 pt-1.5 sm:px-6 lg:select-auto lg:touch-auto lg:p-0"
+          className="shrink-0 select-none touch-none px-4 pb-2.5 pt-1 sm:px-6 lg:select-auto lg:touch-auto lg:p-0"
         >
           {/* Mobile-only interactive grab handle button */}
-          <div className="flex justify-center pb-2 lg:hidden">
+          <div className="flex justify-center pb-1.5 lg:hidden">
             <button
               type="button"
               data-sheet-handle="true"

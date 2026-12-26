@@ -1347,7 +1347,7 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
                 boxShadow: '0 10px 28px -18px rgba(15, 19, 26, 0.14)'
               }}
             >
-              <div className="flex items-start justify-between gap-3 p-4">
+              <div className="flex items-start justify-between gap-3 p-3.5 sm:p-4">
                 <div className="min-w-0 space-y-2">
                   <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#0476af]">
                     {unifiedOptions.length === 1
