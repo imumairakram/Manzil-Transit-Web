@@ -995,7 +995,6 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
         className="overflow-hidden rounded-2xl bg-white transition-all duration-200"
         style={{
           border: isActive ? '1px solid #b6daf0' : '1px solid #e6ebf1',
-          borderInlineStart: isActive ? '4px solid #0476af' : '1px solid #e6ebf1',
           boxShadow: isActive
             ? '0 14px 32px -20px rgba(4, 118, 175, 0.35)'
             : '0 2px 10px -8px rgba(15, 19, 26, 0.08)'
@@ -1331,10 +1330,6 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
                 boxShadow: '0 10px 28px -18px rgba(15, 19, 26, 0.14)'
               }}
             >
-              <div
-                aria-hidden="true"
-                className="h-1 w-full bg-gradient-to-r from-[#0476af] via-[#38bdf8] to-[#059669]"
-              />
               <div className="space-y-2.5 p-4">
                 <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#0476af]">
                   {unifiedOptions.length === 1
