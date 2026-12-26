@@ -31,6 +31,7 @@ import { SaveButton } from '@/components/saved/SaveButton';
 import { LiveLocation } from '@/components/plan/LiveLocation';
 import { JourneyRouteMap } from '@/components/plan/JourneyRouteMap';
 import { JourneySplitLayout } from '@/components/plan/JourneySplitLayout';
+import { RouteStopsDropdown } from '@/components/plan/RouteStopsDropdown';
 import { NaturalSearchBar } from '@/components/plan/NaturalSearchBar';
 import { ShareJourneyActions } from '@/components/plan/ShareJourneyActions';
 import type { Landmark } from '@/data/landmarks';
@@ -1117,15 +1118,25 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
                   </div>
                 </div>
 
-                {/* Balanced action footer: full-width CTA + equal 1x2 Save / WhatsApp */}
+                {/* Balanced action footer: expandable stops dropdown + equal 1x2 Save / WhatsApp */}
                 <div className="space-y-2 border-t border-[#edf1f5] pt-3.5">
-                  <Link
-                    href={viewRouteHref}
-                    className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#0476af] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#03608f]"
-                  >
-                    <span>{t('viewRoute')}</span>
-                    <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-                  </Link>
+                  <RouteStopsDropdown
+                    key={`direct-stops-${entry.route.slug}-${entry.boardAtSlug || entry.boardAt}-${entry.alightAtSlug || entry.alightAt}`}
+                    label={t('journeyDetailTitle')}
+                    legs={[
+                      {
+                        routeSlug: entry.route.slug,
+                        routeCode: entry.route.code,
+                        boardSlug: entry.boardAtSlug || toStopSlug(entry.boardAt),
+                        boardName: entry.boardAt,
+                        alightSlug: entry.alightAtSlug || toStopSlug(entry.alightAt),
+                        alightName: entry.alightAt,
+                        stopsBetween: entry.stopsBetween
+                      }
+                    ]}
+                    fullPageHref={viewRouteHref}
+                    fullPageLabel={t('viewRoute')}
+                  />
                   <div className="grid grid-cols-2 gap-2">
                     <SaveButton
                       fullWidth
@@ -1271,15 +1282,27 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
                 })}
               </ol>
 
-              {/* Balanced action footer: full-width CTA + equal 1x2 Save / WhatsApp */}
+              {/* Balanced action footer: expandable stops dropdown + equal 1x2 Save / WhatsApp */}
               <div className="space-y-2 border-t border-[#edf1f5] pt-3.5">
-                <Link
-                  href={journeyDetailHref}
-                  className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#0476af] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#03608f]"
-                >
-                  <span>{t('journeyDetailTitle')}</span>
-                  <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-                </Link>
+                <RouteStopsDropdown
+                  key={`transfer-stops-${planData.from.slug}-${planData.to.slug}-${routeSlugsKey}`}
+                  label={t('journeyDetailTitle')}
+                  legs={busLegs.map((leg, bIdx) => ({
+                    routeSlug: leg.route.slug,
+                    routeCode: leg.route.code,
+                    boardSlug: leg.boardAt.slug,
+                    boardName: leg.boardAt.name,
+                    alightSlug: leg.alightAt.slug,
+                    alightName: leg.alightAt.name,
+                    stopsBetween: leg.stopsBetween,
+                    transferNote:
+                      bIdx < busLegs.length - 1
+                        ? t('changeAtStop', { stop: leg.alightAt.name })
+                        : null
+                  }))}
+                  fullPageHref={journeyDetailHref}
+                  fullPageLabel={t('viewRoute')}
+                />
                 <div className="grid grid-cols-2 gap-2">
                   <SaveButton
                     fullWidth
@@ -1490,9 +1513,7 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
               )}
 
               <div className="space-y-2.5">
-                {unifiedOptions.map((opt, idx) =>
-                  renderAccordionOptionCard(opt, idx, data, idx === safeSelectedIdx)
-                )}
+                {renderAccordionOptionCard(activeOption, safeSelectedIdx, data, true)}
               </div>
             </>
           }

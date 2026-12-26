@@ -430,7 +430,9 @@
     "mapUnavailableForRoute": "Exact road path unavailable for: {codes}. View stop list on the left.",
     "mapApproximateNote": "Dashed line shows an approximate stop-to-stop connection.",
     "mapResetView": "Fit route",
-    "sheetDragLabel": "Drag or tap to resize route panel"
+    "sheetDragLabel": "Drag or tap to resize route panel",
+    "loadingStops": "Loading stops...",
+    "stopsLoadError": "Could not load the full stop list right now."
   },
   "saved": {
     "eyebrow": "SAVED ON THIS DEVICE",
