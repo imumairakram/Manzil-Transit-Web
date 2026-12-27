@@ -4,11 +4,9 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import {
   ArrowRight,
   ArrowUpRight,
-  Clock,
   Mail,
   MapPin,
-  MessageCircle,
-  Send
+  MessageCircle
 } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { siteConfig } from '@/lib/site';
@@ -48,59 +46,7 @@ export default async function ContactPage({
   return (
     <div className="mx-auto max-w-[1280px] space-y-6 px-4 py-5 sm:px-6 md:space-y-14 md:py-8 lg:px-8">
       {/* =====================================================================
-          SECTION 1: MOBILE-ONLY COMPACT TITLE + DESKTOP DARK CONTACT HERO BANNER
-         ===================================================================== */}
-      {/* Clean Mobile-Only Header */}
-      <div className="space-y-1 px-1 md:hidden">
-        <p className="font-mono-eyebrow inline-flex items-center gap-1.5 text-[11px] text-[#0476af]">
-          <Send className="h-3 w-3" aria-hidden="true" />
-          <span>{t('contactEyebrow')}</span>
-        </p>
-        <h2 className="font-jakarta text-2xl font-bold tracking-tight text-[#0f131a]">
-          {t('contactTitle')}
-        </h2>
-      </div>
-
-      {/* Desktop & Tablet Dark Atmospheric Contact Hero Banner */}
-      <section
-        className="relative hidden overflow-hidden rounded-[32px] border border-white/10 px-12 py-16 text-white shadow-[0_24px_70px_-20px_rgba(11,14,20,0.45)] md:block lg:px-16"
-        style={{
-          background:
-            'radial-gradient(640px 440px at 92% 14%, rgba(4, 118, 175, 0.52), rgba(4, 118, 175, 0.14) 50%, transparent 74%), radial-gradient(460px 320px at 12% 95%, rgba(16, 185, 129, 0.16), transparent 65%), #0a0d12'
-        }}
-      >
-        <div
-          aria-hidden="true"
-          dir="ltr"
-          className="font-heading text-stroke-dark pointer-events-none absolute end-10 top-8 hidden select-none pe-4 text-[88px] font-black italic leading-none opacity-45 lg:block xl:text-[104px]"
-        >
-          Contact
-        </div>
-
-        <div className="relative z-10 max-w-2xl space-y-5">
-          <p className="font-mono-eyebrow inline-flex items-center gap-2 text-[#38bdf8]">
-            <Send className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{t('contactEyebrow')}</span>
-          </p>
-
-          <h1 className="font-jakarta text-3xl font-bold leading-[1.1] tracking-tight sm:text-4xl lg:text-5xl">
-            <span className="block text-white">{t('contactHeroLine1')}</span>
-            <span className="block text-[#7dd3fc]">{t('contactHeroLine2')}</span>
-          </h1>
-
-          <p className="max-w-xl text-sm leading-relaxed text-white/75 sm:text-base">
-            {t('contactBody')}
-          </p>
-
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-medium text-white/90 backdrop-blur-md">
-            <Clock className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
-            <span>{t('contactResponseBadge')}</span>
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================================
-          SECTION 2: 2-COLUMN INTERACTIVE FORM + DIRECT CHANNELS
+          SECTION 1: 2-COLUMN INTERACTIVE FORM + DIRECT CHANNELS
          ===================================================================== */}
       <section className="grid gap-6 lg:grid-cols-12 lg:items-start">
         {/* Left: Interactive Topic-Aware Contact Form */}
