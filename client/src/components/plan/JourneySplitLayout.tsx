@@ -297,7 +297,7 @@ export function JourneySplitLayout({
     <div
       ref={rootRef}
       data-sheet-snap={snap}
-      className="journey-split-root fixed inset-x-0 bottom-0 top-[84px] z-30 overflow-hidden bg-[#eef3f8] sm:top-[88px] lg:static lg:inset-auto lg:z-auto lg:grid lg:h-auto lg:grid-cols-[minmax(380px,450px)_minmax(0,1fr)] lg:items-start lg:gap-7 lg:overflow-visible lg:bg-transparent"
+      className="journey-split-root fixed inset-x-0 bottom-0 top-[57px] z-30 overflow-hidden bg-[#eef3f8] md:top-[88px] lg:static lg:inset-auto lg:z-auto lg:grid lg:h-auto lg:grid-cols-[minmax(380px,450px)_minmax(0,1fr)] lg:items-start lg:gap-7 lg:overflow-visible lg:bg-transparent"
     >
       {/* Map: fills full mobile container behind sliding sheet; sticky right column on desktop */}
       <div className="absolute inset-0 lg:static lg:order-2 lg:sticky lg:top-[88px]">

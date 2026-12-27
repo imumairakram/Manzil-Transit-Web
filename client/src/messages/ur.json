@@ -7,12 +7,14 @@
   "nav": {
     "home": "ہوم",
     "plan": "سفر کی منصوبہ بندی",
+    "planShort": "سفر",
     "routes": "روٹس",
     "areas": "علاقے",
     "fares": "کرایہ",
     "about": "ہمارے بارے میں",
     "contact": "رابطہ",
     "saved": "محفوظ",
+    "more": "مزید",
     "searchLabel": "اسٹاپ یا روٹ تلاش کریں",
     "switchLang": "EN"
   },

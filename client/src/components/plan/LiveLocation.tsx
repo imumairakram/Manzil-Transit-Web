@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import {
   AlertTriangle,
   ArrowRight,
-  Crosshair,
+  LocateFixed,
   Loader2,
   MapPin,
   Navigation,
@@ -291,7 +291,7 @@ export function LiveLocation({
               ) : isWatching ? (
                 <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
               ) : (
-                <Crosshair className="h-4 w-4" aria-hidden="true" />
+                <LocateFixed className="h-[18px] w-[18px]" aria-hidden="true" />
               )}
               <span>{isWatching ? t('stopSharing') : t('showLocation')}</span>
             </button>
@@ -373,7 +373,7 @@ export function LiveLocation({
               onClick={handleStart}
               className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0476af] px-5 py-2 text-sm font-semibold text-white shadow-sm shadow-[#0476af]/25 transition-all hover:bg-[#03608f] sm:hidden"
             >
-              <Crosshair className="h-4 w-4" aria-hidden="true" />
+              <LocateFixed className="h-[18px] w-[18px]" aria-hidden="true" />
               <span>{t('showLocation')}</span>
             </button>
           )}

@@ -7,12 +7,14 @@
   "nav": {
     "home": "Home",
     "plan": "Plan Trip",
+    "planShort": "Plan",
     "routes": "Routes",
     "areas": "Areas",
     "fares": "Fares",
     "about": "About",
     "contact": "Contact",
     "saved": "Saved",
+    "more": "More",
     "searchLabel": "Search stops or routes",
     "switchLang": "اردو"
   },

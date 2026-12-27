@@ -11,7 +11,10 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="pb-10" style={{ backgroundColor: '#f7f9fc' }}>
+    <footer
+      className="pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-10"
+      style={{ backgroundColor: '#f7f9fc' }}
+    >
       <div className="mx-auto max-w-[1280px] px-4 pt-10 sm:px-6 sm:pt-14 lg:px-8">
         {/* Upper 4-Column Editorial Grid (CloudLabWeb Footer Style) */}
         <div className="grid gap-10 lg:grid-cols-12">

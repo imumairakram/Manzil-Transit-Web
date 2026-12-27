@@ -96,25 +96,25 @@ export function Header() {
 
   return (
     <header
-      className="sticky top-0 z-40 px-3 pb-3 pt-3 sm:px-6"
+      className="sticky top-0 z-40 md:px-6 md:pb-3 md:pt-3"
       style={scrollZone === 'top' ? { backgroundColor: '#f7f9fc' } : undefined}
     >
-      {/* Seamless top-edge mask so scrolled content never peeks above the floating pill */}
+      {/* Seamless top-edge mask for tablet/desktop floating pill */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none fixed inset-x-0 top-0 z-30 h-3 transition-colors duration-200 ${topCapClass}`}
+        className={`pointer-events-none fixed inset-x-0 top-0 z-30 hidden h-3 transition-colors duration-200 md:block ${topCapClass}`}
       />
 
-      <div className="glass-nav relative z-40 mx-auto flex h-[60px] max-w-[1440px] items-center justify-between gap-3 rounded-full px-3 sm:h-[64px] sm:px-5">
+      <div className="relative z-40 mx-auto flex h-[56px] max-w-[1440px] items-center justify-between gap-2 border-b border-[#e6ebf1] bg-white/95 px-4 shadow-[0_6px_24px_-18px_rgba(15,19,26,0.16)] backdrop-blur-md md:h-[64px] md:gap-3 md:rounded-full md:border md:border-[#e0e5eb] md:bg-white/78 md:px-5 md:shadow-[0_20px_50px_-20px_rgba(15,19,26,0.18)] md:backdrop-blur-lg">
         {/* Brand Logo */}
         <Link
           href="/"
-          className="inline-flex min-h-[44px] items-center gap-2.5 font-heading font-bold text-[#0f131a]"
+          className="inline-flex min-h-[44px] items-center gap-2 font-heading font-bold text-[#0f131a] md:gap-2.5"
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0476af] text-white shadow-sm">
-            <Bus className="h-4.5 w-4.5" aria-hidden="true" />
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0476af] text-white shadow-sm md:h-9 md:w-9">
+            <Bus className="h-4 w-4 md:h-4.5 md:w-4.5" aria-hidden="true" />
           </span>
-          <span className="text-base tracking-tight sm:text-lg">
+          <span className="text-[15px] tracking-tight md:text-lg">
             Manzil <span className="text-[#0476af]">منزل</span>
           </span>
         </Link>
@@ -172,13 +172,36 @@ export function Header() {
           </Link>
         </div>
 
-        {/* Mobile / Tablet Only: Clean 3-Line Hamburger Button */}
+        {/* Mobile Right Controls (Navigation lives in BottomNav on < md) */}
+        <div className="flex items-center gap-2 md:hidden">
+          <Link
+            href="/saved"
+            aria-label={t('saved')}
+            className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#e0e5eb] bg-[#f8fafc] text-[#0f131a] transition-colors active:scale-95 hover:border-[#0476af]/40 hover:text-[#0476af]"
+          >
+            <Bookmark className="h-4 w-4" aria-hidden="true" />
+            {savedCount > 0 && (
+              <span className="absolute end-1 top-1 h-2 w-2 rounded-full bg-[#0476af] ring-2 ring-white" />
+            )}
+          </Link>
+
+          <Link
+            href={pathname}
+            locale={targetLocale}
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-[#e0e5eb] bg-[#f8fafc] px-3 text-xs font-semibold text-[#0f131a] transition-colors active:scale-95 hover:border-[#0476af]/40 hover:text-[#0476af]"
+          >
+            <Globe className="h-3.5 w-3.5 text-[#0476af]" aria-hidden="true" />
+            <span>{t('switchLang')}</span>
+          </Link>
+        </div>
+
+        {/* Tablet Only (768px–1023px): Clean 3-Line Hamburger Button */}
         <button
           type="button"
           aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
           aria-expanded={mobileMenuOpen}
           onClick={() => setMobileMenuOpen((prev) => !prev)}
-          className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#e0e5eb] bg-white/90 text-[#0f131a] transition-colors hover:border-[#0476af]/40 hover:text-[#0476af] lg:hidden"
+          className="hidden h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#e0e5eb] bg-white/90 text-[#0f131a] transition-colors hover:border-[#0476af]/40 hover:text-[#0476af] md:inline-flex lg:hidden"
         >
           {mobileMenuOpen ? (
             <X className="h-5 w-5" aria-hidden="true" />

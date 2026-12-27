@@ -11,10 +11,10 @@ import {
   ArrowUpDown,
   Bus,
   Compass,
-  Crosshair,
   Footprints,
   GitBranch,
   Loader2,
+  LocateFixed,
   MapPin,
   Pencil,
   RotateCcw,
@@ -1610,7 +1610,7 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
           {/* =====================================================================
               MODE B: SPLIT HERO: LEFT TITLE/PILLS + RIGHT PLANNER TICKET CARD
              ===================================================================== */}
-          <div className="grid items-center gap-6 sm:gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-10">
+          <div className="grid items-center gap-5 sm:gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-10">
         {heroSlot && <div className="min-w-0">{heroSlot}</div>}
 
         <div
@@ -1627,9 +1627,9 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
               boxShadow: '0 24px 64px -22px rgba(15, 19, 26, 0.12)'
             }}
           >
-            {/* Top Metadata Strip */}
+            {/* Top Metadata Strip (Tablet & Desktop only) */}
             <div
-              className="flex items-center justify-between px-5 py-2.5 sm:px-6 sm:py-3"
+              className="hidden items-center justify-between px-5 py-2.5 sm:flex sm:px-6 sm:py-3"
               style={{ borderBottom: '1px solid #edf1f5' }}
             >
               <span className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#5a6272]">
@@ -1640,7 +1640,7 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
               </span>
             </div>
 
-            <div className="px-5 pt-3.5 sm:px-6 sm:pt-4">
+            <div className="px-4 pt-4 sm:px-6 sm:pt-4">
               {/* Mic stays centered at top, with horizontal divider line below */}
               <NaturalSearchBar
                 onResolveBoth={handleNaturalBoth}
@@ -1651,7 +1651,7 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
 
             <form onSubmit={handleSubmit}>
               {/* Stacked FROM -> Swap -> TO Fields */}
-              <div className="px-5 pb-2 sm:px-6">
+              <div className="px-4 pb-2 sm:px-6">
                 <div className="space-y-1">
                   <div className="relative z-20 min-w-0">
                     <label htmlFor="plan-from" className="mb-1 flex items-center gap-1.5 sm:mb-1.5">
@@ -1683,7 +1683,7 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
                           title={tLiveLocation('currentLocation')}
                           className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[10px] text-[#0476af] transition-colors hover:bg-[#0476af]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0476af]"
                         >
-                          <Crosshair className="h-4 w-4" aria-hidden="true" />
+                          <LocateFixed className="h-[18px] w-[18px]" aria-hidden="true" />
                         </button>
                       }
                     />
@@ -1797,12 +1797,12 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
               {/* Subtle Divider */}
               <div
                 aria-hidden="true"
-                className="mx-5 my-2 sm:mx-6"
+                className="mx-4 my-2.5 sm:mx-6 sm:my-2"
                 style={{ borderTop: '1px solid #edf1f5' }}
               />
 
-              {/* Controls: 1x2 row — Women-only Switch + Primary CTA */}
-              <div className="grid grid-cols-2 gap-2.5 px-5 pb-4 pt-1.5 sm:gap-3 sm:px-6 sm:pb-5">
+              {/* Controls: stacked on narrow mobile (prevents "Wome..." truncation), 1x2 on sm+ */}
+              <div className="flex flex-col gap-2.5 px-4 pb-4 pt-1 sm:grid sm:grid-cols-2 sm:gap-3 sm:px-6 sm:pb-5 sm:pt-1.5">
                 <button
                   type="button"
                   role="switch"

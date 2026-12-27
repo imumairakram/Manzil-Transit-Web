@@ -62,23 +62,23 @@ export default async function PlanPage({
   const totalStops = stopRes?.count ?? networkStatsFallback.mappedStops;
 
   const heroHeader = (
-    <section className="space-y-4 text-start sm:space-y-5">
+    <section className="space-y-3 text-start sm:space-y-5">
       <span
-        className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em]"
+        className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] sm:px-3.5 sm:py-1.5 sm:text-[11px]"
         style={{
           backgroundColor: '#e8f5fd',
           border: '1px solid #bae6fd',
           color: '#0369a1'
         }}
       >
-        <Navigation className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <Navigation className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
         <span>{t('eyebrow')}</span>
       </span>
 
       <h1
         className="font-heading max-w-xl font-bold text-[#0f131a]"
         style={{
-          fontSize: 'clamp(2rem, 3.8vw, 3.2rem)',
+          fontSize: 'clamp(1.75rem, 3.8vw, 3.2rem)',
           lineHeight: 1.07,
           letterSpacing: '-0.02em'
         }}
@@ -156,7 +156,7 @@ export default async function PlanPage({
 
   return (
     <div
-      className="overflow-x-clip pb-10 pt-2 sm:pb-14 sm:pt-4 lg:pt-5"
+      className="overflow-x-clip pb-8 pt-4 sm:pb-14 sm:pt-4 lg:pt-5"
       style={{ backgroundColor: '#f7f9fc' }}
     >
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">

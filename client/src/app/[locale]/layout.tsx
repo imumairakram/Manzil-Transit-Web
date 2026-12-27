@@ -11,6 +11,7 @@ import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import { Header } from '@/components/layout/Header';
+import { BottomNav } from '@/components/layout/BottomNav';
 import { Footer } from '@/components/layout/Footer';
 import { ScrollToTop } from '@/components/layout/ScrollToTop';
 import { OfflineBanner } from '@/components/pwa/OfflineBanner';
@@ -128,6 +129,7 @@ export default async function LocaleLayout({
             {children}
           </main>
           <Footer />
+          <BottomNav />
         </NextIntlClientProvider>
       </body>
     </html>

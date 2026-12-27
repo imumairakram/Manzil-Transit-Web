@@ -367,8 +367,8 @@ export default async function HomePage({
                 {t('heroTicketSubtitle')}
               </p>
 
-              {/* 4 Clean Pill Badges */}
-              <div className="flex flex-wrap items-center gap-2 pt-0.5 sm:gap-2.5 sm:pt-1">
+              {/* 4 Clean Pill Badges (Tablet & Desktop only) */}
+              <div className="hidden flex-wrap items-center gap-2 pt-0.5 sm:flex sm:gap-2.5 sm:pt-1">
                 <span
                   className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#0f131a] sm:px-4 sm:text-[13px]"
                   style={{
