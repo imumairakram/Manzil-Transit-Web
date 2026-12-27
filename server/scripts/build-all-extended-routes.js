@@ -33,7 +33,7 @@ const OSRM_BASE = 'https://router.project-osrm.org/route/v1/driving';
 const MIN_INTERVAL_MS = 1100;
 const MAX_WAYPOINTS = 12;
 
-// Known OSM neighborhood centroids / off-main-road nodes that drag car routers into lanes
+// Known OSM neighborhood centroids / misplaced nodes that drag car routers off main roads
 const OFF_ROAD_BLACKLIST = new Set([
   'essa-nagri',
   'mehmoodabad',
@@ -42,7 +42,12 @@ const OFF_ROAD_BLACKLIST = new Set([
   'faqeer-colony',
   'askari-park',
   'nazimabad-2',
-  'valika'
+  'valika',
+  'thatta-city',
+  'german-school',
+  'kda',
+  'power-house',
+  'ic'
 ]);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
