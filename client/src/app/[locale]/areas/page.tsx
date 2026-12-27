@@ -59,7 +59,43 @@ export default async function AreasPage({
               letterSpacing: '-0.02em'
             }}
           >
-            <span>{t('heroLine1')} </span>
+            {(() => {
+              const line1 = t('heroLine1');
+              const match = line1.match(/Karachi|کراچی/i);
+              if (!match || match.index === undefined) return <span>{line1} </span>;
+              const before = line1.slice(0, match.index);
+              const word = match[0];
+              const after = line1.slice(match.index + word.length);
+              return (
+                <>
+                  {before}
+                  <span className="relative inline-block pb-1">
+                    <span>{word}</span>
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 280 18"
+                      fill="none"
+                      preserveAspectRatio="none"
+                      className="pointer-events-none absolute -bottom-1 start-0 h-2.5 w-full sm:h-3"
+                    >
+                      <path
+                        d="M3 10C75 3.5 180 2 277 7.5"
+                        stroke="#0476af"
+                        strokeWidth="4.5"
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d="M28 15C95 10.5 170 9.5 235 12"
+                        stroke="#38bdf8"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </span>
+                  {after}{' '}
+                </>
+              );
+            })()}
             <span className="text-[#0476af]">{t('heroLine2')}</span>
           </h1>
           <p className="text-sm text-[#5a6272] sm:text-base">{t('subtitle')}</p>
