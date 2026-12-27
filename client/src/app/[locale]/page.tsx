@@ -446,7 +446,11 @@ export default async function HomePage({
               key={`${pair.fromSlug}-${pair.toSlug}`}
               href={`/plan?from=${encodeURIComponent(pair.fromSlug)}&to=${encodeURIComponent(pair.toSlug)}`}
               className="group flex flex-col gap-3 rounded-2xl bg-white p-5 text-start transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_34px_-16px_rgba(4,118,175,0.28)]"
-              style={{ border: '1px solid #e6ebf1' }}
+              style={{
+                border: '1px solid #e6ebf1',
+                backgroundImage:
+                  'radial-gradient(240px 160px at 100% 0%, rgba(4, 118, 175, 0.14), transparent 72%)'
+              }}
             >
               {/* Pickup Stop */}
               <div className="min-w-0">

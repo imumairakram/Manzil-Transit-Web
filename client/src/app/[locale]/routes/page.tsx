@@ -176,9 +176,9 @@ export default async function RoutesPage({
       </span>
 
       <h1
-        className="font-heading max-w-lg font-bold text-[#0f131a]"
+        className="font-heading max-w-xl font-bold text-[#0f131a]"
         style={{
-          fontSize: 'clamp(1.9rem, 3.3vw, 2.9rem)',
+          fontSize: 'clamp(2rem, 3.8vw, 3.2rem)',
           lineHeight: 1.07,
           letterSpacing: '-0.02em'
         }}
@@ -210,17 +210,17 @@ export default async function RoutesPage({
       </h1>
 
       <p
-        className="hidden max-w-lg text-[#5a6272] sm:block"
-        style={{ fontSize: 'clamp(0.92rem, 1.25vw, 1.02rem)', lineHeight: 1.55 }}
+        className="hidden max-w-xl text-[#5a6272] sm:block"
+        style={{ fontSize: 'clamp(0.95rem, 1.45vw, 1.1rem)', lineHeight: 1.6 }}
       >
         {t('subtitle')}
       </p>
 
       {/* 4 Uniform Plain White Metric Pills (Desktop & Tablet) */}
-      <div className="hidden flex-wrap items-center gap-2 pt-0.5 sm:flex">
+      <div className="hidden flex-wrap items-center gap-2 pt-0.5 sm:flex sm:gap-2.5">
         <span
-          className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-bold text-[#0f131a]"
-          style={{ minHeight: '34px', border: '1px solid #e0e5eb' }}
+          className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#0f131a] sm:text-[13px]"
+          style={{ minHeight: '36px', border: '1px solid #e0e5eb' }}
         >
           <Bus className="h-3.5 w-3.5 shrink-0 text-[#0f131a]" aria-hidden="true" />
           <span>
@@ -228,8 +228,8 @@ export default async function RoutesPage({
           </span>
         </span>
         <span
-          className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-bold text-[#0f131a]"
-          style={{ minHeight: '34px', border: '1px solid #e0e5eb' }}
+          className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#0f131a] sm:text-[13px]"
+          style={{ minHeight: '36px', border: '1px solid #e0e5eb' }}
         >
           <MapPin className="h-3.5 w-3.5 shrink-0 text-[#0f131a]" aria-hidden="true" />
           <span>
@@ -237,8 +237,8 @@ export default async function RoutesPage({
           </span>
         </span>
         <span
-          className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-bold text-[#0f131a]"
-          style={{ minHeight: '34px', border: '1px solid #e0e5eb' }}
+          className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#0f131a] sm:text-[13px]"
+          style={{ minHeight: '36px', border: '1px solid #e0e5eb' }}
         >
           <Layers className="h-3.5 w-3.5 shrink-0 text-[#0f131a]" aria-hidden="true" />
           <span>
@@ -246,8 +246,8 @@ export default async function RoutesPage({
           </span>
         </span>
         <span
-          className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-bold text-[#0f131a]"
-          style={{ minHeight: '34px', border: '1px solid #e0e5eb' }}
+          className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#0f131a] sm:text-[13px]"
+          style={{ minHeight: '36px', border: '1px solid #e0e5eb' }}
         >
           <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#0f131a]" aria-hidden="true" />
           <span>{t('womenOnly')}</span>
@@ -258,7 +258,7 @@ export default async function RoutesPage({
 
   return (
     <div
-      className="overflow-x-clip pb-10 pt-3 sm:pb-14 sm:pt-5 lg:pt-6"
+      className="overflow-x-clip pb-10 pt-2 sm:pb-14 sm:pt-4 lg:pt-5"
       style={{ backgroundColor: '#f7f9fc' }}
     >
       <div className="mx-auto max-w-[1280px] space-y-6 px-4 sm:space-y-7 sm:px-6 lg:px-8">

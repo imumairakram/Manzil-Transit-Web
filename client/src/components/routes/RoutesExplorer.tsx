@@ -903,7 +903,7 @@ export function RoutesExplorer({
           SPLIT HERO ROW: TITLE ON LEFT, SEARCH CARD ON RIGHT (Matches Plan Trip)
          ===================================================================== */}
       {heroSlot ? (
-        <div className="grid items-center gap-5 lg:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)] lg:gap-8">
+        <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-10">
           <div className="min-w-0">{heroSlot}</div>
           <div className="w-full">{searchCard}</div>
         </div>
