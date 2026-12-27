@@ -161,188 +161,109 @@ export default async function RoutesPage({
 
   const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
 
-  const FLEET_DOT: Record<string, string> = {
-    red_bus: '#dc2626',
-    ev_bus: '#059669',
-    pink_bus: '#db2777',
-    brt: '#0284c7',
-    double_decker: '#7c3aed',
-    mini_bus: '#d97706',
-    coach: '#4f46e5',
-    other: '#475569'
-  };
-
-  return (
-    <div style={{ backgroundColor: '#f7f9fc' }}>
-      {/* =====================================================================
-          SECTION 1: LIGHT SPLIT HERO BAND (Matches Home & Plan Trip)
-         ===================================================================== */}
-      <section
-        className="overflow-x-clip py-6 sm:py-8 lg:py-10"
+  const heroHeader = (
+    <section className="space-y-4 text-start sm:space-y-5">
+      <span
+        className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em]"
         style={{
-          backgroundColor: '#f7f9fc',
-          borderBottom: '1px solid #e6ebf1'
+          backgroundColor: '#e8f5fd',
+          border: '1px solid #bae6fd',
+          color: '#0369a1'
         }}
       >
-        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
-          <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-10">
-            {/* Left Bold Headline, Subtitle & 4 Uniform White Pills */}
-            <div className="min-w-0 space-y-4 text-start sm:space-y-5">
-              <span
-                className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em]"
-                style={{
-                  backgroundColor: '#e8f5fd',
-                  border: '1px solid #bae6fd',
-                  color: '#0369a1'
-                }}
-              >
-                <Bus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>{t('eyebrow')}</span>
-              </span>
+        <Bus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <span>{t('eyebrow')}</span>
+      </span>
 
-              <h1
-                className="font-jakarta max-w-xl font-extrabold text-[#0f131a]"
-                style={{
-                  fontSize: 'clamp(2rem, 3.8vw, 3.2rem)',
-                  lineHeight: 1.07,
-                  letterSpacing: '-0.032em'
-                }}
-              >
-                <span className="block">{t('heroLine1')}</span>
-                <span className="relative inline-block pb-1.5 text-[#0476af]">
-                  <span>{t('heroLine2')}</span>
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 280 18"
-                    fill="none"
-                    preserveAspectRatio="none"
-                    className="pointer-events-none absolute -bottom-0.5 start-0 h-2.5 w-[74%] sm:h-3"
-                  >
-                    <path
-                      d="M3 10C75 3.5 180 2 277 7.5"
-                      stroke="#0476af"
-                      strokeWidth="4.5"
-                      strokeLinecap="round"
-                    />
-                    <path
-                      d="M28 15C95 10.5 170 9.5 235 12"
-                      stroke="#38bdf8"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                </span>
-              </h1>
+      <h1
+        className="font-jakarta max-w-xl font-extrabold text-[#0f131a]"
+        style={{
+          fontSize: 'clamp(2rem, 3.8vw, 3.2rem)',
+          lineHeight: 1.07,
+          letterSpacing: '-0.032em'
+        }}
+      >
+        <span className="block">{t('heroLine1')}</span>
+        <span className="relative inline-block pb-1.5 text-[#0476af]">
+          <span>{t('heroLine2')}</span>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 280 18"
+            fill="none"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute -bottom-0.5 start-0 h-2.5 w-[74%] sm:h-3"
+          >
+            <path
+              d="M3 10C75 3.5 180 2 277 7.5"
+              stroke="#0476af"
+              strokeWidth="4.5"
+              strokeLinecap="round"
+            />
+            <path
+              d="M28 15C95 10.5 170 9.5 235 12"
+              stroke="#38bdf8"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+          </svg>
+        </span>
+      </h1>
 
-              <p
-                className="hidden max-w-xl text-[#5a6272] sm:block"
-                style={{ fontSize: 'clamp(0.95rem, 1.45vw, 1.1rem)', lineHeight: 1.6 }}
-              >
-                {t('subtitle')}
-              </p>
+      <p
+        className="hidden max-w-xl text-[#5a6272] sm:block"
+        style={{ fontSize: 'clamp(0.95rem, 1.45vw, 1.1rem)', lineHeight: 1.6 }}
+      >
+        {t('subtitle')}
+      </p>
 
-              {/* 4 Uniform Plain White Metric Pills (Tablet & Desktop) */}
-              <div className="hidden flex-wrap items-center gap-2 pt-0.5 sm:flex sm:gap-2.5">
-                <span
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#0f131a] sm:text-[13px]"
-                  style={{ minHeight: '36px', border: '1px solid #e0e5eb' }}
-                >
-                  <Bus className="h-3.5 w-3.5 shrink-0 text-[#0f131a]" aria-hidden="true" />
-                  <span>
-                    {totalRoutes} {tHome('statsRoutes')}
-                  </span>
-                </span>
-                <span
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#0f131a] sm:text-[13px]"
-                  style={{ minHeight: '36px', border: '1px solid #e0e5eb' }}
-                >
-                  <MapPin className="h-3.5 w-3.5 shrink-0 text-[#0f131a]" aria-hidden="true" />
-                  <span>
-                    {totalStops} {tHome('statsStops')}
-                  </span>
-                </span>
-                <span
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#0f131a] sm:text-[13px]"
-                  style={{ minHeight: '36px', border: '1px solid #e0e5eb' }}
-                >
-                  <Layers className="h-3.5 w-3.5 shrink-0 text-[#0f131a]" aria-hidden="true" />
-                  <span>
-                    {totalFleets} {t('fleetsCount')}
-                  </span>
-                </span>
-                <span
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#0f131a] sm:text-[13px]"
-                  style={{ minHeight: '36px', border: '1px solid #e0e5eb' }}
-                >
-                  <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#0f131a]" aria-hidden="true" />
-                  <span>{t('womenOnly')}</span>
-                </span>
-              </div>
-            </div>
+      {/* 4 Uniform Plain White Metric Pills (Desktop & Tablet) */}
+      <div className="hidden flex-wrap items-center gap-2 pt-0.5 sm:flex sm:gap-2.5">
+        <span
+          className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#0f131a] sm:text-[13px]"
+          style={{ minHeight: '36px', border: '1px solid #e0e5eb' }}
+        >
+          <Bus className="h-3.5 w-3.5 shrink-0 text-[#0f131a]" aria-hidden="true" />
+          <span>
+            {totalRoutes} {tHome('statsRoutes')}
+          </span>
+        </span>
+        <span
+          className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#0f131a] sm:text-[13px]"
+          style={{ minHeight: '36px', border: '1px solid #e0e5eb' }}
+        >
+          <MapPin className="h-3.5 w-3.5 shrink-0 text-[#0f131a]" aria-hidden="true" />
+          <span>
+            {totalStops} {tHome('statsStops')}
+          </span>
+        </span>
+        <span
+          className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#0f131a] sm:text-[13px]"
+          style={{ minHeight: '36px', border: '1px solid #e0e5eb' }}
+        >
+          <Layers className="h-3.5 w-3.5 shrink-0 text-[#0f131a]" aria-hidden="true" />
+          <span>
+            {totalFleets} {t('fleetsCount')}
+          </span>
+        </span>
+        <span
+          className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#0f131a] sm:text-[13px]"
+          style={{ minHeight: '36px', border: '1px solid #e0e5eb' }}
+        >
+          <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#0f131a]" aria-hidden="true" />
+          <span>{t('womenOnly')}</span>
+        </span>
+      </div>
+    </section>
+  );
 
-            {/* Right Clean Fleet Directory Summary Card */}
-            <div
-              className="hidden rounded-[28px] bg-white p-6 lg:block"
-              style={{
-                border: '1px solid #e6ebf1',
-                boxShadow: '0 24px 64px -22px rgba(15, 19, 26, 0.1)'
-              }}
-            >
-              <div className="mb-4 flex items-center justify-between border-b border-[#e8edf3] pb-3">
-                <span className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#5a6272]">
-                  {t('allCategories')}
-                </span>
-                <span className="font-mono text-[11px] font-extrabold text-[#0476af]">
-                  {totalRoutes} {tHome('statsRoutes')}
-                </span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2.5">
-                {categories.map((cat) => {
-                  const isActive = category === cat.key;
-                  return (
-                    <Link
-                      key={cat.key}
-                      href={`/routes?category=${encodeURIComponent(cat.key)}`}
-                      className={`flex min-h-[44px] items-center justify-between gap-2 rounded-2xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
-                        isActive
-                          ? 'border-[#0476af] bg-[#0476af] text-white'
-                          : 'border-[#e6ebf1] bg-[#f8fafc] text-[#0f131a] hover:border-[#0476af]/45 hover:bg-white'
-                      }`}
-                    >
-                      <span className="flex min-w-0 items-center gap-2">
-                        <span
-                          className="h-2 w-2 shrink-0 rounded-full"
-                          style={{
-                            backgroundColor: isActive
-                              ? '#ffffff'
-                              : FLEET_DOT[cat.key] || FLEET_DOT.other
-                          }}
-                          aria-hidden="true"
-                        />
-                        <span className="truncate">{cat.displayName || cat.name}</span>
-                      </span>
-                      <span
-                        className={`shrink-0 font-mono text-[11px] font-bold ${
-                          isActive ? 'text-white/85' : 'text-[#5a6272]'
-                        }`}
-                      >
-                        {cat.routeCount}
-                      </span>
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================================
-          SECTION 2: SEARCH COMMAND DOCK & ROUTE CARDS GRID
-         ===================================================================== */}
-      <div className="mx-auto max-w-[1280px] space-y-8 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+  return (
+    <div
+      className="overflow-x-clip pb-12 pt-4 sm:pb-16 sm:pt-7 lg:pt-8"
+      style={{ backgroundColor: '#f7f9fc' }}
+    >
+      <div className="mx-auto max-w-[1280px] space-y-8 px-4 sm:px-6 lg:px-8">
         <RoutesExplorer
+          heroSlot={heroHeader}
           routes={routes}
           allRoutes={allMatchingRoutes}
           hasError={!routesRes}

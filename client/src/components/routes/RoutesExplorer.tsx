@@ -23,6 +23,7 @@ import type { AutocompleteStop, Category, RouteItem } from '@/types/transit';
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000/api/v1';
 
 interface RoutesExplorerProps {
+  heroSlot?: React.ReactNode;
   routes: RouteItem[];
   allRoutes?: RouteItem[];
   hasError: boolean;
@@ -66,6 +67,7 @@ function compactCode(str: string): string {
 }
 
 export function RoutesExplorer({
+  heroSlot,
   routes,
   allRoutes,
   hasError,
@@ -671,190 +673,222 @@ export function RoutesExplorer({
     </div>
   );
 
-  return (
-    <div className="space-y-6">
-      {/* =====================================================================
-          CLEAN ROUTE & STOP SEARCH COMMAND DOCK (Matches Home & Plan Trip)
-         ===================================================================== */}
-      <div
-        className="rounded-[24px] bg-white p-4 sm:rounded-[28px] sm:p-6"
-        style={{
-          border: '1px solid #e6ebf1',
-          boxShadow: '0 24px 64px -22px rgba(15, 19, 26, 0.1)'
-        }}
-      >
-        {/* Stop-Aware Search Bar + Filter Button (Right of Input) + Primary Search Button */}
-        <form onSubmit={handleSearchSubmit} className="flex flex-col gap-3 md:flex-row md:items-end">
-          <div ref={searchBoxRef} className="relative flex-1">
-            <label htmlFor="routes-quick-filter" className="mb-1.5 flex items-center gap-2">
-              <span
-                className="h-2.5 w-2.5 rounded-full bg-[#0476af] ring-4 ring-sky-100"
+  const searchCard = (
+    <form
+      onSubmit={handleSearchSubmit}
+      className="rounded-[28px] bg-white p-5 sm:p-7"
+      style={{
+        border: '1px solid #e6ebf1',
+        boxShadow: '0 24px 64px -22px rgba(15, 19, 26, 0.12)'
+      }}
+    >
+      {/* Top Card Header Strip (Matches Plan Trip Card) */}
+      <div className="flex items-center justify-between gap-3 border-b border-[#e8edf3] pb-4">
+        <label htmlFor="routes-quick-filter" className="flex items-center gap-2">
+          <span
+            className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#0476af] ring-4 ring-sky-100"
+            aria-hidden="true"
+          />
+          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#5a6272]">
+            {t('title')}
+          </span>
+        </label>
+        <span className="font-mono text-[11px] font-extrabold text-[#0476af]">
+          {t('routesCount', { count: totalRoutes })}
+        </span>
+      </div>
+
+      {/* Search Input + Filter Button */}
+      <div className="mt-5 space-y-4">
+        <div ref={searchBoxRef} className="relative">
+          <div className="flex items-center gap-2">
+            <div className="relative flex-1">
+              <Search
+                className="pointer-events-none absolute start-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0476af]"
                 aria-hidden="true"
               />
-              <span className="text-xs font-bold uppercase tracking-wider text-[#5a6272]">
-                {t('title')}
-              </span>
-            </label>
-            <div className="flex items-center gap-2">
-              <div className="relative flex-1">
-                <Search
-                  className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0476af]"
-                  aria-hidden="true"
-                />
-                <input
-                  id="routes-quick-filter"
-                  type="text"
-                  autoComplete="off"
-                  value={quickQuery}
-                  onChange={(e) => {
-                    setQuickQuery(e.target.value);
-                    if (selectedStop) setSelectedStop(null);
+              <input
+                id="routes-quick-filter"
+                type="text"
+                autoComplete="off"
+                value={quickQuery}
+                onChange={(e) => {
+                  setQuickQuery(e.target.value);
+                  if (selectedStop) setSelectedStop(null);
+                  setDropdownOpen(true);
+                }}
+                onFocus={() => {
+                  if (!selectedStop && quickQuery.trim().length >= 2) {
                     setDropdownOpen(true);
-                  }}
-                  onFocus={() => {
-                    if (!selectedStop && quickQuery.trim().length >= 2) {
-                      setDropdownOpen(true);
-                    }
-                  }}
-                  placeholder={t('quickFilterPlaceholder')}
-                  className="min-h-[48px] w-full rounded-[14px] border border-[#e0e5eb] bg-[#f8fafc] pe-10 ps-10 py-2.5 text-sm font-medium text-[#0f131a] placeholder:font-normal placeholder:text-[#94a3b8] transition-all focus:border-[#0476af] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0476af]/10"
-                />
-                {(quickQuery || selectedStop) && (
-                  <button
-                    type="button"
-                    onClick={clearSearch}
-                    aria-label="Clear filter"
-                    className="absolute end-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-[#94a3b8] hover:bg-slate-100 hover:text-[#0f131a]"
-                  >
-                    <X className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                )}
-              </div>
-
-              {/* Unified Filter Icon Button right beside the Search Bar (Mobile & Desktop) */}
-              <div ref={filterPopoverRef} className="relative shrink-0">
+                  }
+                }}
+                placeholder={t('quickFilterPlaceholder')}
+                className="min-h-[52px] w-full rounded-2xl border border-[#e0e5eb] bg-[#f8fafc] pe-10 ps-11 py-3 text-sm font-medium text-[#0f131a] placeholder:font-normal placeholder:text-[#94a3b8] transition-all focus:border-[#0476af] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0476af]/10 sm:text-[15px]"
+              />
+              {(quickQuery || selectedStop) && (
                 <button
                   type="button"
-                  aria-expanded={filtersOpen}
-                  aria-label={t('filters')}
-                  title={t('filters')}
-                  onClick={() => setFiltersOpen((prev) => !prev)}
-                  className={`relative inline-flex h-[48px] w-[48px] shrink-0 cursor-pointer items-center justify-center rounded-[14px] border transition-all ${
-                    activeFilterCount > 0 || filtersOpen
-                      ? 'border-[#0476af] bg-[#0476af]/10 text-[#0476af]'
-                      : 'border-[#e0e5eb] bg-[#f8fafc] text-[#0f131a] hover:border-[#0476af]/50 hover:bg-white hover:text-[#0476af]'
-                  }`}
+                  onClick={clearSearch}
+                  aria-label="Clear filter"
+                  className="absolute end-2 top-1/2 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-[#94a3b8] hover:bg-slate-100 hover:text-[#0f131a]"
                 >
-                  <SlidersHorizontal className="h-4.5 w-4.5" aria-hidden="true" />
-                  {activeFilterCount > 0 && (
-                    <span className="absolute -end-1.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#0476af] px-1 text-[11px] font-extrabold text-white shadow-xs">
-                      {activeFilterCount}
-                    </span>
-                  )}
+                  <X className="h-4 w-4" aria-hidden="true" />
                 </button>
-
-                {/* Desktop Popover Panel (All Fleets + Sort + Max Fare + Women-Only) */}
-                {filtersOpen && (
-                  <div className="absolute end-0 top-full z-40 mt-2.5 hidden max-h-[80vh] w-[420px] overflow-y-auto rounded-[24px] border border-[#e0e5eb] bg-white p-5 shadow-[0_24px_60px_-16px_rgba(11,14,20,0.28)] md:block">
-                    {filterControlsBody}
-                  </div>
-                )}
-              </div>
+              )}
             </div>
 
-            {/* Stop Autocomplete Suggestions Dropdown */}
-            {showStopDropdown && (
-              <div className="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-2xl border border-[#e0e5eb] bg-white shadow-[0_20px_50px_-15px_rgba(11,14,20,0.24)]">
-                <div className="flex items-center justify-between border-b border-[#e8edf3] bg-[#f8fafc] px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-[#5a6272]">
-                  <span>{t('matchingStopsHeader')}</span>
-                  {stopsLoading && <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0476af]" />}
-                </div>
-                <ul className="max-h-64 divide-y divide-[#f1f5f9] overflow-auto py-1">
-                  {stopSuggestions.map((stop) => (
-                    <li key={stop._id}>
-                      <button
-                        type="button"
-                        onMouseDown={(e) => {
-                          e.preventDefault();
-                          handleSelectStop(stop);
-                        }}
-                        className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-2.5 text-start transition-colors hover:bg-sky-50/70"
-                      >
-                        <div className="flex min-w-0 items-center gap-2.5">
-                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-[#0476af]">
-                            <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-                          </span>
-                          <div className="min-w-0">
-                            <p className="truncate text-sm font-semibold text-[#0f131a]">
-                              {stop.displayName || stop.name}
-                            </p>
-                            {stop.aliases && stop.aliases.length > 0 && (
-                              <p className="truncate text-[11px] text-[#5a6272]">
-                                {stop.aliases.slice(0, 3).join(' · ')}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                        <span className="shrink-0 rounded-full bg-[#f8fafc] px-2.5 py-0.5 text-xs font-semibold text-[#0476af] ring-1 ring-[#e0e5eb]">
-                          {t('routesCount', { count: stop.routeCount })}
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-
-          {/* Unified Primary Search Button (Mobile & Desktop) */}
-          <button
-            type="submit"
-            className="inline-flex min-h-[48px] w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0476af] px-7 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#03608f] md:w-auto"
-          >
-            <Search className="h-4 w-4" aria-hidden="true" />
-            <span>{locale === 'ur' ? 'تلاش کریں' : 'Search'}</span>
-          </button>
-        </form>
-
-        {/* Quick One-Tap Fleet Filter Pills (Scrollable on Mobile, Hidden on Desktop where Hero Card links them) */}
-        <div className="no-scrollbar mt-3.5 flex items-center gap-2 overflow-x-auto border-t border-[#e8edf3] pt-3.5 lg:hidden">
-          <button
-            type="button"
-            onClick={() => updateParams({ category: '' })}
-            aria-pressed={!optimisticCategory}
-            className={`inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1 text-xs font-semibold transition-colors ${
-              !optimisticCategory
-                ? 'border-[#0476af] bg-[#0476af] text-white'
-                : 'border-[#e0e5eb] bg-[#f8fafc] text-[#0f131a] hover:border-[#0476af]/45'
-            }`}
-          >
-            <span>{t('allCategories')}</span>
-          </button>
-          {categories.map((cat) => {
-            const active = optimisticCategory === cat.key;
-            const dotColor = CATEGORY_DOT[cat.key] || CATEGORY_DOT.other;
-            return (
+            {/* Unified Filter Icon Button right beside the Search Bar */}
+            <div ref={filterPopoverRef} className="relative shrink-0">
               <button
-                key={cat.key}
                 type="button"
-                onClick={() => updateParams({ category: cat.key })}
-                aria-pressed={active}
-                className={`inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1 text-xs font-semibold transition-colors ${
-                  active
-                    ? 'border-[#0476af] bg-[#0476af] text-white'
-                    : 'border-[#e0e5eb] bg-[#f8fafc] text-[#0f131a] hover:border-[#0476af]/45'
+                aria-expanded={filtersOpen}
+                aria-label={t('filters')}
+                title={t('filters')}
+                onClick={() => setFiltersOpen((prev) => !prev)}
+                className={`relative inline-flex h-[52px] w-[52px] shrink-0 cursor-pointer items-center justify-center rounded-2xl border transition-all ${
+                  activeFilterCount > 0 || filtersOpen
+                    ? 'border-[#0476af] bg-[#0476af]/10 text-[#0476af]'
+                    : 'border-[#e0e5eb] bg-[#f8fafc] text-[#0f131a] hover:border-[#0476af]/50 hover:bg-white hover:text-[#0476af]'
                 }`}
               >
-                <span
-                  className="h-2 w-2 shrink-0 rounded-full"
-                  style={{ backgroundColor: active ? '#ffffff' : dotColor }}
-                  aria-hidden="true"
-                />
-                <span>{cat.displayName || cat.name}</span>
+                <SlidersHorizontal className="h-4.5 w-4.5" aria-hidden="true" />
+                {activeFilterCount > 0 && (
+                  <span className="absolute -end-1.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#0476af] px-1 text-[11px] font-extrabold text-white shadow-xs">
+                    {activeFilterCount}
+                  </span>
+                )}
               </button>
-            );
-          })}
+
+              {/* Desktop Popover Panel (All Fleets + Sort + Max Fare + Women-Only) */}
+              {filtersOpen && (
+                <div className="absolute end-0 top-full z-40 mt-2.5 hidden max-h-[80vh] w-[420px] overflow-y-auto rounded-[24px] border border-[#e0e5eb] bg-white p-5 shadow-[0_24px_60px_-16px_rgba(11,14,20,0.28)] md:block">
+                  {filterControlsBody}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Stop Autocomplete Suggestions Dropdown */}
+          {showStopDropdown && (
+            <div className="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-2xl border border-[#e0e5eb] bg-white shadow-[0_20px_50px_-15px_rgba(11,14,20,0.24)]">
+              <div className="flex items-center justify-between border-b border-[#e8edf3] bg-[#f8fafc] px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-[#5a6272]">
+                <span>{t('matchingStopsHeader')}</span>
+                {stopsLoading && <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0476af]" />}
+              </div>
+              <ul className="max-h-64 divide-y divide-[#f1f5f9] overflow-auto py-1">
+                {stopSuggestions.map((stop) => (
+                  <li key={stop._id}>
+                    <button
+                      type="button"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        handleSelectStop(stop);
+                      }}
+                      className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-2.5 text-start transition-colors hover:bg-sky-50/70"
+                    >
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-[#0476af]">
+                          <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold text-[#0f131a]">
+                            {stop.displayName || stop.name}
+                          </p>
+                          {stop.aliases && stop.aliases.length > 0 && (
+                            <p className="truncate text-[11px] text-[#5a6272]">
+                              {stop.aliases.slice(0, 3).join(' · ')}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <span className="shrink-0 rounded-full bg-[#f8fafc] px-2.5 py-0.5 text-xs font-semibold text-[#0476af] ring-1 ring-[#e0e5eb]">
+                        {t('routesCount', { count: stop.routeCount })}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
+
+        {/* Hairline Divider */}
+        <div className="h-px bg-[#e8edf3]" aria-hidden="true" />
+
+        {/* Full-Width Primary Search Button (Matches Plan Trip CTA) */}
+        <button
+          type="submit"
+          className="inline-flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0476af] px-7 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#03608f]"
+        >
+          <Search className="h-4 w-4" aria-hidden="true" />
+          <span>{locale === 'ur' ? 'تلاش کریں' : 'Search'}</span>
+        </button>
+      </div>
+    </form>
+  );
+
+  return (
+    <div className="space-y-8 sm:space-y-10">
+      {/* =====================================================================
+          SPLIT HERO ROW: TITLE ON LEFT, SEARCH CARD ON RIGHT (Matches Plan Trip)
+         ===================================================================== */}
+      {heroSlot ? (
+        <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-10">
+          <div className="min-w-0">{heroSlot}</div>
+          <div className="w-full">{searchCard}</div>
+        </div>
+      ) : (
+        searchCard
+      )}
+
+      {/* =====================================================================
+          ONE-TAP FLEET FILTER PILLS (Mobile, Tablet & Desktop)
+         ===================================================================== */}
+      <div className="no-scrollbar flex items-center gap-2 overflow-x-auto border-t border-[#e6ebf1] pt-6 sm:flex-wrap sm:overflow-visible sm:pt-7">
+        <button
+          type="button"
+          onClick={() => updateParams({ category: '' })}
+          aria-pressed={!optimisticCategory}
+          className={`inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors sm:text-[13px] ${
+            !optimisticCategory
+              ? 'border-[#0476af] bg-[#0476af] text-white'
+              : 'border-[#e0e5eb] bg-white text-[#0f131a] hover:border-[#0476af]/45 hover:text-[#0476af]'
+          }`}
+        >
+          <span>{t('allCategories')}</span>
+          {totalCategoryRoutes > 0 && (
+            <span className={!optimisticCategory ? 'text-white/80' : 'text-[#5a6272]'}>
+              ({totalCategoryRoutes})
+            </span>
+          )}
+        </button>
+        {categories.map((cat) => {
+          const active = optimisticCategory === cat.key;
+          const dotColor = CATEGORY_DOT[cat.key] || CATEGORY_DOT.other;
+          return (
+            <button
+              key={cat.key}
+              type="button"
+              onClick={() => updateParams({ category: cat.key })}
+              aria-pressed={active}
+              className={`inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors sm:text-[13px] ${
+                active
+                  ? 'border-[#0476af] bg-[#0476af] text-white'
+                  : 'border-[#e0e5eb] bg-white text-[#0f131a] hover:border-[#0476af]/45 hover:text-[#0476af]'
+              }`}
+            >
+              <span
+                className="h-2 w-2 shrink-0 rounded-full"
+                style={{ backgroundColor: active ? '#ffffff' : dotColor }}
+                aria-hidden="true"
+              />
+              <span>{cat.displayName || cat.name}</span>
+              <span className={active ? 'text-white/80' : 'text-[#5a6272]'}>
+                ({cat.routeCount})
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {/* =====================================================================
