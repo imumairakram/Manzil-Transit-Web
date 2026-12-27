@@ -815,6 +815,57 @@ export function RoutesExplorer({
         {/* Hairline Divider */}
         <div className="h-px bg-[#e8edf3]" aria-hidden="true" />
 
+        {/* All Fleets Selector (Between Search Field & Search Button) */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => updateParams({ category: '' })}
+            aria-pressed={!optimisticCategory}
+            className={`inline-flex min-h-[32px] cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+              !optimisticCategory
+                ? 'border-[#0476af] bg-[#0476af] text-white'
+                : 'border-[#e0e5eb] bg-[#f8fafc] text-[#0f131a] hover:border-[#0476af]/45 hover:bg-white hover:text-[#0476af]'
+            }`}
+          >
+            <span>{t('allCategories')}</span>
+            {totalCategoryRoutes > 0 && (
+              <span className={!optimisticCategory ? 'text-white/80' : 'text-[#5a6272]'}>
+                ({totalCategoryRoutes})
+              </span>
+            )}
+          </button>
+          {categories.map((cat) => {
+            const active = optimisticCategory === cat.key;
+            const dotColor = CATEGORY_DOT[cat.key] || CATEGORY_DOT.other;
+            return (
+              <button
+                key={cat.key}
+                type="button"
+                onClick={() => updateParams({ category: cat.key })}
+                aria-pressed={active}
+                className={`inline-flex min-h-[32px] cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+                  active
+                    ? 'border-[#0476af] bg-[#0476af] text-white'
+                    : 'border-[#e0e5eb] bg-[#f8fafc] text-[#0f131a] hover:border-[#0476af]/45 hover:bg-white hover:text-[#0476af]'
+                }`}
+              >
+                <span
+                  className="h-1.5 w-1.5 shrink-0 rounded-full"
+                  style={{ backgroundColor: active ? '#ffffff' : dotColor }}
+                  aria-hidden="true"
+                />
+                <span>{cat.displayName || cat.name}</span>
+                <span className={active ? 'text-white/80' : 'text-[#5a6272]'}>
+                  ({cat.routeCount})
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Hairline Divider */}
+        <div className="h-px bg-[#e8edf3]" aria-hidden="true" />
+
         {/* Full-Width Primary Search Button (Matches Plan Trip CTA) */}
         <button
           type="submit"
@@ -840,56 +891,6 @@ export function RoutesExplorer({
       ) : (
         searchCard
       )}
-
-      {/* =====================================================================
-          ONE-TAP FLEET FILTER PILLS (Mobile, Tablet & Desktop)
-         ===================================================================== */}
-      <div className="no-scrollbar flex items-center gap-2 overflow-x-auto border-t border-[#e6ebf1] pt-6 sm:flex-wrap sm:overflow-visible sm:pt-7">
-        <button
-          type="button"
-          onClick={() => updateParams({ category: '' })}
-          aria-pressed={!optimisticCategory}
-          className={`inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors sm:text-[13px] ${
-            !optimisticCategory
-              ? 'border-[#0476af] bg-[#0476af] text-white'
-              : 'border-[#e0e5eb] bg-white text-[#0f131a] hover:border-[#0476af]/45 hover:text-[#0476af]'
-          }`}
-        >
-          <span>{t('allCategories')}</span>
-          {totalCategoryRoutes > 0 && (
-            <span className={!optimisticCategory ? 'text-white/80' : 'text-[#5a6272]'}>
-              ({totalCategoryRoutes})
-            </span>
-          )}
-        </button>
-        {categories.map((cat) => {
-          const active = optimisticCategory === cat.key;
-          const dotColor = CATEGORY_DOT[cat.key] || CATEGORY_DOT.other;
-          return (
-            <button
-              key={cat.key}
-              type="button"
-              onClick={() => updateParams({ category: cat.key })}
-              aria-pressed={active}
-              className={`inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors sm:text-[13px] ${
-                active
-                  ? 'border-[#0476af] bg-[#0476af] text-white'
-                  : 'border-[#e0e5eb] bg-white text-[#0f131a] hover:border-[#0476af]/45 hover:text-[#0476af]'
-              }`}
-            >
-              <span
-                className="h-2 w-2 shrink-0 rounded-full"
-                style={{ backgroundColor: active ? '#ffffff' : dotColor }}
-                aria-hidden="true"
-              />
-              <span>{cat.displayName || cat.name}</span>
-              <span className={active ? 'text-white/80' : 'text-[#5a6272]'}>
-                ({cat.routeCount})
-              </span>
-            </button>
-          );
-        })}
-      </div>
 
       {/* =====================================================================
           DO YOU MEAN — AUTO-CORRECT BANNER (1-2 Character Typo Recovery)
@@ -932,7 +933,10 @@ export function RoutesExplorer({
           RESULTS META & DISMISSIBLE ACTIVE FILTER CHIPS BAR
          ===================================================================== */}
       {!hasError && (
-        <div ref={resultsRef} className="flex flex-wrap items-center justify-between gap-3 px-1">
+        <div
+          ref={resultsRef}
+          className="flex flex-wrap items-center justify-between gap-3 border-t border-[#e6ebf1] px-1 pt-6 sm:pt-7"
+        >
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold text-[#5a6272] sm:text-sm">
               {t('showingCount', {
