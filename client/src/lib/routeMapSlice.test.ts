@@ -139,8 +139,8 @@ describe('buildSlicedRouteMap', () => {
 
     expect(result).not.toBeNull();
     expect(result!.isSliced).toBe(true);
-    // Power House's raw dataset point sits ~1.6km off the R-3 polyline, so it is snapped and flagged
-    expect(result!.hasEstimatedEndpoint).toBe(true);
+    // Power House uses the verified Green Line station coordinate directly on R-3's polyline
+    expect(result!.hasEstimatedEndpoint).toBe(false);
     expect(result!.startName).toBe('Power House');
     expect(result!.endName).toBe('Civic Centre');
     expect(result!.path.length).toBeGreaterThanOrEqual(2);
