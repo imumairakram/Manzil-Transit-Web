@@ -14,13 +14,7 @@ export interface StopSummaryItem {
   routeCount: number;
 }
 
-export function AreasClient({
-  stops,
-  heroSlot
-}: {
-  stops: StopSummaryItem[];
-  heroSlot?: React.ReactNode;
-}) {
+export function AreasClient({ stops }: { stops: StopSummaryItem[] }) {
   const t = useTranslations('areas');
   const tRoutes = useTranslations('routes');
 
@@ -103,108 +97,42 @@ export function AreasClient({
 
   const isSearching = filter.trim().length > 0;
 
-  const searchCard = (
-    <div
-      className="rounded-[28px] bg-white p-5 sm:p-7"
-      style={{
-        border: '1px solid #e6ebf1',
-        boxShadow: '0 24px 64px -22px rgba(15, 19, 26, 0.12)'
-      }}
-    >
-      {/* Top Card Header Strip (Matches Plan Trip Card) */}
-      <div className="flex items-center justify-between gap-3 border-b border-[#e8edf3] pb-4">
-        <label htmlFor="areas-filter" className="flex items-center gap-2">
-          <span
-            className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#0476af] ring-4 ring-sky-100"
-            aria-hidden="true"
-          />
-          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#5a6272]">
-            {t('allStopsTitle')}
-          </span>
-        </label>
-        <span className="font-mono text-[11px] font-extrabold text-[#0476af]">
-          {t('showingCount', { count: filteredStops.length })}
-        </span>
-      </div>
-
-      {/* Search Input Row */}
-      <div className="mt-5 space-y-4">
-        <div className="relative">
-          <Search
-            className="pointer-events-none absolute start-4 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-[#0476af]"
-            aria-hidden="true"
-          />
-          <input
-            id="areas-filter"
-            type="text"
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-            placeholder={t('filterPlaceholder')}
-            className="min-h-[52px] w-full rounded-2xl border border-[#e0e5eb] bg-[#f8fafc] pe-11 ps-11 py-3 text-sm font-medium text-[#0f131a] placeholder:font-normal placeholder:text-[#94a3b8] transition-all focus:border-[#0476af] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0476af]/10 sm:text-[15px]"
-          />
-          {filter && (
-            <button
-              type="button"
-              onClick={() => setFilter('')}
-              aria-label={t('clearSearch')}
-              className="absolute end-2.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-[#94a3b8] hover:bg-slate-100 hover:text-[#0f131a]"
-            >
-              <X className="h-4 w-4" aria-hidden="true" />
-            </button>
-          )}
-        </div>
-
-        {/* Hairline Divider */}
-        <div className="h-px bg-[#e8edf3]" aria-hidden="true" />
-
-        {/* Full-Width 1x2 Sort Toggle (Matches Plan Trip Controls Rhythm) */}
-        <div className="grid grid-cols-2 gap-1.5 rounded-full border border-[#e0e5eb] bg-[#f8fafc] p-1">
-          <button
-            type="button"
-            onClick={() => setSortMode('alpha')}
-            className={`min-h-[42px] cursor-pointer rounded-full px-4 text-xs font-semibold transition-colors sm:text-sm ${
-              sortMode === 'alpha'
-                ? 'bg-[#0476af] text-white'
-                : 'text-[#5a6272] hover:text-[#0f131a]'
-            }`}
-          >
-            {t('sortAlpha')}
-          </button>
-          <button
-            type="button"
-            onClick={() => setSortMode('popular')}
-            className={`min-h-[42px] cursor-pointer rounded-full px-4 text-xs font-semibold transition-colors sm:text-sm ${
-              sortMode === 'popular'
-                ? 'bg-[#0476af] text-white'
-                : 'text-[#5a6272] hover:text-[#0f131a]'
-            }`}
-          >
-            {t('sortPopular')}
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-
   return (
-    <div className="space-y-10 sm:space-y-12">
-      {/* =====================================================================
-          SPLIT HERO ROW: TITLE ON LEFT, SEARCH CARD ON RIGHT (Matches Plan Trip)
-         ===================================================================== */}
-      {heroSlot ? (
-        <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-10">
-          <div className="min-w-0">{heroSlot}</div>
-          <div className="w-full">{searchCard}</div>
-        </div>
-      ) : (
-        searchCard
-      )}
+    <div className="space-y-9 sm:space-y-11">
+      {/* Clean Full-Width Pill Search Bar (Matches Reference Style) */}
+      <div className="relative">
+        <label htmlFor="areas-filter" className="sr-only">
+          {t('allStopsTitle')}
+        </label>
+        <Search
+          className="pointer-events-none absolute start-5 top-1/2 h-5 w-5 -translate-y-1/2 text-[#5a6272]"
+          aria-hidden="true"
+        />
+        <input
+          id="areas-filter"
+          type="text"
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+          placeholder={t('filterPlaceholder')}
+          className="min-h-[54px] w-full rounded-full border border-[#e0e5eb] bg-white pe-12 ps-13 py-3 text-sm font-medium text-[#0f131a] placeholder:font-normal placeholder:text-[#94a3b8] transition-all focus:border-[#0476af] focus:outline-none focus:ring-4 focus:ring-[#0476af]/10 sm:min-h-[56px] sm:text-[15px]"
+        />
+        {filter && (
+          <button
+            type="button"
+            onClick={() => setFilter('')}
+            aria-label={t('clearSearch')}
+            className="absolute end-3 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-[#94a3b8] hover:bg-slate-100 hover:text-[#0f131a]"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
+      </div>
 
       {/* =====================================================================
           SECTION 1: TOP CONNECTED TRANSIT HUBS (Hidden while searching)
          ===================================================================== */}
       {!isSearching && topHubs.length > 0 && (
-        <section className="space-y-5 border-t border-[#e6ebf1] pt-8 sm:pt-10">
+        <section className="space-y-5">
           <div className="space-y-1">
             <p className="font-mono-eyebrow text-[#0476af]">{t('majorHubsEyebrow')}</p>
             <h2 className="font-heading text-2xl font-bold tracking-tight text-[#0f131a] sm:text-3xl">
@@ -257,9 +185,36 @@ export function AreasClient({
             </h2>
           </div>
 
-          <span className="inline-flex w-fit items-center rounded-full border border-[#e0e5eb] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#5a6272]">
-            {t('showingCount', { count: filteredStops.length })}
-          </span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex w-fit items-center rounded-full border border-[#e0e5eb] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#5a6272]">
+              {t('showingCount', { count: filteredStops.length })}
+            </span>
+
+            <div className="inline-flex items-center rounded-full border border-[#e0e5eb] bg-white p-1">
+              <button
+                type="button"
+                onClick={() => setSortMode('alpha')}
+                className={`min-h-[34px] cursor-pointer rounded-full px-3.5 text-xs font-semibold transition-colors ${
+                  sortMode === 'alpha'
+                    ? 'bg-[#0476af] text-white'
+                    : 'text-[#5a6272] hover:text-[#0f131a]'
+                }`}
+              >
+                {t('sortAlpha')}
+              </button>
+              <button
+                type="button"
+                onClick={() => setSortMode('popular')}
+                className={`min-h-[34px] cursor-pointer rounded-full px-3.5 text-xs font-semibold transition-colors ${
+                  sortMode === 'popular'
+                    ? 'bg-[#0476af] text-white'
+                    : 'text-[#5a6272] hover:text-[#0f131a]'
+                }`}
+              >
+                {t('sortPopular')}
+              </button>
+            </div>
+          </div>
         </div>
 
         {/* Do you mean auto-correct banner for 1-2 letter typos */}

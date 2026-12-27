@@ -152,11 +152,6 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/map" className="transition-colors hover:text-[#0476af]">
-                  {tNav('map')}
-                </Link>
-              </li>
-              <li>
                 <Link href="/areas" className="transition-colors hover:text-[#0476af]">
                   {tNav('areas')}
                 </Link>

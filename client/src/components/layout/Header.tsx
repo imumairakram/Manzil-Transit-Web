@@ -10,7 +10,6 @@ import {
   Home,
   Info,
   Mail,
-  Map,
   MapPin,
   Menu,
   Navigation,
@@ -81,7 +80,6 @@ export function Header() {
     { href: '/', label: t('home'), icon: Home },
     { href: '/plan', label: t('plan'), icon: Navigation },
     { href: '/routes', label: t('routes'), icon: Bus },
-    { href: '/map', label: t('map'), icon: Map },
     { href: '/areas', label: t('areas'), icon: MapPin },
     { href: '/about', label: t('about'), icon: Info },
     { href: '/contact', label: t('contact'), icon: Mail }

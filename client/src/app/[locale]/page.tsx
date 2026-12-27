@@ -484,9 +484,9 @@ export default async function HomePage({
           ))}
         </div>
 
-        {/* Nearby Stops & Live Map Callout Strip */}
+        {/* Nearby Stops & Trip Planner Callout Strip */}
         <Link
-          href="/map"
+          href="/plan"
           className="group relative mt-5 flex flex-col justify-between gap-4 overflow-hidden rounded-[24px] p-5 text-white transition-all duration-200 hover:-translate-y-0.5 sm:mt-6 sm:flex-row sm:items-center sm:gap-6 sm:rounded-[28px] sm:px-8 sm:py-7"
           style={{
             background:

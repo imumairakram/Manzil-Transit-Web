@@ -815,8 +815,8 @@ export function RoutesExplorer({
         {/* Hairline Divider */}
         <div className="h-px bg-[#e8edf3]" aria-hidden="true" />
 
-        {/* All Fleets Selector (Between Search Field & Search Button) */}
-        <div className="flex flex-wrap items-center gap-1.5">
+        {/* All Fleets Selector (Between Search Field & Search Button — hidden on mobile) */}
+        <div className="hidden flex-wrap items-center gap-1.5 md:flex">
           <button
             type="button"
             onClick={() => updateParams({ category: '' })}
@@ -864,7 +864,7 @@ export function RoutesExplorer({
         </div>
 
         {/* Hairline Divider */}
-        <div className="h-px bg-[#e8edf3]" aria-hidden="true" />
+        <div className="hidden h-px bg-[#e8edf3] md:block" aria-hidden="true" />
 
         {/* Full-Width Primary Search Button (Matches Plan Trip CTA) */}
         <button
