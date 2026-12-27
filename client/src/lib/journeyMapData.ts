@@ -67,6 +67,115 @@ export type UnifiedJourneyOption =
   | { kind: 'direct'; entry: PlanResultEntry; colors: string[]; codes: string[] }
   | { kind: 'transfer'; journey: JourneyOption; colors: string[]; codes: string[] };
 
+const TRANSFER_SNAP_THRESHOLD_KM = 0.08;
+const MAX_INTERSECTION_SEARCH_KM = 0.5;
+
+function haversineKm(a: [number, number], b: [number, number]): number {
+  const R = 6371;
+  const dLat = ((b[0] - a[0]) * Math.PI) / 180;
+  const dLng = ((b[1] - a[1]) * Math.PI) / 180;
+  const s =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos((a[0] * Math.PI) / 180) *
+      Math.cos((b[0] * Math.PI) / 180) *
+      Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(s));
+}
+
+function closestVertexIndex(path: [number, number][], target: [number, number]): number {
+  let bestIdx = 0;
+  let bestDist = Infinity;
+  for (let i = 0; i < path.length; i++) {
+    const d = haversineKm(path[i], target);
+    if (d < bestDist) {
+      bestDist = d;
+      bestIdx = i;
+    }
+  }
+  return bestIdx;
+}
+
+function slicePolylineBetweenIndices(
+  path: [number, number][],
+  fromIdx: number,
+  toIdx: number
+): [number, number][] {
+  if (fromIdx <= toIdx) {
+    return path.slice(fromIdx, toIdx + 1);
+  }
+  return path.slice(toIdx, fromIdx + 1).reverse();
+}
+
+function isStopNearPath(coord: [number, number], path: [number, number][], maxKm = 0.65): boolean {
+  for (let i = 0; i < path.length; i++) {
+    if (haversineKm(coord, path[i]) <= maxKm) return true;
+  }
+  return false;
+}
+
+/**
+ * When two consecutive transfer legs end/start at different interpolated positions
+ * for the same transfer stop, snap both legs cleanly onto their real road intersection
+ * so transfer lines stay visually connected with zero gap.
+ */
+function snapConsecutiveTransferJoin(
+  segA: JourneyMapSegment,
+  fullPathA: [number, number][] | null,
+  segB: JourneyMapSegment,
+  fullPathB: [number, number][] | null
+): [number, number] | null {
+  if (!fullPathA || fullPathA.length < 2 || !fullPathB || fullPathB.length < 2) return null;
+  const endA = segA.path[segA.path.length - 1];
+  const startB = segB.path[0];
+  if (haversineKm(endA, startB) <= TRANSFER_SNAP_THRESHOLD_KM) return null;
+
+  let bestDist = Infinity;
+  let bestI = -1;
+  let bestJ = -1;
+  for (let i = 0; i < fullPathA.length; i++) {
+    for (let j = 0; j < fullPathB.length; j++) {
+      const d = haversineKm(fullPathA[i], fullPathB[j]);
+      if (d < bestDist) {
+        bestDist = d;
+        bestI = i;
+        bestJ = j;
+      }
+    }
+  }
+
+  if (bestI === -1 || bestJ === -1 || bestDist > MAX_INTERSECTION_SEARCH_KM) {
+    return null;
+  }
+
+  const joinCoord: [number, number] = [
+    Number(((fullPathA[bestI][0] + fullPathB[bestJ][0]) / 2).toFixed(5)),
+    Number(((fullPathA[bestI][1] + fullPathB[bestJ][1]) / 2).toFixed(5))
+  ];
+
+  const startIdxA = closestVertexIndex(fullPathA, segA.path[0]);
+  const endIdxB = closestVertexIndex(fullPathB, segB.path[segB.path.length - 1]);
+
+  const nextPathA = slicePolylineBetweenIndices(fullPathA, startIdxA, bestI);
+  if (nextPathA.length >= 1) {
+    nextPathA.push(joinCoord);
+    segA.path = nextPathA.length >= 2 ? nextPathA : [segA.path[0], joinCoord];
+    segA.stops = segA.stops.filter(
+      (s) => isStopNearPath(s.coord, segA.path) && haversineKm(s.coord, joinCoord) > 0.2
+    );
+  }
+
+  const nextPathB = slicePolylineBetweenIndices(fullPathB, bestJ, endIdxB);
+  if (nextPathB.length >= 1) {
+    nextPathB.unshift(joinCoord);
+    segB.path = nextPathB.length >= 2 ? nextPathB : [joinCoord, segB.path[segB.path.length - 1]];
+    segB.stops = segB.stops.filter(
+      (s) => isStopNearPath(s.coord, segB.path) && haversineKm(s.coord, joinCoord) > 0.2
+    );
+  }
+
+  return joinCoord;
+}
+
 function normalizeLookup(value: string): string {
   return value
     .toLowerCase()
@@ -251,7 +360,18 @@ export function buildJourneyMapData(
   }
 
   const busLegs = option.journey.legs.filter((l) => l.type === 'bus');
+  const fullPaths: ([number, number][] | null)[] = [];
+  const segTransferPinIdx: number[] = [];
+
   busLegs.forEach((leg, idx) => {
+    const mapRoute = findMapRouteForDetail(leg.route, datasetRoutes);
+    const fullPath =
+      mapRoute?.path && mapRoute.path.length >= 2
+        ? mapRoute.path
+        : mapRoute?.points.length && mapRoute.points.length >= 2
+          ? mapRoute.points.map((p) => p.coord)
+          : null;
+
     const { segment, startUr, endUr } = buildLegSegment({
       route: leg.route,
       boardAtName: leg.boardAt.name,
@@ -269,6 +389,8 @@ export function buildJourneyMapData(
     }
 
     segments.push(segment);
+    fullPaths.push(fullPath);
+
     if (pins.length === 0) {
       pins.push({
         name: leg.boardAt.name,
@@ -280,6 +402,7 @@ export function buildJourneyMapData(
 
     const isLast = idx === busLegs.length - 1;
     if (!isLast) {
+      segTransferPinIdx.push(pins.length);
       pins.push({
         name: leg.alightAt.name,
         nameUr: endUr,
@@ -287,6 +410,7 @@ export function buildJourneyMapData(
         kind: 'transfer'
       });
     } else {
+      segTransferPinIdx.push(-1);
       pins.push({
         name: leg.alightAt.name,
         nameUr: endUr,
@@ -295,6 +419,20 @@ export function buildJourneyMapData(
       });
     }
   });
+
+  // Snap consecutive transfer legs onto their real shared road intersection (0m gap!)
+  for (let i = 0; i < segments.length - 1; i++) {
+    const joinCoord = snapConsecutiveTransferJoin(
+      segments[i],
+      fullPaths[i],
+      segments[i + 1],
+      fullPaths[i + 1]
+    );
+    const pinIdx = segTransferPinIdx[i];
+    if (joinCoord && pinIdx !== undefined && pinIdx >= 0 && pins[pinIdx]) {
+      pins[pinIdx] = { ...pins[pinIdx], coord: joinCoord };
+    }
+  }
 
   // If a transfer leg failed after the first leg succeeded, make the last pin 'end'
   if (pins.length >= 2 && pins[pins.length - 1].kind !== 'end') {
