@@ -815,52 +815,71 @@ export function RoutesExplorer({
         {/* Hairline Divider */}
         <div className="h-px bg-[#e8edf3]" aria-hidden="true" />
 
-        {/* All Fleets Selector (Between Search Field & Search Button — hidden on mobile) */}
-        <div className="hidden flex-wrap items-center gap-1.5 md:flex">
+        {/* All Fleets Aligned 2-Column Grid (Between Search Field & Search Button — hidden on mobile) */}
+        <div className="hidden space-y-1.5 md:block">
           <button
             type="button"
             onClick={() => updateParams({ category: '' })}
             aria-pressed={!optimisticCategory}
-            className={`inline-flex min-h-[32px] cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+            className={`flex min-h-[36px] w-full cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ${
               !optimisticCategory
                 ? 'border-[#0476af] bg-[#0476af] text-white'
-                : 'border-[#e0e5eb] bg-[#f8fafc] text-[#0f131a] hover:border-[#0476af]/45 hover:bg-white hover:text-[#0476af]'
+                : 'border-[#e6ebf1] bg-[#f8fafc] text-[#0f131a] hover:border-[#0476af]/45 hover:bg-white hover:text-[#0476af]'
             }`}
           >
-            <span>{t('allCategories')}</span>
+            <span className="truncate">{t('allCategories')}</span>
             {totalCategoryRoutes > 0 && (
-              <span className={!optimisticCategory ? 'text-white/80' : 'text-[#5a6272]'}>
-                ({totalCategoryRoutes})
+              <span
+                className={`shrink-0 font-mono text-[11px] font-bold tabular-nums ${
+                  !optimisticCategory ? 'text-white/85' : 'text-[#5a6272]'
+                }`}
+              >
+                {totalCategoryRoutes}
               </span>
             )}
           </button>
-          {categories.map((cat) => {
-            const active = optimisticCategory === cat.key;
-            const dotColor = CATEGORY_DOT[cat.key] || CATEGORY_DOT.other;
-            return (
-              <button
-                key={cat.key}
-                type="button"
-                onClick={() => updateParams({ category: cat.key })}
-                aria-pressed={active}
-                className={`inline-flex min-h-[32px] cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
-                  active
-                    ? 'border-[#0476af] bg-[#0476af] text-white'
-                    : 'border-[#e0e5eb] bg-[#f8fafc] text-[#0f131a] hover:border-[#0476af]/45 hover:bg-white hover:text-[#0476af]'
-                }`}
-              >
-                <span
-                  className="h-1.5 w-1.5 shrink-0 rounded-full"
-                  style={{ backgroundColor: active ? '#ffffff' : dotColor }}
-                  aria-hidden="true"
-                />
-                <span>{cat.displayName || cat.name}</span>
-                <span className={active ? 'text-white/80' : 'text-[#5a6272]'}>
-                  ({cat.routeCount})
-                </span>
-              </button>
-            );
-          })}
+
+          <div className="grid grid-cols-2 gap-1.5">
+            {categories.map((cat) => {
+              const active = optimisticCategory === cat.key;
+              const dotColor = CATEGORY_DOT[cat.key] || CATEGORY_DOT.other;
+              const rawLabel = cat.displayName || cat.name;
+              const compactLabel = rawLabel
+                .replace(/\s*\([^)]*\)\s*/g, '')
+                .replace(/^Double Decker Bus$/i, 'Double Decker')
+                .trim();
+              return (
+                <button
+                  key={cat.key}
+                  type="button"
+                  title={rawLabel}
+                  onClick={() => updateParams({ category: cat.key })}
+                  aria-pressed={active}
+                  className={`flex min-h-[36px] cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    active
+                      ? 'border-[#0476af] bg-[#0476af] text-white'
+                      : 'border-[#e6ebf1] bg-[#f8fafc] text-[#0f131a] hover:border-[#0476af]/45 hover:bg-white hover:text-[#0476af]'
+                  }`}
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span
+                      className="h-2 w-2 shrink-0 rounded-full"
+                      style={{ backgroundColor: active ? '#ffffff' : dotColor }}
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">{compactLabel}</span>
+                  </span>
+                  <span
+                    className={`shrink-0 font-mono text-[11px] font-bold tabular-nums ${
+                      active ? 'text-white/85' : 'text-[#5a6272]'
+                    }`}
+                  >
+                    {cat.routeCount}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Hairline Divider */}
