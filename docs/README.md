@@ -1,6 +1,6 @@
 # Manzil (منزل) — Documentation Index
 
-This folder holds product, architecture, schema, and UX specifications for **Manzil**, the bilingual (**English & اردو / RTL**) Karachi public transport guide, offline PWA, and REST API. For setup, environment variables, scripts, and the full current feature list, see the root [`README.md`](../README.md).
+This folder holds product, architecture, schema, and UX specifications for **Manzil**, the bilingual (**English & اردو / RTL**) Karachi public transport guide, offline PWA, and REST API. For setup, environment variables, scripts, API endpoints, and known data limitations, see the root [`README.md`](../README.md).
 
 ---
 
@@ -19,17 +19,16 @@ This folder holds product, architecture, schema, and UX specifications for **Man
 
 ## Current Implementation Snapshot
 
-- **Frontend & PWA (`client/`)**: Next.js 16.5 (App Router, Turbopack), React 19, TypeScript, Tailwind CSS v4, `next-intl` (`/` for English, `/ur` for Urdu RTL), Leaflet + OpenStreetMap (optional Google Maps JS API), custom zero-dependency service worker (`public/sw.js` `CACHE_VERSION = 'v2'`, `networkFirstStatic` for `/_next/static/`, dev auto-unregister, `manifest.ts`, EN/UR `/offline` fallback, `"Offline: data may be outdated"` banner), and `Vitest` (`npm test` — 11 test files, 105 tests).
-- **Backend (`server/`)**: Node.js, Express.js, Mongoose, MongoDB Atlas (`manzil_db`: 8 categories, 621 stops, 77 routes synced with SMTA `KHI-MAP-08`), HTTP CDN cache headers (`s-maxage=3600` on public directory GETs, `s-maxage=300` on community summaries), cached multi-bus BFS journey planner (`GET /api/v1/plan`), optional Google Gemini fallback (`POST /api/v1/parse-query`, `@google/genai`, strict DB validation), and `Jest` (`npm test` — 5 unit test files).
+- **Frontend & PWA (`client/`)**: Next.js 16.5 (App Router, Turbopack), React 19.3, TypeScript 5, Tailwind CSS v4, `next-intl` v4 (`/` for English, `/ur` for Urdu RTL), Leaflet + OpenStreetMap (optional Google Maps JS API), custom zero-dependency service worker (`public/sw.js`, `CACHE_VERSION = 'v2'`, `networkFirstStatic` on `/_next/static/`, EN/UR `/offline` fallback, `"Offline: data may be outdated"` banner), and **Vitest** (`npm test` — 11 test files, 105 cases).
+- **Backend (`server/`)**: Node.js, Express.js v4, Mongoose v9, MongoDB Atlas (`manzil_db` — **77 routes**, **621 active stops**, **8 categories**), CDN cache headers (`s-maxage=3600` on public directory GETs, `s-maxage=300` on community summary), cached multi-bus BFS journey planner (`GET /api/v1/plan`), optional Google Gemini fallback (`POST /api/v1/parse-query`, `@google/genai`, strict DB validation), and **Jest** (`npm test` — 5 unit test files, 46 cases).
 - **Key Features Implemented**:
-  - Redesigned split Home hero (`HeroTripCard`, blue underline under `Karachi Bus`), Popular routes `2×4` grid + Nearby Stops callout, light Android App banner, `#f7f9fc` global surface, and tagline **`"Just say where you're going."` / `"بولو کہاں جانا ہے"`** across metadata, Open Graph, web manifest, and footer
-  - Split-screen direct & multi-bus transfer trip planner (`/plan`) with draggable mobile bottom sheet (`JourneySplitLayout`), live solid-line route map with white intermediate stop dots & transfer intersection snapping (`JourneyRouteMap`), `Choose a route` selector, inline expandable `RouteStopsDropdown`, smart Pink Bus filtering (`Women Pink Bus`), and **voice-first** Roman Urdu / Urdu / English search (`68px` circular `#0476af` mic button, hidden when unsupported, rule-based parser + optional Gemini fallback)
-  - Curated Karachi landmark search (`client/src/data/landmarks.ts` — 33 entries total: **13 verified**, **20 not yet verified**; verified landmarks stay visible in From/To even if the autocomplete API fails)
-  - Live browser-only geolocation and nearest-stop finder (325 verified local stops + mapped corridors) via the inline **Current location** icon inside the **From** field on `/plan` and inline below `/map`
-  - WhatsApp journey sharing next to the Save button on journey cards and detail views (clean `/plan` links, no coordinates)
-  - **77/77 routes mapped** across planner & route detail pages (**24 core routes** incl. `R-14` in `karachi-bus-map.json` + **53 lazy-loaded approximate main-road routes** in `karachi-bus-map-extended.json`), while `/map` focuses on the 5 verified core fleets defaulting to `Red Bus` with cooperative two-finger zoom
-  - **Community-verified routes** (`POST /api/route-reports` insert-only handler, `GET /api/v1/routes/:slug/community-summary`, `RouteCommunityReports`, local `manage-route-reports.js` moderation CLI; approved reports only, 90-day / ≥3 threshold for rider-reported fares, notes never public)
-  - Interactive fares calculator & lookup, areas/stops explorer, local-only saved buses & trips, Android launch waitlist (`POST /api/waitlist`, insert-only MongoDB user + optional SMTP & Turnstile), and contact form (`POST /api/contact`, SMTP)
+  - Tagline **`"Just say where you're going."` / `"بولو کہاں جانا ہے"`** across metadata, manifest, and footer
+  - Redesigned light homepage with split hero + `HeroTripCard`, `Popular routes in Karachi` 2×4 quick-launch grid, nearby stops callout, fleet carousel, dual-row marquee, and light `AppLaunchBanner` (`POST /api/waitlist`, insert-only MongoDB user + optional Turnstile & SMTP)
+  - Split-screen `/plan` results view (`JourneySplitLayout`, `JourneyRouteMap`, `RouteStopsDropdown`) with a draggable 3-snap mobile bottom sheet, solid polylines for all 77 mapped routes, white-circle intermediate stops, single-finger pan & scroll-wheel/double-tap zoom, `"Choose a route"` selector, inline expandable stop lists, road-intersection transfer snapping, and lazy-loaded `karachi-bus-map-extended.json`
+  - Voice-first Roman Urdu / Urdu / English search (`80px` circular `#0476af` mic button, hidden when unsupported), verified landmark search (**13 verified / 33 total**), browser-only Live Location (**325 local stops**), and WhatsApp journey sharing
+  - **Community-Verified Routes** (Phase 1 & 2): `POST /api/route-reports` (insert-only MongoDB user, hashed PKT `clientDayKey`, no IP/location/UA), read-only `GET /api/v1/routes/:slug/community-summary` enforcing the 3 approved display rules (running-only confirmations, change override, 90-day / min-3 reported fares), and local moderation CLI `manage-route-reports.js`
+  - Interactive citywide map (`/map`) focused on the **5 verified core fleets (24 routes incl. `R-14`)**, synced against active **SMTA** route lists (`KHI-MAP-08`, 17 active routes merged safely), plus route detail maps (`/routes/[slug]`) supporting both core and extended datasets
+  - Interactive fares calculator & lookup (`/fares`), areas/stops explorer (`/areas`), local-only saved buses & trips (`/saved`), and SMTP contact form (`POST /api/contact`)
 
 ---
 
@@ -43,12 +42,12 @@ cd server && npm install && npm run dev
 cd client && npm install && npm run dev
 ```
 
-See the root [`README.md`](../README.md) for required environment variables (`server/.env`, `client/.env.local`), one-time Atlas indexing (`ensure-waitlist-index.js`, `ensure-route-reports-index.js`), SMTA/map build scripts, and the complete API reference.
+See the root [`README.md`](../README.md) for environment variable tables (`server/.env`, `client/.env.local`), one-time Atlas index scripts (`ensure-waitlist-index.js`, `ensure-route-reports-index.js`), the complete API reference, and known data limitations.
 
 ---
 
 ## Disclaimer
-Route details and fares are estimates compiled for public information and may change. Always confirm with the conductor or operator.
+Route details and fares are community-compiled estimates for public information and may change. Always confirm with the conductor or operator.
 
 ## License
 ISC
