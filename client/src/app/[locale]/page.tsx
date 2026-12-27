@@ -307,11 +307,11 @@ export default async function HomePage({
             {/* Left Bold Display Headline, Subtitle & 4 Trust Pills */}
             <div className="min-w-0 space-y-5 text-start sm:space-y-6">
               <h1
-                className="font-jakarta font-extrabold text-[#0f131a]"
+                className="font-heading font-bold text-[#0f131a]"
                 style={{
                   fontSize: 'clamp(2.2rem, 5vw, 3.85rem)',
                   lineHeight: 1.05,
-                  letterSpacing: '-0.035em'
+                  letterSpacing: '-0.02em'
                 }}
               >
                 <span className="block pb-1">

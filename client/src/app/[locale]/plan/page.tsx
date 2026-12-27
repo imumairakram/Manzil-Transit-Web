@@ -76,11 +76,11 @@ export default async function PlanPage({
       </span>
 
       <h1
-        className="font-jakarta max-w-xl font-extrabold text-[#0f131a]"
+        className="font-heading max-w-xl font-bold text-[#0f131a]"
         style={{
           fontSize: 'clamp(2rem, 3.8vw, 3.2rem)',
           lineHeight: 1.07,
-          letterSpacing: '-0.032em'
+          letterSpacing: '-0.02em'
         }}
       >
         <span className="block">{t('heroLine1')}</span>

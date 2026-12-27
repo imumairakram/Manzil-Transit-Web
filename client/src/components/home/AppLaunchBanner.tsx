@@ -115,11 +115,11 @@ export function AppLaunchBanner() {
             </span>
 
             <h2
-              className="font-jakarta font-extrabold text-[#0f131a]"
+              className="font-heading font-bold text-[#0f131a]"
               style={{
                 fontSize: 'clamp(1.85rem, 3.8vw, 2.85rem)',
                 lineHeight: 1.12,
-                letterSpacing: '-0.03em'
+                letterSpacing: '-0.02em'
               }}
             >
               {(() => {

@@ -52,11 +52,11 @@ export default async function AreasPage({
         {/* Clean Minimal Heading (Matches Reference Style) */}
         <header className="space-y-2.5 text-start">
           <h1
-            className="font-jakarta font-extrabold text-[#0f131a]"
+            className="font-heading font-bold text-[#0f131a]"
             style={{
               fontSize: 'clamp(2rem, 4.2vw, 3.1rem)',
               lineHeight: 1.08,
-              letterSpacing: '-0.032em'
+              letterSpacing: '-0.02em'
             }}
           >
             <span>{t('heroLine1')} </span>

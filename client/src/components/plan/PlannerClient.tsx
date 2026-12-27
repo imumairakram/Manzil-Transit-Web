@@ -1489,7 +1489,7 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
                       ? t('routesAvailableSingle')
                       : t('routesAvailable', { count: unifiedOptions.length })}
                   </p>
-                  <h1 className="font-jakarta flex flex-wrap items-center gap-x-2 gap-y-1 text-lg font-extrabold leading-snug text-[#0f131a] sm:text-xl">
+                  <h1 className="font-heading flex flex-wrap items-center gap-x-2 gap-y-1 text-lg font-bold leading-snug text-[#0f131a] sm:text-xl">
                     <span>{data.from.name}</span>
                     <ArrowRight
                       className="h-4 w-4 shrink-0 text-[#0476af] rtl:rotate-180"

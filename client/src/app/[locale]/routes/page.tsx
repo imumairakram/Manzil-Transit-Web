@@ -176,11 +176,11 @@ export default async function RoutesPage({
       </span>
 
       <h1
-        className="font-jakarta max-w-lg font-extrabold text-[#0f131a]"
+        className="font-heading max-w-lg font-bold text-[#0f131a]"
         style={{
           fontSize: 'clamp(1.9rem, 3.3vw, 2.9rem)',
           lineHeight: 1.07,
-          letterSpacing: '-0.032em'
+          letterSpacing: '-0.02em'
         }}
       >
         <span className="block">{t('heroLine1')}</span>
