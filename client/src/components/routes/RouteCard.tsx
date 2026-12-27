@@ -92,50 +92,36 @@ export function RouteCard({
   return (
     <Link
       href={`/routes/${route.slug}`}
-      style={
-        {
-          '--card-glow': style.glowRgb,
-          backgroundImage: style.wash
-        } as React.CSSProperties
-      }
-      className="card-clean card-glow group flex h-full flex-col justify-between p-5"
+      className="group flex h-full flex-col justify-between rounded-[24px] border border-[#e6ebf1] bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0476af]/45 hover:shadow-[0_18px_40px_-24px_rgba(15,19,26,0.18)]"
     >
-      {/* Top Row: Fleet-Colored Route Code Pill + Category Label */}
+      {/* Top Row: Uniform Brand Blue Route Code Pill + Simple Neutral Fleet Pill */}
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span
-            className={`inline-flex min-h-[30px] items-center rounded-full px-3.5 py-1 font-heading text-xs font-extrabold tracking-wide shadow-xs ${style.codeBg}`}
-          >
+          <span className="inline-flex min-h-[30px] items-center rounded-full bg-[#0476af] px-3.5 py-1 font-heading text-xs font-extrabold tracking-wide text-white">
             <bdi dir="ltr">{route.code}</bdi>
           </span>
 
-          <div className="flex flex-wrap items-center gap-1.5">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e0e5eb] bg-[#f8fafc] px-2.5 py-0.5 text-[11px] font-semibold text-[#334155]">
             <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${style.pillBg}`}
-            >
-              <span
-                className="h-1.5 w-1.5 rounded-full"
-                style={{ backgroundColor: style.dotColor }}
-                aria-hidden="true"
-              />
-              <span>{categoryLabel}</span>
-            </span>
-          </div>
+              className="h-1.5 w-1.5 rounded-full"
+              style={{ backgroundColor: style.dotColor }}
+              aria-hidden="true"
+            />
+            <span>{categoryLabel}</span>
+          </span>
         </div>
 
-        {/* Modern 2-Node Vertical Transit Corridor Preview (Origin -> Destination) */}
+        {/* Clean 2-Node Vertical Transit Corridor Preview (Matches Plan Trip Stepper) */}
         <div className="relative space-y-2.5 ps-5">
-          {/* Vertical dashed connector line */}
           <span
             aria-hidden="true"
-            className="absolute bottom-2.5 start-[5px] top-2.5 w-[2px] border-s-2 border-dashed border-[#cbd5e1]"
+            className="absolute bottom-2.5 start-[5px] top-2.5 w-[2px] bg-[#dbe3ec]"
           />
 
           <div className="relative flex items-center gap-2">
             <span
               aria-hidden="true"
-              className="absolute -start-5 h-3 w-3 rounded-full border-2 border-white shadow-xs"
-              style={{ backgroundColor: style.dotColor }}
+              className="absolute -start-5 h-3 w-3 rounded-full border-2 border-white bg-[#0476af] ring-1 ring-[#0476af]/25"
             />
             <span className="truncate font-heading text-[15px] font-bold text-[#0f131a]">
               {route.origin.name}
@@ -145,8 +131,7 @@ export function RouteCard({
           <div className="relative flex items-center gap-2">
             <span
               aria-hidden="true"
-              className="absolute -start-5 h-3 w-3 rounded-full border-2 bg-white shadow-xs"
-              style={{ borderColor: style.dotColor }}
+              className="absolute -start-5 h-3 w-3 rounded-full border-2 border-[#0476af] bg-white"
             />
             <span className="truncate text-sm font-medium text-[#5a6272]">
               {route.destination.name}
@@ -155,10 +140,10 @@ export function RouteCard({
         </div>
       </div>
 
-      {/* Bottom Metadata + CloudLabWeb Signature Hover-Dark Arrow Button */}
-      <div className="mt-5 flex items-center justify-between gap-2 border-t border-[#e0e5eb]/80 pt-4">
+      {/* Bottom Metadata + Clean Circular Arrow Button */}
+      <div className="mt-5 flex items-center justify-between gap-2 border-t border-[#e8edf3] pt-4">
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="rounded-full border border-[#e0e5eb] bg-white/90 px-2.5 py-1 font-semibold text-[#0f131a]">
+          <span className="rounded-full border border-[#e0e5eb] bg-[#f8fafc] px-2.5 py-1 font-semibold text-[#0f131a]">
             {estFareLabel}
           </span>
           <span className="inline-flex items-center gap-1 font-medium text-[#5a6272]">
@@ -166,8 +151,8 @@ export function RouteCard({
             <span>{stopsLabel}</span>
           </span>
           {route.womenOnly && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-pink-50 px-2 py-0.5 text-[11px] font-semibold text-pink-700">
-              <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1 rounded-full border border-[#e0e5eb] bg-white px-2 py-0.5 text-[11px] font-semibold text-[#0f131a]">
+              <ShieldCheck className="h-3 w-3 text-[#0476af]" aria-hidden="true" />
               <span>{womenOnlyLabel}</span>
             </span>
           )}
@@ -175,7 +160,7 @@ export function RouteCard({
 
         <span
           aria-hidden="true"
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#e0e5eb] bg-white text-[#0f131a] transition-all duration-300 group-hover:border-[#0f131a] group-hover:bg-[#0f131a] group-hover:text-white"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#e0e5eb] bg-white text-[#0f131a] transition-all duration-200 group-hover:border-[#0476af] group-hover:bg-[#0476af] group-hover:text-white"
         >
           <ArrowRight className="h-4 w-4 rtl:rotate-180" />
         </span>

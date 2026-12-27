@@ -674,9 +674,15 @@ export function RoutesExplorer({
   return (
     <div className="space-y-6">
       {/* =====================================================================
-          FLOATING ROUTE & STOP SEARCH COMMAND DOCK
+          CLEAN ROUTE & STOP SEARCH COMMAND DOCK (Matches Home & Plan Trip)
          ===================================================================== */}
-      <div className="rounded-[22px] border border-[#e0e5eb] bg-white p-4 shadow-[0_24px_60px_-24px_rgba(11,14,20,0.22)] sm:rounded-[28px] sm:p-7">
+      <div
+        className="rounded-[24px] bg-white p-4 sm:rounded-[28px] sm:p-6"
+        style={{
+          border: '1px solid #e6ebf1',
+          boxShadow: '0 24px 64px -22px rgba(15, 19, 26, 0.1)'
+        }}
+      >
         {/* Stop-Aware Search Bar + Filter Button (Right of Input) + Primary Search Button */}
         <form onSubmit={handleSearchSubmit} className="flex flex-col gap-3 md:flex-row md:items-end">
           <div ref={searchBoxRef} className="relative flex-1">
@@ -803,12 +809,52 @@ export function RoutesExplorer({
           {/* Unified Primary Search Button (Mobile & Desktop) */}
           <button
             type="submit"
-            className="inline-flex min-h-[48px] w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0476af] px-7 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#0476af]/25 transition-all hover:bg-[#03608f] md:w-auto"
+            className="inline-flex min-h-[48px] w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0476af] px-7 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#03608f] md:w-auto"
           >
             <Search className="h-4 w-4" aria-hidden="true" />
             <span>{locale === 'ur' ? 'تلاش کریں' : 'Search'}</span>
           </button>
         </form>
+
+        {/* Quick One-Tap Fleet Filter Pills (Scrollable on Mobile, Hidden on Desktop where Hero Card links them) */}
+        <div className="no-scrollbar mt-3.5 flex items-center gap-2 overflow-x-auto border-t border-[#e8edf3] pt-3.5 lg:hidden">
+          <button
+            type="button"
+            onClick={() => updateParams({ category: '' })}
+            aria-pressed={!optimisticCategory}
+            className={`inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1 text-xs font-semibold transition-colors ${
+              !optimisticCategory
+                ? 'border-[#0476af] bg-[#0476af] text-white'
+                : 'border-[#e0e5eb] bg-[#f8fafc] text-[#0f131a] hover:border-[#0476af]/45'
+            }`}
+          >
+            <span>{t('allCategories')}</span>
+          </button>
+          {categories.map((cat) => {
+            const active = optimisticCategory === cat.key;
+            const dotColor = CATEGORY_DOT[cat.key] || CATEGORY_DOT.other;
+            return (
+              <button
+                key={cat.key}
+                type="button"
+                onClick={() => updateParams({ category: cat.key })}
+                aria-pressed={active}
+                className={`inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1 text-xs font-semibold transition-colors ${
+                  active
+                    ? 'border-[#0476af] bg-[#0476af] text-white'
+                    : 'border-[#e0e5eb] bg-[#f8fafc] text-[#0f131a] hover:border-[#0476af]/45'
+                }`}
+              >
+                <span
+                  className="h-2 w-2 shrink-0 rounded-full"
+                  style={{ backgroundColor: active ? '#ffffff' : dotColor }}
+                  aria-hidden="true"
+                />
+                <span>{cat.displayName || cat.name}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* =====================================================================
@@ -869,9 +915,9 @@ export function RoutesExplorer({
                   <button
                     type="button"
                     onClick={clearSearch}
-                    className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+                    className="inline-flex items-center gap-1 rounded-full border border-[#e0e5eb] bg-white px-2.5 py-0.5 text-xs font-semibold text-[#0f131a] hover:border-[#0476af] hover:text-[#0476af]"
                   >
-                    <MapPin className="h-3 w-3" aria-hidden="true" />
+                    <MapPin className="h-3 w-3 text-[#0476af]" aria-hidden="true" />
                     <span>
                       {t('passingThroughBadge', {
                         stop: selectedStop.displayName || selectedStop.name
@@ -885,7 +931,7 @@ export function RoutesExplorer({
                   <button
                     type="button"
                     onClick={() => updateParams({ category: '' })}
-                    className="inline-flex items-center gap-1 rounded-full bg-[#0476af]/10 px-2.5 py-0.5 text-xs font-semibold text-[#0476af] hover:bg-[#0476af]/20"
+                    className="inline-flex items-center gap-1 rounded-full border border-[#0476af]/30 bg-[#e8f5fd] px-2.5 py-0.5 text-xs font-semibold text-[#0369a1] hover:bg-[#dbeafe]"
                   >
                     <span>{activeCategoryLabel}</span>
                     <X className="h-3 w-3" aria-hidden="true" />
@@ -896,7 +942,7 @@ export function RoutesExplorer({
                   <button
                     type="button"
                     onClick={() => updateParams({ sort: 'code' })}
-                    className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-[#334155] hover:bg-slate-200"
+                    className="inline-flex items-center gap-1 rounded-full border border-[#e0e5eb] bg-white px-2.5 py-0.5 text-xs font-semibold text-[#334155] hover:border-[#0476af]"
                   >
                     <span>{currentSort === 'fare' ? t('sortFare') : t('sortStops')}</span>
                     <X className="h-3 w-3" aria-hidden="true" />
@@ -907,7 +953,7 @@ export function RoutesExplorer({
                   <button
                     type="button"
                     onClick={() => updateParams({ maxFare: String(maxFareBound) })}
-                    className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 hover:bg-amber-100"
+                    className="inline-flex items-center gap-1 rounded-full border border-[#e0e5eb] bg-white px-2.5 py-0.5 text-xs font-semibold text-[#0f131a] hover:border-[#0476af]"
                   >
                     <span>{t('fareUpTo', { fare: currentMaxFare })}</span>
                     <X className="h-3 w-3" aria-hidden="true" />
@@ -918,7 +964,7 @@ export function RoutesExplorer({
                   <button
                     type="button"
                     onClick={() => updateParams({ womenOnly: '' })}
-                    className="inline-flex items-center gap-1 rounded-full bg-pink-50 px-2.5 py-0.5 text-xs font-semibold text-pink-700 hover:bg-pink-100"
+                    className="inline-flex items-center gap-1 rounded-full border border-[#e0e5eb] bg-white px-2.5 py-0.5 text-xs font-semibold text-[#0f131a] hover:border-[#0476af]"
                   >
                     <span>{t('womenOnlyBadge')}</span>
                     <X className="h-3 w-3" aria-hidden="true" />

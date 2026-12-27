@@ -161,126 +161,231 @@ export default async function RoutesPage({
 
   const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
 
+  const FLEET_DOT: Record<string, string> = {
+    red_bus: '#dc2626',
+    ev_bus: '#059669',
+    pink_bus: '#db2777',
+    brt: '#0284c7',
+    double_decker: '#7c3aed',
+    mini_bus: '#d97706',
+    coach: '#4f46e5',
+    other: '#475569'
+  };
+
   return (
-    <div className="mx-auto max-w-[1280px] space-y-8 px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
+    <div style={{ backgroundColor: '#f7f9fc' }}>
       {/* =====================================================================
-          SECTION 1: MOBILE-ONLY COMPACT TITLE + DESKTOP DARK HERO BANNER
+          SECTION 1: LIGHT SPLIT HERO BAND (Matches Home & Plan Trip)
          ===================================================================== */}
-      <div className="relative">
-        {/* Clean Mobile-Only Header Above Search Dock */}
-        <div className="mb-4 space-y-1 px-1 md:hidden">
-          <p className="font-mono-eyebrow inline-flex items-center gap-1.5 text-[11px] text-[#0476af]">
-            <Bus className="h-3 w-3" aria-hidden="true" />
-            <span>{t('eyebrow')}</span>
-          </p>
-          <h2 className="font-jakarta text-2xl font-bold tracking-tight text-[#0f131a]">
-            {t('title')}
-          </h2>
-        </div>
-
-        {/* Desktop & Tablet Dark Atmospheric Hero Banner */}
-        <section
-          className="relative hidden overflow-hidden rounded-[32px] border border-white/10 px-10 pb-24 pt-12 text-white shadow-[0_24px_70px_-20px_rgba(11,14,20,0.45)] md:block lg:px-14"
-          style={{
-            background:
-              'radial-gradient(640px 440px at 92% 14%, rgba(4, 118, 175, 0.52), rgba(4, 118, 175, 0.14) 50%, transparent 74%), radial-gradient(460px 320px at 12% 95%, rgba(14, 165, 233, 0.16), transparent 65%), #0a0d12'
-          }}
-        >
-          {/* Subtle Giant Outlined Watermark */}
-          <div
-            aria-hidden="true"
-            dir="ltr"
-            className="font-heading text-stroke-dark pointer-events-none absolute end-10 top-8 hidden select-none pe-4 text-[88px] font-black italic leading-none opacity-40 lg:block xl:text-[108px]"
-          >
-            Routes
-          </div>
-
-          <div className="relative z-10 flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-            <div className="max-w-2xl space-y-4">
-              <p className="font-mono-eyebrow inline-flex items-center gap-2 text-[#38bdf8]">
-                <Bus className="h-3.5 w-3.5" aria-hidden="true" />
+      <section
+        className="overflow-x-clip py-6 sm:py-8 lg:py-10"
+        style={{
+          backgroundColor: '#f7f9fc',
+          borderBottom: '1px solid #e6ebf1'
+        }}
+      >
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+          <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-10">
+            {/* Left Bold Headline, Subtitle & 4 Uniform White Pills */}
+            <div className="min-w-0 space-y-4 text-start sm:space-y-5">
+              <span
+                className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em]"
+                style={{
+                  backgroundColor: '#e8f5fd',
+                  border: '1px solid #bae6fd',
+                  color: '#0369a1'
+                }}
+              >
+                <Bus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>{t('eyebrow')}</span>
-              </p>
+              </span>
 
-              <h1 className="font-jakarta text-3xl font-bold leading-[1.1] tracking-tight sm:text-4xl lg:text-5xl">
-                <span className="block text-white">{t('heroLine1')}</span>
-                <span className="block text-[#7dd3fc]">{t('heroLine2')}</span>
+              <h1
+                className="font-jakarta max-w-xl font-extrabold text-[#0f131a]"
+                style={{
+                  fontSize: 'clamp(2rem, 3.8vw, 3.2rem)',
+                  lineHeight: 1.07,
+                  letterSpacing: '-0.032em'
+                }}
+              >
+                <span className="block">{t('heroLine1')}</span>
+                <span className="relative inline-block pb-1.5 text-[#0476af]">
+                  <span>{t('heroLine2')}</span>
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 280 18"
+                    fill="none"
+                    preserveAspectRatio="none"
+                    className="pointer-events-none absolute -bottom-0.5 start-0 h-2.5 w-[74%] sm:h-3"
+                  >
+                    <path
+                      d="M3 10C75 3.5 180 2 277 7.5"
+                      stroke="#0476af"
+                      strokeWidth="4.5"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d="M28 15C95 10.5 170 9.5 235 12"
+                      stroke="#38bdf8"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </span>
               </h1>
 
-              <p className="max-w-xl text-sm leading-relaxed text-white/75 sm:text-base">
+              <p
+                className="hidden max-w-xl text-[#5a6272] sm:block"
+                style={{ fontSize: 'clamp(0.95rem, 1.45vw, 1.1rem)', lineHeight: 1.6 }}
+              >
                 {t('subtitle')}
               </p>
 
-              {/* Feature & Live Metric Pills (Hidden on small phones to keep hero crisp) */}
-              <div className="hidden flex-wrap items-center gap-2 pt-1 sm:flex">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white/90 backdrop-blur-md">
-                  <Bus className="h-3.5 w-3.5 text-[#7dd3fc]" aria-hidden="true" />
+              {/* 4 Uniform Plain White Metric Pills (Tablet & Desktop) */}
+              <div className="hidden flex-wrap items-center gap-2 pt-0.5 sm:flex sm:gap-2.5">
+                <span
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#0f131a] sm:text-[13px]"
+                  style={{ minHeight: '36px', border: '1px solid #e0e5eb' }}
+                >
+                  <Bus className="h-3.5 w-3.5 shrink-0 text-[#0f131a]" aria-hidden="true" />
                   <span>
                     {totalRoutes} {tHome('statsRoutes')}
                   </span>
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white/90 backdrop-blur-md">
-                  <MapPin className="h-3.5 w-3.5 text-[#7dd3fc]" aria-hidden="true" />
+                <span
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#0f131a] sm:text-[13px]"
+                  style={{ minHeight: '36px', border: '1px solid #e0e5eb' }}
+                >
+                  <MapPin className="h-3.5 w-3.5 shrink-0 text-[#0f131a]" aria-hidden="true" />
                   <span>
                     {totalStops} {tHome('statsStops')}
                   </span>
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white/90 backdrop-blur-md">
-                  <Layers className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
+                <span
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#0f131a] sm:text-[13px]"
+                  style={{ minHeight: '36px', border: '1px solid #e0e5eb' }}
+                >
+                  <Layers className="h-3.5 w-3.5 shrink-0 text-[#0f131a]" aria-hidden="true" />
                   <span>
                     {totalFleets} {t('fleetsCount')}
                   </span>
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-pink-400/30 bg-pink-500/15 px-3.5 py-1.5 text-xs font-medium text-pink-200 backdrop-blur-md">
-                  <ShieldCheck className="h-3.5 w-3.5 text-pink-300" aria-hidden="true" />
+                <span
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#0f131a] sm:text-[13px]"
+                  style={{ minHeight: '36px', border: '1px solid #e0e5eb' }}
+                >
+                  <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#0f131a]" aria-hidden="true" />
                   <span>{t('womenOnly')}</span>
                 </span>
               </div>
             </div>
-          </div>
-        </section>
 
-        {/* Floating Search & Fleet Command Dock + Grid/List Explorer (Overlaps dark hero on md+ only) */}
-        <div className="relative z-20 mx-auto md:-mt-12 md:px-6 lg:px-8">
-          <RoutesExplorer
-            routes={routes}
-            allRoutes={allMatchingRoutes}
-            hasError={!routesRes}
-            totalRoutes={totalRoutes}
-            categories={categories}
-            minFareBound={minFareBound}
-            maxFareBound={maxFareBound}
-            currentCategory={category}
-            currentMaxFare={maxFare}
-            currentWomenOnly={womenOnly}
-            currentSort={sort}
-            currentPage={page}
-            totalPages={totalPages}
-            pageHrefs={pageNumbers.map((num) => ({ page: num, href: buildPageHref(num) }))}
-          />
-        </div>
-      </div>
+            {/* Right Clean Fleet Directory Summary Card */}
+            <div
+              className="hidden rounded-[28px] bg-white p-6 lg:block"
+              style={{
+                border: '1px solid #e6ebf1',
+                boxShadow: '0 24px 64px -22px rgba(15, 19, 26, 0.1)'
+              }}
+            >
+              <div className="mb-4 flex items-center justify-between border-b border-[#e8edf3] pb-3">
+                <span className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#5a6272]">
+                  {t('allCategories')}
+                </span>
+                <span className="font-mono text-[11px] font-extrabold text-[#0476af]">
+                  {totalRoutes} {tHome('statsRoutes')}
+                </span>
+              </div>
 
-      {/* Subtle Bottom Cross-Navigation Banner to Areas & Stops */}
-      <div className="flex flex-col items-start justify-between gap-4 rounded-[24px] border border-[#e0e5eb] bg-[#f8fafc] px-6 py-5 sm:flex-row sm:items-center">
-        <div className="flex items-center gap-3">
-          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-[#0476af]">
-            <MapPin className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <div>
-            <p className="font-heading text-sm font-bold text-[#0f131a] sm:text-base">
-              {tHome('intentAreasTitle')}
-            </p>
-            <p className="text-xs text-[#5a6272] sm:text-sm">{tHome('intentAreasDesc')}</p>
+              <div className="grid grid-cols-2 gap-2.5">
+                {categories.map((cat) => {
+                  const isActive = category === cat.key;
+                  return (
+                    <Link
+                      key={cat.key}
+                      href={`/routes?category=${encodeURIComponent(cat.key)}`}
+                      className={`flex min-h-[44px] items-center justify-between gap-2 rounded-2xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                        isActive
+                          ? 'border-[#0476af] bg-[#0476af] text-white'
+                          : 'border-[#e6ebf1] bg-[#f8fafc] text-[#0f131a] hover:border-[#0476af]/45 hover:bg-white'
+                      }`}
+                    >
+                      <span className="flex min-w-0 items-center gap-2">
+                        <span
+                          className="h-2 w-2 shrink-0 rounded-full"
+                          style={{
+                            backgroundColor: isActive
+                              ? '#ffffff'
+                              : FLEET_DOT[cat.key] || FLEET_DOT.other
+                          }}
+                          aria-hidden="true"
+                        />
+                        <span className="truncate">{cat.displayName || cat.name}</span>
+                      </span>
+                      <span
+                        className={`shrink-0 font-mono text-[11px] font-bold ${
+                          isActive ? 'text-white/85' : 'text-[#5a6272]'
+                        }`}
+                      >
+                        {cat.routeCount}
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </div>
-        <Link
-          href="/areas"
-          className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-full border border-[#e0e5eb] bg-white px-5 py-2 text-xs font-semibold text-[#0f131a] transition-colors hover:border-[#0476af] hover:text-[#0476af] sm:text-sm"
+      </section>
+
+      {/* =====================================================================
+          SECTION 2: SEARCH COMMAND DOCK & ROUTE CARDS GRID
+         ===================================================================== */}
+      <div className="mx-auto max-w-[1280px] space-y-8 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <RoutesExplorer
+          routes={routes}
+          allRoutes={allMatchingRoutes}
+          hasError={!routesRes}
+          totalRoutes={totalRoutes}
+          categories={categories}
+          minFareBound={minFareBound}
+          maxFareBound={maxFareBound}
+          currentCategory={category}
+          currentMaxFare={maxFare}
+          currentWomenOnly={womenOnly}
+          currentSort={sort}
+          currentPage={page}
+          totalPages={totalPages}
+          pageHrefs={pageNumbers.map((num) => ({ page: num, href: buildPageHref(num) }))}
+        />
+
+        {/* Clean Cross-Navigation Callout to Areas & Stops */}
+        <div
+          className="flex flex-col items-start justify-between gap-4 rounded-[24px] bg-white px-6 py-5 sm:flex-row sm:items-center"
+          style={{
+            border: '1px solid #e6ebf1',
+            boxShadow: '0 14px 36px -24px rgba(15, 19, 26, 0.12)'
+          }}
         >
-          <span>{tHome('intentAreasAction')}</span>
-          <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
-        </Link>
+          <div className="flex items-center gap-3.5">
+            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#e8f5fd] text-[#0476af]">
+              <MapPin className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <p className="font-heading text-sm font-bold text-[#0f131a] sm:text-base">
+                {tHome('intentAreasTitle')}
+              </p>
+              <p className="text-xs text-[#5a6272] sm:text-sm">{tHome('intentAreasDesc')}</p>
+            </div>
+          </div>
+          <Link
+            href="/areas"
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full bg-[#0476af] px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#03608f] sm:text-sm"
+          >
+            <span>{tHome('intentAreasAction')}</span>
+            <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+          </Link>
+        </div>
       </div>
     </div>
   );
