@@ -676,17 +676,17 @@ export function RoutesExplorer({
   const searchCard = (
     <form
       onSubmit={handleSearchSubmit}
-      className="rounded-[28px] bg-white p-5 sm:p-7"
+      className="rounded-[24px] bg-white p-4 sm:rounded-[26px] sm:p-5"
       style={{
         border: '1px solid #e6ebf1',
-        boxShadow: '0 24px 64px -22px rgba(15, 19, 26, 0.12)'
+        boxShadow: '0 20px 52px -22px rgba(15, 19, 26, 0.12)'
       }}
     >
       {/* Top Card Header Strip (Matches Plan Trip Card) */}
-      <div className="flex items-center justify-between gap-3 border-b border-[#e8edf3] pb-4">
+      <div className="flex items-center justify-between gap-3 border-b border-[#e8edf3] pb-3">
         <label htmlFor="routes-quick-filter" className="flex items-center gap-2">
           <span
-            className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#0476af] ring-4 ring-sky-100"
+            className="h-2 w-2 shrink-0 rounded-full bg-[#0476af] ring-4 ring-sky-100"
             aria-hidden="true"
           />
           <span className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#5a6272]">
@@ -699,12 +699,12 @@ export function RoutesExplorer({
       </div>
 
       {/* Search Input + Filter Button */}
-      <div className="mt-5 space-y-4">
+      <div className="mt-3.5 space-y-3">
         <div ref={searchBoxRef} className="relative">
           <div className="flex items-center gap-2">
             <div className="relative flex-1">
               <Search
-                className="pointer-events-none absolute start-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0476af]"
+                className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0476af]"
                 aria-hidden="true"
               />
               <input
@@ -723,14 +723,14 @@ export function RoutesExplorer({
                   }
                 }}
                 placeholder={t('quickFilterPlaceholder')}
-                className="min-h-[52px] w-full rounded-2xl border border-[#e0e5eb] bg-[#f8fafc] pe-10 ps-11 py-3 text-sm font-medium text-[#0f131a] placeholder:font-normal placeholder:text-[#94a3b8] transition-all focus:border-[#0476af] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0476af]/10 sm:text-[15px]"
+                className="min-h-[44px] w-full rounded-xl border border-[#e0e5eb] bg-[#f8fafc] pe-9 ps-10 py-2 text-sm font-medium text-[#0f131a] placeholder:font-normal placeholder:text-[#94a3b8] transition-all focus:border-[#0476af] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0476af]/10"
               />
               {(quickQuery || selectedStop) && (
                 <button
                   type="button"
                   onClick={clearSearch}
                   aria-label="Clear filter"
-                  className="absolute end-2 top-1/2 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-[#94a3b8] hover:bg-slate-100 hover:text-[#0f131a]"
+                  className="absolute end-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-[#94a3b8] hover:bg-slate-100 hover:text-[#0f131a]"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -745,13 +745,13 @@ export function RoutesExplorer({
                 aria-label={t('filters')}
                 title={t('filters')}
                 onClick={() => setFiltersOpen((prev) => !prev)}
-                className={`relative inline-flex h-[52px] w-[52px] shrink-0 cursor-pointer items-center justify-center rounded-2xl border transition-all ${
+                className={`relative inline-flex h-[44px] w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-xl border transition-all ${
                   activeFilterCount > 0 || filtersOpen
                     ? 'border-[#0476af] bg-[#0476af]/10 text-[#0476af]'
                     : 'border-[#e0e5eb] bg-[#f8fafc] text-[#0f131a] hover:border-[#0476af]/50 hover:bg-white hover:text-[#0476af]'
                 }`}
               >
-                <SlidersHorizontal className="h-4.5 w-4.5" aria-hidden="true" />
+                <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
                 {activeFilterCount > 0 && (
                   <span className="absolute -end-1.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#0476af] px-1 text-[11px] font-extrabold text-white shadow-xs">
                     {activeFilterCount}
@@ -821,7 +821,7 @@ export function RoutesExplorer({
             type="button"
             onClick={() => updateParams({ category: '' })}
             aria-pressed={!optimisticCategory}
-            className={`flex min-h-[36px] w-full cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ${
+            className={`flex min-h-[32px] w-full cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 py-1 text-xs font-semibold transition-colors ${
               !optimisticCategory
                 ? 'border-[#0476af] bg-[#0476af] text-white'
                 : 'border-[#e6ebf1] bg-[#f8fafc] text-[#0f131a] hover:border-[#0476af]/45 hover:bg-white hover:text-[#0476af]'
@@ -855,7 +855,7 @@ export function RoutesExplorer({
                   title={rawLabel}
                   onClick={() => updateParams({ category: cat.key })}
                   aria-pressed={active}
-                  className={`flex min-h-[36px] cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  className={`flex min-h-[32px] cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 py-1 text-xs font-semibold transition-colors ${
                     active
                       ? 'border-[#0476af] bg-[#0476af] text-white'
                       : 'border-[#e6ebf1] bg-[#f8fafc] text-[#0f131a] hover:border-[#0476af]/45 hover:bg-white hover:text-[#0476af]'
@@ -888,7 +888,7 @@ export function RoutesExplorer({
         {/* Full-Width Primary Search Button (Matches Plan Trip CTA) */}
         <button
           type="submit"
-          className="inline-flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0476af] px-7 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#03608f]"
+          className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0476af] px-6 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#03608f]"
         >
           <Search className="h-4 w-4" aria-hidden="true" />
           <span>{locale === 'ur' ? 'تلاش کریں' : 'Search'}</span>
@@ -898,12 +898,12 @@ export function RoutesExplorer({
   );
 
   return (
-    <div className="space-y-8 sm:space-y-10">
+    <div className="space-y-6 sm:space-y-7">
       {/* =====================================================================
           SPLIT HERO ROW: TITLE ON LEFT, SEARCH CARD ON RIGHT (Matches Plan Trip)
          ===================================================================== */}
       {heroSlot ? (
-        <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-10">
+        <div className="grid items-center gap-5 lg:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)] lg:gap-8">
           <div className="min-w-0">{heroSlot}</div>
           <div className="w-full">{searchCard}</div>
         </div>

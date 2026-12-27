@@ -235,7 +235,7 @@
     "showFullRoute": "مکمل روٹ دیکھیں (کل <numTag></numTag> اسٹاپس)",
     "heroLine1": "کراچی کا مکمل",
     "heroLine2": "بس روٹ نیٹ ورک دیکھیں۔",
-    "quickFilterPlaceholder": "کوئی بھی اسٹاپ یا بس کوڈ لکھیں (مثلاً نیپا، ویٹا چورنگی، ائیرپورٹ، R-1)...",
+    "quickFilterPlaceholder": "اسٹاپ یا بس کوڈ لکھیں (مثلاً نیپا، R-1)...",
     "viewGrid": "گرڈ",
     "viewList": "فہرست",
     "showingCount": "کل {total} میں سے {shown} روٹس",

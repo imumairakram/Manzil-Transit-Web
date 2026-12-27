@@ -235,7 +235,7 @@
     "showFullRoute": "Show full route (all <numTag></numTag> stops)",
     "heroLine1": "Explore Karachi's",
     "heroLine2": "complete bus network.",
-    "quickFilterPlaceholder": "Search any stop name or bus code (e.g. NIPA, Veta Chorangi, Airport, R-1)...",
+    "quickFilterPlaceholder": "Search stop or bus code (e.g. NIPA, R-1)...",
     "viewGrid": "Grid",
     "viewList": "List",
     "showingCount": "Showing {shown} of {total} routes",
