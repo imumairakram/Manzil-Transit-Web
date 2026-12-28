@@ -14,6 +14,7 @@ import { Header } from '@/components/layout/Header';
 import { BottomNav } from '@/components/layout/BottomNav';
 import { Footer } from '@/components/layout/Footer';
 import { ScrollToTop } from '@/components/layout/ScrollToTop';
+import { PagePreloader } from '@/components/layout/PagePreloader';
 import { OfflineBanner } from '@/components/pwa/OfflineBanner';
 import '../globals.css';
 
@@ -96,7 +97,10 @@ export default async function LocaleLayout({
   }
 
   setRequestLocale(locale);
-  const messages = await getMessages();
+  const [messages, tBrand] = await Promise.all([
+    getMessages(),
+    getTranslations({ locale, namespace: 'brand' })
+  ]);
   const isUrdu = locale === 'ur';
 
   return (
@@ -115,6 +119,7 @@ export default async function LocaleLayout({
         }}
         suppressHydrationWarning
       >
+        <PagePreloader label={tBrand('preloaderLabel')} />
         <NextIntlClientProvider messages={messages}>
           <ScrollToTop />
           <OfflineBanner />

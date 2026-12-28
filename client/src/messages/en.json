@@ -2,7 +2,8 @@
   "brand": {
     "name": "Manzil",
     "urdu": "منزل",
-    "tagline": "Karachi Public Transport Guide"
+    "tagline": "Karachi Public Transport Guide",
+    "preloaderLabel": "Finding your route"
   },
   "nav": {
     "home": "Home",
