@@ -282,13 +282,13 @@ export default async function HomePage({
           SECTION 1: CLEAN SPLIT HERO WITH BOARDING-PASS ROUTE FINDER
          ===================================================================== */}
       <section
-        className="overflow-x-clip py-6 sm:py-9 lg:py-10 xl:py-12"
+        className="overflow-x-clip py-6 sm:py-9 lg:flex lg:min-h-[min(calc(100svh_-_88px),780px)] lg:items-center lg:pb-11 lg:pt-8"
         style={{
           backgroundColor: '#f7f9fc',
           borderBottom: '1px solid #e6ebf1'
         }}
       >
-        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
           {apiDown && (
             <div
               role="status"
