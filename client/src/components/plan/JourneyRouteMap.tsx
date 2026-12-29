@@ -79,7 +79,13 @@ export function JourneyRouteMap({
     const container = mapElRef.current;
     if (!container) return;
 
-    const allPoints = data.segments.flatMap((s) => s.path);
+    const allPoints: [number, number][] = [
+      ...data.segments.flatMap((s) => [
+        ...s.path,
+        ...s.unverifiedLinks.flatMap((link) => [link.from, link.to])
+      ]),
+      ...data.pins.map((p) => p.coord)
+    ];
 
     (async () => {
       const L = (await import('leaflet')).default;
@@ -124,53 +130,100 @@ export function JourneyRouteMap({
         boundsRef.current = bounds;
 
         for (const seg of data.segments) {
-          // Crisp white halo under each line
-          L.polyline(seg.path, {
-            color: '#ffffff',
-            weight: 9,
-            opacity: 0.92,
-            lineCap: 'round',
-            lineJoin: 'round'
-          }).addTo(map);
+          const safeCode = escapeHtml(seg.routeCode);
+          const unverifiedText = escapeHtml(t('mapUnverifiedLinkLabel'));
 
-          // Primary solid colored route polyline
-          L.polyline(seg.path, {
-            color: seg.color,
-            weight: 5,
-            opacity: 0.96,
-            lineCap: 'round',
-            lineJoin: 'round'
-          }).addTo(map);
+          if (!seg.isUnverifiedDirect && seg.path.length >= 2) {
+            // Crisp white halo under each solid road line
+            L.polyline(seg.path, {
+              color: '#ffffff',
+              weight: 9,
+              opacity: 0.92,
+              lineCap: 'round',
+              lineJoin: 'round'
+            }).addTo(map);
 
-          // Intermediate stops along the route (white circle with colored border + tooltip)
-          for (const stop of seg.stops) {
-            const stopLabel = isUrdu && stop.nameUr ? stop.nameUr : stop.name;
-            L.circleMarker(stop.coord, {
-              radius: 4.5,
+            // Primary solid colored route polyline
+            L.polyline(seg.path, {
               color: seg.color,
-              weight: 2.5,
-              fillColor: '#ffffff',
-              fillOpacity: 1
-            })
-              .bindTooltip(escapeHtml(stopLabel), {
-                direction: 'top',
-                offset: [0, -6]
+              weight: 5,
+              opacity: 0.96,
+              lineCap: 'round',
+              lineJoin: 'round'
+            }).addTo(map);
+
+            // Intermediate stops along the route (white circle with colored border + tooltip)
+            for (const stop of seg.stops) {
+              const baseLabel = isUrdu && stop.nameUr ? stop.nameUr : stop.name;
+              const stopLabel = stop.unverified
+                ? `${baseLabel} (${t('mapUnverifiedLinkLabel')})`
+                : baseLabel;
+              L.circleMarker(stop.coord, {
+                radius: 4.5,
+                color: stop.unverified ? '#64748b' : seg.color,
+                weight: 2.5,
+                dashArray: stop.unverified ? '2, 2' : undefined,
+                fillColor: '#ffffff',
+                fillOpacity: 1
               })
-              .addTo(map);
+                .bindTooltip(escapeHtml(stopLabel), {
+                  direction: 'top',
+                  offset: [0, -6]
+                })
+                .addTo(map);
+            }
+
+            // Route code pill positioned near segment midpoint
+            const midIdx = Math.floor(seg.path.length / 2);
+            const midCoord = seg.path[midIdx];
+            if (midCoord) {
+              const badgeIcon = L.divIcon({
+                className: 'bus-route-badge-marker',
+                html: `<div dir="ltr" style="width:max-content;display:inline-flex;align-items:center;justify-content:center;padding:3px 10px;border-radius:9999px;background:${seg.color};color:#fff;font-size:11px;font-weight:800;white-space:nowrap;border:2px solid #fff;box-shadow:0 4px 12px rgba(15,19,26,0.28);transform:translate(-50%,-50%);">${safeCode}</div>`,
+                iconSize: [0, 0],
+                iconAnchor: [0, 0]
+              });
+              L.marker(midCoord, { icon: badgeIcon, interactive: false }).addTo(map);
+            }
           }
 
-          // Route code pill positioned near segment midpoint
-          const midIdx = Math.floor(seg.path.length / 2);
-          const midCoord = seg.path[midIdx];
-          if (midCoord) {
-            const safeCode = escapeHtml(seg.routeCode);
-            const badgeIcon = L.divIcon({
+          // Dashed "unverified" connector(s) when road path doesn't reach a trusted endpoint
+          // (or when the entire segment is an unverified stop-to-stop fallback).
+          for (const link of seg.unverifiedLinks) {
+            const linkPts: [number, number][] = [link.from, link.to];
+
+            L.polyline(linkPts, {
+              color: '#ffffff',
+              weight: 7,
+              opacity: 0.85,
+              dashArray: '8, 8',
+              lineCap: 'round'
+            }).addTo(map);
+
+            L.polyline(linkPts, {
+              color: link.color,
+              weight: 3.5,
+              opacity: 0.85,
+              dashArray: '8, 8',
+              lineCap: 'round'
+            })
+              .bindTooltip(unverifiedText, { sticky: true })
+              .addTo(map);
+
+            const linkMid: [number, number] = [
+              (link.from[0] + link.to[0]) / 2,
+              (link.from[1] + link.to[1]) / 2
+            ];
+            const pillHtml = seg.isUnverifiedDirect
+              ? `<div dir="ltr" style="width:max-content;display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:9999px;background:#ffffff;color:#334155;font-size:10px;font-weight:700;white-space:nowrap;border:1.5px dashed ${link.color};box-shadow:0 3px 10px rgba(15,19,26,0.18);transform:translate(-50%,-50%);"><span style="color:${link.color};font-weight:800;">${safeCode}</span><span>${unverifiedText}</span></div>`
+              : `<div style="width:max-content;display:inline-flex;align-items:center;padding:2px 8px;border-radius:9999px;background:#ffffff;color:#475569;font-size:10px;font-weight:700;white-space:nowrap;border:1.5px dashed ${link.color};box-shadow:0 3px 10px rgba(15,19,26,0.16);transform:translate(-50%,-50%);">${unverifiedText}</div>`;
+            const unverifiedBadge = L.divIcon({
               className: 'bus-route-badge-marker',
-              html: `<div dir="ltr" style="width:max-content;display:inline-flex;align-items:center;justify-content:center;padding:3px 10px;border-radius:9999px;background:${seg.color};color:#fff;font-size:11px;font-weight:800;white-space:nowrap;border:2px solid #fff;box-shadow:0 4px 12px rgba(15,19,26,0.28);transform:translate(-50%,-50%);">${safeCode}</div>`,
+              html: pillHtml,
               iconSize: [0, 0],
               iconAnchor: [0, 0]
             });
-            L.marker(midCoord, { icon: badgeIcon, interactive: false }).addTo(map);
+            L.marker(linkMid, { icon: unverifiedBadge, interactive: false }).addTo(map);
           }
         }
 
@@ -560,8 +613,8 @@ export function JourneyRouteMap({
         )}
       </div>
 
-      {/* Show notice only when a route genuinely has no mapped coordinates */}
-      {(data.segments.length === 0 || data.unmappedCodes.length > 0) && (
+      {/* Show notice when a route has no mapped coordinates or uses a dashed unverified link */}
+      {(data.segments.length === 0 || data.unmappedCodes.length > 0) ? (
         <div
           role="status"
           className={
@@ -574,7 +627,20 @@ export function JourneyRouteMap({
           <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0476af]" aria-hidden="true" />
           <span>{t('mapUnavailableForRoute', { codes: data.unmappedCodes.join(', ') })}</span>
         </div>
-      )}
+      ) : data.hasUnverifiedLink ? (
+        <div
+          role="status"
+          className={
+            mobileEdgeToEdge
+              ? 'journey-map-floating-bottom absolute start-3 z-[1001] flex max-w-[calc(100%-24px)] items-start gap-2 rounded-2xl bg-white/95 px-3.5 py-2 text-[11px] font-medium text-[#334155] shadow-md backdrop-blur-xs lg:bottom-4'
+              : 'absolute bottom-4 start-3 z-[1001] flex max-w-[calc(100%-24px)] items-start gap-2 rounded-2xl bg-white/95 px-3.5 py-2 text-[11px] font-medium text-[#334155] shadow-md backdrop-blur-xs'
+          }
+          style={{ border: '1px solid #e6ebf1' }}
+        >
+          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#d97706]" aria-hidden="true" />
+          <span>{t('mapUnverifiedLinkNote')}</span>
+        </div>
+      ) : null}
     </div>
   );
 }

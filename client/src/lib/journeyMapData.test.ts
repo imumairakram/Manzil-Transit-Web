@@ -1,9 +1,29 @@
 import { describe, expect, it } from 'vitest';
-import type { MapDatasetRoute } from '@/lib/routeMapSlice';
+import extendedMapDataset from '@/data/karachi-bus-map-extended.json';
+import nearestStopsDataset from '@/data/nearest-stops.json';
+import {
+  buildSlicedRouteMap,
+  type MapDatasetRoute
+} from '@/lib/routeMapSlice';
 import {
   buildJourneyMapData,
   type VerifiedStopCoord
 } from './journeyMapData';
+
+const REAL_EXTENDED_ROUTES = extendedMapDataset.routes as unknown as MapDatasetRoute[];
+const REAL_VERIFIED_STOPS = nearestStopsDataset.stops as unknown as VerifiedStopCoord[];
+
+function haversineMeters(a: [number, number], b: [number, number]): number {
+  const R = 6371000;
+  const dLat = ((b[0] - a[0]) * Math.PI) / 180;
+  const dLng = ((b[1] - a[1]) * Math.PI) / 180;
+  const s =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos((a[0] * Math.PI) / 180) *
+      Math.cos((b[0] * Math.PI) / 180) *
+      Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(s));
+}
 
 const MOCK_ROUTES: MapDatasetRoute[] = [
   {
@@ -197,7 +217,10 @@ describe('buildJourneyMapData', () => {
     );
     expect(approx.segments).toHaveLength(1);
     expect(approx.segments[0].isApproximate).toBe(true);
+    expect(approx.segments[0].isUnverifiedDirect).toBe(true);
+    expect(approx.segments[0].unverifiedLinks).toHaveLength(1);
     expect(approx.hasApproximateSegment).toBe(true);
+    expect(approx.hasUnverifiedLink).toBe(true);
     expect(approx.unmappedCodes).toEqual([]);
   });
 
@@ -305,5 +328,301 @@ describe('buildJourneyMapData', () => {
     const transferPin = result.pins.find((p) => p.kind === 'transfer')!;
     expect(endOfLeg1).toEqual(startOfLeg2);
     expect(transferPin.coord).toEqual(endOfLeg1);
+  });
+
+  it('places Qayyumabad at the same location for C-1 and X-23 on Bilal Colony -> Qayyumabad', () => {
+    const trustedQayyumabad = REAL_VERIFIED_STOPS.find((s) => s.slug === 'qayyumabad')!;
+    expect(trustedQayyumabad).toBeDefined();
+
+    const makeDirectOption = (slug: string, code: string, stopsBetween: number) => ({
+      kind: 'direct' as const,
+      colors: ['#d97706'],
+      codes: [code],
+      entry: {
+        route: {
+          _id: slug,
+          code,
+          slug,
+          category: 'mini_bus',
+          categoryName: 'Mini Bus',
+          categoryShort: 'Mini',
+          womenOnly: false,
+          isBidirectional: true,
+          stopCount: slug === 'c-1' ? 13 : 23
+        },
+        boardAt: 'Bilal Colony',
+        alightAt: 'Qayyumabad',
+        boardAtSlug: 'bilal-colony',
+        alightAtSlug: 'qayyumabad',
+        stopsBetween,
+        direction: 'reverse' as const,
+        fare: { min: 30, max: 150, currency: 'PKR' }
+      }
+    });
+
+    const fullStopsBySlug = {
+      'c-1': [
+        { stopId: 'saddar', name: 'Saddar', order: 1 },
+        { stopId: 'lucky-star', name: 'Lucky Star', order: 2 },
+        { stopId: 'regent-plaza', name: 'Regent Plaza', order: 3 },
+        { stopId: 'jinnah-hospital', name: 'Jinnah Hospital', order: 4 },
+        { stopId: 'kala-pul', name: 'Kala Pul', order: 5 },
+        { stopId: 'defence-mor', name: 'Defence Mor', order: 6 },
+        { stopId: 'akhtar-colony', name: 'Akhtar Colony', order: 7 },
+        { stopId: 'qayyumabad', name: 'Qayyumabad', order: 8 },
+        { stopId: 'kpt-interchange', name: 'KPT Interchange', order: 9 },
+        { stopId: 'godam-chorangi', name: 'Godam Chorangi', order: 10 },
+        { stopId: 'chamra-chorangi', name: 'Chamra Chorangi', order: 11 },
+        { stopId: 'veta-chorangi', name: 'Veta Chorangi', order: 12 },
+        { stopId: 'bilal-colony', name: 'Bilal Colony', order: 13 }
+      ],
+      'x-23': [
+        { stopId: 'fareed-colony', name: 'Fareed Colony', order: 1 },
+        { stopId: 'faqeer-colony', name: 'Faqeer Colony', order: 2 },
+        { stopId: 'orangi-10', name: 'Orangi 10', order: 3 },
+        { stopId: 'no-4', name: 'No.4', order: 4 },
+        { stopId: 'mominabad', name: 'Mominabad', order: 5 },
+        { stopId: 'frontier', name: 'Frontier', order: 6 },
+        { stopId: 'site-area', name: 'Site Area', order: 7 },
+        { stopId: 'valika', name: 'Valika', order: 8 },
+        { stopId: 'habib-bank', name: 'Habib Bank', order: 9 },
+        { stopId: 'nazimabad-2', name: 'Nazimabad 2', order: 10 },
+        { stopId: 'petrol-pump', name: 'Petrol Pump', order: 11 },
+        { stopId: 'liaqatabad-4', name: 'Liaqatabad 4', order: 12 },
+        { stopId: 'liaqatabad-10', name: 'Liaqatabad 10', order: 13 },
+        { stopId: 'ghareebabad', name: 'Ghareebabad', order: 14 },
+        { stopId: 'hasan-square', name: 'Hasan Square', order: 15 },
+        { stopId: 'askari-park', name: 'Askari Park', order: 16 },
+        { stopId: 'bahadurabad', name: 'Bahadurabad', order: 17 },
+        { stopId: 'tariq-road', name: 'Tariq Road', order: 18 },
+        { stopId: 'mehmoodabad', name: 'Mehmoodabad', order: 19 },
+        { stopId: 'manzoor-colony', name: 'Manzoor Colony', order: 20 },
+        { stopId: 'qayyumabad', name: 'Qayyumabad', order: 21 },
+        { stopId: 'chamra-chorangi', name: 'Chamra Chorangi', order: 22 },
+        { stopId: 'bilal-colony', name: 'Bilal Colony', order: 23 }
+      ]
+    };
+
+    const c1Map = buildJourneyMapData(
+      makeDirectOption('c-1', 'C-1', 5),
+      REAL_EXTENDED_ROUTES,
+      REAL_VERIFIED_STOPS,
+      fullStopsBySlug
+    );
+    const x23Map = buildJourneyMapData(
+      makeDirectOption('x-23', 'X-23', 2),
+      REAL_EXTENDED_ROUTES,
+      REAL_VERIFIED_STOPS,
+      fullStopsBySlug
+    );
+
+    expect(c1Map.segments).toHaveLength(1);
+    expect(x23Map.segments).toHaveLength(1);
+    expect(c1Map.hasUnverifiedLink).toBe(false);
+    expect(x23Map.hasUnverifiedLink).toBe(false);
+    expect(c1Map.segments[0].isApproximate).toBe(false);
+    expect(x23Map.segments[0].isApproximate).toBe(false);
+
+    const c1Qayy = c1Map.pins.find((p) => p.kind === 'end')!;
+    const x23Qayy = x23Map.pins.find((p) => p.kind === 'end')!;
+    expect(c1Qayy.name).toBe('Qayyumabad');
+    expect(x23Qayy.name).toBe('Qayyumabad');
+
+    // Qayyumabad must be at the same Qayyumabad Chowrangi location for C-1 and X-23
+    // (X-23 KML passes 13 m from trusted Qayyumabad; C-1 passes 159 m north on KPT Interchange)
+    expect(haversineMeters(c1Qayy.coord, x23Qayy.coord)).toBeLessThan(200);
+    expect(haversineMeters(c1Qayy.coord, trustedQayyumabad.coord)).toBeLessThan(200);
+    expect(haversineMeters(x23Qayy.coord, trustedQayyumabad.coord)).toBeLessThan(25);
+
+    // X-23 KML trace invariants: exact 76 reversed KML vertices, only <=300m stops snapped in DB order
+    const x23Route = REAL_EXTENDED_ROUTES.find((r) => r.slug === 'x-23')!;
+    expect(x23Route.path).toHaveLength(76);
+    expect(x23Route.path![0]).toEqual([24.9428071, 66.9885518]);
+    expect(x23Route.path![75]).toEqual([24.8514375, 67.1400911]);
+    expect(x23Route.points.map((p) => p.slug)).toEqual([
+      'hasan-square',
+      'askari-park',
+      'bahadurabad',
+      'manzoor-colony',
+      'qayyumabad',
+      'bilal-colony'
+    ]);
+
+    // Route page (full & sliced) and journey map must use the exact same X-23 KML path
+    const x23FullRouteMap = buildSlicedRouteMap({
+      mapRoute: x23Route,
+      fullStops: fullStopsBySlug['x-23'],
+      slicedStops: fullStopsBySlug['x-23'],
+      isSliced: false
+    })!;
+    expect(x23FullRouteMap.path).toEqual(x23Route.path);
+    expect(x23FullRouteMap.stops.map((s) => s.name)).toEqual([
+      'Hasan Square',
+      'Askari Park',
+      'Bahadurabad',
+      'Manzoor Colony',
+      'Qayyumabad',
+      'Bilal Colony'
+    ]);
+    // Hasan Square must NOT be placed at Fareed Colony's start of path
+    const hasanMarker = x23FullRouteMap.stops.find((s) => s.name === 'Hasan Square')!;
+    expect(hasanMarker.kind).toBe('intermediate');
+    expect(haversineMeters(hasanMarker.coord, [24.900705, 67.072522])).toBeLessThan(150);
+
+    // Sliced route page and journey map produce the identical road polyline on Bilal Colony -> Qayyumabad
+    const x23RoutePageSlice = buildSlicedRouteMap({
+      mapRoute: x23Route,
+      fullStops: fullStopsBySlug['x-23'],
+      slicedStops: [...fullStopsBySlug['x-23'].slice(20, 23)].reverse(),
+      isSliced: true
+    })!;
+    expect(x23RoutePageSlice.path).toEqual(x23Map.segments[0].path);
+  });
+
+  it('never interpolates a boarding or alighting marker when a trusted global coordinate exists and draws a dashed unverified link', () => {
+    const offPathRoute: MapDatasetRoute[] = [
+      {
+        id: 'mock-offpath',
+        code: 'T-9',
+        slug: 't-9',
+        category: 'mini_bus',
+        categoryName: 'Mini Bus',
+        origin: 'East Hub',
+        destination: 'West Hub',
+        stopCount: 2,
+        fare: { min: 30, max: 150, currency: 'PKR' },
+        womenOnly: false,
+        points: [
+          { name: 'West Hub', nameUr: null, slug: 'west-hub', coord: [24.85, 67.08] },
+          { name: 'East Hub', nameUr: null, slug: 'east-hub', coord: [24.85, 67.14] }
+        ],
+        path: [
+          [24.85, 67.08],
+          [24.85, 67.1],
+          [24.85, 67.12],
+          [24.85, 67.14]
+        ]
+      }
+    ];
+
+    const trustedGlobal: VerifiedStopCoord[] = [
+      { slug: 'west-hub', name: 'West Hub', nameUr: null, coord: [24.85, 67.08] },
+      { slug: 'east-hub', name: 'East Hub', nameUr: null, coord: [24.85, 67.14] },
+      // Real Qayyumabad ~2.3 km south of the road path at lat 24.85
+      { slug: 'qayyumabad', name: 'Qayyumabad', nameUr: null, coord: [24.829419, 67.080768] }
+    ];
+
+    const fullStopsBySlug = {
+      't-9': [
+        { stopId: 'west-hub', name: 'West Hub', order: 1 },
+        { stopId: 'qayyumabad', name: 'Qayyumabad', order: 2 },
+        { stopId: 'east-hub', name: 'East Hub', order: 3 }
+      ]
+    };
+
+    // Case 1: Alighting at off-path stop with trusted global coord
+    const alightResult = buildJourneyMapData(
+      {
+        kind: 'direct',
+        colors: ['#d97706'],
+        codes: ['T-9'],
+        entry: {
+          route: {
+            _id: 'mock-offpath',
+            code: 'T-9',
+            slug: 't-9',
+            category: 'mini_bus',
+            categoryName: 'Mini Bus',
+            categoryShort: 'Mini',
+            womenOnly: false,
+            isBidirectional: true,
+            stopCount: 3
+          },
+          boardAt: 'East Hub',
+          alightAt: 'Qayyumabad',
+          boardAtSlug: 'east-hub',
+          alightAtSlug: 'qayyumabad',
+          stopsBetween: 1,
+          direction: 'reverse',
+          fare: { min: 30, max: 150, currency: 'PKR' }
+        }
+      },
+      offPathRoute,
+      trustedGlobal,
+      fullStopsBySlug
+    );
+
+    expect(alightResult.segments).toHaveLength(1);
+    expect(alightResult.hasUnverifiedLink).toBe(true);
+    expect(alightResult.segments[0].isUnverifiedDirect).toBeFalsy();
+    expect(alightResult.segments[0].unverifiedLinks).toHaveLength(1);
+
+    // Solid road stays on lat 24.85 (does NOT cut south as a solid line)
+    for (const [lat] of alightResult.segments[0].path) {
+      expect(lat).toBeCloseTo(24.85, 4);
+    }
+
+    // Alighting marker is at the exact trusted global coordinate (NEVER interpolated along lat 24.85)
+    const endPin = alightResult.pins.find((p) => p.kind === 'end')!;
+    expect(endPin.coord).toEqual([24.829419, 67.080768]);
+
+    // Dashed link connects solid road end -> trusted global coordinate
+    const link = alightResult.segments[0].unverifiedLinks[0];
+    expect(link.from).toEqual(
+      alightResult.segments[0].path[alightResult.segments[0].path.length - 1]
+    );
+    expect(link.to).toEqual([24.829419, 67.080768]);
+
+    // Case 2: Boarding at off-path stop with trusted global coord
+    const boardResult = buildJourneyMapData(
+      {
+        kind: 'direct',
+        colors: ['#d97706'],
+        codes: ['T-9'],
+        entry: {
+          route: {
+            _id: 'mock-offpath',
+            code: 'T-9',
+            slug: 't-9',
+            category: 'mini_bus',
+            categoryName: 'Mini Bus',
+            categoryShort: 'Mini',
+            womenOnly: false,
+            isBidirectional: true,
+            stopCount: 3
+          },
+          boardAt: 'Qayyumabad',
+          alightAt: 'East Hub',
+          boardAtSlug: 'qayyumabad',
+          alightAtSlug: 'east-hub',
+          stopsBetween: 1,
+          direction: 'forward',
+          fare: { min: 30, max: 150, currency: 'PKR' }
+        }
+      },
+      offPathRoute,
+      trustedGlobal,
+      fullStopsBySlug
+    );
+
+    expect(boardResult.hasUnverifiedLink).toBe(true);
+    const startPin = boardResult.pins.find((p) => p.kind === 'start')!;
+    expect(startPin.coord).toEqual([24.829419, 67.080768]);
+    expect(boardResult.segments[0].unverifiedLinks).toHaveLength(1);
+    expect(boardResult.segments[0].unverifiedLinks[0].from).toEqual([24.829419, 67.080768]);
+    expect(boardResult.segments[0].unverifiedLinks[0].to).toEqual(boardResult.segments[0].path[0]);
+  });
+
+  it('includes the 5 synced manual high-confidence stops in nearest-stops.json', () => {
+    const slugs = new Set(REAL_VERIFIED_STOPS.map((s) => s.slug));
+    for (const expectedSlug of [
+      'brooks-chorangi',
+      '2-minute-chorangi',
+      'kda-chorangi',
+      'power-house-chorangi',
+      'five-star-chorangi'
+    ]) {
+      expect(slugs.has(expectedSlug)).toBe(true);
+    }
   });
 });

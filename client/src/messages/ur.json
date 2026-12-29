@@ -429,6 +429,8 @@
     "changeLabel": "تبدیلی: {stop}",
     "mapUnavailableForRoute": "ان روٹس کا درست نقشہ ابھی دستیاب نہیں: {codes}۔ بائیں طرف اسٹاپس دیکھیں۔",
     "mapApproximateNote": "ڈیشڈ لائن اسٹاپس کا تخمینی ربط دکھاتی ہے۔",
+    "mapUnverifiedLinkLabel": "غیر تصدیق شدہ",
+    "mapUnverifiedLinkNote": "ڈیشڈ لائن غیر تصدیق شدہ ربط دکھاتی ہے جہاں نقشہ شدہ سڑک اسٹاپ تک نہیں پہنچتی۔",
     "mapResetView": "روٹ دکھائیں",
     "sheetDragLabel": "روٹ پینل بڑا یا چھوٹا کرنے کے لیے کھینچیں یا دبائیں",
     "loadingStops": "اسٹاپس لوڈ ہو رہے ہیں...",

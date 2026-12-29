@@ -35,6 +35,7 @@ export interface MapDatasetPoint {
   nameUr: string | null;
   slug: string;
   coord: [number, number];
+  unverified?: boolean;
 }
 
 export interface MapDatasetRoute {
@@ -57,6 +58,7 @@ export interface RouteMapStopMarker {
   nameUr: string | null;
   coord: [number, number];
   kind: 'start' | 'end' | 'intermediate';
+  unverified?: boolean;
 }
 
 export interface SlicedRouteMapData {
@@ -70,7 +72,7 @@ export interface SlicedRouteMapData {
   hasEstimatedEndpoint: boolean;
 }
 
-interface PathProjection {
+export interface PathProjection {
   segIdx: number;
   t: number;
   pos: number;
@@ -128,7 +130,7 @@ export function findMapRouteForDetail(
   return null;
 }
 
-function findMatchingDatasetPoint(
+export function findMatchingDatasetPoint(
   stopName: string,
   points: MapDatasetPoint[]
 ): MapDatasetPoint | null {
@@ -163,7 +165,7 @@ function distDegScaled(a: [number, number], b: [number, number]): number {
  * of the polyline so pins stay strictly on the corridor instead of jumping to
  * distant vertices or creating straight-line spikes through buildings.
  */
-function projectOntoPath(
+export function projectOntoPath(
   target: [number, number],
   path: [number, number][]
 ): PathProjection {
@@ -219,7 +221,7 @@ function pointAtPos(pos: number, path: [number, number][]): [number, number] {
   ];
 }
 
-function slicePathByPositions(
+export function slicePathByPositions(
   path: [number, number][],
   startPos: number,
   endPos: number
@@ -264,7 +266,9 @@ function resolveStopPathPos(
     return {
       pos: direct.projection.pos,
       exactPoint: direct.point,
-      estimated: direct.projection.distDeg > OFF_ROAD_ESTIMATE_THRESHOLD_DEG
+      estimated:
+        Boolean(direct.point.unverified) ||
+        direct.projection.distDeg > OFF_ROAD_ESTIMATE_THRESHOLD_DEG
     };
   }
 
@@ -351,45 +355,70 @@ export function buildSlicedRouteMap(options: {
 
   // Full route mode (when user opens /routes/r-3 directly without ?from=...&to=...)
   if (!isSliced || slicedStops.length < 2) {
-    const firstPt = mapRoute.points[0];
-    const lastPt = mapRoute.points[mapRoute.points.length - 1];
+    const startName = fullStops[0]?.name || mapRoute.origin;
+    const endName = fullStops[fullStops.length - 1]?.name || mapRoute.destination;
+    const originSlug = toStopSlug(startName);
+    const destSlug = toStopSlug(endName);
     const markers: RouteMapStopMarker[] = [];
 
-    if (firstPt) {
-      markers.push({
-        name: firstPt.name,
-        nameUr: firstPt.nameUr,
-        coord: rawPath[0],
-        kind: 'start'
-      });
-    }
-    for (let i = 1; i < mapRoute.points.length - 1; i++) {
+    for (let i = 0; i < mapRoute.points.length; i++) {
       const pt = mapRoute.points[i];
+      const isFirst = i === 0;
+      const isLast = i === mapRoute.points.length - 1;
+      const distToPathStart = distDegScaled(pt.coord, rawPath[0]);
+      const distToPathEnd = distDegScaled(pt.coord, rawPath[rawPath.length - 1]);
+      const matchesOrigin =
+        isFirst &&
+        (pt.slug === originSlug ||
+          normalizeKey(pt.name) === normalizeKey(startName) ||
+          distToPathStart <= OFF_ROAD_ESTIMATE_THRESHOLD_DEG);
+      const matchesDest =
+        isLast &&
+        (pt.slug === destSlug ||
+          normalizeKey(pt.name) === normalizeKey(endName) ||
+          distToPathEnd <= OFF_ROAD_ESTIMATE_THRESHOLD_DEG);
+
       const projection = projectOntoPath(pt.coord, rawPath);
-      if (projection.distDeg <= MAX_INTERMEDIATE_STOP_DIST_DEG) {
+
+      if (matchesOrigin) {
+        markers.push({
+          name: pt.name,
+          nameUr: pt.nameUr,
+          coord:
+            distToPathStart <= OFF_ROAD_ESTIMATE_THRESHOLD_DEG
+              ? rawPath[0]
+              : projection.coord,
+          kind: 'start',
+          ...(pt.unverified ? { unverified: true } : {})
+        });
+      } else if (matchesDest) {
+        markers.push({
+          name: pt.name,
+          nameUr: pt.nameUr,
+          coord:
+            distToPathEnd <= OFF_ROAD_ESTIMATE_THRESHOLD_DEG
+              ? rawPath[rawPath.length - 1]
+              : projection.coord,
+          kind: 'end',
+          ...(pt.unverified ? { unverified: true } : {})
+        });
+      } else if (projection.distDeg <= MAX_INTERMEDIATE_STOP_DIST_DEG) {
         markers.push({
           name: pt.name,
           nameUr: pt.nameUr,
           coord: projection.coord,
-          kind: 'intermediate'
+          kind: 'intermediate',
+          ...(pt.unverified ? { unverified: true } : {})
         });
       }
-    }
-    if (lastPt) {
-      markers.push({
-        name: lastPt.name,
-        nameUr: lastPt.nameUr,
-        coord: rawPath[rawPath.length - 1],
-        kind: 'end'
-      });
     }
 
     return {
       routeCode: mapRoute.code,
       routeColor,
       path: rawPath,
-      startName: fullStops[0]?.name || mapRoute.origin,
-      endName: fullStops[fullStops.length - 1]?.name || mapRoute.destination,
+      startName,
+      endName,
       stops: markers,
       isSliced: false,
       hasEstimatedEndpoint: false
@@ -460,7 +489,8 @@ export function buildSlicedRouteMap(options: {
       name: startStop.name,
       nameUr: startResolved.exactPoint?.nameUr ?? null,
       coord: segmentPath[0],
-      kind: 'start'
+      kind: 'start',
+      ...(startResolved.exactPoint?.unverified ? { unverified: true } : {})
     }
   ];
 
@@ -474,7 +504,8 @@ export function buildSlicedRouteMap(options: {
         name: midStop.name,
         nameUr: pt.nameUr,
         coord: projection.coord,
-        kind: 'intermediate'
+        kind: 'intermediate',
+        ...(pt.unverified ? { unverified: true } : {})
       });
     }
   }
@@ -483,7 +514,8 @@ export function buildSlicedRouteMap(options: {
     name: endStop.name,
     nameUr: endResolved.exactPoint?.nameUr ?? null,
     coord: segmentPath[segmentPath.length - 1],
-    kind: 'end'
+    kind: 'end',
+    ...(endResolved.exactPoint?.unverified ? { unverified: true } : {})
   });
 
   return {
