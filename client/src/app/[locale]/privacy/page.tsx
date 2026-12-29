@@ -29,7 +29,7 @@ export async function generateMetadata({
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
   const t = await getTranslations({ locale, namespace: 'static' });
   return {
-    title: `${t('privacyTitle')} — Manzil منزل`,
+    title: `${t('privacyTitle')} — RaaH`,
     description: t('privacyBody'),
     alternates: {
       canonical: locale === 'ur' ? `${siteUrl}/ur/privacy` : `${siteUrl}/privacy`,

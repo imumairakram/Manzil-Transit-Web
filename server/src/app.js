@@ -63,7 +63,7 @@ app.get('/api/health', (req, res) => {
   const dbConnected = Boolean(app.locals.routesCollection);
   res.status(200).json({
     status: 'ok',
-    service: 'manzil-api',
+    service: 'raah-api',
     db: dbConnected ? 'connected' : 'disconnected',
     timestamp: new Date().toISOString()
   });

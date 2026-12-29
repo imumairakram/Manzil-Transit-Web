@@ -21,7 +21,7 @@ function normalizeKey(name) {
 }
 
 async function validateV2(db) {
-  console.log(`\n=== MANZIL V2 SCHEMA VALIDATION (${DB_NAME}) ===`);
+  console.log(`\n=== RAAH V2 SCHEMA VALIDATION (${DB_NAME}) ===`);
   const routes = await db.collection('bus_routes_v2').find({}).toArray();
   const stops = await db.collection('stops').find({}).toArray();
   const categories = await db.collection('categories').find({}).toArray();
@@ -156,7 +156,7 @@ async function validateData() {
     const collection = db.collection(COLLECTION_NAME);
 
     const routes = await collection.find({}).toArray();
-    log(`=== MANZIL DB AUDIT (${DB_NAME}.${COLLECTION_NAME}) ===`);
+    log(`=== RAAH DB AUDIT (${DB_NAME}.${COLLECTION_NAME}) ===`);
     log(`Generated: ${new Date().toISOString()}`);
     log(`Total routes: ${routes.length}`);
 

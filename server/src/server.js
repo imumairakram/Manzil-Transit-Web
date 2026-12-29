@@ -36,7 +36,7 @@ async function startServer() {
   const { startKeepAlive } = require('./utils/keepAlive');
   // ...
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Manzil API Server is listening on ${PORT}`);
+    console.log(`RaaH API Server is listening on ${PORT}`);
     startKeepAlive();
   });
 }

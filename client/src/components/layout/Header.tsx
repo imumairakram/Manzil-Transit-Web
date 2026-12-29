@@ -115,7 +115,7 @@ export function Header() {
             <Bus className="h-4 w-4 md:h-4.5 md:w-4.5" aria-hidden="true" />
           </span>
           <span className="text-[15px] tracking-tight md:text-lg">
-            Manzil <span className="text-[#0476af]">منزل</span>
+            <bdi dir="ltr">RaaH</bdi>
           </span>
         </Link>
 
@@ -237,7 +237,7 @@ export function Header() {
                   <Bus className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <span>
-                  Manzil <span className="text-[#0476af]">منزل</span>
+                  <bdi dir="ltr">RaaH</bdi>
                 </span>
               </Link>
 

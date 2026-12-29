@@ -668,4 +668,72 @@ describe('buildJourneyMapData', () => {
       expect(slugs.has(expectedSlug)).toBe(true);
     }
   });
+
+  it('routes Bilal coach through Chamra Chorangi -> Brooks Chorangi -> Qayyumabad -> Manzoor Colony -> Baloch Pull -> Tariq Road matching X-23', () => {
+    const bilalRoute = REAL_EXTENDED_ROUTES.find((r) => r.slug === 'bilal')!;
+    const x23Route = REAL_EXTENDED_ROUTES.find((r) => r.slug === 'x-23')!;
+    const trustedQayy = REAL_VERIFIED_STOPS.find((s) => s.slug === 'qayyumabad')!;
+    const trustedBrooks = REAL_VERIFIED_STOPS.find((s) => s.slug === 'brooks-chorangi')!;
+    const trustedManzoor = REAL_VERIFIED_STOPS.find((s) => s.slug === 'manzoor-colony')!;
+
+    expect(bilalRoute).toBeDefined();
+    expect(bilalRoute.path).toBeDefined();
+
+    // Bilal path passes directly through Qayyumabad, Brooks Chorangi, and Manzoor Colony
+    const qayyProj = projectOntoPath(trustedQayy.coord, bilalRoute.path!);
+    const brooksProj = projectOntoPath(trustedBrooks.coord, bilalRoute.path!);
+    const manzoorProj = projectOntoPath(trustedManzoor.coord, bilalRoute.path!);
+    expect(haversineMeters(trustedQayy.coord, qayyProj.coord)).toBeLessThan(25);
+    expect(haversineMeters(trustedBrooks.coord, brooksProj.coord)).toBeLessThan(50);
+    expect(haversineMeters(trustedManzoor.coord, manzoorProj.coord)).toBeLessThan(150);
+
+    // Order along Bilal path (west -> east): Baloch Pull < Manzoor Colony < Qayyumabad < Brooks Chorangi < Chamra Chorangi
+    const slugs = bilalRoute.points.map((p) => p.slug);
+    expect(slugs.indexOf('tariq-road')).toBeLessThan(slugs.indexOf('baloch-colony-pull'));
+    expect(slugs.indexOf('baloch-colony-pull')).toBeLessThan(slugs.indexOf('qayyumabad'));
+    expect(slugs.indexOf('qayyumabad')).toBeLessThan(slugs.indexOf('brooks-chorangi'));
+    expect(slugs.indexOf('brooks-chorangi')).toBeLessThan(slugs.indexOf('chamra-chorangi'));
+    expect(slugs.indexOf('chamra-chorangi')).toBeLessThan(slugs.indexOf('veta-chorangi'));
+    expect(manzoorProj.pos).toBeLessThan(qayyProj.pos);
+    expect(qayyProj.pos).toBeLessThan(brooksProj.pos);
+
+    // Bilal's Qayyumabad pin matches X-23's Qayyumabad pin identically
+    const bilalQayyPt = bilalRoute.points.find((p) => p.slug === 'qayyumabad')!;
+    const x23QayyPt = x23Route.points.find((p) => p.slug === 'qayyumabad')!;
+    expect(haversineMeters(bilalQayyPt.coord, x23QayyPt.coord)).toBeLessThan(5);
+
+    // Journey map on Bilal for Veta Chorangi -> Qayyumabad has no unverified link and lands on Qayyumabad
+    const bilalJourney = buildJourneyMapData(
+      {
+        kind: 'direct',
+        colors: ['#4f46e5'],
+        codes: ['Bilal'],
+        entry: {
+          route: {
+            _id: 'bilal',
+            code: 'Bilal',
+            slug: 'bilal',
+            category: 'coach',
+            categoryName: 'Coach Bus',
+            categoryShort: 'Coach',
+            womenOnly: false,
+            isBidirectional: true,
+            stopCount: 30
+          },
+          boardAt: 'Veta Chorangi',
+          alightAt: 'Qayyumabad',
+          boardAtSlug: 'veta-chorangi',
+          alightAtSlug: 'qayyumabad',
+          stopsBetween: 3,
+          direction: 'reverse',
+          fare: { min: 30, max: 150, currency: 'PKR' }
+        }
+      },
+      REAL_EXTENDED_ROUTES,
+      REAL_VERIFIED_STOPS
+    );
+    expect(bilalJourney.hasUnverifiedLink).toBe(false);
+    const endPin = bilalJourney.pins.find((p) => p.kind === 'end')!;
+    expect(haversineMeters(endPin.coord, trustedQayy.coord)).toBeLessThan(25);
+  });
 });

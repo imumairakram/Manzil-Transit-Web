@@ -21,8 +21,8 @@ type ReportType = 'running' | 'route_changed' | 'fare_paid';
 const REPORT_FARE_MIN_PKR = 10;
 const REPORT_FARE_MAX_PKR = 500;
 const REPORT_NOTE_MAX_CHARS = 200;
-const BROWSER_ID_STORAGE_KEY = 'manzil_report_browser_id';
-const SUBMITTED_STORAGE_KEY = 'manzil_route_reports_v1';
+const BROWSER_ID_STORAGE_KEY = 'raah_report_browser_id';
+const SUBMITTED_STORAGE_KEY = 'raah_route_reports_v1';
 const BROWSER_ID_PATTERN = /^[a-zA-Z0-9-]{16,64}$/;
 
 const ALL_TYPES: ReportType[] = ['running', 'route_changed', 'fare_paid'];

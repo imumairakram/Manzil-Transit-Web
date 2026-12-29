@@ -1,9 +1,9 @@
-/* Manzil Karachi Transit — Custom Zero-Dependency Service Worker */
+/* RaaH Karachi Transit — Custom Zero-Dependency Service Worker */
 const CACHE_VERSION = 'v2';
-const SHELL_CACHE = `manzil-shell-${CACHE_VERSION}`;
-const STATIC_CACHE = `manzil-static-${CACHE_VERSION}`;
-const PAGES_CACHE = `manzil-pages-${CACHE_VERSION}`;
-const API_CACHE = `manzil-api-${CACHE_VERSION}`;
+const SHELL_CACHE = `raah-shell-${CACHE_VERSION}`;
+const STATIC_CACHE = `raah-static-${CACHE_VERSION}`;
+const PAGES_CACHE = `raah-pages-${CACHE_VERSION}`;
+const API_CACHE = `raah-api-${CACHE_VERSION}`;
 const ACTIVE_CACHES = new Set([SHELL_CACHE, STATIC_CACHE, PAGES_CACHE, API_CACHE]);
 
 const PRECACHE_URLS = [
@@ -18,7 +18,7 @@ const PRECACHE_URLS = [
   '/icons/icon-512.png'
 ];
 
-const LAST_UPDATED_META_KEY = '/__manzil_meta__/last-updated';
+const LAST_UPDATED_META_KEY = '/__raah_meta__/last-updated';
 
 const MAP_TILE_HOSTS = [
   'tile.openstreetmap.org',
@@ -115,7 +115,11 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key.startsWith('manzil-') && !ACTIVE_CACHES.has(key))
+            .filter(
+              (key) =>
+                (key.startsWith('raah-') || key.startsWith('manzil-')) &&
+                !ACTIVE_CACHES.has(key)
+            )
             .map((key) => caches.delete(key))
         )
       )

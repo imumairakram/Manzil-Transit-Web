@@ -1,4 +1,4 @@
-# Manzil — Application Flow & Wireframes
+# RaaH — Application Flow & Wireframes
 
 ---
 
@@ -76,7 +76,7 @@ Header toggle [اردو / EN] ──► switch locale ──► same page in oth
 ### 3.1 Home
 ```
 ┌────────────────────────────┐
-│ ☰  Manzil منزل       [اردو]│
+│ ☰  RaaH              [اردو]│
 ├────────────────────────────┤
 │  Just say where you're     │
 │  going.                    │

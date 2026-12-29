@@ -67,7 +67,7 @@ describe('buildDirectJourneyShareMessage', () => {
       locale: 'en'
     });
 
-    expect(msg).toContain('*Manzil:* NIPA → Saddar');
+    expect(msg).toContain('*RaaH:* NIPA → Saddar');
     expect(msg).toContain('Bus: R-3');
     expect(msg).toContain('Board: NIPA');
     expect(msg).toContain('Get off: Saddar');
@@ -100,7 +100,7 @@ describe('buildDirectJourneyShareMessage', () => {
       locale: 'ur'
     });
 
-    expect(msg).toContain('*منزل:* NIPA ← Saddar');
+    expect(msg).toContain('*RaaH:* NIPA ← Saddar');
     expect(msg).toContain('R-3');
     expect(msg).toContain('متوقع کرایہ: Rs 80–120');
     expect(msg).toContain('11 اسٹاپس');
@@ -145,7 +145,7 @@ describe('buildTransferJourneyShareMessage', () => {
       locale: 'en'
     });
 
-    expect(msg).toContain('*Manzil:* Bilal Colony → Numaish');
+    expect(msg).toContain('*RaaH:* Bilal Colony → Numaish');
     expect(msg).toContain('1. Bus X-23: Board Bilal Colony → Get off Bahadurabad');
     expect(msg).toContain('Transfer: Change at Bahadurabad');
     expect(msg).toContain('2. Bus G-7: Board Bahadurabad → Get off Numaish');

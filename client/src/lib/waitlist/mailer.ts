@@ -18,8 +18,8 @@ export interface ConfirmationEmailContent {
 }
 
 interface MailerGlobalState {
-  __manzilWaitlistTransporter?: Transporter;
-  __manzilWaitlistTransporterSig?: string;
+  __raahWaitlistTransporter?: Transporter;
+  __raahWaitlistTransporterSig?: string;
 }
 
 const globalForMailer = globalThis as typeof globalThis & MailerGlobalState;
@@ -51,12 +51,12 @@ export function buildConfirmationEmail(
   const year = new Date().getFullYear();
 
   if (locale === 'ur') {
-    const subject = 'آپ منزل اینڈرائیڈ ایپ لانچ فہرست میں شامل ہو گئے ہیں';
+    const subject = 'آپ RaaH اینڈرائیڈ ایپ لانچ فہرست میں شامل ہو گئے ہیں';
     const text = [
       'السلام علیکم،',
       '',
-      'منزل اینڈرائیڈ ایپ لانچ الرٹ میں شامل ہونے کا شکریہ۔',
-      'آپ کا ای میل محفوظ کر لیا گیا ہے۔ جیسے ہی منزل اینڈرائیڈ ایپ لانچ ہوگی، ہم آپ کو صرف ایک ای میل کے ذریعے مطلع کر دیں گے۔',
+      'RaaH اینڈرائیڈ ایپ لانچ الرٹ میں شامل ہونے کا شکریہ۔',
+      'آپ کا ای میل محفوظ کر لیا گیا ہے۔ جیسے ہی RaaH اینڈرائیڈ ایپ لانچ ہوگی، ہم آپ کو صرف ایک ای میل کے ذریعے مطلع کر دیں گے۔',
       '',
       'اینڈرائیڈ ایپ میں کیا شامل ہوگا:',
       '- آف لائن کراچی بس روٹس (پیپلز بس، ای وی، پنک بس، بی آر ٹی اور کوچز)',
@@ -69,7 +69,7 @@ export function buildConfirmationEmail(
       '',
       `اگر آپ کسی بھی وقت اس فہرست سے اپنا ای میل ہٹوانا چاہیں تو ہمیں ${contactEmail} پر ای میل کریں۔`,
       '',
-      '— منزل کراچی ٹرانزٹ'
+      '— RaaH کراچی ٹرانزٹ'
     ].join('\n');
 
     const html = `<!doctype html>
@@ -82,7 +82,7 @@ export function buildConfirmationEmail(
   </head>
   <body style="margin:0;padding:0;background-color:#eef2f6;font-family:'Noto Sans Arabic',Tahoma,'Segoe UI',Arial,sans-serif;color:#0f131a;direction:rtl;text-align:right;-webkit-font-smoothing:antialiased;">
     <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">
-      آپ کا ای میل تصدیق ہو گیا ہے۔ منزل اینڈرائیڈ ایپ لانچ ہوتے ہی ہم آپ کو ایک ای میل کے ذریعے مطلع کریں گے۔
+      آپ کا ای میل تصدیق ہو گیا ہے۔ RaaH اینڈرائیڈ ایپ لانچ ہوتے ہی ہم آپ کو ایک ای میل کے ذریعے مطلع کریں گے۔
     </div>
 
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#eef2f6;padding:32px 16px;">
@@ -97,9 +97,8 @@ export function buildConfirmationEmail(
                   <tr>
                     <td align="right" valign="middle">
                       <a href="${homeUrl}" style="text-decoration:none;color:#ffffff;font-size:17px;font-weight:700;">
-                        <span style="display:inline-block;vertical-align:middle;width:30px;height:30px;line-height:30px;text-align:center;border-radius:10px;background-color:#0476af;color:#ffffff;font-size:14px;font-weight:800;margin-left:8px;">م</span>
-                        <span style="vertical-align:middle;color:#ffffff;">منزل</span>
-                        <span style="vertical-align:middle;color:#7dd3fc;font-weight:600;margin-right:4px;">Manzil</span>
+                        <span style="display:inline-block;vertical-align:middle;width:30px;height:30px;line-height:30px;text-align:center;border-radius:10px;background-color:#0476af;color:#ffffff;font-size:14px;font-weight:800;margin-left:8px;">R</span>
+                        <span dir="ltr" style="vertical-align:middle;color:#ffffff;">RaaH</span>
                       </a>
                     </td>
                     <td align="left" valign="middle">
@@ -114,7 +113,7 @@ export function buildConfirmationEmail(
                   اینڈرائیڈ ایپ &middot; لانچ الرٹ
                 </p>
                 <h1 style="margin:0 0 10px 0;font-size:26px;line-height:1.4;font-weight:800;color:#ffffff;">
-                  آپ <span style="color:#7dd3fc;">منزل اینڈرائیڈ</span> فہرست میں شامل ہو گئے ہیں۔
+                  آپ <span style="color:#7dd3fc;"><span dir="ltr">RaaH</span> اینڈرائیڈ</span> فہرست میں شامل ہو گئے ہیں۔
                 </h1>
                 <p style="margin:0;font-size:14px;line-height:1.75;color:#cbd5e1;">
                   کراچی کے روزمرہ مسافروں کے لیے آف لائن روٹس اور تیز سفر کی رہنمائی جلد آ رہی ہے۔
@@ -129,7 +128,7 @@ export function buildConfirmationEmail(
                   السلام علیکم،
                 </p>
                 <p style="margin:0 0 22px 0;font-size:15px;line-height:1.85;color:#334155;">
-                  منزل اینڈرائیڈ ایپ لانچ الرٹ میں شامل ہونے کا شکریہ۔ آپ کا ای میل محفوظ کر لیا گیا ہے — جیسے ہی ایپ لانچ ہوگی، ہم آپ کو صرف ایک ای میل کے ذریعے مطلع کر دیں گے۔
+                  RaaH اینڈرائیڈ ایپ لانچ الرٹ میں شامل ہونے کا شکریہ۔ آپ کا ای میل محفوظ کر لیا گیا ہے — جیسے ہی ایپ لانچ ہوگی، ہم آپ کو صرف ایک ای میل کے ذریعے مطلع کر دیں گے۔
                 </p>
 
                 <!-- Highlights Card -->
@@ -197,7 +196,7 @@ export function buildConfirmationEmail(
                         <a href="${privacyUrl}" style="color:#0476af;text-decoration:underline;font-weight:600;">رازداری کی پالیسی</a>
                       </p>
                       <p style="margin:0;font-size:11px;color:#94a3b8;">
-                        &copy; ${year} منزل کراچی ٹرانزٹ &middot; صدر &middot; کلفٹن &middot; گلشن &middot; ناظم آباد &middot; کورنگی &middot; ملیر
+                        &copy; ${year} RaaH کراچی ٹرانزٹ &middot; صدر &middot; کلفٹن &middot; گلشن &middot; ناظم آباد &middot; کورنگی &middot; ملیر
                       </p>
                     </td>
                   </tr>
@@ -214,14 +213,14 @@ export function buildConfirmationEmail(
     return { subject, text, html };
   }
 
-  const subject = "You're on the Manzil Android launch list";
+  const subject = "You're on the RaaH Android launch list";
   const text = [
     'Hi there,',
     '',
-    'Thanks for joining the Manzil for Android launch alert.',
+    'Thanks for joining the RaaH for Android launch alert.',
     'Your email is confirmed — we will email you once when the Android app launches (no spam, ever).',
     '',
-    'What to expect in Manzil for Android:',
+    'What to expect in RaaH for Android:',
     '- Offline Karachi bus routes (Peoples Bus, EV, Pink Bus, BRT & local coaches)',
     '- Quick stop & transfer alerts across 600+ mapped Karachi stops',
     '- One launch email only — your email is never sold or shared',
@@ -232,7 +231,7 @@ export function buildConfirmationEmail(
     '',
     `Want to be removed at any time? Just email us at ${contactEmail}.`,
     '',
-    '— Manzil Karachi Transit'
+    '— RaaH Karachi Transit'
   ].join('\n');
 
   const html = `<!doctype html>
@@ -245,7 +244,7 @@ export function buildConfirmationEmail(
   </head>
   <body style="margin:0;padding:0;background-color:#eef2f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0f131a;-webkit-font-smoothing:antialiased;">
     <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">
-      You're confirmed for the Manzil for Android launch alert. We'll email you once on release day.
+      You're confirmed for the RaaH for Android launch alert. We'll email you once on release day.
     </div>
 
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#eef2f6;padding:32px 16px;">
@@ -260,9 +259,8 @@ export function buildConfirmationEmail(
                   <tr>
                     <td align="left" valign="middle">
                       <a href="${homeUrl}" style="text-decoration:none;color:#ffffff;font-size:17px;font-weight:700;letter-spacing:-0.01em;">
-                        <span style="display:inline-block;vertical-align:middle;width:30px;height:30px;line-height:30px;text-align:center;border-radius:10px;background-color:#0476af;color:#ffffff;font-size:14px;font-weight:800;margin-right:8px;">M</span>
-                        <span style="vertical-align:middle;color:#ffffff;">Manzil</span>
-                        <span style="vertical-align:middle;color:#7dd3fc;font-weight:600;margin-left:4px;">&#1605;&#1606;&#1586;&#1604;</span>
+                        <span style="display:inline-block;vertical-align:middle;width:30px;height:30px;line-height:30px;text-align:center;border-radius:10px;background-color:#0476af;color:#ffffff;font-size:14px;font-weight:800;margin-right:8px;">R</span>
+                        <span style="vertical-align:middle;color:#ffffff;">RaaH</span>
                       </a>
                     </td>
                     <td align="right" valign="middle">
@@ -277,7 +275,7 @@ export function buildConfirmationEmail(
                   ANDROID APP &middot; LAUNCH ALERT
                 </p>
                 <h1 style="margin:0 0 10px 0;font-size:26px;line-height:1.22;font-weight:800;letter-spacing:-0.02em;color:#ffffff;">
-                  You're on the <span style="color:#7dd3fc;">Manzil Android</span> list.
+                  You're on the <span style="color:#7dd3fc;">RaaH Android</span> list.
                 </h1>
                 <p style="margin:0;font-size:14px;line-height:1.6;color:#cbd5e1;">
                   Karachi's bilingual public transport guide is coming to your pocket.
@@ -289,7 +287,7 @@ export function buildConfirmationEmail(
             <tr>
               <td style="padding:32px;color:#0f131a;">
                 <p style="margin:0 0 14px 0;font-size:15px;line-height:1.65;color:#1e293b;">
-                  Thanks for signing up for the <strong>Manzil for Android</strong> launch alert.
+                  Thanks for signing up for the <strong>RaaH for Android</strong> launch alert.
                 </p>
                 <p style="margin:0 0 22px 0;font-size:15px;line-height:1.65;color:#475569;">
                   Your spot is confirmed. We'll send you <strong>one email</strong> as soon as the Android app goes live &mdash; no newsletters, no spam.
@@ -359,7 +357,7 @@ export function buildConfirmationEmail(
                         Read our <a href="${privacyUrl}" style="color:#0476af;text-decoration:underline;font-weight:600;">Privacy page</a>.
                       </p>
                       <p style="margin:0;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#94a3b8;">
-                        &copy; ${year} Manzil Karachi Transit &middot; Saddar &middot; Clifton &middot; Gulshan &middot; Nazimabad &middot; Korangi &middot; Malir
+                        &copy; ${year} RaaH Karachi Transit &middot; Saddar &middot; Clifton &middot; Gulshan &middot; Nazimabad &middot; Korangi &middot; Malir
                       </p>
                     </td>
                   </tr>
@@ -388,10 +386,10 @@ function getOrCreateTransporter(config: {
     .digest('hex');
 
   if (
-    !globalForMailer.__manzilWaitlistTransporter ||
-    globalForMailer.__manzilWaitlistTransporterSig !== signature
+    !globalForMailer.__raahWaitlistTransporter ||
+    globalForMailer.__raahWaitlistTransporterSig !== signature
   ) {
-    globalForMailer.__manzilWaitlistTransporter = nodemailer.createTransport({
+    globalForMailer.__raahWaitlistTransporter = nodemailer.createTransport({
       host: config.host,
       port: config.port,
       secure: config.secure,
@@ -403,10 +401,10 @@ function getOrCreateTransporter(config: {
       greetingTimeout: 5000,
       socketTimeout: 8000
     });
-    globalForMailer.__manzilWaitlistTransporterSig = signature;
+    globalForMailer.__raahWaitlistTransporterSig = signature;
   }
 
-  return globalForMailer.__manzilWaitlistTransporter;
+  return globalForMailer.__raahWaitlistTransporter;
 }
 
 export function getWaitlistMailer(
@@ -443,7 +441,7 @@ export function getWaitlistMailer(
         text: content.text,
         html: content.html,
         headers: {
-          'List-Unsubscribe': `<mailto:${siteConfig.contactEmail}?subject=Remove%20from%20Manzil%20Android%20waitlist>`
+          'List-Unsubscribe': `<mailto:${siteConfig.contactEmail}?subject=Remove%20from%20RaaH%20Android%20waitlist>`
         }
       });
     }

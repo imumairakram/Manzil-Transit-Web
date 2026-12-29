@@ -13,7 +13,7 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'pwa' });
   return {
-    title: `${t('offlineTitle')} — Manzil منزل`,
+    title: `${t('offlineTitle')} — RaaH`,
     robots: { index: false, follow: false }
   };
 }

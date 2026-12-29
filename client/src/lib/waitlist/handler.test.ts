@@ -252,7 +252,7 @@ describe('waitlist POST handler', () => {
     const wrongOrigin = await handler(
       makeRequest(
         { email: 'user@example.com', locale: 'en', hp: '', elapsedMs: 2000 },
-        { origin: 'https://evil.example', host: 'manzil.pk' }
+        { origin: 'https://evil.example', host: 'raah.pk' }
       )
     );
     expect(wrongOrigin.status).toBe(403);
@@ -624,12 +624,12 @@ describe('waitlist POST handler', () => {
     expect(getWaitlistMailer({ NODE_ENV: 'test' })).toBeNull();
 
     const enMail = buildConfirmationEmail('en', 'https://manzil-transit-web.vercel.app');
-    expect(enMail.subject).toContain('Manzil');
+    expect(enMail.subject).toContain('RaaH');
     expect(enMail.html).toContain('dir="ltr"');
     expect(enMail.text).toContain('transitmanzil@gmail.com');
 
     const urMail = buildConfirmationEmail('ur', 'https://manzil-transit-web.vercel.app');
-    expect(urMail.subject).toContain('منزل');
+    expect(urMail.subject).toContain('RaaH');
     expect(urMail.html).toContain('dir="rtl"');
     expect(urMail.html).toContain('/ur/privacy');
     expect(urMail.text).toContain('transitmanzil@gmail.com');

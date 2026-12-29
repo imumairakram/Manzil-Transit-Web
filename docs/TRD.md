@@ -1,4 +1,4 @@
-# Manzil (منزل) — Technical Requirements Document (TRD)
+# RaaH — Technical Requirements Document (TRD)
 
 | | |
 | :--- | :--- |
@@ -9,7 +9,7 @@
 
 ## 1. Architecture Overview
 
-Manzil follows a modern **decoupled Client–Server architecture** on cloud infrastructure.
+RaaH follows a modern **decoupled Client–Server architecture** on cloud infrastructure.
 
 ```
 ┌─────────────────────┐   HTTPS/JSON   ┌──────────────────────┐   MongoDB driver   ┌────────────────────┐
@@ -97,13 +97,13 @@ PORT=5000
 NODE_ENV=production
 MONGO_URI=...
 DB_NAME=manzil_db
-CORS_ORIGIN=https://manzil.example.com
+CORS_ORIGIN=https://raah.example.com
 RATE_LIMIT_PER_MIN=120
 ```
 ### Frontend `.env.local`
 ```env
-NEXT_PUBLIC_API_BASE_URL=https://api.manzil.example.com/api/v1
-NEXT_PUBLIC_SITE_URL=https://manzil.example.com
+NEXT_PUBLIC_API_BASE_URL=https://api.raah.example.com/api/v1
+NEXT_PUBLIC_SITE_URL=https://raah.example.com
 ```
 > Note: `COLLECTION_NAME` from the current README should be replaced by explicit model/collection names in code.
 

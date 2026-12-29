@@ -144,14 +144,14 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: 'static' });
   const tFares = await getTranslations({ locale, namespace: 'fares' });
   return {
-    title: `${t('faresTitle')} — Manzil منزل`,
+    title: `${t('faresTitle')} — RaaH`,
     description: tFares('heroSubtitle'),
     alternates: {
       canonical: locale === 'ur' ? `${siteUrl}/ur/fares` : `${siteUrl}/fares`,
       languages: { en: `${siteUrl}/fares`, ur: `${siteUrl}/ur/fares` }
     },
     openGraph: {
-      title: `${t('faresTitle')} — Manzil منزل`,
+      title: `${t('faresTitle')} — RaaH`,
       description: tFares('heroSubtitle')
     }
   };

@@ -159,7 +159,7 @@ async function main() {
 
   const client = new MongoClient(MONGO_URI, {
     serverSelectionTimeoutMS: 10000,
-    appName: 'manzil-route-reports-review'
+    appName: 'raah-route-reports-review'
   });
 
   try {

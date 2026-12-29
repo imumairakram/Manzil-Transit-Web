@@ -1,4 +1,4 @@
-# Manzil (منزل) — Karachi Bus & Public Transit Guide
+# RaaH — Karachi Bus & Public Transit Guide
 
 A bilingual (**English & اردو / RTL**) web application, installable **Offline PWA**, and REST API for navigating Karachi's public transport network — covering Peoples Bus Service (Red Bus), Electric Buses (EV), Pink Bus (Women-only), Green & Orange Line BRT, Double Decker (`DD01`), Mini Buses, Coaches, and Other local fleets.
 
@@ -78,7 +78,7 @@ Riders can verify live route status without creating an account via `RouteCommun
 - **SEO & Metadata**: JSON-LD structured data, dynamic `sitemap.xml`, `robots.txt`, and `manifest.ts`.
 
 ### Offline PWA Support (`public/sw.js`, `OfflineBanner.tsx`)
-- Custom zero-dependency service worker (`CACHE_VERSION = 'v2'`), deleting stale `manzil-*` caches on activation.
+- Custom zero-dependency service worker (`CACHE_VERSION = 'v2'`), deleting stale `raah-*` and legacy `manzil-*` caches on activation.
 - Precaches `/`, `/ur`, `/offline`, `/ur/offline`, `/saved`, `/ur/saved`, `/manifest.webmanifest`, and 192px/512px icons.
 - **Caching strategies**:
   - `GET /api/v1/{routes,stops,categories}[/:slug]` → **network-first** with cache fallback.
@@ -86,7 +86,7 @@ Riders can verify live route status without creating an account via `RouteCommun
   - `/_next/static/` → **network-first** (`cache: 'no-store'` on `localhost` / `127.0.0.1` to prevent stale dev bundles).
   - Icons, manifest, and non-video `/assets/` → **cache-first**.
   - **Never cached**: `POST` requests, `/api/waitlist`, `/api/contact`, `/api/route-reports`, `/api/v1/parse-query`, video files (`.mp4`/`.webm`), and external map tile hosts.
-- In development (`NODE_ENV !== 'production'`), `OfflineBanner.tsx` automatically unregisters any leftover service worker from earlier `npm start` sessions and clears `manzil-*` caches.
+- In development (`NODE_ENV !== 'production'`), `OfflineBanner.tsx` automatically unregisters any leftover service worker from earlier `npm start` sessions and clears `raah-*` and legacy `manzil-*` caches.
 
 ---
 
@@ -230,7 +230,7 @@ Never commit `.env` or `.env.local` files. Copy the provided templates and fill 
 | `CORS_ORIGIN` | `http://localhost:3000,http://127.0.0.1:3000` | Comma-separated CORS allow-list (defaults allow localhost in dev) |
 | `RATE_LIMIT_PER_MIN` | `300` | Global `/api` per-IP rate limit per minute |
 | `LOG_LEVEL` | `info` | Pino HTTP log level |
-| `GEOCODE_USER_AGENT` | `ManzilTransit/1.0 (transitmanzil@gmail.com)` | Nominatim User-Agent for geocoding scripts |
+| `GEOCODE_USER_AGENT` | `RaaHTransit/1.0 (transitmanzil@gmail.com)` | Nominatim User-Agent for geocoding scripts |
 | `KEEP_ALIVE_URL` / `RENDER_EXTERNAL_URL` | *(optional)* | Production-only 10-min self-ping to `/api/v1/health` |
 | `LLM_PROVIDER` | `gemini` | Optional NLP fallback provider |
 | `LLM_API_KEY` | *(blank)* | Optional Google Gemini key (rule-based search works without it) |

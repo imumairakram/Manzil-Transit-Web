@@ -1,5 +1,5 @@
 {
-  "name": "manzil-karachi-transit",
+  "name": "raah-karachi-transit",
   "version": "1.0.0",
   "description": "Karachi Public Transport & Bus Routes API & Directory",
   "main": "src/server.js",

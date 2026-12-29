@@ -23,10 +23,10 @@ const DEFAULT_DB_NAME = 'manzil_db';
 const DEFAULT_COLLECTION = 'launch_subscribers';
 
 interface WaitlistGlobalState {
-  __manzilWaitlistMongoClient?: MongoClient;
-  __manzilWaitlistMongoClientPromise?: Promise<MongoClient>;
-  __manzilWaitlistMemoryEmails?: Set<string>;
-  __manzilWaitlistMemoryDocs?: WaitlistSubscriberDoc[];
+  __raahWaitlistMongoClient?: MongoClient;
+  __raahWaitlistMongoClientPromise?: Promise<MongoClient>;
+  __raahWaitlistMemoryEmails?: Set<string>;
+  __raahWaitlistMemoryDocs?: WaitlistSubscriberDoc[];
 }
 
 const globalForWaitlist = globalThis as typeof globalThis & WaitlistGlobalState;
@@ -53,23 +53,23 @@ async function getMongoClient(): Promise<MongoClient> {
     throw err;
   }
 
-  if (!globalForWaitlist.__manzilWaitlistMongoClientPromise) {
+  if (!globalForWaitlist.__raahWaitlistMongoClientPromise) {
     const client = new MongoClient(uri, {
       maxPoolSize: 3,
       serverSelectionTimeoutMS: 5000,
-      appName: 'manzil-waitlist'
+      appName: 'raah-waitlist'
     });
-    globalForWaitlist.__manzilWaitlistMongoClient = client;
-    globalForWaitlist.__manzilWaitlistMongoClientPromise = client
+    globalForWaitlist.__raahWaitlistMongoClient = client;
+    globalForWaitlist.__raahWaitlistMongoClientPromise = client
       .connect()
       .catch((err) => {
-        globalForWaitlist.__manzilWaitlistMongoClient = undefined;
-        globalForWaitlist.__manzilWaitlistMongoClientPromise = undefined;
+        globalForWaitlist.__raahWaitlistMongoClient = undefined;
+        globalForWaitlist.__raahWaitlistMongoClientPromise = undefined;
         throw err;
       });
   }
 
-  return globalForWaitlist.__manzilWaitlistMongoClientPromise;
+  return globalForWaitlist.__raahWaitlistMongoClientPromise;
 }
 
 export function createMongoWaitlistStore(): WaitlistStore {
@@ -89,15 +89,15 @@ export function createMongoWaitlistStore(): WaitlistStore {
 }
 
 export function createMemoryWaitlistStore(): WaitlistStore {
-  if (!globalForWaitlist.__manzilWaitlistMemoryEmails) {
-    globalForWaitlist.__manzilWaitlistMemoryEmails = new Set<string>();
+  if (!globalForWaitlist.__raahWaitlistMemoryEmails) {
+    globalForWaitlist.__raahWaitlistMemoryEmails = new Set<string>();
   }
-  if (!globalForWaitlist.__manzilWaitlistMemoryDocs) {
-    globalForWaitlist.__manzilWaitlistMemoryDocs = [];
+  if (!globalForWaitlist.__raahWaitlistMemoryDocs) {
+    globalForWaitlist.__raahWaitlistMemoryDocs = [];
   }
 
-  const emails = globalForWaitlist.__manzilWaitlistMemoryEmails;
-  const docs = globalForWaitlist.__manzilWaitlistMemoryDocs;
+  const emails = globalForWaitlist.__raahWaitlistMemoryEmails;
+  const docs = globalForWaitlist.__raahWaitlistMemoryDocs;
 
   return {
     async insert(doc: WaitlistSubscriberDoc): Promise<void> {

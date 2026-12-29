@@ -34,6 +34,7 @@ import { JourneySplitLayout } from '@/components/plan/JourneySplitLayout';
 import { RouteStopsDropdown, fetchRouteWithCache } from '@/components/plan/RouteStopsDropdown';
 import { NaturalSearchBar } from '@/components/plan/NaturalSearchBar';
 import { ShareJourneyActions } from '@/components/plan/ShareJourneyActions';
+import { GoogleMapsButton } from '@/components/plan/GoogleMapsButton';
 import type { Landmark } from '@/data/landmarks';
 import mapDataset from '@/data/karachi-bus-map.json';
 import nearestStopsDataset from '@/data/nearest-stops.json';
@@ -50,6 +51,7 @@ import {
   buildPlanShareUrl,
   buildTransferJourneyShareMessage
 } from '@/utils/shareJourney';
+import { buildGoogleMapsDirectionsUrl } from '@/utils/googleMaps';
 import type { MapRouteInput } from '@/utils/nearestStops';
 import type { MatchableStop } from '@/utils/naturalQueryParser';
 import { toStopSlug } from '@/utils/routeSlice';
@@ -67,6 +69,21 @@ const PLANNER_DATASET_ROUTES = (mapDataset.routes || []) as unknown as MapDatase
 const VERIFIED_STOP_COORDS = (
   nearestStopsDataset.stops || []
 ) as unknown as VerifiedStopCoord[];
+const VERIFIED_COORD_BY_SLUG = new Map<string, [number, number]>(
+  VERIFIED_STOP_COORDS.map((s) => [s.slug, s.coord])
+);
+
+function lookupStopCoord(slug?: string, name?: string): [number, number] | null {
+  if (slug) {
+    const direct = VERIFIED_COORD_BY_SLUG.get(slug) ?? VERIFIED_COORD_BY_SLUG.get(toStopSlug(slug));
+    if (direct) return direct;
+  }
+  if (name) {
+    const byName = VERIFIED_COORD_BY_SLUG.get(toStopSlug(name));
+    if (byName) return byName;
+  }
+  return null;
+}
 
 const FLEET_VISUAL: Record<
   string,
@@ -633,7 +650,7 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
             <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
           </Link>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <SaveButton
               item={{
                 id: `trip:${entry.boardAt}:${entry.alightAt}:${entry.route.slug}`,
@@ -645,6 +662,18 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
               }}
             />
             <ShareJourneyActions message={directShareMsg} />
+            <GoogleMapsButton
+              href={buildGoogleMapsDirectionsUrl({
+                origin: {
+                  name: entry.boardAt,
+                  coord: lookupStopCoord(entry.boardAtSlug, entry.boardAt)
+                },
+                destination: {
+                  name: entry.alightAt,
+                  coord: lookupStopCoord(entry.alightAtSlug, entry.alightAt)
+                }
+              })}
+            />
           </div>
         </div>
       </div>
@@ -873,7 +902,7 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
                 <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
               </Link>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <SaveButton
                   item={{
                     id: `trip:${planData.from.slug}:${planData.to.slug}:${routeSlugsKey}`,
@@ -884,6 +913,22 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
                   }}
                 />
                 <ShareJourneyActions message={transferShareMsg} />
+                <GoogleMapsButton
+                  href={buildGoogleMapsDirectionsUrl({
+                    origin: {
+                      name: planData.from.name,
+                      coord: lookupStopCoord(planData.from.slug, planData.from.name)
+                    },
+                    destination: {
+                      name: planData.to.name,
+                      coord: lookupStopCoord(planData.to.slug, planData.to.name)
+                    },
+                    waypoints: busLegs.slice(0, -1).map((leg) => ({
+                      name: leg.alightAt.name,
+                      coord: lookupStopCoord(leg.alightAt.slug, leg.alightAt.name)
+                    }))
+                  })}
+                />
               </div>
             </div>
           </div>
@@ -934,6 +979,23 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
               </div>
 
               <ShareJourneyActions message={transferShareMsg} stacked />
+              <GoogleMapsButton
+                stacked
+                href={buildGoogleMapsDirectionsUrl({
+                  origin: {
+                    name: planData.from.name,
+                    coord: lookupStopCoord(planData.from.slug, planData.from.name)
+                  },
+                  destination: {
+                    name: planData.to.name,
+                    coord: lookupStopCoord(planData.to.slug, planData.to.name)
+                  },
+                  waypoints: busLegs.slice(0, -1).map((leg) => ({
+                    name: leg.alightAt.name,
+                    coord: lookupStopCoord(leg.alightAt.slug, leg.alightAt.name)
+                  }))
+                })}
+              />
             </div>
           </div>
         </div>
@@ -1238,6 +1300,19 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
                     />
                     <ShareJourneyActions fullWidth message={shareMsg} />
                   </div>
+                  <GoogleMapsButton
+                    fullWidth
+                    href={buildGoogleMapsDirectionsUrl({
+                      origin: {
+                        name: entry.boardAt,
+                        coord: lookupStopCoord(entry.boardAtSlug, entry.boardAt)
+                      },
+                      destination: {
+                        name: entry.alightAt,
+                        coord: lookupStopCoord(entry.alightAtSlug, entry.alightAt)
+                      }
+                    })}
+                  />
                 </div>
               </div>
             );
@@ -1403,6 +1478,23 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
                   />
                   <ShareJourneyActions fullWidth message={transferShareMsg} />
                 </div>
+                <GoogleMapsButton
+                  fullWidth
+                  href={buildGoogleMapsDirectionsUrl({
+                    origin: {
+                      name: planData.from.name,
+                      coord: lookupStopCoord(planData.from.slug, planData.from.name)
+                    },
+                    destination: {
+                      name: planData.to.name,
+                      coord: lookupStopCoord(planData.to.slug, planData.to.name)
+                    },
+                    waypoints: busLegs.slice(0, -1).map((leg) => ({
+                      name: leg.alightAt.name,
+                      coord: lookupStopCoord(leg.alightAt.slug, leg.alightAt.name)
+                    }))
+                  })}
+                />
               </div>
             </div>
           );
@@ -1414,7 +1506,7 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
   return (
     <div className="space-y-10 sm:space-y-12">
       {/* =====================================================================
-          MODE A: ORIGINAL MANZIL TRANSIT DASHBOARD + STICKY LIVE ROUTE MAP
+          MODE A: ORIGINAL RAAH TRANSIT DASHBOARD + STICKY LIVE ROUTE MAP
          ===================================================================== */}
       {showSplitResults && data && activeOption && activeMapData ? (
         <JourneySplitLayout

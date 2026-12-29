@@ -1,6 +1,6 @@
 /**
  * Lightweight Damerau-Levenshtein + Roman-Urdu phonetic fuzzy matching utility
- * for Manzil Karachi transit search ("Did you mean: ..." auto-correction).
+ * for RaaH Karachi transit search ("Did you mean: ..." auto-correction).
  */
 
 export function normalizeText(str: string): string {

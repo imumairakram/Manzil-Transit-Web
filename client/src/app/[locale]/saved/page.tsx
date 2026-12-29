@@ -15,7 +15,7 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: 'saved' });
 
   return {
-    title: `${t('title')} — Manzil منزل`,
+    title: `${t('title')} — RaaH`,
     description: t('subtitle'),
     robots: { index: false, follow: true },
     alternates: {

@@ -83,16 +83,16 @@ export class InMemoryRateLimiter {
 }
 
 interface RateLimiterGlobalState {
-  __manzilWaitlistRateLimiter?: InMemoryRateLimiter;
+  __raahWaitlistRateLimiter?: InMemoryRateLimiter;
 }
 
 const globalForLimiter = globalThis as typeof globalThis & RateLimiterGlobalState;
 
 function getDefaultRateLimiter(): InMemoryRateLimiter {
-  if (!globalForLimiter.__manzilWaitlistRateLimiter) {
-    globalForLimiter.__manzilWaitlistRateLimiter = new InMemoryRateLimiter();
+  if (!globalForLimiter.__raahWaitlistRateLimiter) {
+    globalForLimiter.__raahWaitlistRateLimiter = new InMemoryRateLimiter();
   }
-  return globalForLimiter.__manzilWaitlistRateLimiter;
+  return globalForLimiter.__raahWaitlistRateLimiter;
 }
 
 export interface WaitlistLogger {

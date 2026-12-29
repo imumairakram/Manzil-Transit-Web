@@ -54,7 +54,7 @@ async function main() {
 
   const client = new MongoClient(MONGO_URI, {
     serverSelectionTimeoutMS: 10000,
-    appName: 'manzil-route-reports-admin'
+    appName: 'raah-route-reports-admin'
   });
 
   try {

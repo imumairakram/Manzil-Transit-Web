@@ -26,11 +26,11 @@ export async function generateMetadata({
   const cat = (catRes?.categories ?? []).find((c) => c.key === key);
 
   if (!cat) {
-    return { title: 'Category Not Found — Manzil منزل' };
+    return { title: 'Category Not Found — RaaH' };
   }
 
   const name = cat.displayName || cat.name;
-  const title = `${name} — Manzil منزل`;
+  const title = `${name} — RaaH`;
   const description = `${name} (${cat.routeCount} routes, PKR ${cat.fareRange.min}–${cat.fareRange.max})`;
 
   return {

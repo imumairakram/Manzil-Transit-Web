@@ -1,6 +1,6 @@
-# Manzil (منزل) — Documentation Index
+# RaaH — Documentation Index
 
-This folder holds product, architecture, schema, and UX specifications for **Manzil**, the bilingual (**English & اردو / RTL**) Karachi public transport guide, offline PWA, and REST API. For setup, environment variables, scripts, API endpoints, and known data limitations, see the root [`README.md`](../README.md).
+This folder holds product, architecture, schema, and UX specifications for **RaaH**, the bilingual (**English & اردو / RTL**) Karachi public transport guide, offline PWA, and REST API. For setup, environment variables, scripts, API endpoints, and known data limitations, see the root [`README.md`](../README.md).
 
 ---
 

@@ -28,20 +28,20 @@ export const contactPayloadSchema = z.object({
 });
 
 interface ContactLimiterGlobalState {
-  __manzilContactRateLimiter?: InMemoryRateLimiter;
+  __raahContactRateLimiter?: InMemoryRateLimiter;
 }
 
 const globalForContactLimiter = globalThis as typeof globalThis &
   ContactLimiterGlobalState;
 
 function getDefaultContactRateLimiter(): InMemoryRateLimiter {
-  if (!globalForContactLimiter.__manzilContactRateLimiter) {
-    globalForContactLimiter.__manzilContactRateLimiter = new InMemoryRateLimiter(
+  if (!globalForContactLimiter.__raahContactRateLimiter) {
+    globalForContactLimiter.__raahContactRateLimiter = new InMemoryRateLimiter(
       CONTACT_RATE_LIMIT_MAX,
       CONTACT_RATE_LIMIT_WINDOW_MS
     );
   }
-  return globalForContactLimiter.__manzilContactRateLimiter;
+  return globalForContactLimiter.__raahContactRateLimiter;
 }
 
 export interface ContactLogger {

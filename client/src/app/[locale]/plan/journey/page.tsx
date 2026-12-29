@@ -20,6 +20,9 @@ import { getPlanWithTransfers, getRouteBySlug } from '@/lib/api';
 import { filterPlanDataByPinkMode } from '@/lib/planFilter';
 import { SaveButton } from '@/components/saved/SaveButton';
 import { ShareJourneyActions } from '@/components/plan/ShareJourneyActions';
+import { GoogleMapsButton } from '@/components/plan/GoogleMapsButton';
+import nearestStopsDataset from '@/data/nearest-stops.json';
+import { buildGoogleMapsDirectionsUrl } from '@/utils/googleMaps';
 import {
   buildPlanShareUrl,
   buildTransferJourneyShareMessage
@@ -50,7 +53,7 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'planner' });
   return {
-    title: `${t('journeyDetailTitle')} — Manzil منزل`
+    title: `${t('journeyDetailTitle')} — RaaH`
   };
 }
 
@@ -195,6 +198,26 @@ export default async function JourneyDetailPage({
     locale: shareLocale,
     baseUrl: shareBaseUrl
   });
+  const verifiedCoordBySlug = new Map<string, [number, number]>(
+    (nearestStopsDataset.stops || []).map((s) => [s.slug, s.coord as [number, number]])
+  );
+  const lookupCoord = (slug: string, name: string): [number, number] | null =>
+    verifiedCoordBySlug.get(slug) ?? verifiedCoordBySlug.get(toStopSlug(name)) ?? null;
+  const googleMapsUrl = buildGoogleMapsDirectionsUrl({
+    origin: {
+      name: planData.from.name,
+      coord: lookupCoord(planData.from.slug, planData.from.name)
+    },
+    destination: {
+      name: planData.to.name,
+      coord: lookupCoord(planData.to.slug, planData.to.name)
+    },
+    waypoints: busLegs.slice(0, -1).map((leg) => ({
+      name: leg.alightAt.name,
+      coord: lookupCoord(leg.alightAt.slug, leg.alightAt.name)
+    }))
+  });
+
   const shareMessage = buildTransferJourneyShareMessage({
     journey,
     fromName: planData.from.name,
@@ -351,6 +374,8 @@ export default async function JourneyDetailPage({
               />
 
               <ShareJourneyActions message={shareMessage} tone="dark" />
+
+              <GoogleMapsButton href={googleMapsUrl} tone="dark" />
             </div>
           </div>
         </div>

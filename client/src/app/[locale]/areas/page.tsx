@@ -16,7 +16,7 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: 'areas' });
 
   return {
-    title: `${t('title')} — Manzil منزل`,
+    title: `${t('title')} — RaaH`,
     description: t('subtitle'),
     alternates: {
       canonical: locale === 'ur' ? `${siteUrl}/ur/areas` : `${siteUrl}/areas`,

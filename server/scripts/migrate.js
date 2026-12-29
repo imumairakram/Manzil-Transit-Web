@@ -77,7 +77,7 @@ async function runMigration() {
     const db = client.db(DB_NAME);
     const sourceRoutes = await db.collection(SOURCE_COLLECTION).find({}).toArray();
 
-    log(`=== MANZIL MIGRATION (${APPLY ? 'APPLY' : 'DRY-RUN'}) ===`);
+    log(`=== RAAH MIGRATION (${APPLY ? 'APPLY' : 'DRY-RUN'}) ===`);
     log(`Source: ${DB_NAME}.${SOURCE_COLLECTION} (${sourceRoutes.length} routes)`);
     log(`Targets: categories, stops, ${TARGET_ROUTES_COLLECTION}`);
 

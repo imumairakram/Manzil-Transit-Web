@@ -4,7 +4,7 @@ import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { WifiOff } from 'lucide-react';
 
-const LAST_UPDATED_STORAGE_KEY = 'manzil_pwa_last_updated';
+const LAST_UPDATED_STORAGE_KEY = 'raah_pwa_last_updated';
 
 function subscribeOnlineStatus(callback: () => void) {
   window.addEventListener('online', callback);
@@ -105,12 +105,14 @@ export function OfflineBanner() {
           if (typeof window !== 'undefined' && 'caches' in window) {
             const keys = await window.caches.keys();
             await Promise.allSettled(
-              keys.filter((k) => k.startsWith('manzil-')).map((k) => window.caches.delete(k))
+              keys
+                .filter((k) => k.startsWith('raah-') || k.startsWith('manzil-'))
+                .map((k) => window.caches.delete(k))
             );
           }
           if (hadController) {
             try {
-              const reloadKey = 'manzil_dev_sw_cleared';
+              const reloadKey = 'raah_dev_sw_cleared';
               if (!window.sessionStorage.getItem(reloadKey)) {
                 window.sessionStorage.setItem(reloadKey, '1');
                 window.location.reload();

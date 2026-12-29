@@ -23,13 +23,13 @@ export function PagePreloader({ label }: PagePreloaderProps) {
           aria-hidden="true"
         >
           <defs>
-            <linearGradient id="preloader-manzil-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <linearGradient id="preloader-raah-bg" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stopColor="#0588c9" />
               <stop offset="55%" stopColor="#0476af" />
               <stop offset="100%" stopColor="#035a87" />
             </linearGradient>
           </defs>
-          <circle cx="32" cy="32" r="30" fill="url(#preloader-manzil-bg)" />
+          <circle cx="32" cy="32" r="30" fill="url(#preloader-raah-bg)" />
           <circle
             cx="32"
             cy="32"

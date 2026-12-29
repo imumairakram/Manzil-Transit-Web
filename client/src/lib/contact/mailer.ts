@@ -31,8 +31,8 @@ const TOPIC_LABELS: Record<ContactTopic, string> = {
 };
 
 interface ContactMailerGlobalState {
-  __manzilContactTransporter?: Transporter;
-  __manzilContactTransporterSig?: string;
+  __raahContactTransporter?: Transporter;
+  __raahContactTransporterSig?: string;
 }
 
 const globalForContactMailer = globalThis as typeof globalThis &
@@ -56,7 +56,7 @@ export function buildContactEmail(
 ): ContactEmailContent {
   const topicLabel = TOPIC_LABELS[submission.topic];
   const safeRouteRef = stripHeaderBreaks(submission.routeRef);
-  const subject = `[Manzil Contact] ${topicLabel}${safeRouteRef ? ` — ${safeRouteRef}` : ''}`;
+  const subject = `[RaaH Contact] ${topicLabel}${safeRouteRef ? ` — ${safeRouteRef}` : ''}`;
 
   const text = [
     `Topic: ${topicLabel}`,
@@ -85,7 +85,7 @@ export function buildContactEmail(
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;margin:0 auto;background-color:#ffffff;border:1px solid #dbe3ec;border-radius:20px;overflow:hidden;">
       <tr>
         <td style="background-color:#0a0d12;padding:22px 28px;color:#ffffff;">
-          <p style="margin:0 0 6px 0;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#38bdf8;">MANZIL CONTACT SUBMISSION</p>
+          <p style="margin:0 0 6px 0;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#38bdf8;">RAAH CONTACT SUBMISSION</p>
           <h1 style="margin:0;font-size:20px;line-height:1.3;font-weight:700;color:#ffffff;">${escapeHtml(topicLabel)}</h1>
         </td>
       </tr>
@@ -131,10 +131,10 @@ function getOrCreateTransporter(config: {
     .digest('hex');
 
   if (
-    !globalForContactMailer.__manzilContactTransporter ||
-    globalForContactMailer.__manzilContactTransporterSig !== signature
+    !globalForContactMailer.__raahContactTransporter ||
+    globalForContactMailer.__raahContactTransporterSig !== signature
   ) {
-    globalForContactMailer.__manzilContactTransporter = nodemailer.createTransport({
+    globalForContactMailer.__raahContactTransporter = nodemailer.createTransport({
       host: config.host,
       port: config.port,
       secure: config.secure,
@@ -146,10 +146,10 @@ function getOrCreateTransporter(config: {
       greetingTimeout: 5000,
       socketTimeout: 8000
     });
-    globalForContactMailer.__manzilContactTransporterSig = signature;
+    globalForContactMailer.__raahContactTransporterSig = signature;
   }
 
-  return globalForContactMailer.__manzilContactTransporter;
+  return globalForContactMailer.__raahContactTransporter;
 }
 
 export function getContactMailer(

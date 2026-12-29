@@ -27,11 +27,11 @@ export async function generateMetadata({
   const stop = await getStopBySlug(slug, lang);
 
   if (!stop) {
-    return { title: 'Area Not Found — Manzil منزل' };
+    return { title: 'Area Not Found — RaaH' };
   }
 
   const name = stop.displayName || stop.name;
-  const title = `${name} Bus Routes — Manzil منزل`;
+  const title = `${name} Bus Routes — RaaH`;
   const description = `${stop.routeCount} bus routes pass through ${name} in Karachi.`;
 
   return {

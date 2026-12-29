@@ -28,7 +28,7 @@ export function Footer() {
                 <Bus className="h-4.5 w-4.5" aria-hidden="true" />
               </span>
               <span>
-                Manzil <span className="text-[#0476af]">منزل</span>
+                <bdi dir="ltr">RaaH</bdi>
               </span>
             </Link>
 

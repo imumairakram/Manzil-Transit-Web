@@ -5,7 +5,7 @@ function getHealth(req, res) {
   const legacyConnected = Boolean(req.app.locals.routesCollection);
   res.status(200).json({
     status: 'ok',
-    service: 'manzil-api',
+    service: 'raah-api',
     db: mongooseConnected || legacyConnected ? 'connected' : 'disconnected',
     timestamp: new Date().toISOString()
   });

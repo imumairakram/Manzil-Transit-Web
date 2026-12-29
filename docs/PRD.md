@@ -1,10 +1,10 @@
-# Manzil (منزل) — Product Requirements Document (PRD)
+# RaaH — Product Requirements Document (PRD)
 
 | | |
 | :--- | :--- |
 | **Version** | 1.0 (Draft) |
 | **Status** | Planning |
-| **Product** | Manzil — Karachi Bus & Public Transit Guide |
+| **Product** | RaaH — Karachi Bus & Public Transit Guide |
 | **Reference product** | RastaYaar (rastayaar.com) — used for benchmarking only |
 
 ---
@@ -13,7 +13,7 @@
 
 Karachi has one of the largest informal and semi-formal public transport networks in South Asia, but there is no single reliable place to answer: *"Which bus goes from A to B, and how much will it cost?"*
 
-**Manzil** is a mobile-first web app that lets anyone search Karachi's public transit (Red Bus, EV Bus, Pink Bus, BRT, Double Decker, Mini Buses, Coaches, Named Fleets) by area, route number, or journey, in **English and Urdu**.
+**RaaH** is a mobile-first web app that lets anyone search Karachi's public transit (Red Bus, EV Bus, Pink Bus, BRT, Double Decker, Mini Buses, Coaches, Named Fleets) by area, route number, or journey, in **English and Urdu**.
 
 ### Goals
 1. Let a user find a direct bus between two stops in **under 10 seconds**.
