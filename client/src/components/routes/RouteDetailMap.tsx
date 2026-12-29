@@ -86,13 +86,16 @@ export function RouteDetailMap({
       }).addTo(map);
 
       // Render intermediate stop dots first, then Start & End pins on top
+      const approxTag = t('routeMapApproximateStop');
       for (const stop of data.stops) {
         if (stop.kind !== 'intermediate') continue;
-        const label = isUrdu && stop.nameUr ? stop.nameUr : stop.name;
+        const baseLabel = isUrdu && stop.nameUr ? stop.nameUr : stop.name;
+        const label = stop.approximate ? `${baseLabel} (${approxTag})` : baseLabel;
         const dot = L.circleMarker(stop.coord, {
           radius: 4.5,
-          color: data.routeColor,
+          color: stop.approximate ? '#64748b' : data.routeColor,
           weight: 2,
+          dashArray: stop.approximate ? '2, 2' : undefined,
           fillColor: '#ffffff',
           fillOpacity: 1
         });
@@ -100,11 +103,13 @@ export function RouteDetailMap({
         dot.addTo(map);
       }
 
-      const makePinTooltip = (prefix: string, label: string) => {
+      const makePinTooltip = (prefix: string, label: string, approximate?: boolean) => {
         const el = document.createElement('div');
         el.style.fontWeight = '700';
         el.style.fontSize = '12px';
-        el.textContent = `${prefix}: ${label}`;
+        el.textContent = approximate
+          ? `${prefix}: ${label} (${approxTag})`
+          : `${prefix}: ${label}`;
         return el;
       };
 
@@ -118,7 +123,7 @@ export function RouteDetailMap({
           fillColor: '#16a34a',
           fillOpacity: 1
         });
-        startPin.bindTooltip(makePinTooltip(t('routeMapStart'), label), {
+        startPin.bindTooltip(makePinTooltip(t('routeMapStart'), label, startStop.approximate), {
           direction: 'top',
           offset: [0, -8]
         });
@@ -135,7 +140,7 @@ export function RouteDetailMap({
           fillColor: data.routeColor,
           fillOpacity: 1
         });
-        endPin.bindTooltip(makePinTooltip(t('routeMapEnd'), label), {
+        endPin.bindTooltip(makePinTooltip(t('routeMapEnd'), label, endStop.approximate), {
           direction: 'top',
           offset: [0, -8]
         });
@@ -251,7 +256,7 @@ export function RouteDetailMap({
           </span>
         </div>
 
-        {data.hasEstimatedEndpoint && (
+        {(data.hasEstimatedEndpoint || data.stops.some((s) => s.approximate)) && (
           <p className="text-[11px] text-[#5a6272]">{t('routeMapEstimatedNote')}</p>
         )}
       </div>

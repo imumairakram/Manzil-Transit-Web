@@ -22,6 +22,7 @@ export interface JourneyMapStopPoint {
   nameUr: string | null;
   coord: [number, number];
   unverified?: boolean;
+  approximate?: boolean;
 }
 
 export interface JourneyUnverifiedLink {
@@ -51,6 +52,7 @@ export interface JourneyMapPin {
   nameUr: string | null;
   coord: [number, number];
   kind: 'start' | 'transfer' | 'end';
+  approximate?: boolean;
 }
 
 export interface JourneyMapData {
@@ -242,6 +244,7 @@ interface ResolvedLegEndpoint {
   nameUr: string | null;
   needsUnverifiedLink: boolean;
   isEstimated: boolean;
+  approximate: boolean;
 }
 
 function matchDatasetPointBySlugOrName(
@@ -281,13 +284,15 @@ function resolveEndpointWithoutInterpolation(options: {
     const proj = projectOntoPath(matchedPt.coord, rawPath);
     const distKm = haversineKm(matchedPt.coord, proj.coord);
     if (distKm <= ROAD_REACH_THRESHOLD_KM) {
+      const isApprox = Boolean(matchedPt.approximate);
       return {
         roadPos: proj.pos,
         roadCoord: proj.coord,
         pinCoord: proj.coord,
         nameUr: matchedPt.nameUr ?? verifiedStop?.nameUr ?? null,
         needsUnverifiedLink: false,
-        isEstimated: false
+        isEstimated: isApprox,
+        approximate: isApprox
       };
     }
   }
@@ -302,7 +307,8 @@ function resolveEndpointWithoutInterpolation(options: {
       pinCoord: pathReachesStop ? proj.coord : verifiedStop.coord,
       nameUr: matchedPt?.nameUr ?? verifiedStop.nameUr,
       needsUnverifiedLink: !pathReachesStop,
-      isEstimated: !pathReachesStop
+      isEstimated: !pathReachesStop,
+      approximate: false
     };
   }
 
@@ -315,6 +321,8 @@ interface BuiltLegResult {
   endUr: string | null;
   boardPinCoord: [number, number] | null;
   alightPinCoord: [number, number] | null;
+  boardApproximate: boolean;
+  alightApproximate: boolean;
   boardHasUnverifiedLink: boolean;
   alightHasUnverifiedLink: boolean;
 }
@@ -427,7 +435,8 @@ function buildLegSegment(options: {
             name: m.name,
             nameUr: m.nameUr,
             coord: m.coord,
-            ...(m.unverified ? { unverified: true } : {})
+            ...(m.unverified ? { unverified: true } : {}),
+            ...(m.approximate ? { approximate: true } : {})
           }));
         const segColor = sliced.routeColor || routeColor;
         return {
@@ -446,6 +455,8 @@ function buildLegSegment(options: {
           endUr: endMarker?.nameUr ?? verifiedEnd?.nameUr ?? null,
           boardPinCoord: sliced.path[0],
           alightPinCoord: sliced.path[sliced.path.length - 1],
+          boardApproximate: Boolean(startMarker?.approximate),
+          alightApproximate: Boolean(endMarker?.approximate),
           boardHasUnverifiedLink: false,
           alightHasUnverifiedLink: false
         };
@@ -478,7 +489,8 @@ function buildLegSegment(options: {
               pinCoord: sliced.path[0],
               nameUr: sliced.stops.find((m) => m.kind === 'start')?.nameUr ?? null,
               needsUnverifiedLink: false,
-              isEstimated: true
+              isEstimated: true,
+              approximate: true
             };
           }
           if (!endEp) {
@@ -490,7 +502,8 @@ function buildLegSegment(options: {
               pinCoord: lastCoord,
               nameUr: sliced.stops.find((m) => m.kind === 'end')?.nameUr ?? null,
               needsUnverifiedLink: false,
-              isEstimated: true
+              isEstimated: true,
+              approximate: true
             };
           }
         }
@@ -530,6 +543,8 @@ function buildLegSegment(options: {
             endUr: endEp.nameUr,
             boardPinCoord: startEp.pinCoord,
             alightPinCoord: endEp.pinCoord,
+            boardApproximate: startEp.approximate,
+            alightApproximate: endEp.approximate,
             boardHasUnverifiedLink: true,
             alightHasUnverifiedLink: true
           };
@@ -579,7 +594,8 @@ function buildLegSegment(options: {
               name: pt.name,
               nameUr: pt.nameUr,
               coord: segProj.coord,
-              ...(pt.unverified ? { unverified: true } : {})
+              ...(pt.unverified ? { unverified: true } : {}),
+              ...(pt.approximate ? { approximate: true } : {})
             });
           }
         }
@@ -601,6 +617,8 @@ function buildLegSegment(options: {
           endUr: endEp.nameUr,
           boardPinCoord: startEp.pinCoord,
           alightPinCoord: endEp.pinCoord,
+          boardApproximate: startEp.approximate,
+          alightApproximate: endEp.approximate,
           boardHasUnverifiedLink: startEp.needsUnverifiedLink,
           alightHasUnverifiedLink: endEp.needsUnverifiedLink
         };
@@ -635,6 +653,8 @@ function buildLegSegment(options: {
       endUr: verifiedEnd.nameUr,
       boardPinCoord: verifiedStart.coord,
       alightPinCoord: verifiedEnd.coord,
+      boardApproximate: false,
+      alightApproximate: false,
       boardHasUnverifiedLink: true,
       alightHasUnverifiedLink: true
     };
@@ -646,6 +666,8 @@ function buildLegSegment(options: {
     endUr: null,
     boardPinCoord: null,
     alightPinCoord: null,
+    boardApproximate: false,
+    alightApproximate: false,
     boardHasUnverifiedLink: false,
     alightHasUnverifiedLink: false
   };
@@ -680,13 +702,15 @@ export function buildJourneyMapData(
         name: entry.boardAt,
         nameUr: built.startUr,
         coord: built.boardPinCoord,
-        kind: 'start'
+        kind: 'start',
+        ...(built.boardApproximate ? { approximate: true } : {})
       });
       pins.push({
         name: entry.alightAt,
         nameUr: built.endUr,
         coord: built.alightPinCoord,
-        kind: 'end'
+        kind: 'end',
+        ...(built.alightApproximate ? { approximate: true } : {})
       });
     } else {
       unmappedCodes.push(entry.route.code);
@@ -745,7 +769,8 @@ export function buildJourneyMapData(
         name: leg.boardAt.name,
         nameUr: built.startUr,
         coord: built.boardPinCoord,
-        kind: 'start'
+        kind: 'start',
+        ...(built.boardApproximate ? { approximate: true } : {})
       });
     }
 
@@ -756,7 +781,8 @@ export function buildJourneyMapData(
         name: leg.alightAt.name,
         nameUr: built.endUr,
         coord: built.alightPinCoord,
-        kind: 'transfer'
+        kind: 'transfer',
+        ...(built.alightApproximate ? { approximate: true } : {})
       });
     } else {
       segTransferPinIdx.push(-1);
@@ -764,7 +790,8 @@ export function buildJourneyMapData(
         name: leg.alightAt.name,
         nameUr: built.endUr,
         coord: built.alightPinCoord,
-        kind: 'end'
+        kind: 'end',
+        ...(built.alightApproximate ? { approximate: true } : {})
       });
     }
   });

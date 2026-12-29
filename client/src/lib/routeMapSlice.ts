@@ -36,6 +36,7 @@ export interface MapDatasetPoint {
   slug: string;
   coord: [number, number];
   unverified?: boolean;
+  approximate?: boolean;
 }
 
 export interface MapDatasetRoute {
@@ -59,6 +60,7 @@ export interface RouteMapStopMarker {
   coord: [number, number];
   kind: 'start' | 'end' | 'intermediate';
   unverified?: boolean;
+  approximate?: boolean;
 }
 
 export interface SlicedRouteMapData {
@@ -267,7 +269,7 @@ function resolveStopPathPos(
       pos: direct.projection.pos,
       exactPoint: direct.point,
       estimated:
-        Boolean(direct.point.unverified) ||
+        Boolean(direct.point.unverified || direct.point.approximate) ||
         direct.projection.distDeg > OFF_ROAD_ESTIMATE_THRESHOLD_DEG
     };
   }
@@ -389,7 +391,8 @@ export function buildSlicedRouteMap(options: {
               ? rawPath[0]
               : projection.coord,
           kind: 'start',
-          ...(pt.unverified ? { unverified: true } : {})
+          ...(pt.unverified ? { unverified: true } : {}),
+          ...(pt.approximate ? { approximate: true } : {})
         });
       } else if (matchesDest) {
         markers.push({
@@ -400,7 +403,8 @@ export function buildSlicedRouteMap(options: {
               ? rawPath[rawPath.length - 1]
               : projection.coord,
           kind: 'end',
-          ...(pt.unverified ? { unverified: true } : {})
+          ...(pt.unverified ? { unverified: true } : {}),
+          ...(pt.approximate ? { approximate: true } : {})
         });
       } else if (projection.distDeg <= MAX_INTERMEDIATE_STOP_DIST_DEG) {
         markers.push({
@@ -408,7 +412,8 @@ export function buildSlicedRouteMap(options: {
           nameUr: pt.nameUr,
           coord: projection.coord,
           kind: 'intermediate',
-          ...(pt.unverified ? { unverified: true } : {})
+          ...(pt.unverified ? { unverified: true } : {}),
+          ...(pt.approximate ? { approximate: true } : {})
         });
       }
     }
@@ -421,7 +426,9 @@ export function buildSlicedRouteMap(options: {
       endName,
       stops: markers,
       isSliced: false,
-      hasEstimatedEndpoint: false
+      hasEstimatedEndpoint: markers.some(
+        (m) => (m.kind === 'start' || m.kind === 'end') && Boolean(m.approximate || m.unverified)
+      )
     };
   }
 
@@ -490,7 +497,8 @@ export function buildSlicedRouteMap(options: {
       nameUr: startResolved.exactPoint?.nameUr ?? null,
       coord: segmentPath[0],
       kind: 'start',
-      ...(startResolved.exactPoint?.unverified ? { unverified: true } : {})
+      ...(startResolved.exactPoint?.unverified ? { unverified: true } : {}),
+      ...(startResolved.exactPoint?.approximate ? { approximate: true } : {})
     }
   ];
 
@@ -505,7 +513,8 @@ export function buildSlicedRouteMap(options: {
         nameUr: pt.nameUr,
         coord: projection.coord,
         kind: 'intermediate',
-        ...(pt.unverified ? { unverified: true } : {})
+        ...(pt.unverified ? { unverified: true } : {}),
+        ...(pt.approximate ? { approximate: true } : {})
       });
     }
   }
@@ -515,7 +524,8 @@ export function buildSlicedRouteMap(options: {
     nameUr: endResolved.exactPoint?.nameUr ?? null,
     coord: segmentPath[segmentPath.length - 1],
     kind: 'end',
-    ...(endResolved.exactPoint?.unverified ? { unverified: true } : {})
+    ...(endResolved.exactPoint?.unverified ? { unverified: true } : {}),
+    ...(endResolved.exactPoint?.approximate ? { approximate: true } : {})
   });
 
   return {

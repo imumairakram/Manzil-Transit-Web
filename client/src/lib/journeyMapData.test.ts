@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import extendedMapDataset from '@/data/karachi-bus-map-extended.json';
 import nearestStopsDataset from '@/data/nearest-stops.json';
+import enMessages from '@/messages/en.json';
+import urMessages from '@/messages/ur.json';
 import {
   buildSlicedRouteMap,
+  projectOntoPath,
   type MapDatasetRoute
 } from '@/lib/routeMapSlice';
 import {
@@ -434,21 +437,19 @@ describe('buildJourneyMapData', () => {
     expect(haversineMeters(c1Qayy.coord, trustedQayyumabad.coord)).toBeLessThan(200);
     expect(haversineMeters(x23Qayy.coord, trustedQayyumabad.coord)).toBeLessThan(25);
 
-    // X-23 KML trace invariants: exact 76 reversed KML vertices, only <=300m stops snapped in DB order
+    // Intermediate Chamra Chorangi on Bilal Colony -> Qayyumabad is marked approximate
+    const chamraOnJourney = x23Map.segments[0].stops.find((s) => s.name === 'Chamra Chorangi');
+    expect(chamraOnJourney).toBeDefined();
+    expect(chamraOnJourney?.approximate).toBe(true);
+
+    // X-23 KML trace invariants: exact 76 reversed KML vertices, all 23 stops on line in strict DB order
     const x23Route = REAL_EXTENDED_ROUTES.find((r) => r.slug === 'x-23')!;
     expect(x23Route.path).toHaveLength(76);
     expect(x23Route.path![0]).toEqual([24.9428071, 66.9885518]);
     expect(x23Route.path![75]).toEqual([24.8514375, 67.1400911]);
-    expect(x23Route.points.map((p) => p.slug)).toEqual([
-      'hasan-square',
-      'askari-park',
-      'bahadurabad',
-      'manzoor-colony',
-      'qayyumabad',
-      'bilal-colony'
-    ]);
+    expect(x23Route.points).toHaveLength(23);
 
-    // Route page (full & sliced) and journey map must use the exact same X-23 KML path
+    // Route page (full route) must show all 23 stops in DB order, strictly on the KML line
     const x23FullRouteMap = buildSlicedRouteMap({
       mapRoute: x23Route,
       fullStops: fullStopsBySlug['x-23'],
@@ -456,7 +457,30 @@ describe('buildJourneyMapData', () => {
       isSliced: false
     })!;
     expect(x23FullRouteMap.path).toEqual(x23Route.path);
-    expect(x23FullRouteMap.stops.map((s) => s.name)).toEqual([
+    expect(x23FullRouteMap.stops).toHaveLength(23);
+    expect(x23FullRouteMap.stops.map((s) => s.name)).toEqual(
+      fullStopsBySlug['x-23'].map((s) => s.name)
+    );
+
+    // Fareed Colony is start of line and Bilal Colony is end of line
+    expect(x23FullRouteMap.stops[0].kind).toBe('start');
+    expect(x23FullRouteMap.stops[0].name).toBe('Fareed Colony');
+    expect(x23FullRouteMap.stops[0].coord).toEqual(x23Route.path![0]);
+    expect(x23FullRouteMap.stops[22].kind).toBe('end');
+    expect(x23FullRouteMap.stops[22].name).toBe('Bilal Colony');
+    expect(x23FullRouteMap.stops[22].coord).toEqual(x23Route.path![75]);
+
+    // Every single stop sits on the KML line and advances strictly in order along the line
+    let prevPos = -1;
+    for (const marker of x23FullRouteMap.stops) {
+      const proj = projectOntoPath(marker.coord, x23Route.path!);
+      expect(haversineMeters(marker.coord, proj.coord)).toBeLessThan(2);
+      expect(proj.pos).toBeGreaterThan(prevPos);
+      prevPos = proj.pos;
+    }
+
+    // Exact vs approximate flags: only the 6 stops <= 300 m from the KML line are non-approximate
+    const exactStopNames = new Set([
       'Hasan Square',
       'Askari Park',
       'Bahadurabad',
@@ -464,10 +488,29 @@ describe('buildJourneyMapData', () => {
       'Qayyumabad',
       'Bilal Colony'
     ]);
-    // Hasan Square must NOT be placed at Fareed Colony's start of path
-    const hasanMarker = x23FullRouteMap.stops.find((s) => s.name === 'Hasan Square')!;
-    expect(hasanMarker.kind).toBe('intermediate');
-    expect(haversineMeters(hasanMarker.coord, [24.900705, 67.072522])).toBeLessThan(150);
+    for (const marker of x23FullRouteMap.stops) {
+      if (exactStopNames.has(marker.name)) {
+        expect(marker.approximate).toBeFalsy();
+      } else {
+        expect(marker.approximate).toBe(true);
+      }
+    }
+
+    // EN and UR approximate tooltip labels exist
+    expect(enMessages.routes.routeMapApproximateStop).toBe('Approximate');
+    expect(urMessages.routes.routeMapApproximateStop).toBe('تخمینی');
+    expect(enMessages.planner.mapApproximateStopLabel).toBe('Approximate');
+    expect(urMessages.planner.mapApproximateStopLabel).toBe('تخمینی');
+
+    // Global coordinates in nearest-stops.json remain untouched (X-23 positions are route-local only)
+    expect(REAL_VERIFIED_STOPS.find((s) => s.slug === 'fareed-colony')?.coord).toEqual([
+      24.93647,
+      66.980657
+    ]);
+    expect(REAL_VERIFIED_STOPS.find((s) => s.slug === 'bilal-colony')?.coord).toEqual([
+      24.847848,
+      67.134281
+    ]);
 
     // Sliced route page and journey map produce the identical road polyline on Bilal Colony -> Qayyumabad
     const x23RoutePageSlice = buildSlicedRouteMap({

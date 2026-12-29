@@ -256,6 +256,7 @@
     "routeMapStart": "Start",
     "routeMapEnd": "Destination",
     "routeMapRecenter": "Recenter",
+    "routeMapApproximateStop": "Approximate",
     "routeMapEstimatedNote": "Approximate stop position shown along the corridor."
   },
   "mapGestures": {
@@ -430,6 +431,7 @@
     "mapUnavailableForRoute": "Exact road path unavailable for: {codes}. View stop list on the left.",
     "mapApproximateNote": "Dashed line shows an approximate stop-to-stop connection.",
     "mapUnverifiedLinkLabel": "Unverified",
+    "mapApproximateStopLabel": "Approximate",
     "mapUnverifiedLinkNote": "Dashed line shows an unverified link where the mapped road path does not reach the stop.",
     "mapResetView": "Fit route",
     "sheetDragLabel": "Drag or tap to resize route panel",

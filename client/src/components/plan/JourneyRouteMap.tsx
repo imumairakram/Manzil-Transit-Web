@@ -155,14 +155,17 @@ export function JourneyRouteMap({
             // Intermediate stops along the route (white circle with colored border + tooltip)
             for (const stop of seg.stops) {
               const baseLabel = isUrdu && stop.nameUr ? stop.nameUr : stop.name;
-              const stopLabel = stop.unverified
-                ? `${baseLabel} (${t('mapUnverifiedLinkLabel')})`
-                : baseLabel;
+              const isApproxOrUnverified = Boolean(stop.approximate || stop.unverified);
+              const stopLabel = stop.approximate
+                ? `${baseLabel} (${t('mapApproximateStopLabel')})`
+                : stop.unverified
+                  ? `${baseLabel} (${t('mapUnverifiedLinkLabel')})`
+                  : baseLabel;
               L.circleMarker(stop.coord, {
                 radius: 4.5,
-                color: stop.unverified ? '#64748b' : seg.color,
+                color: isApproxOrUnverified ? '#64748b' : seg.color,
                 weight: 2.5,
-                dashArray: stop.unverified ? '2, 2' : undefined,
+                dashArray: isApproxOrUnverified ? '2, 2' : undefined,
                 fillColor: '#ffffff',
                 fillOpacity: 1
               })
@@ -234,18 +237,24 @@ export function JourneyRouteMap({
           startPin && endPin ? startPin.coord[1] <= endPin.coord[1] : true;
 
         // Start, Transfer, and Destination Pins with full-width max-content pills
+        const approxPinTag = t('mapApproximateStopLabel');
         for (const pin of data.pins) {
           const label = isUrdu && pin.nameUr ? pin.nameUr : pin.name;
           const safeLabel = escapeHtml(label);
+          const pinTooltip = pin.approximate ? escapeHtml(`${label} (${approxPinTag})`) : null;
 
           if (pin.kind === 'start') {
-            L.circleMarker(pin.coord, {
+            const startMarker = L.circleMarker(pin.coord, {
               radius: 7,
               color: '#ffffff',
               weight: 3,
               fillColor: '#0f131a',
               fillOpacity: 1
-            }).addTo(map);
+            });
+            if (pinTooltip) {
+              startMarker.bindTooltip(pinTooltip, { direction: 'top', offset: [0, -10] });
+            }
+            startMarker.addTo(map);
 
             const xShift = startIsWest ? '-16%' : '-84%';
             const labelIcon = L.divIcon({
@@ -257,13 +266,17 @@ export function JourneyRouteMap({
             L.marker(pin.coord, { icon: labelIcon, interactive: false }).addTo(map);
           } else if (pin.kind === 'transfer') {
             const safeChange = escapeHtml(t('changeLabel', { stop: label }));
-            L.circleMarker(pin.coord, {
+            const transferMarker = L.circleMarker(pin.coord, {
               radius: 9,
               color: '#0476af',
               weight: 3,
               fillColor: '#ffffff',
               fillOpacity: 1
-            }).addTo(map);
+            });
+            if (pinTooltip) {
+              transferMarker.bindTooltip(pinTooltip, { direction: 'top', offset: [0, -12] });
+            }
+            transferMarker.addTo(map);
 
             const transferIcon = L.divIcon({
               className: 'bus-route-badge-marker',
@@ -273,13 +286,17 @@ export function JourneyRouteMap({
             });
             L.marker(pin.coord, { icon: transferIcon, interactive: false }).addTo(map);
           } else {
-            L.circleMarker(pin.coord, {
+            const endMarker = L.circleMarker(pin.coord, {
               radius: 8,
               color: '#ffffff',
               weight: 3,
               fillColor: '#0476af',
               fillOpacity: 1
-            }).addTo(map);
+            });
+            if (pinTooltip) {
+              endMarker.bindTooltip(pinTooltip, { direction: 'top', offset: [0, -10] });
+            }
+            endMarker.addTo(map);
 
             const xShift = startIsWest ? '-84%' : '-16%';
             const endIcon = L.divIcon({
