@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { MongoClient } from 'mongodb';
 
 export type RouteReportType = 'running' | 'route_changed' | 'fare_paid';
@@ -27,6 +28,7 @@ const DEFAULT_COLLECTION = 'route_reports';
 interface RouteReportsGlobalState {
   __manzilRouteReportsMongoClient?: MongoClient;
   __manzilRouteReportsMongoClientPromise?: Promise<MongoClient>;
+  __manzilRouteReportsMongoUriSig?: string;
   __manzilRouteReportsMemoryKeys?: Set<string>;
   __manzilRouteReportsMemoryDocs?: RouteReportDoc[];
 }
@@ -56,17 +58,29 @@ async function getMongoClient(): Promise<MongoClient> {
     throw err;
   }
 
-  if (!globalForReports.__manzilRouteReportsMongoClientPromise) {
+  const uriSig = createHash('sha256').update(uri).digest('hex');
+
+  if (
+    !globalForReports.__manzilRouteReportsMongoClientPromise ||
+    globalForReports.__manzilRouteReportsMongoUriSig !== uriSig
+  ) {
+    const previousClient = globalForReports.__manzilRouteReportsMongoClient;
+    if (previousClient) {
+      previousClient.close().catch(() => undefined);
+    }
+
     const client = new MongoClient(uri, {
       maxPoolSize: 3,
-      serverSelectionTimeoutMS: 5000,
+      serverSelectionTimeoutMS: 10000,
       appName: 'manzil-route-reports'
     });
     globalForReports.__manzilRouteReportsMongoClient = client;
+    globalForReports.__manzilRouteReportsMongoUriSig = uriSig;
     globalForReports.__manzilRouteReportsMongoClientPromise = client
       .connect()
       .catch((err) => {
         globalForReports.__manzilRouteReportsMongoClient = undefined;
+        globalForReports.__manzilRouteReportsMongoUriSig = undefined;
         globalForReports.__manzilRouteReportsMongoClientPromise = undefined;
         throw err;
       });
