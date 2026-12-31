@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { Link, usePathname } from '@/i18n/routing';
 import { getSavedItems, subscribeSaved } from '@/lib/saved';
+import { ManzilLogo } from '@/components/brand/ManzilLogo';
 
 export function Header() {
   const t = useTranslations('nav');
@@ -111,11 +112,9 @@ export function Header() {
           href="/"
           className="inline-flex min-h-[44px] items-center gap-2 font-heading font-bold text-[#0f131a] md:gap-2.5"
         >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0476af] text-white shadow-sm md:h-9 md:w-9">
-            <Bus className="h-4 w-4 md:h-4.5 md:w-4.5" aria-hidden="true" />
-          </span>
-          <span className="text-[15px] tracking-tight md:text-lg">
-            <bdi dir="ltr">RaaH</bdi>
+          <ManzilLogo className="h-8 w-auto shrink-0 md:h-9" />
+          <span className="text-[16px] tracking-tight md:text-[19px]">
+            <bdi dir="ltr">Manzil</bdi>
           </span>
         </Link>
 
@@ -231,13 +230,11 @@ export function Header() {
               <Link
                 href="/"
                 onClick={() => setMobileMenuOpen(false)}
-                className="inline-flex items-center gap-2.5 font-heading text-base font-bold text-[#0f131a]"
+                className="inline-flex items-center gap-2.5 font-heading text-lg font-bold text-[#0f131a]"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0476af] text-white">
-                  <Bus className="h-4 w-4" aria-hidden="true" />
-                </span>
+                <ManzilLogo className="h-8 w-auto shrink-0" />
                 <span>
-                  <bdi dir="ltr">RaaH</bdi>
+                  <bdi dir="ltr">Manzil</bdi>
                 </span>
               </Link>
 

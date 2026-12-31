@@ -28,7 +28,7 @@ export async function generateMetadata({
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
   const t = await getTranslations({ locale, namespace: 'static' });
   return {
-    title: `${t('aboutTitle')} — RaaH`,
+    title: `${t('aboutTitle')} — Manzil`,
     description: t('aboutBody'),
     alternates: {
       canonical: locale === 'ur' ? `${siteUrl}/ur/about` : `${siteUrl}/about`,

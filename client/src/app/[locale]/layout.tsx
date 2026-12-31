@@ -30,7 +30,7 @@ export async function generateMetadata({
   const { locale } = await params;
   const safeLocale = routing.locales.includes(locale as 'en' | 'ur') ? locale : 'en';
   const t = await getTranslations({ locale: safeLocale, namespace: 'home' });
-  const title = `RaaH — ${t('heroTitle')}`;
+  const title = `Manzil — ${t('heroTitle')}`;
   const description = t('heroSubtitle');
 
   return {
@@ -40,13 +40,13 @@ export async function generateMetadata({
     openGraph: {
       title,
       description,
-      siteName: 'RaaH',
+      siteName: 'Manzil',
       locale: safeLocale === 'ur' ? 'ur_PK' : 'en_PK',
       type: 'website'
     },
     appleWebApp: {
       capable: true,
-      title: 'RaaH',
+      title: 'Manzil',
       statusBarStyle: 'default'
     }
   };

@@ -25,10 +25,10 @@ const DEFAULT_DB_NAME = 'manzil_db';
 const DEFAULT_COLLECTION = 'route_reports';
 
 interface RouteReportsGlobalState {
-  __raahRouteReportsMongoClient?: MongoClient;
-  __raahRouteReportsMongoClientPromise?: Promise<MongoClient>;
-  __raahRouteReportsMemoryKeys?: Set<string>;
-  __raahRouteReportsMemoryDocs?: RouteReportDoc[];
+  __manzilRouteReportsMongoClient?: MongoClient;
+  __manzilRouteReportsMongoClientPromise?: Promise<MongoClient>;
+  __manzilRouteReportsMemoryKeys?: Set<string>;
+  __manzilRouteReportsMemoryDocs?: RouteReportDoc[];
 }
 
 const globalForReports = globalThis as typeof globalThis & RouteReportsGlobalState;
@@ -56,23 +56,23 @@ async function getMongoClient(): Promise<MongoClient> {
     throw err;
   }
 
-  if (!globalForReports.__raahRouteReportsMongoClientPromise) {
+  if (!globalForReports.__manzilRouteReportsMongoClientPromise) {
     const client = new MongoClient(uri, {
       maxPoolSize: 3,
       serverSelectionTimeoutMS: 5000,
-      appName: 'raah-route-reports'
+      appName: 'manzil-route-reports'
     });
-    globalForReports.__raahRouteReportsMongoClient = client;
-    globalForReports.__raahRouteReportsMongoClientPromise = client
+    globalForReports.__manzilRouteReportsMongoClient = client;
+    globalForReports.__manzilRouteReportsMongoClientPromise = client
       .connect()
       .catch((err) => {
-        globalForReports.__raahRouteReportsMongoClient = undefined;
-        globalForReports.__raahRouteReportsMongoClientPromise = undefined;
+        globalForReports.__manzilRouteReportsMongoClient = undefined;
+        globalForReports.__manzilRouteReportsMongoClientPromise = undefined;
         throw err;
       });
   }
 
-  return globalForReports.__raahRouteReportsMongoClientPromise;
+  return globalForReports.__manzilRouteReportsMongoClientPromise;
 }
 
 export function createMongoRouteReportsStore(): RouteReportsStore {
@@ -92,15 +92,15 @@ export function createMongoRouteReportsStore(): RouteReportsStore {
 }
 
 export function createMemoryRouteReportsStore(): RouteReportsStore {
-  if (!globalForReports.__raahRouteReportsMemoryKeys) {
-    globalForReports.__raahRouteReportsMemoryKeys = new Set<string>();
+  if (!globalForReports.__manzilRouteReportsMemoryKeys) {
+    globalForReports.__manzilRouteReportsMemoryKeys = new Set<string>();
   }
-  if (!globalForReports.__raahRouteReportsMemoryDocs) {
-    globalForReports.__raahRouteReportsMemoryDocs = [];
+  if (!globalForReports.__manzilRouteReportsMemoryDocs) {
+    globalForReports.__manzilRouteReportsMemoryDocs = [];
   }
 
-  const keys = globalForReports.__raahRouteReportsMemoryKeys;
-  const docs = globalForReports.__raahRouteReportsMemoryDocs;
+  const keys = globalForReports.__manzilRouteReportsMemoryKeys;
+  const docs = globalForReports.__manzilRouteReportsMemoryDocs;
 
   return {
     async insert(doc: RouteReportDoc): Promise<void> {

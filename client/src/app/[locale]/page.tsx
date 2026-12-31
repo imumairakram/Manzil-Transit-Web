@@ -162,7 +162,7 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: 'home' });
 
   const canonical = locale === 'ur' ? `${siteUrl}/ur` : siteUrl;
-  const title = `RaaH — ${t('heroTitle')}`;
+  const title = `Manzil — ${t('heroTitle')}`;
   const description = t('heroSubtitle');
 
   return {
@@ -172,7 +172,7 @@ export async function generateMetadata({
       title,
       description,
       url: canonical,
-      siteName: 'RaaH',
+      siteName: 'Manzil',
       locale: locale === 'ur' ? 'ur_PK' : 'en_PK',
       type: 'website'
     },
@@ -262,7 +262,7 @@ export default async function HomePage({
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    name: 'RaaH',
+    name: 'Manzil',
     url: siteUrl,
     potentialAction: {
       '@type': 'SearchAction',

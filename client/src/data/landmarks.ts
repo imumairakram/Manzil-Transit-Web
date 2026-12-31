@@ -11,7 +11,7 @@ export interface Landmark {
   nameUr: string;
   aliases: string[];
   category: LandmarkCategory;
-  /** Must contain only real stop slugs present in the RaaH stops collection. */
+  /** Must contain only real stop slugs present in the Manzil stops collection. */
   stopSlugs: string[];
   /** Only entries with verified: true are shown to end users. */
   verified: boolean;

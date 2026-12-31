@@ -19,7 +19,7 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: 'routes' });
 
   return {
-    title: `${t('title')} — RaaH`,
+    title: `${t('title')} — Manzil`,
     description: t('subtitle'),
     alternates: {
       canonical: locale === 'ur' ? `${siteUrl}/ur/routes` : `${siteUrl}/routes`,
@@ -29,7 +29,7 @@ export async function generateMetadata({
       }
     },
     openGraph: {
-      title: `${t('title')} — RaaH`,
+      title: `${t('title')} — Manzil`,
       description: t('subtitle')
     }
   };

@@ -61,10 +61,10 @@ export async function generateMetadata({
   const route = await getRouteBySlug(slug);
 
   if (!route) {
-    return { title: 'Route Not Found — RaaH' };
+    return { title: 'Route Not Found — Manzil' };
   }
 
-  const title = `${route.code} (${route.origin.name} → ${route.destination.name}) — RaaH`;
+  const title = `${route.code} (${route.origin.name} → ${route.destination.name}) — Manzil`;
   const description = `${route.categoryName} route ${route.code} from ${route.origin.name} to ${route.destination.name} with ${route.stopCount} stops.`;
 
   return {

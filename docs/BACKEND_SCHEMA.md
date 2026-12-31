@@ -1,4 +1,4 @@
-# RaaH — Backend Schema (Database & API Design)
+# Manzil — Backend Schema (Database & API Design)
 
 > **Important:** This is the *target* schema. Your current MongoDB data (`manzil_db.bus_routes`) may differ. Sprint 0 in IMPLEMENTATION_PLAN.md includes an audit + migration script to reach this shape.
 

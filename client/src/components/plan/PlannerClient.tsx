@@ -1506,7 +1506,7 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
   return (
     <div className="space-y-10 sm:space-y-12">
       {/* =====================================================================
-          MODE A: ORIGINAL RAAH TRANSIT DASHBOARD + STICKY LIVE ROUTE MAP
+          MODE A: ORIGINAL MANZIL TRANSIT DASHBOARD + STICKY LIVE ROUTE MAP
          ===================================================================== */}
       {showSplitResults && data && activeOption && activeMapData ? (
         <JourneySplitLayout

@@ -53,7 +53,7 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'planner' });
   return {
-    title: `${t('journeyDetailTitle')} — RaaH`
+    title: `${t('journeyDetailTitle')} — Manzil`
   };
 }
 

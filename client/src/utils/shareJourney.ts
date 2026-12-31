@@ -70,7 +70,7 @@ export function buildDirectJourneyShareMessage(input: {
   const lines: string[] = [];
 
   if (isUrdu) {
-    lines.push(from && to ? `*RaaH:* ${from} ← ${to}` : '*RaaH سفر*');
+    lines.push(from && to ? `*Manzil:* ${from} ← ${to}` : '*Manzil سفر*');
     if (entry.route?.code) {
       lines.push(
         from && to
@@ -85,7 +85,7 @@ export function buildDirectJourneyShareMessage(input: {
     lines.push(shareUrl);
     lines.push('نوٹ: کرائے اور روٹس تبدیل ہو سکتے ہیں۔');
   } else {
-    lines.push(from && to ? `*RaaH:* ${from} → ${to}` : '*RaaH Trip*');
+    lines.push(from && to ? `*Manzil:* ${from} → ${to}` : '*Manzil Trip*');
     if (entry.route?.code) {
       lines.push(
         from && to
@@ -125,9 +125,9 @@ export function buildTransferJourneyShareMessage(input: {
 
   const lines: string[] = [];
   if (isUrdu) {
-    lines.push(fromName && toName ? `*RaaH:* ${fromName} ← ${toName}` : '*RaaH سفر*');
+    lines.push(fromName && toName ? `*Manzil:* ${fromName} ← ${toName}` : '*Manzil سفر*');
   } else {
-    lines.push(fromName && toName ? `*RaaH:* ${fromName} → ${toName}` : '*RaaH Trip*');
+    lines.push(fromName && toName ? `*Manzil:* ${fromName} → ${toName}` : '*Manzil Trip*');
   }
 
   let transferIdx = 0;

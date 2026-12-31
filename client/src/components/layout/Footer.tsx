@@ -1,8 +1,9 @@
 import React from 'react';
 import { useTranslations } from 'next-intl';
-import { Bus, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { siteConfig } from '@/lib/site';
+import { ManzilLogo } from '@/components/brand/ManzilLogo';
 
 export function Footer() {
   const t = useTranslations('footer');
@@ -24,11 +25,9 @@ export function Footer() {
               href="/"
               className="inline-flex items-center gap-2.5 font-heading text-xl font-bold text-[#0f131a]"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0476af] text-white">
-                <Bus className="h-4.5 w-4.5" aria-hidden="true" />
-              </span>
+              <ManzilLogo className="h-9 w-auto shrink-0" />
               <span>
-                <bdi dir="ltr">RaaH</bdi>
+                <bdi dir="ltr">Manzil</bdi>
               </span>
             </Link>
 

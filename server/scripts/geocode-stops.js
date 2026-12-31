@@ -171,7 +171,7 @@ async function runRollback(client, backupArg) {
 
 async function runDryRun(client) {
   if (!USER_AGENT || !USER_AGENT.trim()) {
-    console.error('ERROR: GEOCODE_USER_AGENT is missing in environment (server/.env). Set e.g. GEOCODE_USER_AGENT="RaaHTransit/1.0 (you@example.com)" and re-run.');
+    console.error('ERROR: GEOCODE_USER_AGENT is missing in environment (server/.env). Set e.g. GEOCODE_USER_AGENT="ManzilTransit/1.0 (you@example.com)" and re-run.');
     process.exit(1);
   }
 

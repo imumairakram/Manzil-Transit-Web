@@ -57,19 +57,19 @@ export const routeReportPayloadSchema = z
   });
 
 interface ReportLimiterGlobalState {
-  __raahRouteReportRateLimiter?: InMemoryRateLimiter;
+  __manzilRouteReportRateLimiter?: InMemoryRateLimiter;
 }
 
 const globalForReportLimiter = globalThis as typeof globalThis & ReportLimiterGlobalState;
 
 function getDefaultRateLimiter(): InMemoryRateLimiter {
-  if (!globalForReportLimiter.__raahRouteReportRateLimiter) {
-    globalForReportLimiter.__raahRouteReportRateLimiter = new InMemoryRateLimiter(
+  if (!globalForReportLimiter.__manzilRouteReportRateLimiter) {
+    globalForReportLimiter.__manzilRouteReportRateLimiter = new InMemoryRateLimiter(
       REPORT_IP_RATE_LIMIT_MAX,
       REPORT_IP_RATE_LIMIT_WINDOW_MS
     );
   }
-  return globalForReportLimiter.__raahRouteReportRateLimiter;
+  return globalForReportLimiter.__manzilRouteReportRateLimiter;
 }
 
 export interface RouteReportsLogger {

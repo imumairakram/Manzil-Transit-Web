@@ -1,4 +1,4 @@
-# RaaH — Implementation Plan (Sprint & Development Roadmap)
+# Manzil — Implementation Plan (Sprint & Development Roadmap)
 
 **Assumptions:** 1 developer (or small team), 1-week sprints, ~7 weeks to MVP. Adjust sprint length to your availability.
 

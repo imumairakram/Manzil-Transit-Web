@@ -19,14 +19,14 @@ export function buildGmailComposeUrl(subject: string, body?: string): string {
 }
 
 export const siteConfig = {
-  name: 'RaaH',
-  nameUr: 'RaaH',
+  name: 'Manzil',
+  nameUr: 'Manzil',
   contactEmail: CONTACT_EMAIL,
-  contactGmailUrl: buildGmailComposeUrl('RaaH Transit Inquiry'),
+  contactGmailUrl: buildGmailComposeUrl('Manzil Transit Inquiry'),
   whatsappNumber: '',
   whatsappUrl: '',
   reportIssueUrl: buildGmailComposeUrl(
-    'RaaH Route Correction',
+    'Manzil Route Correction',
     'Route Code / Bus Name:\nStop Name:\nDetails of correction:\n'
   ),
   social: {

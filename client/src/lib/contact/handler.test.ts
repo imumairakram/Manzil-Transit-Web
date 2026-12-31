@@ -281,7 +281,7 @@ describe('contact POST handler', () => {
       locale: 'ur'
     });
 
-    expect(email.subject).toContain('[RaaH Contact] Route / Stop Correction');
+    expect(email.subject).toContain('[Manzil Contact] Route / Stop Correction');
     expect(email.html).not.toContain('<script>');
     expect(email.html).not.toContain('<img ');
     expect(email.html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');

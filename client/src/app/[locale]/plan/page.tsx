@@ -23,7 +23,7 @@ export async function generateMetadata({
   const hasQuery = Boolean(sp.from || sp.to);
 
   return {
-    title: `${t('title')} — RaaH`,
+    title: `${t('title')} — Manzil`,
     description: t('subtitle'),
     ...(hasQuery ? { robots: { index: false, follow: true } } : {}),
     alternates: {

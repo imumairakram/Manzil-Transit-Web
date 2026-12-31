@@ -20,7 +20,7 @@ function buildHtml(embeddedData) {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>RaaH Coordinate Review Tool</title>
+  <title>Manzil Coordinate Review Tool</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
   <style>
     * { box-sizing: border-box; }
@@ -53,7 +53,7 @@ function buildHtml(embeddedData) {
 </head>
 <body>
   <header>
-    <h1>RaaH Coordinate Review</h1>
+    <h1>Manzil Coordinate Review</h1>
     <button id="btnModeRoute" class="btn btn-primary" type="button">Route View</button>
     <button id="btnModeAll" class="btn" type="button">Map-Wide View</button>
     <label id="wrapFilterIssues" class="hidden" style="font-size:12px; display:flex; align-items:center; gap:4px; cursor:pointer;">
@@ -98,7 +98,7 @@ function buildHtml(embeddedData) {
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
   <script>
     const DATA = ${dataScript};
-    const STORAGE_KEY = 'raah:coord-review:v1';
+    const STORAGE_KEY = 'manzil:coord-review:v1';
 
     const stopsBySlug = new Map(DATA.stops.map(s => [s.slug, { ...s }]));
     let corrections = {};

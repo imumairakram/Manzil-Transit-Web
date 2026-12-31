@@ -2,8 +2,8 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'RaaH — Karachi Bus Guide',
-    short_name: 'RaaH',
+    name: 'Manzil — Karachi Bus Guide',
+    short_name: 'Manzil',
     description:
       "Just say where you're going. Karachi public transport guide for Red Bus, Pink Bus, EV, BRT, Double Decker, and local bus routes.",
     start_url: '/',

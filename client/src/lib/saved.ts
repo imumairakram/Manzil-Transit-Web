@@ -2,22 +2,14 @@ export type SavedItem =
   | { id: string; type: 'route'; slug: string; label: string; savedAt: number }
   | { id: string; type: 'trip'; from: string; to: string; routeSlug?: string; label: string; savedAt: number };
 
-const STORAGE_KEY = 'raah:saved:v1';
-const LEGACY_STORAGE_KEY = 'manzil:saved:v1';
+const STORAGE_KEY = 'manzil:saved:v1';
 const MAX_ITEMS = 50;
-const CUSTOM_EVENT = 'raah:saved-updated';
+const CUSTOM_EVENT = 'manzil:saved-updated';
 
 export function getSavedItems(): SavedItem[] {
   if (typeof window === 'undefined') return [];
   try {
-    let raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      const legacy = window.localStorage.getItem(LEGACY_STORAGE_KEY);
-      if (legacy) {
-        window.localStorage.setItem(STORAGE_KEY, legacy);
-        raw = legacy;
-      }
-    }
+    const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];
