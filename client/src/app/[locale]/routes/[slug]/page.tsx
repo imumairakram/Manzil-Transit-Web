@@ -23,10 +23,12 @@ import { SaveButton } from '@/components/saved/SaveButton';
 import { RouteCommunityReports } from '@/components/routes/RouteCommunityReports';
 import { RouteDetailMap } from '@/components/routes/RouteDetailMap';
 import mapDataset from '@/data/karachi-bus-map.json';
+import nearestStopsDataset from '@/data/nearest-stops.json';
 import {
   buildSlicedRouteMap,
   findMapRouteForDetail,
-  type MapDatasetRoute
+  type MapDatasetRoute,
+  type VerifiedStopCoordLike
 } from '@/lib/routeMapSlice';
 import { siteConfig } from '@/lib/site';
 import { sliceJourneySegment, toStopSlug } from '@/utils/routeSlice';
@@ -143,7 +145,8 @@ export default async function RouteDetailPage({
         mapRoute: matchedMapRoute,
         fullStops: route.stops,
         slicedStops,
-        isSliced
+        isSliced,
+        verifiedStops: (nearestStopsDataset.stops || []) as unknown as VerifiedStopCoordLike[]
       })
     : null;
 

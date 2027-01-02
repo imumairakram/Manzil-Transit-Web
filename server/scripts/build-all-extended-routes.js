@@ -1,25 +1,25 @@
 /**
- * Rebuilds client/src/data/karachi-bus-map-extended.json with CLEAN, LOOP-FREE
- * main-road polylines for all 53 mini_bus, coach, and other routes.
+ * Rebuilds client/src/data/karachi-bus-map-extended.json for mini_bus, coach,
+ * and other routes WITHOUT silent stop pruning and WITHOUT overwriting
+ * confirmed manual traces (e.g., X-23).
  *
- * Key fixes vs v1 builder:
- * 1. Excludes interpolated ("estimated"), rejected, unresolved, needsManual & culprit
- *    stops from routing waypoints.
- * 2. Excludes known off-road residential centroid pins (e.g. essa-nagri, mehmoodabad,
- *    azam-basti, faqeer-colony, manzoor-colony) that pull buses into side alleys.
- * 3. Runs iterative geometric detour pruning (drops any waypoint pulling > 350m off
- *    or > 1.18x detour ratio from its neighbors' corridor).
- * 4. Calls OSRM with `continue_straight=true` (cached in .osrm-cache.json, max 1 req/s).
- * 5. Strips ALL U-turn hairpins, graveyard circles, and flyover cloverleaf loops
- *    from the resulting polyline via `removePathLoops` + `removeHairpinSpikes`.
- * 6. Snaps display stop markers strictly onto the cleaned main-road line (skipping
- *    any stop > 650m off the main road so no dot floats in a side street).
- * 7. Flags any route that OSRM routed onto Lyari Expressway (buses don't use it).
+ * Global guarantees:
+ * 1. NEVER overwrites confirmed manual traces (`source === 'manual-kml-trace'` or `x-23`).
+ * 2. NEVER invents or interpolates coordinates: excludes estimated, rejected,
+ *    unresolved, needsManual, and culprit entries from OSRM waypoints and reports them.
+ * 3. NEVER silently drops trusted DB stops (removed OFF_ROAD_BLACKLIST, pruneDetours,
+ *    and the 0.65 km point drop filter). Every trusted DB stop is kept in DB order;
+ *    stops > 0.5 km off the road line keep their real trusted coordinate flagged
+ *    `unverified: true` instead of being silently dropped or distorted.
+ * 4. Flags routes whose OSRM geometry has detours, backtracking, self-loops,
+ *    off-line stops, or low coordinate coverage with `unverifiedPath: true` so the
+ *    UI draws them dashed as "unverified" instead of a solid line.
  */
 
 const fs = require('fs');
 const path = require('path');
 const { MongoClient } = require('mongodb');
+const { inKarachiBbox } = require('../src/services/stopGeocodeQuality');
 
 require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 
@@ -29,26 +29,11 @@ const CACHE_FILE = path.join(DATA_DIR, '.osrm-mainroad-cache.json');
 const OUTPUT_FILE = path.resolve(__dirname, '../../client/src/data/karachi-bus-map-extended.json');
 
 const TARGET_CATEGORIES = ['mini_bus', 'coach', 'other'];
+const TRUSTED_CONFIDENCES = new Set(['high', 'medium', 'route-consistent', 'manual']);
+const PROTECTED_CONFIRMED_SLUGS = new Set(['x-23']);
 const OSRM_BASE = 'https://router.project-osrm.org/route/v1/driving';
 const MIN_INTERVAL_MS = 1100;
 const MAX_WAYPOINTS = 12;
-
-// Known OSM neighborhood centroids / misplaced nodes that drag car routers off main roads
-const OFF_ROAD_BLACKLIST = new Set([
-  'essa-nagri',
-  'mehmoodabad',
-  'azam-basti',
-  'manzoor-colony',
-  'faqeer-colony',
-  'askari-park',
-  'nazimabad-2',
-  'valika',
-  'thatta-city',
-  'german-school',
-  'kda',
-  'power-house',
-  'ic'
-]);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const round5 = (n) => Math.round(n * 1e5) / 1e5;
@@ -87,49 +72,6 @@ function simplifyPath(coords, minStepKm = 0.03) {
   return out;
 }
 
-// Collapse self-intersections, cloverleafs, U-turns & graveyard circles
-function removePathLoops(coords, closeDistKm = 0.22, maxLoopKm = 3.2) {
-  const out = [];
-  for (let i = 0; i < coords.length; i++) {
-    const pt = coords[i];
-    let loopStart = -1;
-    let backDist = 0;
-    for (let j = out.length - 1; j >= 0; j--) {
-      if (j < out.length - 1) backDist += haversineKm(out[j], out[j + 1]);
-      if (backDist > maxLoopKm) break;
-      if (backDist > 0.2 && haversineKm(out[j], pt) <= closeDistKm) {
-        loopStart = j;
-      }
-    }
-    if (loopStart !== -1) {
-      out.length = loopStart + 1;
-    }
-    out.push(pt);
-  }
-  return out;
-}
-
-// Remove sharp out-and-back hairline spikes (>145° reversal over short span)
-function removeHairpinSpikes(coords) {
-  if (coords.length < 4) return coords;
-  const out = [coords[0]];
-  for (let i = 1; i < coords.length - 1; i++) {
-    const prev = out[out.length - 1];
-    const curr = coords[i];
-    const next = coords[i + 1];
-    const d1 = haversineKm(prev, curr);
-    const d2 = haversineKm(curr, next);
-    const dDirect = haversineKm(prev, next);
-    if (d1 < 1.2 && d2 < 1.2 && dDirect < 0.28 && d1 + d2 > 0.35) {
-      // Out-and-back spur: skip curr
-      continue;
-    }
-    out.push(curr);
-  }
-  out.push(coords[coords.length - 1]);
-  return out;
-}
-
 function projectOntoPolyline(target, pathCoords) {
   const cosLat = Math.cos((target[0] * Math.PI) / 180);
   let bestDist = Infinity;
@@ -137,12 +79,17 @@ function projectOntoPolyline(target, pathCoords) {
   for (let i = 0; i < pathCoords.length - 1; i++) {
     const a = pathCoords[i];
     const b = pathCoords[i + 1];
-    const ax = a[1] * cosLat, ay = a[0];
-    const bx = b[1] * cosLat, by = b[0];
-    const tx = target[1] * cosLat, ty = target[0];
-    const dx = bx - ax, dy = by - ay;
+    const ax = a[1] * cosLat;
+    const ay = a[0];
+    const bx = b[1] * cosLat;
+    const by = b[0];
+    const tx = target[1] * cosLat;
+    const ty = target[0];
+    const dx = bx - ax;
+    const dy = by - ay;
     const lenSq = dx * dx + dy * dy;
-    const t = lenSq > 0 ? Math.max(0, Math.min(1, ((tx - ax) * dx + (ty - ay) * dy) / lenSq)) : 0;
+    const t =
+      lenSq > 0 ? Math.max(0, Math.min(1, ((tx - ax) * dx + (ty - ay) * dy) / lenSq)) : 0;
     const pLat = ay + t * dy;
     const pLng = (ax + t * dx) / cosLat;
     const dist = haversineKm(target, [pLat, pLng]);
@@ -154,60 +101,11 @@ function projectOntoPolyline(target, pathCoords) {
   return { coord: bestCoord, distKm: bestDist };
 }
 
-function isGoodWaypoint(entry) {
+function isTrustedWaypoint(entry) {
   if (!entry || entry.status !== 'ok' || entry.culprit) return false;
-  if (OFF_ROAD_BLACKLIST.has(entry.slug)) return false;
+  if (entry.source === 'interpolated' || !TRUSTED_CONFIDENCES.has(entry.confidence)) return false;
   if (typeof entry.lat !== 'number' || typeof entry.lng !== 'number') return false;
-  if (entry.source === 'interpolated' || entry.confidence === 'estimated') return false;
-  return true;
-}
-
-// Drop any intermediate stop that pulls sideways off the main corridor or causes an out-and-back spike
-function pruneDetours(pts, maxRatio = 1.32, maxPerpKm = 0.70) {
-  let curr = [...pts];
-  for (let pass = 0; pass < 3; pass++) {
-    if (curr.length <= 2) break;
-    const next = [curr[0]];
-    let dropped = false;
-    for (let i = 1; i < curr.length - 1; i++) {
-      const a = next[next.length - 1];
-      const b = curr[i];
-      const c = curr[i + 1];
-      const ab = haversineKm(a.coord, b.coord);
-      const bc = haversineKm(b.coord, c.coord);
-      const ac = haversineKm(a.coord, c.coord);
-
-      if (ac >= 0.25 && (ab + bc) / ac > maxRatio) {
-        dropped = true;
-        continue;
-      }
-      if (ab < 0.12) {
-        // Too close to previous anchor -> causes turn-around noise
-        dropped = true;
-        continue;
-      }
-      if (ac >= 0.45 && ab < 5 && bc < 5) {
-        const cosLat = Math.cos((b.coord[0] * Math.PI) / 180);
-        const ax = a.coord[1] * cosLat, ay = a.coord[0];
-        const cx = c.coord[1] * cosLat, cy = c.coord[0];
-        const bx = b.coord[1] * cosLat, by = b.coord[0];
-        const dx = cx - ax, dy = cy - ay;
-        const lenSq = dx * dx + dy * dy;
-        const t = lenSq > 0 ? Math.max(0, Math.min(1, ((bx - ax) * dx + (by - ay) * dy) / lenSq)) : 0;
-        const pLat = ay + t * dy;
-        const pLng = (ax + t * dx) / cosLat;
-        if (haversineKm(b.coord, [pLat, pLng]) > maxPerpKm) {
-          dropped = true;
-          continue;
-        }
-      }
-      next.push(b);
-    }
-    next.push(curr[curr.length - 1]);
-    curr = next;
-    if (!dropped) break;
-  }
-  return curr;
+  return inKarachiBbox(entry.lat, entry.lng);
 }
 
 function saveCache(cache) {
@@ -231,7 +129,7 @@ async function fetchOsrm(chunkCoords, cache) {
 
   const url = `${OSRM_BASE}/${key}?overview=full&geometries=geojson&steps=true&continue_straight=true`;
   const res = await fetch(url, {
-    headers: { 'User-Agent': 'ManzilKarachiTransitMapBuilder/2.0' }
+    headers: { 'User-Agent': 'ManzilKarachiTransitMapBuilder/3.0' }
   });
   if (!res.ok) throw new Error(`OSRM HTTP ${res.status}`);
   const json = await res.json();
@@ -258,6 +156,40 @@ async function fetchOsrm(chunkCoords, cache) {
   return entry;
 }
 
+/**
+ * Preserves ALL trusted DB stops in exact DB order without silent pruning.
+ * Only skips exact consecutive duplicate slugs.
+ */
+function collectOrderedTrustedStops(dbStops, stopById, scBySlug) {
+  const trusted = [];
+  const excluded = [];
+  let maxConsecutiveMissing = 0;
+  let curMissing = 0;
+
+  const ordered = [...(dbStops || [])].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  for (const st of ordered) {
+    const sd = stopById.get(String(st.stopId));
+    if (!sd) continue;
+    const ce = scBySlug.get(sd.slug);
+    if (!isTrustedWaypoint(ce)) {
+      excluded.push({ slug: sd.slug, name: sd.name, reason: ce?.status || 'missing' });
+      curMissing++;
+      if (curMissing > maxConsecutiveMissing) maxConsecutiveMissing = curMissing;
+      continue;
+    }
+    curMissing = 0;
+    const prev = trusted[trusted.length - 1];
+    if (prev && prev.slug === sd.slug) continue;
+    trusted.push({
+      name: sd.name,
+      nameUr: sd.nameUr || null,
+      slug: sd.slug,
+      coord: [round5(ce.lat), round5(ce.lng)]
+    });
+  }
+  return { trusted, excluded, totalDbStops: ordered.length, maxConsecutiveMissing };
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const onlySlugs = args.length > 0 ? new Set(args) : null;
@@ -265,6 +197,10 @@ async function main() {
   const scRaw = JSON.parse(fs.readFileSync(COORDS_FILE, 'utf8'));
   const scBySlug = new Map(scRaw.stops.map((s) => [s.slug, s]));
   const cache = fs.existsSync(CACHE_FILE) ? JSON.parse(fs.readFileSync(CACHE_FILE, 'utf8')) : {};
+  const existingDataset = fs.existsSync(OUTPUT_FILE)
+    ? JSON.parse(fs.readFileSync(OUTPUT_FILE, 'utf8'))
+    : { routes: [] };
+  const existingBySlug = new Map((existingDataset.routes || []).map((r) => [r.slug, r]));
 
   const client = new MongoClient(process.env.MONGO_URI, { serverSelectionTimeoutMS: 10000 });
   await client.connect();
@@ -272,8 +208,8 @@ async function main() {
   try {
     const db = client.db(process.env.DB_NAME || 'manzil_db');
     const query = onlySlugs
-      ? { slug: { $in: Array.from(onlySlugs) } }
-      : { category: { $in: TARGET_CATEGORIES } };
+      ? { slug: { $in: Array.from(onlySlugs) }, isActive: true }
+      : { category: { $in: TARGET_CATEGORIES }, isActive: true };
     const dbRoutes = await db
       .collection(process.env.ROUTES_COLLECTION || 'bus_routes_v2')
       .find(query)
@@ -286,48 +222,52 @@ async function main() {
       .toArray();
     const stopById = new Map(stopDocs.map((s) => [String(s._id), s]));
 
-    console.log(`Rebuilding CLEAN main-road geometry for ${dbRoutes.length} route(s)...`);
+    console.log(
+      `Building extended routes (no silent stop pruning; confirmed traces protected) for ${dbRoutes.length} route(s)...`
+    );
     const outputRoutes = [];
     const lyariFlags = [];
-    const detourFlags = [];
+    const unreliableList = [];
 
     for (let i = 0; i < dbRoutes.length; i++) {
       const r = dbRoutes[i];
-      const allDbTrustedForMarkers = [];
-      const candidateAnchors = [];
+      const existing = existingBySlug.get(r.slug);
 
-      for (const st of r.stops || []) {
-        const sd = stopById.get(String(st.stopId));
-        if (!sd) continue;
-        const ce = scBySlug.get(sd.slug);
-        if (!ce || ce.status !== 'ok' || ce.culprit || typeof ce.lat !== 'number' || typeof ce.lng !== 'number') {
-          continue;
+      // NEVER modify confirmed manual traces (such as X-23)
+      if (
+        PROTECTED_CONFIRMED_SLUGS.has(r.slug) ||
+        existing?.source === 'manual-kml-trace'
+      ) {
+        if (existing) {
+          outputRoutes.push(existing);
+          console.log(
+            `  [${i + 1}/${dbRoutes.length}] PROTECTED ${r.category}:${r.code} (${existing.source}, ${existing.points.length} stops, ${existing.path.length} pts) — kept untouched`
+          );
         }
-        const coord = [round5(ce.lat), round5(ce.lng)];
-        const markerObj = { name: sd.name, nameUr: sd.nameUr || null, slug: sd.slug, coord };
-        if (!allDbTrustedForMarkers.some((m) => m.slug === sd.slug)) {
-          allDbTrustedForMarkers.push(markerObj);
-        }
-        if (isGoodWaypoint(ce) && !candidateAnchors.some((a) => a.slug === sd.slug)) {
-          candidateAnchors.push(markerObj);
-        }
-      }
-
-      // Guarantee route has endpoints if candidateAnchors < 2
-      const anchorsRaw = candidateAnchors.length >= 2 ? candidateAnchors : allDbTrustedForMarkers;
-      if (anchorsRaw.length < 2) {
-        console.log(`  [${i + 1}/${dbRoutes.length}] SKIP ${r.category}:${r.code} (<2 anchors)`);
         continue;
       }
 
-      const anchors = pruneDetours(anchorsRaw);
+      const { trusted, excluded, totalDbStops, maxConsecutiveMissing } = collectOrderedTrustedStops(
+        r.stops,
+        stopById,
+        scBySlug
+      );
+
+      if (trusted.length < 2) {
+        console.log(
+          `  [${i + 1}/${dbRoutes.length}] SKIP ${r.category}:${r.code} (<2 trusted stops; ${excluded.length} untrusted)`
+        );
+        continue;
+      }
+
+      // Route through ALL trusted stops in exact DB order (ZERO silent pruning!)
       let stitched = [];
       let routeLyari = false;
       let failed = false;
 
-      for (let start = 0; start < anchors.length - 1; start += MAX_WAYPOINTS - 1) {
-        const end = Math.min(anchors.length - 1, start + MAX_WAYPOINTS - 1);
-        const chunk = anchors.slice(start, end + 1).map((a) => a.coord);
+      for (let start = 0; start < trusted.length - 1; start += MAX_WAYPOINTS - 1) {
+        const end = Math.min(trusted.length - 1, start + MAX_WAYPOINTS - 1);
+        const chunk = trusted.slice(start, end + 1).map((a) => a.coord);
         try {
           const res = await fetchOsrm(chunk, cache);
           if (res.usesLyariExpy) routeLyari = true;
@@ -345,57 +285,78 @@ async function main() {
             break;
           }
         }
-        if (end === anchors.length - 1) break;
+        if (end === trusted.length - 1) break;
       }
 
       if (failed || stitched.length < 2) continue;
 
-      // Multi-pass loop & hairpin stripping!
-      let cleaned = removePathLoops(stitched, 0.22, 3.2);
-      cleaned = removeHairpinSpikes(cleaned);
-      cleaned = removePathLoops(cleaned, 0.18, 2.5);
-      cleaned = simplifyPath(cleaned, 0.035);
+      const pathCoords = simplifyPath(stitched, 0.035);
+      const straightKm = polylineLenKm(trusted.map((a) => a.coord));
+      const roadKm = polylineLenKm(pathCoords);
+      const ratio = straightKm > 0 ? roadKm / straightKm : 1;
 
-      const straightKm = polylineLenKm(anchors.map((a) => a.coord));
-      const cleanKm = polylineLenKm(cleaned);
-      const ratio = straightKm > 0 ? cleanKm / straightKm : 1;
-
-      if (routeLyari) lyariFlags.push(`${r.category}:${r.code}`);
-      if (ratio > 1.55) detourFlags.push(`${r.category}:${r.code} (${ratio.toFixed(2)}x, ${cleanKm.toFixed(1)} km)`);
-
-      // Snap ONLY nearby stops (<= 650m from cleaned main-road line) cleanly onto the road line!
-      const snappedPoints = [];
-      for (const m of allDbTrustedForMarkers) {
-        const proj = projectOntoPolyline(m.coord, cleaned);
-        if (proj.distKm <= 0.65) {
-          snappedPoints.push({
+      // Preserve EVERY trusted stop in DB order (never silently drop stops > 0.65 km!)
+      let offLineCount = 0;
+      const points = trusted.map((m) => {
+        const proj = projectOntoPolyline(m.coord, pathCoords);
+        if (proj.distKm <= 0.35) {
+          return {
             name: m.name,
             nameUr: m.nameUr,
             slug: m.slug,
             coord: proj.coord
-          });
+          };
         }
+        offLineCount++;
+        return {
+          name: m.name,
+          nameUr: m.nameUr,
+          slug: m.slug,
+          coord: m.coord,
+          unverified: true
+        };
+      });
+
+      const unreliableReasons = [];
+      if (ratio > 1.6) unreliableReasons.push(`detour-ratio:${ratio.toFixed(2)}x`);
+      if (routeLyari) unreliableReasons.push('lyari-expressway');
+      if (offLineCount >= 2) unreliableReasons.push(`stops-far-from-line:${offLineCount}`);
+      const coverage = totalDbStops > 0 ? trusted.length / totalDbStops : 0;
+      if (coverage < 0.45 || maxConsecutiveMissing >= 5) {
+        unreliableReasons.push(
+          `low-coord-coverage:${trusted.length}/${totalDbStops}(maxGap=${maxConsecutiveMissing})`
+        );
       }
 
-      outputRoutes.push({
+      if (routeLyari) lyariFlags.push(`${r.category}:${r.code}`);
+      if (unreliableReasons.length > 0) {
+        unreliableList.push(`${r.code} (${unreliableReasons.join(', ')})`);
+      }
+
+      const routeEntry = {
         id: String(r._id),
         code: r.code,
         slug: r.slug,
         category: r.category,
         categoryName: r.categoryName,
-        origin: r.origin?.name || anchors[0].name,
-        destination: r.destination?.name || anchors[anchors.length - 1].name,
-        stopCount: snappedPoints.length,
+        origin: r.origin?.name || trusted[0].name,
+        destination: r.destination?.name || trusted[trusted.length - 1].name,
+        stopCount: points.length,
         fare: r.fare || { min: 30, max: 150, currency: 'PKR', isEstimate: true },
         womenOnly: Boolean(r.womenOnly),
         approximate: true,
-        points: snappedPoints.length >= 2 ? snappedPoints : anchors,
-        path: cleaned,
-        source: 'osrm-mainroad-pruned'
-      });
+        points,
+        path: pathCoords,
+        source: 'osrm-all-trusted-stops'
+      };
+      if (unreliableReasons.length > 0) {
+        routeEntry.unverifiedPath = true;
+        routeEntry.unreliableReasons = unreliableReasons;
+      }
 
+      outputRoutes.push(routeEntry);
       console.log(
-        `  [${i + 1}/${dbRoutes.length}] OK ${r.category}:${r.code} | anchors=${anchorsRaw.length}->${anchors.length} | stops=${snappedPoints.length} | path=${cleaned.length} pts | ${cleanKm.toFixed(1)} km (${ratio.toFixed(2)}x)${routeLyari ? ' [LYARI]' : ''}`
+        `  [${i + 1}/${dbRoutes.length}] OK ${r.category}:${r.code} | trusted=${trusted.length}/${totalDbStops} (excluded=${excluded.length}) | offLine=${offLineCount} | ${roadKm.toFixed(1)} km (${ratio.toFixed(2)}x)${unreliableReasons.length ? ` [UNVERIFIED: ${unreliableReasons.join(', ')}]` : ''}`
       );
     }
 
@@ -404,7 +365,7 @@ async function main() {
         OUTPUT_FILE,
         JSON.stringify({
           generatedAt: new Date().toISOString(),
-          source: 'OSRM main-road pruned (continue_straight=true, loops/hairpins stripped)',
+          source: 'OSRM all-trusted-stops (no silent pruning; confirmed traces preserved)',
           routes: outputRoutes
         }),
         'utf8'
@@ -415,16 +376,28 @@ async function main() {
       console.log(`Size: ${(bytes / 1024).toFixed(1)} KB`);
       console.log(`OSRM calls: ${netCalls}, cache hits: ${cacheHits}`);
       if (lyariFlags.length) console.log(`Lyari Expy flagged (${lyariFlags.length}): ${lyariFlags.join(', ')}`);
-      if (detourFlags.length) console.log(`Detour >1.55x (${detourFlags.length}): ${detourFlags.join(', ')}`);
+      if (unreliableList.length) {
+        console.log(`Marked unverifiedPath (${unreliableList.length}): ${unreliableList.join('; ')}`);
+      }
     } else {
-      console.log(`\n[TEST MODE] calls=${netCalls}, hits=${cacheHits}, lyari=${lyariFlags.join(', ') || 'none'}, detours=${detourFlags.join(', ') || 'none'}`);
+      console.log(
+        `\n[DRY-RUN SLUGS MODE] calls=${netCalls}, hits=${cacheHits}, unreliable=${unreliableList.join('; ') || 'none'}`
+      );
     }
   } finally {
     await client.close();
   }
 }
 
-main().catch((err) => {
-  console.error('Fatal:', err.message);
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch((err) => {
+    console.error('Fatal:', err.message);
+    process.exit(1);
+  });
+}
+
+module.exports = {
+  collectOrderedTrustedStops,
+  isTrustedWaypoint,
+  PROTECTED_CONFIRMED_SLUGS
+};

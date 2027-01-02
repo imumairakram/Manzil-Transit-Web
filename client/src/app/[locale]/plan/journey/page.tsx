@@ -556,6 +556,12 @@ export default async function JourneyDetailPage({
                             )
                           })}
                         </p>
+                        {tp?.locationUnverified && (
+                          <p className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-800">
+                            <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            <span>{t('locationUnverifiedNote')}</span>
+                          </p>
+                        )}
                         {tp?.verifyLocation && (
                           <p className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-800">
                             <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

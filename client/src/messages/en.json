@@ -257,7 +257,11 @@
     "routeMapEnd": "Destination",
     "routeMapRecenter": "Recenter",
     "routeMapApproximateStop": "Approximate",
-    "routeMapEstimatedNote": "Approximate stop position shown along the corridor."
+    "routeMapEstimatedNote": "Approximate stop position shown along the corridor.",
+    "routeMapUnverifiedPathBadge": "Unverified path",
+    "routeMapUnverifiedPathTooltip": "Unverified route path — confirm exact road locally",
+    "routeMapUnverifiedPathNote": "Dashed line shows an unverified route path while stop coordinates are being confirmed.",
+    "routeMapUnverifiedBoundaryNote": "Stop location unverified: {stops}. Marker omitted until coordinates are verified."
   },
   "mapGestures": {
     "touchHint": "Use two fingers to move the map",
@@ -436,6 +440,14 @@
     "mapUnverifiedLinkLabel": "Unverified",
     "mapApproximateStopLabel": "Approximate",
     "mapUnverifiedLinkNote": "Dashed line shows an unverified link where the mapped road path does not reach the stop.",
+    "mapUnverifiedPathLabel": "Unverified path",
+    "mapUnverifiedPathTooltip": "{code} — Unverified route path",
+    "mapUnverifiedPathNote": "Dashed route line indicates an unverified path; confirm exact road on the ground.",
+    "mapUnverifiedStopNote": "Location unverified: {stops}. Stop marker omitted until coordinates are verified.",
+    "locationUnverifiedBadge": "Location unverified",
+    "locationUnverifiedNote": "Transfer stop location unverified — confirm exact stop on the ground.",
+    "mapUnverifiedTransferNote": "Location unverified: {stops}. Transfer marker omitted until coordinates are verified.",
+    "mapWalkLinkLabel": "Walk {distance}",
     "mapResetView": "Fit route",
     "sheetDragLabel": "Drag or tap to resize route panel",
     "loadingStops": "Loading stops...",

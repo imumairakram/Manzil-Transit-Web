@@ -166,7 +166,7 @@ async function planJourney({
       ? (a, b) => (a.fare?.min || 0) - (b.fare?.min || 0) || a.stopsBetween - b.stopsBetween
       : (a, b) => a.stopsBetween - b.stopsBetween || (a.fare?.min || 0) - (b.fare?.min || 0);
 
-  const MAX_OPTIONS = 2;
+  const MAX_OPTIONS = 3;
 
   results.sort(sortFn);
   const topResults = results.slice(0, MAX_OPTIONS);

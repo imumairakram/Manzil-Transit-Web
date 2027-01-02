@@ -3,6 +3,7 @@ import {
   findMapRouteForDetail,
   findMatchingDatasetPoint,
   projectOntoPath,
+  projectOntoPathRange,
   slicePathByPositions,
   type MapDatasetPoint,
   type MapDatasetRoute
@@ -32,6 +33,14 @@ export interface JourneyUnverifiedLink {
   routeCode: string;
 }
 
+export interface JourneyWalkLink {
+  from: [number, number];
+  to: [number, number];
+  fromName: string;
+  toName: string;
+  walkDistance?: string;
+}
+
 export interface JourneyMapSegment {
   routeCode: string;
   category: string;
@@ -41,6 +50,8 @@ export interface JourneyMapSegment {
   isApproximate: boolean;
   boardName: string;
   alightName: string;
+  /** True when the route's road path failed reliability audit (render dashed as "unverified"). */
+  isUnverifiedPath?: boolean;
   /** True when `path` is a direct stop-to-stop unverified fallback (render dashed, never solid). */
   isUnverifiedDirect?: boolean;
   /** Dashed unverified connector(s) when the road path does not reach a trusted boarding/alighting pin. */
@@ -58,9 +69,16 @@ export interface JourneyMapPin {
 export interface JourneyMapData {
   segments: JourneyMapSegment[];
   pins: JourneyMapPin[];
+  walkLinks: JourneyWalkLink[];
   unmappedCodes: string[];
+  /** Names of transfer stops lacking trusted coordinates (no interpolated pin placed). */
+  unverifiedTransferNames: string[];
+  /** Names of any boarding/alighting stops lacking verified coordinates (no interpolated pin placed). */
+  unverifiedStopNames: string[];
   hasApproximateSegment: boolean;
   hasUnverifiedLink: boolean;
+  /** True when any segment's route path is unreliable and rendered dashed as "unverified". */
+  hasUnverifiedPath: boolean;
 }
 
 export const FLEET_LINE_COLOR: Record<string, string> = {
@@ -86,8 +104,6 @@ export type UnifiedJourneyOption =
   | { kind: 'direct'; entry: PlanResultEntry; colors: string[]; codes: string[] }
   | { kind: 'transfer'; journey: JourneyOption; colors: string[]; codes: string[] };
 
-const TRANSFER_SNAP_THRESHOLD_KM = 0.08;
-const MAX_INTERSECTION_SEARCH_KM = 0.5;
 const ROAD_REACH_THRESHOLD_KM = 0.35;
 const MIN_SOLID_ROAD_SPAN_KM = 0.08;
 const MAX_INTERMEDIATE_STOP_DIST_KM = 1.3;
@@ -110,104 +126,6 @@ function polylineLengthKm(coords: [number, number][]): number {
     total += haversineKm(coords[i - 1], coords[i]);
   }
   return total;
-}
-
-function closestVertexIndex(path: [number, number][], target: [number, number]): number {
-  let bestIdx = 0;
-  let bestDist = Infinity;
-  for (let i = 0; i < path.length; i++) {
-    const d = haversineKm(path[i], target);
-    if (d < bestDist) {
-      bestDist = d;
-      bestIdx = i;
-    }
-  }
-  return bestIdx;
-}
-
-function slicePolylineBetweenIndices(
-  path: [number, number][],
-  fromIdx: number,
-  toIdx: number
-): [number, number][] {
-  if (fromIdx <= toIdx) {
-    return path.slice(fromIdx, toIdx + 1);
-  }
-  return path.slice(toIdx, fromIdx + 1).reverse();
-}
-
-function isStopNearPath(coord: [number, number], path: [number, number][], maxKm = 0.65): boolean {
-  for (let i = 0; i < path.length; i++) {
-    if (haversineKm(coord, path[i]) <= maxKm) return true;
-  }
-  return false;
-}
-
-/**
- * When two consecutive transfer legs end/start at different interpolated positions
- * for the same transfer stop (only when neither leg has a trusted-coord unverified link),
- * snap both legs cleanly onto their real road intersection so transfer lines stay
- * visually connected with zero gap.
- */
-function snapConsecutiveTransferJoin(
-  segA: JourneyMapSegment,
-  fullPathA: [number, number][] | null,
-  segB: JourneyMapSegment,
-  fullPathB: [number, number][] | null
-): [number, number] | null {
-  if (segA.isUnverifiedDirect || segB.isUnverifiedDirect) return null;
-  if (!fullPathA || fullPathA.length < 2 || !fullPathB || fullPathB.length < 2) return null;
-  if (segA.path.length < 2 || segB.path.length < 2) return null;
-
-  const endA = segA.path[segA.path.length - 1];
-  const startB = segB.path[0];
-  if (haversineKm(endA, startB) <= TRANSFER_SNAP_THRESHOLD_KM) return null;
-
-  let bestDist = Infinity;
-  let bestI = -1;
-  let bestJ = -1;
-  for (let i = 0; i < fullPathA.length; i++) {
-    for (let j = 0; j < fullPathB.length; j++) {
-      const d = haversineKm(fullPathA[i], fullPathB[j]);
-      if (d < bestDist) {
-        bestDist = d;
-        bestI = i;
-        bestJ = j;
-      }
-    }
-  }
-
-  if (bestI === -1 || bestJ === -1 || bestDist > MAX_INTERSECTION_SEARCH_KM) {
-    return null;
-  }
-
-  const joinCoord: [number, number] = [
-    Number(((fullPathA[bestI][0] + fullPathB[bestJ][0]) / 2).toFixed(5)),
-    Number(((fullPathA[bestI][1] + fullPathB[bestJ][1]) / 2).toFixed(5))
-  ];
-
-  const startIdxA = closestVertexIndex(fullPathA, segA.path[0]);
-  const endIdxB = closestVertexIndex(fullPathB, segB.path[segB.path.length - 1]);
-
-  const nextPathA = slicePolylineBetweenIndices(fullPathA, startIdxA, bestI);
-  if (nextPathA.length >= 1) {
-    nextPathA.push(joinCoord);
-    segA.path = nextPathA.length >= 2 ? nextPathA : [segA.path[0], joinCoord];
-    segA.stops = segA.stops.filter(
-      (s) => isStopNearPath(s.coord, segA.path) && haversineKm(s.coord, joinCoord) > 0.2
-    );
-  }
-
-  const nextPathB = slicePolylineBetweenIndices(fullPathB, bestJ, endIdxB);
-  if (nextPathB.length >= 1) {
-    nextPathB.unshift(joinCoord);
-    segB.path = nextPathB.length >= 2 ? nextPathB : [joinCoord, segB.path[segB.path.length - 1]];
-    segB.stops = segB.stops.filter(
-      (s) => isStopNearPath(s.coord, segB.path) && haversineKm(s.coord, joinCoord) > 0.2
-    );
-  }
-
-  return joinCoord;
 }
 
 function normalizeLookup(value: string): string {
@@ -267,8 +185,7 @@ function matchDatasetPointBySlugOrName(
  *    interpolate — place the pin at the trusted global coordinate (or on-road if
  *    the path reaches within `ROAD_REACH_THRESHOLD_KM`) and flag an unverified
  *    dashed link when the road path does not reach it.
- * 3. Only when no trusted global coordinate exists, return null so the caller can
- *    fall back to corridor interpolation.
+ * 3. Only when no trusted global coordinate exists, return null.
  */
 function resolveEndpointWithoutInterpolation(options: {
   stopSlug?: string;
@@ -276,12 +193,28 @@ function resolveEndpointWithoutInterpolation(options: {
   mapRoute: MapDatasetRoute;
   rawPath: [number, number][];
   verifiedStop: VerifiedStopCoord | null;
+  requireTrustedForTransfer?: boolean;
+  range?: [number, number];
 }): ResolvedLegEndpoint | null {
-  const { stopSlug, stopName, mapRoute, rawPath, verifiedStop } = options;
+  const {
+    stopSlug,
+    stopName,
+    mapRoute,
+    rawPath,
+    verifiedStop,
+    requireTrustedForTransfer = false,
+    range
+  } = options;
+  const project = (coord: [number, number]) =>
+    range
+      ? projectOntoPathRange(coord, rawPath, range[0], range[1])
+      : projectOntoPath(coord, rawPath);
   const matchedPt = matchDatasetPointBySlugOrName(stopSlug, stopName, mapRoute.points);
 
-  if (matchedPt && !matchedPt.unverified) {
-    const proj = projectOntoPath(matchedPt.coord, rawPath);
+  // For transfer endpoints, require a trusted global coordinate (verifiedStop).
+  // Never trust unverified/interpolated points.
+  if (matchedPt && !matchedPt.unverified && (!requireTrustedForTransfer || Boolean(verifiedStop))) {
+    const proj = project(matchedPt.coord);
     const distKm = haversineKm(matchedPt.coord, proj.coord);
     if (distKm <= ROAD_REACH_THRESHOLD_KM) {
       const isApprox = Boolean(matchedPt.approximate);
@@ -298,7 +231,7 @@ function resolveEndpointWithoutInterpolation(options: {
   }
 
   if (verifiedStop) {
-    const proj = projectOntoPath(verifiedStop.coord, rawPath);
+    const proj = project(verifiedStop.coord);
     const distKm = haversineKm(verifiedStop.coord, proj.coord);
     const pathReachesStop = distKm <= ROAD_REACH_THRESHOLD_KM;
     return {
@@ -315,6 +248,71 @@ function resolveEndpointWithoutInterpolation(options: {
   return null;
 }
 
+/**
+ * Finds the nearest verified stop strictly inside a leg's stop slice so a leg with an
+ * unverified endpoint stops cleanly at its nearest verified stop strictly between
+ * boarding and alighting instead of interpolating a marker or extending beyond the leg.
+ */
+function findNearestVerifiedStopInLeg(
+  legStops: RouteStop[],
+  fromEnd: 'start' | 'end',
+  mapRoute: MapDatasetRoute,
+  rawPath: [number, number][],
+  verifiedStops: VerifiedStopCoord[],
+  requireTrustedGlobal = false
+): ResolvedLegEndpoint | null {
+  const startIdx = fromEnd === 'start' ? 1 : legStops.length - 2;
+  const endIdx = fromEnd === 'start' ? legStops.length - 1 : 0;
+  const step = fromEnd === 'start' ? 1 : -1;
+
+  for (let i = startIdx; fromEnd === 'start' ? i <= endIdx : i >= endIdx; i += step) {
+    const st = legStops[i];
+    const slug = toStopSlug(st.name);
+    const v = findVerifiedStop(slug, st.name, verifiedStops);
+    if (requireTrustedGlobal && !v) continue;
+    const ep = resolveEndpointWithoutInterpolation({
+      stopSlug: v?.slug || slug,
+      stopName: st.name,
+      mapRoute,
+      rawPath,
+      verifiedStop: v,
+      requireTrustedForTransfer: requireTrustedGlobal
+    });
+    if (ep) return ep;
+  }
+  return null;
+}
+
+function inferLegDirection(
+  legStops: RouteStop[],
+  mapRoute: MapDatasetRoute,
+  rawPath: [number, number][],
+  verifiedStops: VerifiedStopCoord[]
+): 1 | -1 {
+  const positions: number[] = [];
+  for (const st of legStops) {
+    const slug = toStopSlug(st.name);
+    const v = findVerifiedStop(slug, st.name, verifiedStops);
+    const ep = resolveEndpointWithoutInterpolation({
+      stopSlug: v?.slug || slug,
+      stopName: st.name,
+      mapRoute,
+      rawPath,
+      verifiedStop: v
+    });
+    if (ep) positions.push(ep.roadPos);
+  }
+  if (positions.length < 2) return 1;
+  let inc = 0;
+  let dec = 0;
+  for (let i = 1; i < positions.length; i++) {
+    if (positions[i] > positions[i - 1] + 0.05) inc++;
+    else if (positions[i] < positions[i - 1] - 0.05) dec++;
+  }
+  if (inc !== dec) return inc > dec ? 1 : -1;
+  return positions[positions.length - 1] >= positions[0] ? 1 : -1;
+}
+
 interface BuiltLegResult {
   segment: JourneyMapSegment | null;
   startUr: string | null;
@@ -325,6 +323,10 @@ interface BuiltLegResult {
   alightApproximate: boolean;
   boardHasUnverifiedLink: boolean;
   alightHasUnverifiedLink: boolean;
+  boardIsUnverifiedTransfer: boolean;
+  alightIsUnverifiedTransfer: boolean;
+  boardIsUnverifiedStop: boolean;
+  alightIsUnverifiedStop: boolean;
 }
 
 function buildLegSegment(options: {
@@ -336,6 +338,8 @@ function buildLegSegment(options: {
   datasetRoutes: MapDatasetRoute[];
   verifiedStops: VerifiedStopCoord[];
   fullStopsBySlug?: Record<string, RouteStop[]>;
+  isTransferBoard?: boolean;
+  isTransferAlight?: boolean;
 }): BuiltLegResult {
   const {
     route,
@@ -345,15 +349,21 @@ function buildLegSegment(options: {
     alightAtSlug,
     datasetRoutes,
     verifiedStops,
-    fullStopsBySlug
+    fullStopsBySlug,
+    isTransferBoard = false,
+    isTransferAlight = false
   } = options;
 
   const verifiedStart = findVerifiedStop(boardAtSlug, boardAtName, verifiedStops);
   const verifiedEnd = findVerifiedStop(alightAtSlug, alightAtName, verifiedStops);
+  const boardIsUnverifiedTransfer = isTransferBoard && !verifiedStart;
+  const alightIsUnverifiedTransfer = isTransferAlight && !verifiedEnd;
+
   const mapRoute = findMapRouteForDetail(route, datasetRoutes);
   const routeColor = getFleetLineColor(route.category, route.code);
 
   if (mapRoute && mapRoute.points.length >= 2) {
+    const isUnverifiedPath = Boolean(mapRoute.unverifiedPath);
     const rawPath =
       mapRoute.path && mapRoute.path.length >= 2
         ? mapRoute.path
@@ -366,7 +376,8 @@ function buildLegSegment(options: {
             stopName: boardAtName,
             mapRoute,
             rawPath,
-            verifiedStop: verifiedStart
+            verifiedStop: verifiedStart,
+            requireTrustedForTransfer: isTransferBoard
           })
         : null;
     const resolvedEnd =
@@ -376,9 +387,13 @@ function buildLegSegment(options: {
             stopName: alightAtName,
             mapRoute,
             rawPath,
-            verifiedStop: verifiedEnd
+            verifiedStop: verifiedEnd,
+            requireTrustedForTransfer: isTransferAlight
           })
         : null;
+
+    const boardIsUnverifiedStop = boardIsUnverifiedTransfer || !resolvedStart;
+    const alightIsUnverifiedStop = alightIsUnverifiedTransfer || !resolvedEnd;
 
     const providedFullStops = fullStopsBySlug?.[route.slug];
     const fullStops: RouteStop[] =
@@ -410,21 +425,25 @@ function buildLegSegment(options: {
           : fullStops.slice(alightIdx, boardIdx + 1).reverse()
         : null;
 
-    // Fast path: neither endpoint needs an unverified trusted-coord link and both
-    // are either verified on-route points or lack global trusted coordinates.
-    const needsTrustedOverride = Boolean(
-      resolvedStart?.needsUnverifiedLink ||
+    // Fast path: both endpoints resolved cleanly on the route dataset with no unverified links
+    const needsCustomSlice = Boolean(
+      boardIsUnverifiedStop ||
+        alightIsUnverifiedStop ||
+        resolvedStart?.needsUnverifiedLink ||
         resolvedEnd?.needsUnverifiedLink ||
-        (resolvedStart && !matchDatasetPointBySlugOrName(boardAtSlug, boardAtName, mapRoute.points)) ||
-        (resolvedEnd && !matchDatasetPointBySlugOrName(alightAtSlug, alightAtName, mapRoute.points))
+        (resolvedStart &&
+          !matchDatasetPointBySlugOrName(boardAtSlug, boardAtName, mapRoute.points)) ||
+        (resolvedEnd &&
+          !matchDatasetPointBySlugOrName(alightAtSlug, alightAtName, mapRoute.points))
     );
 
-    if (!needsTrustedOverride && legStops) {
+    if (!needsCustomSlice && legStops) {
       const sliced = buildSlicedRouteMap({
         mapRoute,
         fullStops,
         slicedStops: legStops,
-        isSliced: legStops.length < fullStops.length
+        isSliced: true,
+        verifiedStops
       });
       if (sliced && sliced.path.length >= 2) {
         const startMarker = sliced.stops.find((m) => m.kind === 'start');
@@ -447,6 +466,7 @@ function buildLegSegment(options: {
             path: sliced.path,
             stops: intermediateStops,
             isApproximate: sliced.hasEstimatedEndpoint,
+            ...(isUnverifiedPath ? { isUnverifiedPath: true } : {}),
             boardName: boardAtName,
             alightName: alightAtName,
             unverifiedLinks: []
@@ -458,54 +478,70 @@ function buildLegSegment(options: {
           boardApproximate: Boolean(startMarker?.approximate),
           alightApproximate: Boolean(endMarker?.approximate),
           boardHasUnverifiedLink: false,
-          alightHasUnverifiedLink: false
+          alightHasUnverifiedLink: false,
+          boardIsUnverifiedTransfer: false,
+          alightIsUnverifiedTransfer: false,
+          boardIsUnverifiedStop: false,
+          alightIsUnverifiedStop: false
         };
       }
     }
 
-    // Trusted-endpoint override path: at least one endpoint has a trusted global
-    // coordinate that is missing from route.points (or unverified/off-road).
-    // Never interpolate that endpoint; slice the solid road only where the route
-    // actually runs and add dashed unverified link(s) to any unreached trusted pin.
-    if (rawPath.length >= 2 && (resolvedStart || resolvedEnd)) {
+    // Verified-endpoint path:
+    // - NEVER interpolate ANY stop marker (start, transfer, or destination).
+    // - Clamp any unverified endpoint strictly to the nearest verified stop INSIDE `legStops`.
+    // - Always slice strictly from boarding to alighting (never beyond).
+    if (rawPath.length >= 2) {
       let startEp = resolvedStart;
       let endEp = resolvedEnd;
 
-      // If one endpoint has no trusted global coordinate (e.g. unresolved stop),
-      // use buildSlicedRouteMap ONLY for that unverified endpoint.
-      if ((!startEp || !endEp) && legStops) {
-        const sliced = buildSlicedRouteMap({
+      if (!startEp && legStops && legStops.length >= 2) {
+        startEp = findNearestVerifiedStopInLeg(
+          legStops,
+          'start',
           mapRoute,
-          fullStops,
-          slicedStops: legStops,
-          isSliced: legStops.length < fullStops.length
-        });
-        if (sliced && sliced.path.length >= 2) {
-          if (!startEp) {
-            const p = projectOntoPath(sliced.path[0], rawPath);
-            startEp = {
-              roadPos: p.pos,
-              roadCoord: sliced.path[0],
-              pinCoord: sliced.path[0],
-              nameUr: sliced.stops.find((m) => m.kind === 'start')?.nameUr ?? null,
-              needsUnverifiedLink: false,
-              isEstimated: true,
-              approximate: true
-            };
-          }
-          if (!endEp) {
-            const lastCoord = sliced.path[sliced.path.length - 1];
-            const p = projectOntoPath(lastCoord, rawPath);
-            endEp = {
-              roadPos: p.pos,
-              roadCoord: lastCoord,
-              pinCoord: lastCoord,
-              nameUr: sliced.stops.find((m) => m.kind === 'end')?.nameUr ?? null,
-              needsUnverifiedLink: false,
-              isEstimated: true,
-              approximate: true
-            };
-          }
+          rawPath,
+          verifiedStops,
+          isTransferBoard
+        );
+      }
+      if (!endEp && legStops && legStops.length >= 2) {
+        endEp = findNearestVerifiedStopInLeg(
+          legStops,
+          'end',
+          mapRoute,
+          rawPath,
+          verifiedStops,
+          isTransferAlight
+        );
+      }
+
+      // Monotonic guard: prevent backtracking routes from slicing backwards beyond boarding/alighting
+      if (startEp && endEp && legStops && legStops.length >= 2) {
+        const dir = inferLegDirection(legStops, mapRoute, rawPath, verifiedStops);
+        const pathMax = rawPath.length - 1;
+        if (dir === 1 && endEp.roadPos < startEp.roadPos && !alightIsUnverifiedStop) {
+          const retry = resolveEndpointWithoutInterpolation({
+            stopSlug: alightAtSlug,
+            stopName: alightAtName,
+            mapRoute,
+            rawPath,
+            verifiedStop: verifiedEnd,
+            requireTrustedForTransfer: isTransferAlight,
+            range: [startEp.roadPos, pathMax]
+          });
+          if (retry && retry.roadPos >= startEp.roadPos) endEp = retry;
+        } else if (dir === -1 && endEp.roadPos > startEp.roadPos && !alightIsUnverifiedStop) {
+          const retry = resolveEndpointWithoutInterpolation({
+            stopSlug: alightAtSlug,
+            stopName: alightAtName,
+            mapRoute,
+            rawPath,
+            verifiedStop: verifiedEnd,
+            requireTrustedForTransfer: isTransferAlight,
+            range: [0, startEp.roadPos]
+          });
+          if (retry && retry.roadPos <= startEp.roadPos) endEp = retry;
         }
       }
 
@@ -519,6 +555,25 @@ function buildLegSegment(options: {
           ((startEp.needsUnverifiedLink || endEp.needsUnverifiedLink) &&
             roadSpanKm < MIN_SOLID_ROAD_SPAN_KM)
         ) {
+          // Never draw a straight unverified direct line to an unverified stop
+          if (boardIsUnverifiedStop || alightIsUnverifiedStop) {
+            return {
+              segment: null,
+              startUr: startEp.nameUr,
+              endUr: endEp.nameUr,
+              boardPinCoord: boardIsUnverifiedStop ? null : startEp.pinCoord,
+              alightPinCoord: alightIsUnverifiedStop ? null : endEp.pinCoord,
+              boardApproximate: startEp.approximate,
+              alightApproximate: endEp.approximate,
+              boardHasUnverifiedLink: false,
+              alightHasUnverifiedLink: false,
+              boardIsUnverifiedTransfer,
+              alightIsUnverifiedTransfer,
+              boardIsUnverifiedStop,
+              alightIsUnverifiedStop
+            };
+          }
+
           return {
             segment: {
               routeCode: route.code,
@@ -527,6 +582,7 @@ function buildLegSegment(options: {
               path: [startEp.pinCoord, endEp.pinCoord],
               stops: [],
               isApproximate: true,
+              ...(isUnverifiedPath ? { isUnverifiedPath: true } : {}),
               isUnverifiedDirect: true,
               boardName: boardAtName,
               alightName: alightAtName,
@@ -546,12 +602,16 @@ function buildLegSegment(options: {
             boardApproximate: startEp.approximate,
             alightApproximate: endEp.approximate,
             boardHasUnverifiedLink: true,
-            alightHasUnverifiedLink: true
+            alightHasUnverifiedLink: true,
+            boardIsUnverifiedTransfer,
+            alightIsUnverifiedTransfer,
+            boardIsUnverifiedStop,
+            alightIsUnverifiedStop
           };
         }
 
         const unverifiedLinks: JourneyUnverifiedLink[] = [];
-        if (startEp.needsUnverifiedLink) {
+        if (startEp.needsUnverifiedLink && !boardIsUnverifiedStop) {
           unverifiedLinks.push({
             from: startEp.pinCoord,
             to: segmentPath[0],
@@ -559,7 +619,7 @@ function buildLegSegment(options: {
             routeCode: route.code
           });
         }
-        if (endEp.needsUnverifiedLink) {
+        if (endEp.needsUnverifiedLink && !alightIsUnverifiedStop) {
           unverifiedLinks.push({
             from: segmentPath[segmentPath.length - 1],
             to: endEp.pinCoord,
@@ -608,19 +668,28 @@ function buildLegSegment(options: {
             path: segmentPath,
             stops: intermediateStops,
             isApproximate:
-              startEp.isEstimated || endEp.isEstimated || unverifiedLinks.length > 0,
+              startEp.isEstimated ||
+              endEp.isEstimated ||
+              unverifiedLinks.length > 0 ||
+              boardIsUnverifiedStop ||
+              alightIsUnverifiedStop,
+            ...(isUnverifiedPath ? { isUnverifiedPath: true } : {}),
             boardName: boardAtName,
             alightName: alightAtName,
             unverifiedLinks
           },
           startUr: startEp.nameUr,
           endUr: endEp.nameUr,
-          boardPinCoord: startEp.pinCoord,
-          alightPinCoord: endEp.pinCoord,
+          boardPinCoord: boardIsUnverifiedStop ? null : startEp.pinCoord,
+          alightPinCoord: alightIsUnverifiedStop ? null : endEp.pinCoord,
           boardApproximate: startEp.approximate,
           alightApproximate: endEp.approximate,
           boardHasUnverifiedLink: startEp.needsUnverifiedLink,
-          alightHasUnverifiedLink: endEp.needsUnverifiedLink
+          alightHasUnverifiedLink: endEp.needsUnverifiedLink,
+          boardIsUnverifiedTransfer,
+          alightIsUnverifiedTransfer,
+          boardIsUnverifiedStop,
+          alightIsUnverifiedStop
         };
       }
     }
@@ -656,7 +725,11 @@ function buildLegSegment(options: {
       boardApproximate: false,
       alightApproximate: false,
       boardHasUnverifiedLink: true,
-      alightHasUnverifiedLink: true
+      alightHasUnverifiedLink: true,
+      boardIsUnverifiedTransfer: false,
+      alightIsUnverifiedTransfer: false,
+      boardIsUnverifiedStop: false,
+      alightIsUnverifiedStop: false
     };
   }
 
@@ -669,7 +742,11 @@ function buildLegSegment(options: {
     boardApproximate: false,
     alightApproximate: false,
     boardHasUnverifiedLink: false,
-    alightHasUnverifiedLink: false
+    alightHasUnverifiedLink: false,
+    boardIsUnverifiedTransfer,
+    alightIsUnverifiedTransfer,
+    boardIsUnverifiedStop: !verifiedStart,
+    alightIsUnverifiedStop: !verifiedEnd
   };
 }
 
@@ -681,7 +758,10 @@ export function buildJourneyMapData(
 ): JourneyMapData {
   const segments: JourneyMapSegment[] = [];
   const pins: JourneyMapPin[] = [];
+  const walkLinks: JourneyWalkLink[] = [];
   const unmappedCodes: string[] = [];
+  const unverifiedTransferSet = new Set<string>();
+  const unverifiedStopSet = new Set<string>();
 
   if (option.kind === 'direct') {
     const { entry } = option;
@@ -696,22 +776,29 @@ export function buildJourneyMapData(
       fullStopsBySlug
     });
 
-    if (built.segment && built.boardPinCoord && built.alightPinCoord) {
+    if (built.boardIsUnverifiedStop) unverifiedStopSet.add(entry.boardAt);
+    if (built.alightIsUnverifiedStop) unverifiedStopSet.add(entry.alightAt);
+
+    if (built.segment) {
       segments.push(built.segment);
-      pins.push({
-        name: entry.boardAt,
-        nameUr: built.startUr,
-        coord: built.boardPinCoord,
-        kind: 'start',
-        ...(built.boardApproximate ? { approximate: true } : {})
-      });
-      pins.push({
-        name: entry.alightAt,
-        nameUr: built.endUr,
-        coord: built.alightPinCoord,
-        kind: 'end',
-        ...(built.alightApproximate ? { approximate: true } : {})
-      });
+      if (built.boardPinCoord) {
+        pins.push({
+          name: entry.boardAt,
+          nameUr: built.startUr,
+          coord: built.boardPinCoord,
+          kind: 'start',
+          ...(built.boardApproximate ? { approximate: true } : {})
+        });
+      }
+      if (built.alightPinCoord) {
+        pins.push({
+          name: entry.alightAt,
+          nameUr: built.endUr,
+          coord: built.alightPinCoord,
+          kind: 'end',
+          ...(built.alightApproximate ? { approximate: true } : {})
+        });
+      }
     } else {
       unmappedCodes.push(entry.route.code);
     }
@@ -719,27 +806,30 @@ export function buildJourneyMapData(
     return {
       segments,
       pins,
+      walkLinks,
       unmappedCodes,
+      unverifiedTransferNames: [],
+      unverifiedStopNames: Array.from(unverifiedStopSet),
       hasApproximateSegment: segments.some((s) => s.isApproximate),
       hasUnverifiedLink: segments.some(
         (s) => Boolean(s.isUnverifiedDirect) || s.unverifiedLinks.length > 0
-      )
+      ),
+      hasUnverifiedPath: segments.some((s) => Boolean(s.isUnverifiedPath))
     };
   }
 
-  const busLegs = option.journey.legs.filter((l) => l.type === 'bus');
-  const fullPaths: ([number, number][] | null)[] = [];
-  const builtMeta: { boardHasUnverifiedLink: boolean; alightHasUnverifiedLink: boolean }[] = [];
-  const segTransferPinIdx: number[] = [];
+  const allLegs = option.journey.legs;
+  const busEntries: { leg: Extract<(typeof allLegs)[number], { type: 'bus' }>; rawIdx: number }[] =
+    [];
+  allLegs.forEach((leg, rawIdx) => {
+    if (leg.type === 'bus') busEntries.push({ leg, rawIdx });
+  });
 
-  busLegs.forEach((leg, idx) => {
-    const mapRoute = findMapRouteForDetail(leg.route, datasetRoutes);
-    const fullPath =
-      mapRoute?.path && mapRoute.path.length >= 2
-        ? mapRoute.path
-        : mapRoute?.points.length && mapRoute.points.length >= 2
-          ? mapRoute.points.map((p) => p.coord)
-          : null;
+  const builtByBusIdx: BuiltLegResult[] = [];
+
+  busEntries.forEach(({ leg }, idx) => {
+    const isFirst = idx === 0;
+    const isLast = idx === busEntries.length - 1;
 
     const built = buildLegSegment({
       route: leg.route,
@@ -749,22 +839,34 @@ export function buildJourneyMapData(
       alightAtSlug: leg.alightAt.slug,
       datasetRoutes,
       verifiedStops,
-      fullStopsBySlug
+      fullStopsBySlug,
+      isTransferBoard: !isFirst,
+      isTransferAlight: !isLast
     });
 
-    if (!built.segment || !built.boardPinCoord || !built.alightPinCoord) {
-      unmappedCodes.push(leg.route.code);
-      return;
+    builtByBusIdx.push(built);
+
+    if (built.boardIsUnverifiedTransfer) {
+      unverifiedTransferSet.add(leg.boardAt.name);
+    } else if (isFirst && built.boardIsUnverifiedStop) {
+      unverifiedStopSet.add(leg.boardAt.name);
+    }
+    if (built.alightIsUnverifiedTransfer) {
+      unverifiedTransferSet.add(leg.alightAt.name);
+    } else if (isLast && built.alightIsUnverifiedStop) {
+      unverifiedStopSet.add(leg.alightAt.name);
     }
 
-    segments.push(built.segment);
-    fullPaths.push(fullPath);
-    builtMeta.push({
-      boardHasUnverifiedLink: built.boardHasUnverifiedLink,
-      alightHasUnverifiedLink: built.alightHasUnverifiedLink
-    });
+    if (!built.segment) {
+      if (!built.boardIsUnverifiedStop && !built.alightIsUnverifiedStop) {
+        unmappedCodes.push(leg.route.code);
+      }
+    } else {
+      segments.push(built.segment);
+    }
 
-    if (pins.length === 0) {
+    // Start pin (origin of journey)
+    if (isFirst && built.boardPinCoord) {
       pins.push({
         name: leg.boardAt.name,
         nameUr: built.startUr,
@@ -774,18 +876,19 @@ export function buildJourneyMapData(
       });
     }
 
-    const isLast = idx === busLegs.length - 1;
+    // Transfer pin: NEVER interpolate a transfer marker!
+    // Place a transfer pin ONLY when the transfer stop has a trusted coordinate.
     if (!isLast) {
-      segTransferPinIdx.push(pins.length);
-      pins.push({
-        name: leg.alightAt.name,
-        nameUr: built.endUr,
-        coord: built.alightPinCoord,
-        kind: 'transfer',
-        ...(built.alightApproximate ? { approximate: true } : {})
-      });
-    } else {
-      segTransferPinIdx.push(-1);
+      if (built.segment && !built.alightIsUnverifiedTransfer && built.alightPinCoord) {
+        pins.push({
+          name: leg.alightAt.name,
+          nameUr: built.endUr,
+          coord: built.alightPinCoord,
+          kind: 'transfer',
+          ...(built.alightApproximate ? { approximate: true } : {})
+        });
+      }
+    } else if (built.alightPinCoord) {
       pins.push({
         name: leg.alightAt.name,
         nameUr: built.endUr,
@@ -796,42 +899,46 @@ export function buildJourneyMapData(
     }
   });
 
-  // Snap consecutive interpolated transfer legs onto their real shared road intersection (0m gap!)
-  // only when neither leg anchors that transfer stop via a trusted global unverified link.
-  for (let i = 0; i < segments.length - 1; i++) {
-    if (builtMeta[i]?.alightHasUnverifiedLink || builtMeta[i + 1]?.boardHasUnverifiedLink) {
-      continue;
-    }
-    const joinCoord = snapConsecutiveTransferJoin(
-      segments[i],
-      fullPaths[i],
-      segments[i + 1],
-      fullPaths[i + 1]
-    );
-    const pinIdx = segTransferPinIdx[i];
-    if (joinCoord && pinIdx !== undefined && pinIdx >= 0 && pins[pinIdx]) {
-      pins[pinIdx] = { ...pins[pinIdx], coord: joinCoord };
+  // Add dotted walking transfer connectors between consecutive bus legs joined by a walk leg
+  // (never snap/drag route polylines onto arbitrary crossings).
+  for (let i = 0; i < busEntries.length - 1; i++) {
+    const curRawIdx = busEntries[i].rawIdx;
+    const nextRawIdx = busEntries[i + 1].rawIdx;
+    if (nextRawIdx !== curRawIdx + 2) continue;
+    const midLeg = allLegs[curRawIdx + 1];
+    if (!midLeg || midLeg.type !== 'walk') continue;
+
+    const fromBuilt = builtByBusIdx[i];
+    const toBuilt = builtByBusIdx[i + 1];
+    if (fromBuilt?.alightPinCoord && toBuilt?.boardPinCoord) {
+      walkLinks.push({
+        from: fromBuilt.alightPinCoord,
+        to: toBuilt.boardPinCoord,
+        fromName: midLeg.from.name,
+        toName: midLeg.to.name,
+        ...(midLeg.walkDistance ? { walkDistance: midLeg.walkDistance } : {})
+      });
     }
   }
 
-  // If a transfer leg failed after the first leg succeeded, make the last pin 'end'
-  if (pins.length >= 2 && pins[pins.length - 1].kind !== 'end') {
-    const lastSeg = segments[segments.length - 1];
-    if (lastSeg) {
-      pins[pins.length - 1] = {
-        ...pins[pins.length - 1],
-        kind: 'end'
-      };
+  // Also include any transfer point explicitly flagged locationUnverified by the planner API
+  for (const tp of option.journey.transferPoints || []) {
+    if (tp.locationUnverified) {
+      unverifiedTransferSet.add(tp.stop.name);
     }
   }
 
   return {
     segments,
     pins,
+    walkLinks,
     unmappedCodes,
+    unverifiedTransferNames: Array.from(unverifiedTransferSet),
+    unverifiedStopNames: Array.from(unverifiedStopSet),
     hasApproximateSegment: segments.some((s) => s.isApproximate),
     hasUnverifiedLink: segments.some(
       (s) => Boolean(s.isUnverifiedDirect) || s.unverifiedLinks.length > 0
-    )
+    ),
+    hasUnverifiedPath: segments.some((s) => Boolean(s.isUnverifiedPath))
   };
 }

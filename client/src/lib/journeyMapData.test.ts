@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import mainMapDataset from '@/data/karachi-bus-map.json';
 import extendedMapDataset from '@/data/karachi-bus-map-extended.json';
 import nearestStopsDataset from '@/data/nearest-stops.json';
 import enMessages from '@/messages/en.json';
@@ -13,7 +14,9 @@ import {
   type VerifiedStopCoord
 } from './journeyMapData';
 
+const REAL_MAIN_ROUTES = mainMapDataset.routes as unknown as MapDatasetRoute[];
 const REAL_EXTENDED_ROUTES = extendedMapDataset.routes as unknown as MapDatasetRoute[];
+const REAL_ALL_ROUTES: MapDatasetRoute[] = [...REAL_MAIN_ROUTES, ...REAL_EXTENDED_ROUTES];
 const REAL_VERIFIED_STOPS = nearestStopsDataset.stops as unknown as VerifiedStopCoord[];
 
 function haversineMeters(a: [number, number], b: [number, number]): number {
@@ -74,6 +77,10 @@ const MOCK_ROUTES: MapDatasetRoute[] = [
 ];
 
 const MOCK_STOPS: VerifiedStopCoord[] = [
+  { slug: 'stop-a', name: 'Stop A', nameUr: 'اسٹاپ اے', coord: [24.86, 67.01] },
+  { slug: 'stop-b', name: 'Stop B', nameUr: 'اسٹاپ بی', coord: [24.87, 67.02] },
+  { slug: 'stop-c', name: 'Stop C', nameUr: 'اسٹاپ سی', coord: [24.88, 67.03] },
+  { slug: 'stop-d', name: 'Stop D', nameUr: 'اسٹاپ ڈی', coord: [24.89, 67.05] },
   { slug: 'stop-x', name: 'Stop X', nameUr: null, coord: [24.85, 67.0] },
   { slug: 'stop-y', name: 'Stop Y', nameUr: null, coord: [24.9, 67.04] }
 ];
@@ -227,7 +234,7 @@ describe('buildJourneyMapData', () => {
     expect(approx.unmappedCodes).toEqual([]);
   });
 
-  it('snaps disconnected transfer legs onto their shared road intersection with zero gap', () => {
+  it('never interpolates a transfer marker or snaps legs onto an arbitrary map crossing when transfer stop lacks trusted coordinates', () => {
     const routesWithIntersection: MapDatasetRoute[] = [
       {
         id: 'route-a',
@@ -237,17 +244,18 @@ describe('buildJourneyMapData', () => {
         categoryName: 'Red Bus',
         origin: 'North',
         destination: 'South',
-        stopCount: 2,
+        stopCount: 3,
         fare: { min: 50, max: 80, currency: 'PKR' },
         womenOnly: false,
         points: [
           { name: 'North', nameUr: null, slug: 'north', coord: [24.88, 67.16] },
+          { name: 'Mid North', nameUr: null, slug: 'mid-north', coord: [24.865, 67.16] },
           { name: 'South', nameUr: null, slug: 'south', coord: [24.82, 67.16] }
         ],
         path: [
           [24.88, 67.16],
-          [24.86, 67.16],
-          [24.84658, 67.16049], // real intersection (Singer Chorangi)
+          [24.865, 67.16],
+          [24.84658, 67.16049], // road crossing (NOT a verified transfer coordinate)
           [24.82, 67.16]
         ]
       },
@@ -259,31 +267,42 @@ describe('buildJourneyMapData', () => {
         categoryName: 'Coach Bus',
         origin: 'West',
         destination: 'East',
-        stopCount: 2,
+        stopCount: 3,
         fare: { min: 50, max: 80, currency: 'PKR' },
         womenOnly: false,
         points: [
           { name: 'West', nameUr: null, slug: 'west', coord: [24.846, 67.12] },
+          { name: 'Mid West', nameUr: null, slug: 'mid-west', coord: [24.8463, 67.14] },
           { name: 'East', nameUr: null, slug: 'east', coord: [24.847, 67.19] }
         ],
         path: [
           [24.846, 67.12],
-          [24.84677, 67.16041], // crosses R-2 within ~23m
+          [24.8463, 67.14],
+          [24.84677, 67.16041], // crosses R-2 within ~23 m
           [24.847, 67.19]
         ]
       }
     ];
 
+    const verifiedLocalStops: VerifiedStopCoord[] = [
+      { slug: 'north', name: 'North', nameUr: null, coord: [24.88, 67.16] },
+      { slug: 'mid-north', name: 'Mid North', nameUr: null, coord: [24.865, 67.16] },
+      { slug: 'mid-west', name: 'Mid West', nameUr: null, coord: [24.8463, 67.14] },
+      { slug: 'west', name: 'West', nameUr: null, coord: [24.846, 67.12] }
+    ];
+
     const fullStopsBySlug = {
       'r-2': [
         { stopId: 'north', name: 'North', order: 1 },
-        { stopId: 'missing-transfer', name: 'Singer Chorangi', order: 2 },
-        { stopId: 'south', name: 'South', order: 3 }
+        { stopId: 'mid-north', name: 'Mid North', order: 2 },
+        { stopId: 'singer-chorangi', name: 'Singer Chorangi', order: 3 },
+        { stopId: 'south', name: 'South', order: 4 }
       ],
       bilal: [
         { stopId: 'west', name: 'West', order: 1 },
-        { stopId: 'missing-transfer', name: 'Singer Chorangi', order: 2 },
-        { stopId: 'east', name: 'East', order: 3 }
+        { stopId: 'mid-west', name: 'Mid West', order: 2 },
+        { stopId: 'singer-chorangi', name: 'Singer Chorangi', order: 3 },
+        { stopId: 'east', name: 'East', order: 4 }
       ]
     };
 
@@ -295,10 +314,14 @@ describe('buildJourneyMapData', () => {
         journey: {
           buses: 2,
           transfers: 1,
-          totalStops: 2,
+          totalStops: 4,
           fare: { min: 100, max: 160, currency: 'PKR' },
           transferPoints: [
-            { stop: { slug: 'singer-chorangi', name: 'Singer Chorangi' }, verifyLocation: false }
+            {
+              stop: { slug: 'singer-chorangi', name: 'Singer Chorangi' },
+              verifyLocation: false,
+              locationUnverified: true
+            }
           ],
           legs: [
             {
@@ -306,7 +329,7 @@ describe('buildJourneyMapData', () => {
               route: { slug: 'r-2', code: 'R-2', category: 'red_bus', womenOnly: false },
               boardAt: { slug: 'north', name: 'North' },
               alightAt: { slug: 'singer-chorangi', name: 'Singer Chorangi' },
-              stopsBetween: 1,
+              stopsBetween: 2,
               direction: 'forward'
             },
             {
@@ -314,23 +337,307 @@ describe('buildJourneyMapData', () => {
               route: { slug: 'bilal', code: 'Bilal', category: 'coach', womenOnly: false },
               boardAt: { slug: 'singer-chorangi', name: 'Singer Chorangi' },
               alightAt: { slug: 'west', name: 'West' },
-              stopsBetween: 1,
+              stopsBetween: 2,
               direction: 'reverse'
             }
           ]
         }
       },
       routesWithIntersection,
-      MOCK_STOPS,
+      verifiedLocalStops,
       fullStopsBySlug
     );
 
     expect(result.segments).toHaveLength(2);
+    // Must NEVER fabricate an interpolated transfer pin or snap to the road crossing
+    expect(result.pins.find((p) => p.kind === 'transfer')).toBeUndefined();
+    expect(result.pins.map((p) => p.kind)).toEqual(['start', 'end']);
+    expect(result.unverifiedTransferNames).toEqual(['Singer Chorangi']);
+
+    // Leg 1 stops cleanly at Mid North (does NOT extend down to the crossing at 24.84658)
     const endOfLeg1 = result.segments[0].path[result.segments[0].path.length - 1];
     const startOfLeg2 = result.segments[1].path[0];
-    const transferPin = result.pins.find((p) => p.kind === 'transfer')!;
-    expect(endOfLeg1).toEqual(startOfLeg2);
-    expect(transferPin.coord).toEqual(endOfLeg1);
+    expect(endOfLeg1[0]).toBeCloseTo(24.865, 3);
+    expect(startOfLeg2[1]).toBeCloseTo(67.14, 3);
+    expect(endOfLeg1).not.toEqual(startOfLeg2);
+  });
+
+  it('draws EV-1 -> 51 (Thatta) via verified Natha Khan Bridge strictly boarding-to-alighting with no Malir Halt detour', () => {
+    const trustedNathaKhan = REAL_VERIFIED_STOPS.find((s) => s.slug === 'natha-khan-bridge')!;
+    const trustedAgaKhan = REAL_VERIFIED_STOPS.find((s) => s.slug === 'aga-khan-hospital')!;
+    expect(trustedNathaKhan).toBeDefined();
+    expect(trustedAgaKhan).toBeDefined();
+
+    const fullStopsBySlug = {
+      'ev-1': [
+        { stopId: 'cmh-malir-cantt', name: 'CMH Malir Cantt', order: 1 },
+        { stopId: 'cantt-bazar', name: 'Cantt Bazar', order: 2 },
+        { stopId: 'tank-chowk', name: 'Tank Chowk', order: 3 },
+        { stopId: 'model-colony-mor', name: 'Model Colony Mor', order: 4 },
+        { stopId: 'jinnah-avenue', name: 'Jinnah Avenue', order: 5 },
+        { stopId: 'airport', name: 'Airport', order: 6 },
+        { stopId: 'colony-gate', name: 'Colony Gate', order: 7 },
+        { stopId: 'natha-khan-bridge', name: 'Natha Khan Bridge', order: 8 },
+        { stopId: 'drigh-road-stop', name: 'Drigh Road Stop', order: 9 },
+        { stopId: 'paf-base-faisal', name: 'PAF Base Faisal', order: 10 },
+        { stopId: 'laal-kothi', name: 'Laal Kothi', order: 11 },
+        { stopId: 'karsaz', name: 'Karsaz', order: 12 },
+        { stopId: 'nursery', name: 'Nursery', order: 13 },
+        { stopId: 'ftc', name: 'FTC', order: 14 },
+        { stopId: 'kala-pul', name: 'Kala Pul', order: 15 },
+        { stopId: 'korangi-road', name: 'Korangi Road', order: 16 },
+        { stopId: 'akhtar-colony', name: 'Akhtar Colony', order: 17 },
+        { stopId: 'dha-phase-1', name: 'DHA Phase 1', order: 18 },
+        { stopId: 'masjid-e-ayesha', name: 'Masjid-e-Ayesha', order: 19 },
+        { stopId: 'khayaban-e-itihad', name: 'Khayaban-e-Itihad', order: 20 },
+        { stopId: 'clock-tower-dha', name: 'Clock Tower DHA', order: 21 },
+        { stopId: 'dolmen-mall-clifton', name: 'Dolmen Mall Clifton', order: 22 }
+      ],
+      '51-thatta': [
+        { stopId: 'quaidabad', name: 'Quaidabad', order: 1 },
+        { stopId: 'malir-15', name: 'Malir 15', order: 2 },
+        { stopId: 'malir-halt', name: 'Malir Halt', order: 3 },
+        { stopId: 'natha-khan-bridge', name: 'Natha Khan Bridge', order: 4 },
+        { stopId: 'drigh-road-stop', name: 'Drigh Road Stop', order: 5 },
+        { stopId: 'cod', name: 'COD', order: 6 },
+        { stopId: 'millennium-mall', name: 'Millennium Mall', order: 7 },
+        { stopId: 'dalmia-stadium-road', name: 'Dalmia Stadium Road', order: 8 },
+        { stopId: 'bahria-university', name: 'Bahria University', order: 9 },
+        { stopId: 'national-stadium', name: 'National Stadium', order: 10 },
+        { stopId: 'aga-khan-hospital', name: 'Aga Khan Hospital', order: 11 },
+        { stopId: 'numaish', name: 'Numaish', order: 12 }
+      ]
+    };
+
+    // Case 1: Verified transfer via Natha Khan Bridge
+    const verifiedResult = buildJourneyMapData(
+      {
+        kind: 'transfer',
+        colors: ['#059669', '#d97706'],
+        codes: ['EV-1', '51 (Thatta)'],
+        journey: {
+          buses: 2,
+          transfers: 1,
+          totalStops: 21,
+          fare: { min: 80, max: 200, currency: 'PKR' },
+          transferPoints: [
+            {
+              stop: { slug: 'natha-khan-bridge', name: 'Natha Khan Bridge' },
+              verifyLocation: false
+            }
+          ],
+          legs: [
+            {
+              type: 'bus',
+              route: { slug: 'ev-1', code: 'EV-1', category: 'ev_bus', womenOnly: false },
+              boardAt: { slug: 'dolmen-mall-clifton', name: 'Dolmen Mall Clifton' },
+              alightAt: { slug: 'natha-khan-bridge', name: 'Natha Khan Bridge' },
+              stopsBetween: 14,
+              direction: 'reverse'
+            },
+            {
+              type: 'bus',
+              route: { slug: '51-thatta', code: '51 (Thatta)', category: 'other', womenOnly: false },
+              boardAt: { slug: 'natha-khan-bridge', name: 'Natha Khan Bridge' },
+              alightAt: { slug: 'aga-khan-hospital', name: 'Aga Khan Hospital' },
+              stopsBetween: 7,
+              direction: 'forward'
+            }
+          ]
+        }
+      },
+      REAL_ALL_ROUTES,
+      REAL_VERIFIED_STOPS,
+      fullStopsBySlug
+    );
+
+    expect(verifiedResult.segments).toHaveLength(2);
+    expect(verifiedResult.hasUnverifiedLink).toBe(false);
+    // EV-1 is a reliable official path (solid), while 51 (Thatta) failed audit and renders dashed
+    expect(verifiedResult.segments[0].isUnverifiedPath).toBeFalsy();
+    expect(verifiedResult.segments[1].isUnverifiedPath).toBe(true);
+    expect(verifiedResult.hasUnverifiedPath).toBe(true);
+    // Uncoordinated origin Dolmen Mall Clifton is never interpolated; reported honestly
+    expect(verifiedResult.unverifiedStopNames).toEqual(['Dolmen Mall Clifton']);
+    expect(verifiedResult.segments[0].path.length).toBeGreaterThan(10);
+    expect(verifiedResult.segments[1].path.length).toBeGreaterThan(10);
+    expect(verifiedResult.unverifiedTransferNames).toEqual([]);
+    const transferPin = verifiedResult.pins.find((p) => p.kind === 'transfer')!;
+    expect(transferPin).toBeDefined();
+    expect(transferPin.name).toBe('Natha Khan Bridge');
+    expect(haversineMeters(transferPin.coord, trustedNathaKhan.coord)).toBeLessThan(100);
+    // Neither leg detours east toward Malir Halt (lng ~67.177)
+    for (const seg of verifiedResult.segments) {
+      for (const [, lng] of seg.path) {
+        expect(lng).toBeLessThan(67.15);
+      }
+    }
+
+    // Case 2: If ever handed an unverified Drigh Road Stop transfer, do NOT interpolate a marker or detour east
+    const unverifiedResult = buildJourneyMapData(
+      {
+        kind: 'transfer',
+        colors: ['#059669', '#d97706'],
+        codes: ['EV-1', '51 (Thatta)'],
+        journey: {
+          buses: 2,
+          transfers: 1,
+          totalStops: 19,
+          fare: { min: 80, max: 200, currency: 'PKR' },
+          transferPoints: [
+            {
+              stop: { slug: 'drigh-road-stop', name: 'Drigh Road Stop' },
+              verifyLocation: false,
+              locationUnverified: true
+            }
+          ],
+          legs: [
+            {
+              type: 'bus',
+              route: { slug: 'ev-1', code: 'EV-1', category: 'ev_bus', womenOnly: false },
+              boardAt: { slug: 'dolmen-mall-clifton', name: 'Dolmen Mall Clifton' },
+              alightAt: { slug: 'drigh-road-stop', name: 'Drigh Road Stop' },
+              stopsBetween: 13,
+              direction: 'reverse'
+            },
+            {
+              type: 'bus',
+              route: { slug: '51-thatta', code: '51 (Thatta)', category: 'other', womenOnly: false },
+              boardAt: { slug: 'drigh-road-stop', name: 'Drigh Road Stop' },
+              alightAt: { slug: 'aga-khan-hospital', name: 'Aga Khan Hospital' },
+              stopsBetween: 6,
+              direction: 'forward'
+            }
+          ]
+        }
+      },
+      REAL_ALL_ROUTES,
+      REAL_VERIFIED_STOPS,
+      fullStopsBySlug
+    );
+
+    expect(unverifiedResult.segments).toHaveLength(2);
+    expect(unverifiedResult.pins.find((p) => p.kind === 'transfer')).toBeUndefined();
+    expect(unverifiedResult.unverifiedTransferNames).toEqual(['Drigh Road Stop']);
+    // Must never detour east to Malir Halt (lng ~67.177)
+    for (const seg of unverifiedResult.segments) {
+      for (const [, lng] of seg.path) {
+        expect(lng).toBeLessThan(67.15);
+      }
+    }
+  });
+
+  it('adds a dotted walking connector for trusted walking transfers without distorting bus legs', () => {
+    const walkRoutes: MapDatasetRoute[] = [
+      {
+        id: 'bus-1',
+        code: 'B-1',
+        slug: 'bus-1',
+        category: 'red_bus',
+        categoryName: 'Red Bus',
+        origin: 'Origin',
+        destination: 'Walk Start',
+        stopCount: 2,
+        fare: { min: 50, max: 50, currency: 'PKR' },
+        womenOnly: false,
+        points: [
+          { name: 'Origin', nameUr: null, slug: 'origin', coord: [24.85, 67.01] },
+          { name: 'Walk Start', nameUr: null, slug: 'walk-start', coord: [24.87, 67.02] }
+        ],
+        path: [
+          [24.85, 67.01],
+          [24.87, 67.02]
+        ]
+      },
+      {
+        id: 'bus-2',
+        code: 'B-2',
+        slug: 'bus-2',
+        category: 'ev_bus',
+        categoryName: 'EV Bus',
+        origin: 'Walk End',
+        destination: 'Dest',
+        stopCount: 2,
+        fare: { min: 50, max: 50, currency: 'PKR' },
+        womenOnly: false,
+        points: [
+          { name: 'Walk End', nameUr: null, slug: 'walk-end', coord: [24.8715, 67.02] },
+          { name: 'Dest', nameUr: null, slug: 'dest', coord: [24.89, 67.05] }
+        ],
+        path: [
+          [24.8715, 67.02],
+          [24.89, 67.05]
+        ]
+      }
+    ];
+
+    const walkVerified: VerifiedStopCoord[] = [
+      { slug: 'origin', name: 'Origin', nameUr: null, coord: [24.85, 67.01] },
+      { slug: 'walk-start', name: 'Walk Start', nameUr: null, coord: [24.87, 67.02] },
+      { slug: 'walk-end', name: 'Walk End', nameUr: null, coord: [24.8715, 67.02] },
+      { slug: 'dest', name: 'Dest', nameUr: null, coord: [24.89, 67.05] }
+    ];
+
+    const result = buildJourneyMapData(
+      {
+        kind: 'transfer',
+        colors: ['#dc2626', '#059669'],
+        codes: ['B-1', 'B-2'],
+        journey: {
+          buses: 2,
+          transfers: 1,
+          totalStops: 2,
+          fare: { min: 100, max: 100, currency: 'PKR' },
+          transferPoints: [
+            {
+              stop: { slug: 'walk-start', name: 'Walk Start' },
+              verifyLocation: false
+            }
+          ],
+          legs: [
+            {
+              type: 'bus',
+              route: { slug: 'bus-1', code: 'B-1', category: 'red_bus', womenOnly: false },
+              boardAt: { slug: 'origin', name: 'Origin' },
+              alightAt: { slug: 'walk-start', name: 'Walk Start' },
+              stopsBetween: 1,
+              direction: 'forward'
+            },
+            {
+              type: 'walk',
+              from: { slug: 'walk-start', name: 'Walk Start' },
+              to: { slug: 'walk-end', name: 'Walk End' },
+              walkDistance: '170 m',
+              walkMinutes: 2
+            },
+            {
+              type: 'bus',
+              route: { slug: 'bus-2', code: 'B-2', category: 'ev_bus', womenOnly: false },
+              boardAt: { slug: 'walk-end', name: 'Walk End' },
+              alightAt: { slug: 'dest', name: 'Dest' },
+              stopsBetween: 1,
+              direction: 'forward'
+            }
+          ]
+        }
+      },
+      walkRoutes,
+      walkVerified
+    );
+
+    expect(result.segments).toHaveLength(2);
+    expect(result.walkLinks).toHaveLength(1);
+    expect(result.walkLinks[0]).toEqual({
+      from: [24.87, 67.02],
+      to: [24.8715, 67.02],
+      fromName: 'Walk Start',
+      toName: 'Walk End',
+      walkDistance: '170 m'
+    });
+    expect(result.unverifiedTransferNames).toEqual([]);
+    // Both bus legs keep their own exact endpoints
+    expect(result.segments[0].path[result.segments[0].path.length - 1]).toEqual([24.87, 67.02]);
+    expect(result.segments[1].path[0]).toEqual([24.8715, 67.02]);
   });
 
   it('places Qayyumabad at the same location for C-1 and X-23 on Bilal Colony -> Qayyumabad', () => {
@@ -423,6 +730,8 @@ describe('buildJourneyMapData', () => {
     expect(x23Map.segments).toHaveLength(1);
     expect(c1Map.hasUnverifiedLink).toBe(false);
     expect(x23Map.hasUnverifiedLink).toBe(false);
+    expect(x23Map.hasUnverifiedPath).toBe(false);
+    expect(x23Map.segments[0].isUnverifiedPath).toBeFalsy();
     expect(c1Map.segments[0].isApproximate).toBe(false);
     expect(x23Map.segments[0].isApproximate).toBe(false);
 

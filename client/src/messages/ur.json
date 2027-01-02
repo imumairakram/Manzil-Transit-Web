@@ -257,7 +257,11 @@
     "routeMapEnd": "منزل",
     "routeMapRecenter": "درمیان میں کریں",
     "routeMapApproximateStop": "تخمینی",
-    "routeMapEstimatedNote": "روٹ لائن پر قریبی اسٹاپ مقام دکھایا گیا ہے۔"
+    "routeMapEstimatedNote": "روٹ لائن پر قریبی اسٹاپ مقام دکھایا گیا ہے۔",
+    "routeMapUnverifiedPathBadge": "غیر تصدیق شدہ راستہ",
+    "routeMapUnverifiedPathTooltip": "غیر تصدیق شدہ روٹ راستہ — موقع پر درست سڑک کی تصدیق کر لیں",
+    "routeMapUnverifiedPathNote": "ڈیشڈ لائن غیر تصدیق شدہ راستہ دکھاتی ہے جب تک اسٹاپ کوآرڈینیٹس کی تصدیق نہیں ہو جاتی۔",
+    "routeMapUnverifiedBoundaryNote": "اسٹاپ کا مقام غیر تصدیق شدہ: {stops}۔ کوآرڈینیٹس کی تصدیق تک پن نہیں دکھایا گیا۔"
   },
   "mapGestures": {
     "touchHint": "نقشہ حرکت دینے یا زوم کرنے کے لیے دو انگلیاں استعمال کریں",
@@ -436,6 +440,14 @@
     "mapUnverifiedLinkLabel": "غیر تصدیق شدہ",
     "mapApproximateStopLabel": "تخمینی",
     "mapUnverifiedLinkNote": "ڈیشڈ لائن غیر تصدیق شدہ ربط دکھاتی ہے جہاں نقشہ شدہ سڑک اسٹاپ تک نہیں پہنچتی۔",
+    "mapUnverifiedPathLabel": "غیر تصدیق شدہ راستہ",
+    "mapUnverifiedPathTooltip": "{code} — غیر تصدیق شدہ روٹ راستہ",
+    "mapUnverifiedPathNote": "ڈیشڈ روٹ لائن غیر تصدیق شدہ راستہ دکھاتی ہے؛ موقع پر درست سڑک کی تصدیق کر لیں۔",
+    "mapUnverifiedStopNote": "مقام غیر تصدیق شدہ: {stops}۔ کوآرڈینیٹس کی تصدیق تک اسٹاپ پن نہیں دکھایا گیا۔",
+    "locationUnverifiedBadge": "مقام غیر تصدیق شدہ",
+    "locationUnverifiedNote": "ٹرانسفر اسٹاپ کا مقام غیر تصدیق شدہ ہے — موقع پر درست اسٹاپ کی تصدیق کر لیں۔",
+    "mapUnverifiedTransferNote": "مقام غیر تصدیق شدہ: {stops}۔ کوآرڈینیٹس کی تصدیق تک ٹرانسفر پن نہیں دکھایا گیا۔",
+    "mapWalkLinkLabel": "{distance} پیدل",
     "mapResetView": "روٹ دکھائیں",
     "sheetDragLabel": "روٹ پینل بڑا یا چھوٹا کرنے کے لیے کھینچیں یا دبائیں",
     "loadingStops": "اسٹاپس لوڈ ہو رہے ہیں...",

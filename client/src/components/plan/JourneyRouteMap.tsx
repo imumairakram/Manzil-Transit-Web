@@ -84,6 +84,7 @@ export function JourneyRouteMap({
         ...s.path,
         ...s.unverifiedLinks.flatMap((link) => [link.from, link.to])
       ]),
+      ...data.walkLinks.flatMap((w) => [w.from, w.to]),
       ...data.pins.map((p) => p.coord)
     ];
 
@@ -134,23 +135,33 @@ export function JourneyRouteMap({
           const unverifiedText = escapeHtml(t('mapUnverifiedLinkLabel'));
 
           if (!seg.isUnverifiedDirect && seg.path.length >= 2) {
-            // Crisp white halo under each solid road line
+            const isDashedUnverified = Boolean(seg.isUnverifiedPath);
+            // Crisp white halo under each road line
             L.polyline(seg.path, {
               color: '#ffffff',
-              weight: 9,
-              opacity: 0.92,
+              weight: isDashedUnverified ? 8 : 9,
+              opacity: isDashedUnverified ? 0.85 : 0.92,
+              dashArray: isDashedUnverified ? '10, 8' : undefined,
               lineCap: 'round',
               lineJoin: 'round'
             }).addTo(map);
 
-            // Primary solid colored route polyline
-            L.polyline(seg.path, {
+            // Primary route polyline: dashed when path is unreliable, solid when verified
+            const primaryLine = L.polyline(seg.path, {
               color: seg.color,
-              weight: 5,
-              opacity: 0.96,
+              weight: isDashedUnverified ? 4.5 : 5,
+              opacity: isDashedUnverified ? 0.88 : 0.96,
+              dashArray: isDashedUnverified ? '10, 8' : undefined,
               lineCap: 'round',
               lineJoin: 'round'
-            }).addTo(map);
+            });
+            if (isDashedUnverified) {
+              primaryLine.bindTooltip(
+                escapeHtml(t('mapUnverifiedPathTooltip', { code: seg.routeCode })),
+                { sticky: true }
+              );
+            }
+            primaryLine.addTo(map);
 
             // Intermediate stops along the route (white circle with colored border + tooltip)
             for (const stop of seg.stops) {
@@ -180,9 +191,12 @@ export function JourneyRouteMap({
             const midIdx = Math.floor(seg.path.length / 2);
             const midCoord = seg.path[midIdx];
             if (midCoord) {
+              const badgeHtml = isDashedUnverified
+                ? `<div dir="ltr" style="width:max-content;display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:9999px;background:#ffffff;color:#334155;font-size:10px;font-weight:700;white-space:nowrap;border:1.5px dashed ${seg.color};box-shadow:0 4px 12px rgba(15,19,26,0.22);transform:translate(-50%,-50%);"><span style="color:${seg.color};font-weight:800;">${safeCode}</span><span>${unverifiedText}</span></div>`
+                : `<div dir="ltr" style="width:max-content;display:inline-flex;align-items:center;justify-content:center;padding:3px 10px;border-radius:9999px;background:${seg.color};color:#fff;font-size:11px;font-weight:800;white-space:nowrap;border:2px solid #fff;box-shadow:0 4px 12px rgba(15,19,26,0.28);transform:translate(-50%,-50%);">${safeCode}</div>`;
               const badgeIcon = L.divIcon({
                 className: 'bus-route-badge-marker',
-                html: `<div dir="ltr" style="width:max-content;display:inline-flex;align-items:center;justify-content:center;padding:3px 10px;border-radius:9999px;background:${seg.color};color:#fff;font-size:11px;font-weight:800;white-space:nowrap;border:2px solid #fff;box-shadow:0 4px 12px rgba(15,19,26,0.28);transform:translate(-50%,-50%);">${safeCode}</div>`,
+                html: badgeHtml,
                 iconSize: [0, 0],
                 iconAnchor: [0, 0]
               });
@@ -228,6 +242,30 @@ export function JourneyRouteMap({
             });
             L.marker(linkMid, { icon: unverifiedBadge, interactive: false }).addTo(map);
           }
+        }
+
+        // Dotted amber walking transfer connectors (strictly <= 300 m between trusted stops)
+        for (const walk of data.walkLinks) {
+          const walkPts: [number, number][] = [walk.from, walk.to];
+          const walkLabel = walk.walkDistance
+            ? t('mapWalkLinkLabel', { distance: walk.walkDistance })
+            : `${walk.fromName} → ${walk.toName}`;
+          L.polyline(walkPts, {
+            color: '#ffffff',
+            weight: 6,
+            opacity: 0.9,
+            dashArray: '4, 7',
+            lineCap: 'round'
+          }).addTo(map);
+          L.polyline(walkPts, {
+            color: '#d97706',
+            weight: 3.5,
+            opacity: 0.95,
+            dashArray: '4, 7',
+            lineCap: 'round'
+          })
+            .bindTooltip(escapeHtml(walkLabel), { sticky: true })
+            .addTo(map);
         }
 
         // Compute longitude bounds of endpoint pins so labels extend inward and never clip at edges
@@ -630,7 +668,7 @@ export function JourneyRouteMap({
         )}
       </div>
 
-      {/* Show notice when a route has no mapped coordinates or uses a dashed unverified link */}
+      {/* Show notice when a route has no mapped coordinates, an unverified transfer, or a dashed unverified link */}
       {(data.segments.length === 0 || data.unmappedCodes.length > 0) ? (
         <div
           role="status"
@@ -643,6 +681,53 @@ export function JourneyRouteMap({
         >
           <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0476af]" aria-hidden="true" />
           <span>{t('mapUnavailableForRoute', { codes: data.unmappedCodes.join(', ') })}</span>
+        </div>
+      ) : data.unverifiedTransferNames.length > 0 ? (
+        <div
+          role="status"
+          className={
+            mobileEdgeToEdge
+              ? 'journey-map-floating-bottom absolute start-3 z-[1001] flex max-w-[calc(100%-24px)] items-start gap-2 rounded-2xl bg-white/95 px-3.5 py-2 text-[11px] font-medium text-[#334155] shadow-md backdrop-blur-xs lg:bottom-4'
+              : 'absolute bottom-4 start-3 z-[1001] flex max-w-[calc(100%-24px)] items-start gap-2 rounded-2xl bg-white/95 px-3.5 py-2 text-[11px] font-medium text-[#334155] shadow-md backdrop-blur-xs'
+          }
+          style={{ border: '1px solid #e6ebf1' }}
+        >
+          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#d97706]" aria-hidden="true" />
+          <span>
+            {t('mapUnverifiedTransferNote', {
+              stops: data.unverifiedTransferNames.join(', ')
+            })}
+          </span>
+        </div>
+      ) : data.unverifiedStopNames && data.unverifiedStopNames.length > 0 ? (
+        <div
+          role="status"
+          className={
+            mobileEdgeToEdge
+              ? 'journey-map-floating-bottom absolute start-3 z-[1001] flex max-w-[calc(100%-24px)] items-start gap-2 rounded-2xl bg-white/95 px-3.5 py-2 text-[11px] font-medium text-[#334155] shadow-md backdrop-blur-xs lg:bottom-4'
+              : 'absolute bottom-4 start-3 z-[1001] flex max-w-[calc(100%-24px)] items-start gap-2 rounded-2xl bg-white/95 px-3.5 py-2 text-[11px] font-medium text-[#334155] shadow-md backdrop-blur-xs'
+          }
+          style={{ border: '1px solid #e6ebf1' }}
+        >
+          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#d97706]" aria-hidden="true" />
+          <span>
+            {t('mapUnverifiedStopNote', {
+              stops: data.unverifiedStopNames.join(', ')
+            })}
+          </span>
+        </div>
+      ) : data.hasUnverifiedPath ? (
+        <div
+          role="status"
+          className={
+            mobileEdgeToEdge
+              ? 'journey-map-floating-bottom absolute start-3 z-[1001] flex max-w-[calc(100%-24px)] items-start gap-2 rounded-2xl bg-white/95 px-3.5 py-2 text-[11px] font-medium text-[#334155] shadow-md backdrop-blur-xs lg:bottom-4'
+              : 'absolute bottom-4 start-3 z-[1001] flex max-w-[calc(100%-24px)] items-start gap-2 rounded-2xl bg-white/95 px-3.5 py-2 text-[11px] font-medium text-[#334155] shadow-md backdrop-blur-xs'
+          }
+          style={{ border: '1px solid #e6ebf1' }}
+        >
+          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#d97706]" aria-hidden="true" />
+          <span>{t('mapUnverifiedPathNote')}</span>
         </div>
       ) : data.hasUnverifiedLink ? (
         <div

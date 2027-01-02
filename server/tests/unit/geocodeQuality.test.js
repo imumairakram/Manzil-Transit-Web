@@ -8,6 +8,11 @@ const {
   buildManualJsonExport
 } = require('../../src/services/stopGeocodeQuality');
 const { mergeManualCsvContent } = require('../../scripts/import-manual-csv');
+const { parseStopsCsv, applyImportToData } = require('../../scripts/import-stops-csv');
+const {
+  collectOrderedTrustedStops,
+  PROTECTED_CONFIRMED_SLUGS
+} = require('../../scripts/build-all-extended-routes');
 
 describe('stopGeocodeQuality (pure unit tests)', () => {
   test('bounding-box rejection rejects out-of-Karachi coordinates', () => {
@@ -182,5 +187,84 @@ describe('stopGeocodeQuality (pure unit tests)', () => {
       'stop-b': { lat: 24.912346, lng: 67.065432 },
       'stop-c': { lat: 24.88, lng: 67.12 }
     });
+  });
+
+  test('import-stops-csv validates name,slug,lat,lng rows, skips empty, rejects bad rows, and applies cleanly', () => {
+    const existingBySlug = new Map([
+      ['drigh-road-stop', { slug: 'drigh-road-stop', name: 'Drigh Road Stop', lat: null, lng: null, status: 'unresolved', confidence: 'low', routeCodes: ['EV-1', '51 (Thatta)'] }],
+      ['jinnah-hospital', { slug: 'jinnah-hospital', name: 'Jinnah Hospital', lat: 24.858062, lng: 67.120325, status: 'ok', confidence: 'medium', routeCodes: ['C-1', '9-C'] }],
+      ['chamra-chorangi', { slug: 'chamra-chorangi', name: 'Chamra Chorangi', lat: null, lng: null, status: 'unresolved', confidence: 'low', routeCodes: ['X-23'] }]
+    ]);
+
+    const csv = [
+      'name,slug,lat,lng',
+      'Drigh Road Stop,drigh-road-stop,24.8842,67.1289',
+      'Jinnah Hospital,jinnah-hospital,24.8521,67.0442',
+      'Chamra Chorangi,chamra-chorangi,,',
+      'Bad Half,drigh-road-stop,24.88,',
+      'Outside Karachi,drigh-road-stop,31.52,74.35',
+      'Unknown Stop,unknown-slug-xyz,24.86,67.02'
+    ].join('\n');
+
+    const parsed = parseStopsCsv(csv, existingBySlug);
+    expect(parsed.totalDataRows).toBe(6);
+    expect(parsed.valid).toHaveLength(2);
+    expect(parsed.skippedEmpty).toHaveLength(1);
+    expect(parsed.invalid).toHaveLength(3);
+    expect(parsed.valid[0]).toMatchObject({ slug: 'drigh-road-stop', lat: 24.8842, lng: 67.1289 });
+    expect(parsed.valid[1].shiftKm).toBeGreaterThan(7);
+
+    // applyImportToData does not mutate input objects and updates all 3 datasets cleanly
+    const applied = applyImportToData({
+      validRows: parsed.valid,
+      manualData: {},
+      coordsData: { stops: Array.from(existingBySlug.values()) },
+      nearestData: { stops: [{ slug: 'jinnah-hospital', name: 'Jinnah Hospital', nameUr: null, coord: [24.858062, 67.120325], routeCodes: ['C-1', '9-C'] }] }
+    });
+    expect(applied.stats).toEqual({
+      addedToCoords: 0,
+      updatedInCoords: 2,
+      addedToNearest: 1,
+      updatedInNearest: 1
+    });
+    expect(applied.nextManual['drigh-road-stop']).toEqual({ lat: 24.8842, lng: 67.1289 });
+    const drighCoord = applied.nextCoordsData.stops.find((s) => s.slug === 'drigh-road-stop');
+    expect(drighCoord.status).toBe('ok');
+    expect(drighCoord.confidence).toBe('manual');
+    expect(drighCoord.source).toBe('manual');
+    expect(applied.nextNearestData.stops.find((s) => s.slug === 'drigh-road-stop')?.coord).toEqual([24.8842, 67.1289]);
+    // Original input unchanged (dry-run safety)
+    expect(existingBySlug.get('drigh-road-stop').lat).toBeNull();
+  });
+
+  test('build-all-extended-routes preserves all trusted DB stops without silent pruning and protects X-23', () => {
+    expect(PROTECTED_CONFIRMED_SLUGS.has('x-23')).toBe(true);
+
+    const stopById = new Map([
+      ['1', { _id: '1', slug: 'manzoor-colony', name: 'Manzoor Colony' }],
+      ['2', { _id: '2', slug: 'drigh-road-stop', name: 'Drigh Road Stop' }],
+      ['3', { _id: '3', slug: 'askari-park', name: 'Askari Park' }],
+      ['4', { _id: '4', slug: 'qayyumabad', name: 'Qayyumabad' }]
+    ]);
+    const scBySlug = new Map([
+      ['manzoor-colony', { slug: 'manzoor-colony', lat: 24.855, lng: 67.079, status: 'ok', confidence: 'route-consistent', source: 'osm' }],
+      ['drigh-road-stop', { slug: 'drigh-road-stop', lat: null, lng: null, status: 'unresolved', confidence: 'low', source: 'osm' }],
+      ['askari-park', { slug: 'askari-park', lat: 24.892, lng: 67.064, status: 'ok', confidence: 'high', source: 'osm' }],
+      ['qayyumabad', { slug: 'qayyumabad', lat: 24.829, lng: 67.081, status: 'ok', confidence: 'high', source: 'osm' }]
+    ]);
+
+    const res = collectOrderedTrustedStops(
+      [
+        { stopId: '1', order: 1 },
+        { stopId: '2', order: 2 },
+        { stopId: '3', order: 3 },
+        { stopId: '4', order: 4 }
+      ],
+      stopById,
+      scBySlug
+    );
+    // Previously blacklisted stops (manzoor-colony, askari-park) are NOT silently dropped!
+    expect(res.trusted.map((s) => s.slug)).toEqual(['manzoor-colony', 'askari-park', 'qayyumabad']);
+    expect(res.excluded.map((s) => s.slug)).toEqual(['drigh-road-stop']);
   });
 });

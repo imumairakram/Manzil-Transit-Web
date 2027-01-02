@@ -1,13 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import mapDataset from '@/data/karachi-bus-map.json';
+import extendedMapDataset from '@/data/karachi-bus-map-extended.json';
+import nearestStopsDataset from '@/data/nearest-stops.json';
 import {
   buildSlicedRouteMap,
   findMapRouteForDetail,
-  type MapDatasetRoute
+  type MapDatasetRoute,
+  type VerifiedStopCoordLike
 } from '@/lib/routeMapSlice';
 import type { RouteStop } from '@/types/transit';
 
 const datasetRoutes = mapDataset.routes as unknown as MapDatasetRoute[];
+const extendedRoutes = extendedMapDataset.routes as unknown as MapDatasetRoute[];
+const verifiedStops = nearestStopsDataset.stops as unknown as VerifiedStopCoordLike[];
 
 function makeStops(names: string[]): RouteStop[] {
   return names.map((name, idx) => ({
@@ -178,7 +183,7 @@ describe('buildSlicedRouteMap', () => {
     expect(reverse.stops[reverse.stops.length - 1].name).toBe('Power House');
   });
 
-  it('interpolates unmatched boundary stops like Chamra Chorangi -> 5 Star Chorangi on R-3', () => {
+  it('never interpolates unmatched boundary stops like Chamra Chorangi on R-3 and clamps strictly inside the slice', () => {
     const r3ApiStops = makeStops([
       'Power House',
       'Nagan Chorangi',
@@ -204,14 +209,15 @@ describe('buildSlicedRouteMap', () => {
       'Nasir Jump'
     ]);
 
-    // Reverse trip from Chamra Chorangi (index 19) back to 5 Star Chorangi (index 3)
+    // Reverse trip from unverified Chamra Chorangi (index 19) back to verified 5 Star Chorangi (index 3)
     const searched = [...r3ApiStops.slice(3, 20)].reverse();
 
     const result = buildSlicedRouteMap({
       mapRoute: r3,
       fullStops: r3ApiStops,
       slicedStops: searched,
-      isSliced: true
+      isSliced: true,
+      verifiedStops
     });
 
     expect(result).not.toBeNull();
@@ -222,13 +228,93 @@ describe('buildSlicedRouteMap', () => {
     expect(result!.path.length).toBeGreaterThanOrEqual(2);
     expect(result!.path.length).toBeLessThan(r3FullPath.length);
 
+    // Chamra Chorangi lacks verified coordinates -> NEVER interpolated, reported in unverifiedBoundaryStops
+    expect(result!.unverifiedBoundaryStops).toEqual(['Chamra Chorangi']);
+    expect(result!.stops.find((s) => s.kind === 'start')).toBeUndefined();
+
+    // 5 Star Chorangi IS verified -> placed accurately as end pin
+    const endPin = result!.stops.find((s) => s.kind === 'end');
+    expect(endPin?.name).toBe('5 Star Chorangi');
+
     const stopNames = result!.stops.map((s) => s.name);
-    expect(stopNames[0]).toBe('Chamra Chorangi');
-    expect(stopNames[stopNames.length - 1]).toBe('5 Star Chorangi');
+    expect(stopNames).toContain('Brooks Chorangi');
     expect(stopNames).toContain('Civic Centre');
-    expect(stopNames).toContain('Essa Nagri');
     expect(stopNames).not.toContain('Power House');
     expect(stopNames).not.toContain('Nasir Jump');
+  });
+
+  it('propagates unverifiedPath flag for unreliable routes while keeping confirmed X-23 solid', () => {
+    const orangeLine = findMapRouteForDetail(
+      { slug: 'orange-line', code: 'Orange Line', category: 'brt' },
+      datasetRoutes
+    )!;
+    const orangeMap = buildSlicedRouteMap({
+      mapRoute: orangeLine,
+      fullStops: makeStops(orangeLine.points.map((p) => p.name)),
+      slicedStops: makeStops(orangeLine.points.map((p) => p.name)),
+      isSliced: false
+    })!;
+    expect(orangeMap.unverifiedPath).toBe(true);
+
+    const x23 = findMapRouteForDetail(
+      { slug: 'x-23', code: 'X-23', category: 'mini_bus' },
+      extendedRoutes
+    )!;
+    expect(x23.source).toBe('manual-kml-trace');
+    expect(x23.path).toHaveLength(76);
+    expect(x23.points).toHaveLength(23);
+    const x23Map = buildSlicedRouteMap({
+      mapRoute: x23,
+      fullStops: makeStops(x23.points.map((p) => p.name)),
+      slicedStops: makeStops(x23.points.map((p) => p.name)),
+      isSliced: false
+    })!;
+    expect(x23Map.unverifiedPath).toBe(false);
+  });
+
+  it('never draws beyond boarding or alighting when a route path loops back past an endpoint', () => {
+    const loopingRoute: MapDatasetRoute = {
+      id: 'loop-1',
+      code: 'L-1',
+      slug: 'l-1',
+      category: 'mini_bus',
+      categoryName: 'Mini Bus',
+      origin: 'Stop 1',
+      destination: 'Stop 4',
+      stopCount: 4,
+      fare: { min: 50, max: 50, currency: 'PKR' },
+      womenOnly: false,
+      unverifiedPath: true,
+      points: [
+        { name: 'Stop 1', nameUr: null, slug: 'stop-1', coord: [24.85, 67.01] },
+        { name: 'Stop 2', nameUr: null, slug: 'stop-2', coord: [24.86, 67.02] },
+        { name: 'Stop 3', nameUr: null, slug: 'stop-3', coord: [24.87, 67.03] },
+        { name: 'Stop 4', nameUr: null, slug: 'stop-4', coord: [24.88, 67.04] }
+      ],
+      path: [
+        [24.85, 67.01],
+        [24.86, 67.02],
+        [24.87, 67.03],
+        [24.88, 67.04]
+      ]
+    };
+
+    const fullStops = makeStops(['Stop 1', 'Stop 2', 'Stop 3', 'Stop 4']);
+    const result = buildSlicedRouteMap({
+      mapRoute: loopingRoute,
+      fullStops,
+      slicedStops: fullStops.slice(1, 3), // Stop 2 -> Stop 3 ONLY
+      isSliced: true
+    })!;
+
+    expect(result.unverifiedPath).toBe(true);
+    expect(result.path[0]).toEqual([24.86, 67.02]);
+    expect(result.path[result.path.length - 1]).toEqual([24.87, 67.03]);
+    // Never includes Stop 1 (24.85) or Stop 4 (24.88)
+    for (const [lat] of result.path) {
+      expect(lat).toBeGreaterThanOrEqual(24.86);
+      expect(lat).toBeLessThanOrEqual(24.87);
+    }
   });
 
   it('returns null when fewer than 2 stops match the dataset points', () => {

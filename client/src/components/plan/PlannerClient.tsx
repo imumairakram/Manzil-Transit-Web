@@ -782,9 +782,18 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
                       </span>
                       <div className="flex-1 rounded-2xl border border-dashed border-amber-200 bg-amber-50/50 px-4 py-3 text-sm lg:w-fit lg:flex-initial">
                         <p className="font-semibold text-[#0f131a]">
-                          {t('walkLeg', { from: leg.from.name, to: leg.to.name })}
+                          {leg.walkDistance && leg.walkMinutes
+                            ? t.rich('walkDetailedLeg', {
+                                from: leg.from.name,
+                                to: leg.to.name,
+                                distTag: () => <bdi dir="ltr">{leg.walkDistance}</bdi>,
+                                minTag: () => <bdi dir="ltr">{leg.walkMinutes}</bdi>
+                              })
+                            : t('walkLeg', { from: leg.from.name, to: leg.to.name })}
                         </p>
-                        <p className="mt-0.5 text-xs text-amber-800/80">{t('walkNearbyNote')}</p>
+                        {!leg.walkDistance && (
+                          <p className="mt-0.5 text-xs text-amber-800/80">{t('walkNearbyNote')}</p>
+                        )}
                       </div>
                     </li>
                   );
@@ -878,6 +887,12 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
                             />
                             <span>{t('changeAtStop', { stop: leg.alightAt.name })}</span>
                           </p>
+                          {tp?.locationUnverified && (
+                            <p className="mt-1 inline-flex items-center gap-1.5 text-xs font-medium text-amber-800 lg:mt-0">
+                              <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                              <span>{t('locationUnverifiedNote')}</span>
+                            </p>
+                          )}
                           {tp?.verifyLocation && (
                             <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-amber-800 lg:mt-0">
                               <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -1358,6 +1373,7 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
                   const isLastLeg = legIdx === journey.legs.length - 1;
 
                   if (leg.type === 'walk') {
+                    tIdx++;
                     return (
                       <React.Fragment key={`acc-walk-${legIdx}`}>
                         <li className="grid grid-cols-[16px_minmax(0,1fr)] gap-x-3">
@@ -1368,7 +1384,16 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
                           <div className="min-w-0 pb-3">
                             <p className="flex items-center gap-1.5 text-xs font-semibold text-amber-800">
                               <Footprints className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                              <span>{t('walkLeg', { from: leg.from.name, to: leg.to.name })}</span>
+                              <span>
+                                {leg.walkDistance && leg.walkMinutes
+                                  ? t.rich('walkDetailedLeg', {
+                                      from: leg.from.name,
+                                      to: leg.to.name,
+                                      distTag: () => <bdi dir="ltr">{leg.walkDistance}</bdi>,
+                                      minTag: () => <bdi dir="ltr">{leg.walkMinutes}</bdi>
+                                    })
+                                  : t('walkLeg', { from: leg.from.name, to: leg.to.name })}
+                              </span>
                             </p>
                           </div>
                         </li>
@@ -1413,6 +1438,12 @@ export function PlannerClient({ heroSlot }: PlannerClientProps) {
                           {transferNote && (
                             <p className="mt-0.5 text-[11px] font-medium text-[#0476af]">
                               {transferNote}
+                            </p>
+                          )}
+                          {transferPoint?.locationUnverified && (
+                            <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-amber-800">
+                              <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />
+                              <span>{t('locationUnverifiedBadge')}</span>
                             </p>
                           )}
                           {transferPoint?.verifyLocation && (

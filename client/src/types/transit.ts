@@ -125,6 +125,7 @@ export interface JourneyBusLeg {
   stopsBetween: number;
   direction: 'forward' | 'reverse';
   womenOnly?: boolean;
+  estimatedDistanceKm?: number;
 }
 
 export interface JourneyWalkLeg {
@@ -140,6 +141,7 @@ export type JourneyLeg = JourneyBusLeg | JourneyWalkLeg;
 export interface JourneyTransferPoint {
   stop: { slug: string; name: string };
   verifyLocation: boolean;
+  locationUnverified?: boolean;
 }
 
 export interface JourneyOption {
@@ -149,6 +151,7 @@ export interface JourneyOption {
   fare: FareRange;
   legs: JourneyLeg[];
   transferPoints: JourneyTransferPoint[];
+  estimatedDistanceKm?: number;
 }
 
 export interface PlanResponse {

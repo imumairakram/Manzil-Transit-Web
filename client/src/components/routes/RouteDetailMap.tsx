@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowRight, MapPin, RotateCcw } from 'lucide-react';
+import { AlertCircle, ArrowRight, MapPin, RotateCcw } from 'lucide-react';
 import {
   attachCooperativeGestures,
   type MapGestureHintKind
@@ -47,7 +47,12 @@ export function RouteDetailMap({
       const L = (await import('leaflet')).default;
       if (cancelled || !mapElRef.current) return;
 
-      const bounds = L.latLngBounds(data.path);
+      const boundPts: [number, number][] = [
+        ...data.path,
+        ...data.stops.map((s) => s.coord),
+        ...(data.unverifiedLinks || []).flatMap((l) => [l.from, l.to])
+      ];
+      const bounds = L.latLngBounds(boundPts);
       boundsRef.current = bounds;
 
       const map = L.map(mapElRef.current, {
@@ -67,35 +72,70 @@ export function RouteDetailMap({
         maxZoom: 18
       }).addTo(map);
 
-      // Subtle white halo beneath the searched segment line for sharp map contrast
+      const isDashedUnverified = Boolean(data.unverifiedPath);
+
+      // Subtle white halo beneath the route line for sharp map contrast
       L.polyline(data.path, {
         color: '#ffffff',
-        weight: 9,
-        opacity: 0.9,
+        weight: isDashedUnverified ? 8 : 9,
+        opacity: isDashedUnverified ? 0.85 : 0.9,
+        dashArray: isDashedUnverified ? '10, 8' : undefined,
         lineCap: 'round',
         lineJoin: 'round'
       }).addTo(map);
 
-      // Searched Start -> Destination route line ONLY
-      L.polyline(data.path, {
+      // Route line: dashed when path failed reliability checks, solid when verified
+      const routePolyline = L.polyline(data.path, {
         color: data.routeColor,
-        weight: 5.5,
-        opacity: 0.96,
+        weight: isDashedUnverified ? 4.5 : 5.5,
+        opacity: isDashedUnverified ? 0.88 : 0.96,
+        dashArray: isDashedUnverified ? '10, 8' : undefined,
         lineCap: 'round',
         lineJoin: 'round'
-      }).addTo(map);
+      });
+      if (isDashedUnverified) {
+        routePolyline.bindTooltip(t('routeMapUnverifiedPathTooltip'), { sticky: true });
+      }
+      routePolyline.addTo(map);
+
+      // Dashed connectors when road path does not reach a trusted boarding/alighting pin
+      for (const link of data.unverifiedLinks || []) {
+        const pts: [number, number][] = [link.from, link.to];
+        L.polyline(pts, {
+          color: '#ffffff',
+          weight: 7,
+          opacity: 0.85,
+          dashArray: '8, 8',
+          lineCap: 'round'
+        }).addTo(map);
+        L.polyline(pts, {
+          color: data.routeColor,
+          weight: 3.5,
+          opacity: 0.85,
+          dashArray: '8, 8',
+          lineCap: 'round'
+        })
+          .bindTooltip(t('routeMapUnverifiedPathBadge'), { sticky: true })
+          .addTo(map);
+      }
 
       // Render intermediate stop dots first, then Start & End pins on top
       const approxTag = t('routeMapApproximateStop');
+      const unverifiedTag = t('routeMapUnverifiedPathBadge');
       for (const stop of data.stops) {
         if (stop.kind !== 'intermediate') continue;
         const baseLabel = isUrdu && stop.nameUr ? stop.nameUr : stop.name;
-        const label = stop.approximate ? `${baseLabel} (${approxTag})` : baseLabel;
+        const isApproxOrUnv = Boolean(stop.approximate || stop.unverified);
+        const label = stop.approximate
+          ? `${baseLabel} (${approxTag})`
+          : stop.unverified
+            ? `${baseLabel} (${unverifiedTag})`
+            : baseLabel;
         const dot = L.circleMarker(stop.coord, {
           radius: 4.5,
-          color: stop.approximate ? '#64748b' : data.routeColor,
+          color: isApproxOrUnv ? '#64748b' : data.routeColor,
           weight: 2,
-          dashArray: stop.approximate ? '2, 2' : undefined,
+          dashArray: isApproxOrUnv ? '2, 2' : undefined,
           fillColor: '#ffffff',
           fillOpacity: 1
         });
@@ -192,10 +232,18 @@ export function RouteDetailMap({
           </p>
         </div>
 
-        <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[#e0e5eb] bg-[#f8fafc] px-3.5 py-1 text-xs font-semibold text-[#5a6272]">
-          <MapPin className="h-3.5 w-3.5 text-[#0476af]" aria-hidden="true" />
-          <span>{stopsLabel}</span>
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          {data.unverifiedPath && (
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
+              <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{t('routeMapUnverifiedPathBadge')}</span>
+            </span>
+          )}
+          <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[#e0e5eb] bg-[#f8fafc] px-3.5 py-1 text-xs font-semibold text-[#5a6272]">
+            <MapPin className="h-3.5 w-3.5 text-[#0476af]" aria-hidden="true" />
+            <span>{stopsLabel}</span>
+          </span>
+        </div>
       </div>
 
       {/* Isolated Interactive Map Container (stays below floating Header/Drawer) */}
@@ -256,9 +304,19 @@ export function RouteDetailMap({
           </span>
         </div>
 
-        {(data.hasEstimatedEndpoint || data.stops.some((s) => s.approximate)) && (
+        {data.unverifiedBoundaryStops && data.unverifiedBoundaryStops.length > 0 ? (
+          <p className="text-[11px] font-medium text-amber-800">
+            {t('routeMapUnverifiedBoundaryNote', {
+              stops: data.unverifiedBoundaryStops.join(', ')
+            })}
+          </p>
+        ) : data.unverifiedPath ? (
+          <p className="text-[11px] font-medium text-amber-800">
+            {t('routeMapUnverifiedPathNote')}
+          </p>
+        ) : (data.hasEstimatedEndpoint || data.stops.some((s) => s.approximate)) ? (
           <p className="text-[11px] text-[#5a6272]">{t('routeMapEstimatedNote')}</p>
-        )}
+        ) : null}
       </div>
     </section>
   );
